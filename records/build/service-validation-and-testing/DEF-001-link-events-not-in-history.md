@@ -27,3 +27,8 @@ Evidence: manual run; test `links_are_kept_refer_to_ids_and_each_add_and_remove_
   `links_are_kept_refer_to_ids_and_each_add_and_remove_is_an_event_of_the_source` asserts the defective behaviour
   (history of INC-1 has 1 entry). Decision: option 1, the file is added to scope and only that assertion changes to
   the expected result; the reviewer checks nothing else in it changes, and the tester retests at the next checkpoint.
+- 2026-10-11 Leader: worker submission @ 6353956 (on 9b3b672). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — history prints `time  change` per event; JSON is an array of `{"at", "kind", "event"}`; kept that shape for link events
+  Wiki: must-read wiki/pages/metamodel/relations.md — link events are logged on the source record and are not `RecordEvent`s; `events_of` leaves them out, `link_events_of` returns them
+  Wiki: must-read wiki/pages/storage/README.md — events_of and link_events_of are separate readers; history merges them
+  Wiki: updated wiki/pages/cli/records.md
