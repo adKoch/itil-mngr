@@ -110,3 +110,9 @@ Scenario: The pack works end to end
   Wiki: must-read wiki/pages/metamodel/development.md — kernel types refuse unknown keys when read (ADR-011); the pack's `TraitFile` copy keeps `deny_unknown_fields`
   Wiki: also used wiki/pages/storage/README.md, wiki/pages/storage/persisting.md (load_pack, created_file), wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, records/transition/release-management/v0.1-plan.md "M3 decisions"
   Wiki: missing — a note for reviewers to check pack workflows edge by edge against the approved chains; written to /home/adam/projects/itil-mngr/agents/reviewer/itil-pack-review.md
+- 2026-10-11 Leader: worker resubmission @ 7e3c7d5 (on merge 81806cb of release/0.1 @ bc4b252). Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `Workflow` allows only the transitions it lists, so every step of the approved chain has to be written out, which is why on_hold → resolved was missing.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — base traits refuse every edit and removal; not changed this round.
+  Wiki: must-read wiki/pages/cli/commands.md — clap help lines are the one-line doc comments on the `Command` variants in src/cli.rs.
+  Wiki: must-read wiki/pages/metamodel/development.md — when a rule is enforced in one place, check that the matching path enforces it too; the new chain test covers this for the pack.
+  Wiki: updated wiki/pages/metamodel/itil-pack.md, wiki/pages/storage/README.md (outside scope, ADR-012)
