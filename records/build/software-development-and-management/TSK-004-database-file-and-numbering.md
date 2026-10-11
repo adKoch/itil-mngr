@@ -1,7 +1,7 @@
 ---
 id: TSK-004
 title: "Storage: the database file, migrations, per-type numbering"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-004-database-file
@@ -10,7 +10,7 @@ scope: [crates/storage/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**, wiki/p
 wiki:
   - wiki/pages/metamodel/README.md   # the per-type number and key rule (ADR-004)
   - wiki/pages/testing/README.md   # what to test and how
-rounds: { review: 0/3 }
+rounds: { review: 1/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
@@ -70,3 +70,27 @@ Scenario: Concurrent processes do not collide
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.9 and ADR-009.
 - 2026-10-11 Leader: root Cargo.toml added to scope; TSK-001 put crate versions in [workspace.dependencies].
+- 2026-10-11 Leader: worker submission @ b2f604c. Wiki lines (worker):
+  Wiki: must-read wiki/pages/architecture/README.md — storage is an adapter that the kernel must not depend on; I added no kernel import and no rusqlite in the kernel
+  Wiki: read wiki/pages/metamodel/README.md (the per-type number rule, ADR-004), wiki/pages/testing/README.md (test the risky logic; tests in child modules), wiki/pages/development/rust.md (versions in workspace.dependencies, tests in `tests.rs`)
+  Wiki: created wiki/pages/storage/README.md (finding the file, opening, migrations, numbering, schema v1)
+  Wiki: updated wiki/pages/README.md (index line for storage/)
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) two processes opening a new file at once failed on
+  the WAL pragma ("database is locked", busy timeout not applied); (blocking) the concurrency test passed by chance.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/architecture/README.md — storage is an adapter, and the kernel may depend on neither another workspace crate nor rusqlite. I checked this holds. The page's "crates are empty shells" line is now stale (item 6).
+  Wiki: read wiki/pages/metamodel/README.md (ADR-004: a number counted per type, key derived), wiki/pages/testing/README.md, wiki/pages/development/rust.md (the approved crate list, tests in `tests.rs`), wiki/guidelines.md
+  Wiki: also used records/design/architecture-management/ADR-009-rust-sqlite-cli-local-first.md (WAL, busy timeout, numbered SQL, approved crates)
+  Wiki: missing: how to set WAL safely when several processes open a new file, and that concurrency tests must be run in a loop before they are trusted. Note for the librarian: /home/adam/projects/itil-mngr/agents/reviewer/sqlite-wal-concurrent-open.md (uncommitted)
+- 2026-10-11 Leader: worker resubmission @ c4fc5f8 (WAL switch retried on busy until the deadline; test races 30 new
+  files). Wiki lines (worker):
+  Wiki: must-read wiki/pages/architecture/README.md — storage is an adapter and the kernel must not depend on it; unchanged
+  Wiki: none changed in this round
+- 2026-10-11 Leader: review round 2 — PASS (0 failures in 55 multi-process rounds). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/architecture/README.md — storage is an adapter, and the kernel depends on neither it nor rusqlite. Round 1 still holds to that.
+  Wiki: read wiki/pages/testing/README.md (the 300 s group budget, used for item 3), wiki/pages/development/rust.md
+  Wiki: missing: setting WAL safely when several processes open a new file (proposed for wiki/pages/storage/ in the note above)
+- 2026-10-11 Leader: merged into release/0.1; Cargo.lock conflict with TSK-002 resolved by regenerating from the
+  merged Cargo.toml. Non-blocking left: the concurrency test takes ~10 s (could be trimmed); wiki items for the
+  librarian (architecture "empty shells", pages/README still says python.md and "Planned" metamodel, storage/ placed
+  among cross-cutting pages).

@@ -10,3 +10,5 @@
   thread test failed 25 of 30 runs on its own.
 - Candidate wiki homes: `wiki/pages/storage/` (the rule how WAL is set) and `wiki/pages/testing/` (loop
   concurrency tests). Also `wiki/pages/architecture/README.md` still says "the crates are empty shells".
+- Fix in TSK-004 round 1 (c4fc5f8): `enable_write_ahead_log` retries the pragma on SQLITE_BUSY every 5 ms up to the
+  30 s busy deadline. After it: 2 processes 0/40 failures, 8 processes 0/15; the looped thread test 0/10, ~10 s.
