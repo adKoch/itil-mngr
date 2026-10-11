@@ -68,3 +68,11 @@ Scenario: Opening says whether it created the file
 - 2026-10-11 Leader: split from the first TSK-019 (now TSK-024) after the librarian flagged it as too large; this is
   the storage part. References taken from the librarian's batch for the whole task, narrowed to storage.
 - 2026-10-11 Leader: dispatched on its branch @ 745b854.
+- 2026-10-11 Leader: worker submission @ 4b01dfd (scope kept). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — every change is written with its events in one immediate transaction, and a refusal rolls back so nothing is left
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — `add_base` accepts base traits; edits and removals of a base trait are refused ("base traits are fixed")
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `TypeCatalog::add(type, &library)` refuses a repeated key, an empty workflow and so on, and not every refusal names the type
+  Wiki: must-read wiki/pages/storage/development.md — whatever the kernel checks on read must also be checked on write (so trait fields are checked against the catalog too)
+  Wiki: read wiki/pages/storage/README.md, wiki/pages/architecture/README.md, wiki/pages/development/rust.md
+  Wiki: updated wiki/pages/storage/persisting.md — Packs bullet: load_pack, PackError, why it runs its own transaction, base traits fixed
+  Wiki: updated wiki/pages/storage/README.md — Opening: created_file() and its race when two processes open at once
