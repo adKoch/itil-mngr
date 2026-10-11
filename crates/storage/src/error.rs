@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kernel::{RecordError, TraitError, TypeError};
+use kernel::{RecordError, RelationError, TraitError, TypeError};
 
 /// Everything that can go wrong while opening, migrating, numbering, reading or changing.
 #[derive(Debug, thiserror::Error)]
@@ -29,6 +29,8 @@ pub enum StorageError {
     Type(#[from] TypeError),
     #[error("the kernel refused the record change: {0}")]
     Record(#[from] RecordError),
+    #[error("the kernel refused the link change: {0}")]
+    Relation(#[from] RelationError),
     #[error("there is no type \"{0}\"")]
     UnknownType(String),
     #[error("there is no record \"{0}\"")]
