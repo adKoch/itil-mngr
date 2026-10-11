@@ -1,7 +1,7 @@
 ---
 id: TSK-012
 title: "CLI: record commands and history"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-012-record-commands
@@ -107,3 +107,4 @@ Scenario: A record's history
   Wiki: missing — several field changes need one storage call to be atomic. My note is in /home/adam/projects/itil-mngr/agents/reviewer/multi-field-set-atomicity.md, now with the round 2 outcome added, for the librarian.
 - 2026-10-11 Leader: merge with TSK-013 resolved (d18daf3) but lint fails (`Failure::NotBuilt` unused once every group
   is built); it reaches release/0.1 together with TSK-015, whose branch starts at d18daf3.
+- 2026-10-11 Leader: merged into release/0.1 with TSK-015; `scripts/check.sh` all groups pass.

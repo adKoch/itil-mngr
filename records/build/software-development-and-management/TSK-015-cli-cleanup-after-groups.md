@@ -1,7 +1,7 @@
 ---
 id: TSK-015
 title: "CLI: clean-up after the command groups"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-015-cli-cleanup
@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/architecture/README.md   # the cli is an adapter; shared files (cli.rs, failure.rs, context.rs) serve all groups
   - wiki/pages/development/rust.md   # allow(dead_code) and style limits; binary tests in crates/cli/tests/
   - wiki/pages/development/wiki.md   # editing wiki pages (the "not built yet" lines in cli/README.md); guidelines.md for form
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
@@ -65,3 +65,9 @@ Scenario: Names match what they return
   Wiki: must-read wiki/pages/cli/commands.md — groups register in src/cli.rs and use the shared `Failure::rejected` ("Add a `Failure` case only for a new exit code"), so Rejected and rejected() are in use and their allowances could go
   Wiki: read wiki/pages/development/rust.md, wiki/pages/architecture/README.md
   Wiki: updated wiki/pages/cli/README.md
+- 2026-10-11 Leader: review round 1 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/README.md — exit code 1 for refusals, rejected input and output failures, and 2 for usage errors from clap; I checked the edited line against `exit_code` and the binary.
+  Wiki: must-read wiki/pages/cli/commands.md — "Add a `Failure` case only for a new exit code", so removing the only case with exit code 2 leaves `Failure` consistent with the page.
+  Wiki: also used .claude/rules/clean-code.md (one `match` over every case is the preferred form)
+  Wiki: read wiki/pages/development/rust.md and wiki/pages/development/wiki.md (via the wiki check group and the 120-character check)
+- 2026-10-11 Leader: merged into release/0.1 together with TSK-012; `scripts/check.sh` all groups pass on the merge.
