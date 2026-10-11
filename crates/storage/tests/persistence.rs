@@ -28,7 +28,7 @@ fn a_record_key_is_the_types_prefix_and_its_own_number() {
     let mut database = database_with_change_type(&folder);
 
     let keys: Vec<String> = (0..3)
-        .map(|_| create_change(&mut database, "Another").id)
+        .map(|_| create_change(&mut database, "Another").key)
         .collect();
 
     assert_eq!(keys, ["CHG-1", "CHG-2", "CHG-3"]);

@@ -11,6 +11,7 @@ mod location;
 mod migrations;
 mod numbering;
 mod record_changes;
+mod record_id;
 mod record_table;
 mod removal;
 mod schema_changes;

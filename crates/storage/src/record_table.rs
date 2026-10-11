@@ -6,15 +6,16 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use crate::StorageError;
 
 const COLUMNS: &str =
-    "id, type, number, title, description, state, created_at, updated_at, tags, fields";
+    "id, key, type, number, title, description, state, created_at, updated_at, tags, fields";
 
 pub(crate) fn insert(connection: &Connection, record: &Record) -> Result<(), StorageError> {
     connection.execute(
         &format!(
-            "INSERT INTO records ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+            "INSERT INTO records ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
         ),
         params![
             record.id,
+            record.key,
             record.type_key,
             record.number,
             record.title,
@@ -43,14 +44,19 @@ pub(crate) fn update(connection: &Connection, record: &Record) -> Result<(), Sto
     Ok(())
 }
 
-pub(crate) fn find(connection: &Connection, id: &str) -> Result<Option<Record>, StorageError> {
-    let sql = format!("SELECT {COLUMNS} FROM records WHERE id = ?1");
-    let stored = connection.query_row(&sql, [id], read_row).optional()?;
+pub(crate) fn find(
+    connection: &Connection,
+    key_or_id: &str,
+) -> Result<Option<Record>, StorageError> {
+    let sql = format!("SELECT {COLUMNS} FROM records WHERE id = ?1 OR key = ?1");
+    let stored = connection
+        .query_row(&sql, [key_or_id], read_row)
+        .optional()?;
     stored.map(StoredRecord::into_record).transpose()
 }
 
-pub(crate) fn require(connection: &Connection, id: &str) -> Result<Record, StorageError> {
-    find(connection, id)?.ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))
+pub(crate) fn require(connection: &Connection, key_or_id: &str) -> Result<Record, StorageError> {
+    find(connection, key_or_id)?.ok_or_else(|| StorageError::UnknownRecord(key_or_id.to_owned()))
 }
 
 pub(crate) fn of_type(
@@ -86,17 +92,18 @@ fn read_row(row: &Row) -> rusqlite::Result<StoredRecord> {
     Ok(StoredRecord {
         record: Record {
             id: row.get(0)?,
-            type_key: row.get(1)?,
-            number: row.get(2)?,
-            title: row.get(3)?,
-            description: row.get(4)?,
-            state: row.get(5)?,
-            created_at: row.get(6)?,
-            updated_at: row.get(7)?,
+            key: row.get(1)?,
+            type_key: row.get(2)?,
+            number: row.get(3)?,
+            title: row.get(4)?,
+            description: row.get(5)?,
+            state: row.get(6)?,
+            created_at: row.get(7)?,
+            updated_at: row.get(8)?,
             tags: Vec::new(),
             fields: Default::default(),
         },
-        tags: row.get(8)?,
-        fields: row.get(9)?,
+        tags: row.get(9)?,
+        fields: row.get(10)?,
     })
 }

@@ -11,7 +11,9 @@ allows each state to move to the next only; `with_transition` adds more; the fir
 letters, a trait missing from the library or used twice, an own field whose name any trait or another type's own
 field holds (ADR-005), a workflow without states or with unknown ones, and a `required_on` naming an unknown
 state or field. `RecordType::fields(&library)` returns the trait fields then the own fields; `key_of(number)` gives
-the key (`CHG-12`).
+the key (`CHG-12`). A `Record` has an opaque `id` (a UUID v7 that the
+adapter generates and hands in through `NewRecord`, like the times; the kernel has no `uuid` dependency) and a `key`
+(`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
 
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in

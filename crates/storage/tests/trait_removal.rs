@@ -102,7 +102,8 @@ fn removing_a_trait_keeps_each_cleared_value_in_the_log_with_its_record() {
     else {
         panic!("expected a cleared field, got {events:?}");
     };
-    assert_eq!((id.as_str(), field.as_str()), ("CHG-2", "vendor_name"));
+    let record = database.record("CHG-2").unwrap();
+    assert_eq!((id, field.as_str()), (&record.id, "vendor_name"));
     assert_eq!(
         (from, trait_key.as_str(), at.as_str()),
         (&json!("Acme"), "vendor", T2)

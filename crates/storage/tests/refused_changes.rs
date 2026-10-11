@@ -28,7 +28,7 @@ fn a_refused_record_takes_no_number() {
     let refusal = database.create_record("change", bad_draft, T1);
 
     assert!(refusal.is_err());
-    assert_eq!(create_change(&mut database, "Next").id, "CHG-1");
+    assert_eq!(create_change(&mut database, "Next").key, "CHG-1");
 }
 
 #[test]
