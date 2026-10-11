@@ -90,6 +90,19 @@ pub fn detach_trait(record_type: &mut RecordType, removed: &Trait) {
     record_type.required_on.retain(|_, names| !names.is_empty());
 }
 
+/// Puts a rule that a trait removal took out back into the type's `required_on` (ADR-005).
+pub fn reattach_rule(record_type: &mut RecordType, rule: &RequiredOnRule) {
+    let names = record_type
+        .required_on
+        .entry(rule.state.clone())
+        .or_default();
+    for field in &rule.fields {
+        if !names.contains(field) {
+            names.push(field.clone());
+        }
+    }
+}
+
 /// `required_on` names known states and fields the type has.
 pub fn check_required_on(
     record_type: &RecordType,
