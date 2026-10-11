@@ -18,4 +18,5 @@ jiff = { version = "0.2", default-features = false, features = ["std"] }
 predicates = "3"
 rusqlite = { version = "0.37", features = ["bundled"] }
 thiserror = "2"
+toml = { version = "0.8", default-features = false, features = ["parse"] }
 tempfile = "3"
