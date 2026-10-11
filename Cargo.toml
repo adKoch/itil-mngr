@@ -12,4 +12,7 @@ publish = false
 [workspace.dependencies]
 clap = { version = "4", features = ["derive"] }
 assert_cmd = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jiff = { version = "0.2", default-features = false, features = ["std"] }
 predicates = "3"
