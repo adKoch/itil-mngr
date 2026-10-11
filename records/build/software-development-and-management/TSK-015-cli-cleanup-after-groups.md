@@ -54,3 +54,8 @@ Scenario: Names match what they return
 - 2026-10-11 Leader: created from the TSK-009 and TSK-011 reviews (leftovers in shared files while groups were built
   in parallel).
 - 2026-10-11 Leader: also wiki/pages/cli/README.md's "not built yet" lines for the built groups (TSK-011 review, finding 2).
+- 2026-10-11 Leader: TSK-012 passed review but its merge into release/0.1 turns lint red (`Failure::NotBuilt` is never
+  constructed once every group is built). The resolved merge (d18daf3) is the start of this task's branch instead;
+  TSK-012 reaches release/0.1 together with this task. Merge resolution: the not-built test in command_groups.rs was
+  dropped (no group is unbuilt), the cli README lists every group.
+- 2026-10-11 Leader: dispatched on task/TSK-015-cli-cleanup @ d18daf3.
