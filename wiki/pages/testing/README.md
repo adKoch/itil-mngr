@@ -9,6 +9,7 @@ reviewed: 2026-10-11
 |---|---|---|
 | Unit | `tests.rs` child modules next to the code (ADR-008) | The kernel's rules and each crate's own logic |
 | Binary | `crates/cli/tests/` | The built `itil` binary run as a process (`assert_cmd`); black-box tests with a real database come with the tester (ADR-007) |
+| Acceptance | `crates/acceptance/` (tests only) | The tester's black-box tests of each milestone's scenarios, through the public interfaces of `kernel` and `storage` until the CLI has commands; they use temporary database files only |
 
 ## Check groups
 `scripts/check.sh` runs every group; `--group <name>` runs one (`docs/checks.md`).
