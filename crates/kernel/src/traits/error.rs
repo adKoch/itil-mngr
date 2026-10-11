@@ -1,0 +1,68 @@
+//! Why the library refuses a change.
+
+use std::fmt;
+
+use crate::field::FieldKind;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum TraitError {
+    UnknownTrait {
+        key: String,
+    },
+    DuplicateKey {
+        key: String,
+    },
+    BaseTraitsAreFixed {
+        key: String,
+    },
+    FieldNameTaken {
+        field: String,
+        owner: String,
+    },
+    EnumWithoutValues {
+        field: String,
+    },
+    FieldRemovedOrRenamed {
+        field: String,
+    },
+    FieldKindChanged {
+        field: String,
+        from: FieldKind,
+        to: FieldKind,
+    },
+}
+
+impl fmt::Display for TraitError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            TraitError::UnknownTrait { key } => write!(formatter, "no trait \"{key}\""),
+            TraitError::DuplicateKey { key } => write!(formatter, "trait \"{key}\" already exists"),
+            TraitError::BaseTraitsAreFixed { key } => {
+                write!(
+                    formatter,
+                    "\"{key}\" is a base trait; base traits are fixed"
+                )
+            }
+            TraitError::FieldNameTaken { field, owner } => {
+                write!(
+                    formatter,
+                    "field \"{field}\" already exists in trait \"{owner}\""
+                )
+            }
+            TraitError::EnumWithoutValues { field } => {
+                write!(formatter, "enum field \"{field}\" declares no values")
+            }
+            TraitError::FieldRemovedOrRenamed { field } => {
+                write!(formatter, "field \"{field}\" cannot be renamed or removed")
+            }
+            TraitError::FieldKindChanged { field, from, to } => {
+                write!(
+                    formatter,
+                    "field \"{field}\" cannot change kind from {from} to {to}"
+                )
+            }
+        }
+    }
+}
+
+impl std::error::Error for TraitError {}
