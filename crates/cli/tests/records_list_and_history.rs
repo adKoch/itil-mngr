@@ -106,3 +106,28 @@ fn the_history_as_json_is_an_array_of_events_with_their_times() {
     assert!(events[1]["at"].as_str().unwrap().starts_with("20"));
     assert_eq!(events[1]["event"]["to"], "assess");
 }
+
+#[test]
+fn the_history_of_the_source_record_shows_its_links_added_and_removed() {
+    let itil = Itil::with_change_and_task_types().with_planned_change();
+    itil.succeeds(&["record", "create", "task", "--title", "Write"]);
+    itil.succeeds(&["link", "add", "TSK-1", "depends_on", "CHG-1"]);
+    itil.succeeds(&["link", "remove", "TSK-1", "depends_on", "CHG-1"]);
+
+    let text = itil.succeeds(&["record", "history", "TSK-1"]);
+    let events = itil.succeeds_with_json(&["record", "history", "TSK-1"]);
+
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 3);
+    assert!(lines[1].ends_with("  linked depends_on CHG-1"));
+    assert!(lines[2].ends_with("  unlinked depends_on CHG-1"));
+    let kinds: Vec<&str> = events
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|event| event["kind"].as_str().unwrap())
+        .collect();
+    assert_eq!(kinds, ["created", "link_added", "link_removed"]);
+    assert_eq!(events[1]["event"]["target_key"], "CHG-1");
+    assert_eq!(events[1]["event"]["kind"], "depends_on");
+}

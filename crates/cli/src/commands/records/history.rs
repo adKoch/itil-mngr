@@ -1,6 +1,8 @@
 use clap::Args as ClapArgs;
-use kernel::RecordEvent;
+use kernel::{LinkEvent, RecordEvent};
+use serde::Serialize;
 use serde_json::{Value, json};
+use storage::{Database, StorageError};
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -14,30 +16,105 @@ pub struct Args {
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     let opened = context.open_database()?;
-    let events = opened.database.events_of(&args.record)?;
-    context.print(&EventList(events))
+    let history = history_of(&opened.database, &args.record)?;
+    context.print(&History(history))
 }
 
-struct EventList(Vec<RecordEvent>);
+/// One line of a record's history: a change of the record itself or of a link it starts.
+enum Entry {
+    Record(RecordEvent),
+    /// The link event, with the key of the record the link points to.
+    Link(LinkEvent, String),
+}
 
-impl Report for EventList {
+impl Entry {
+    fn at(&self) -> &str {
+        match self {
+            Entry::Record(event) => event.at(),
+            Entry::Link(event, _) => event.at(),
+        }
+    }
+
+    fn kind(&self) -> &'static str {
+        match self {
+            Entry::Record(event) => event.kind(),
+            Entry::Link(event, _) => event.kind(),
+        }
+    }
+}
+
+/// The record's own events and its link events, oldest first; on equal times the record's events come first.
+fn history_of(database: &Database, record: &str) -> Result<Vec<Entry>, StorageError> {
+    let mut entries: Vec<Entry> = database
+        .events_of(record)?
+        .into_iter()
+        .map(Entry::Record)
+        .collect();
+    for event in database.link_events_of(record)? {
+        let target_key = database.record(link_target(&event))?.key;
+        entries.push(Entry::Link(event, target_key));
+    }
+    entries.sort_by_key(|entry| moment(entry.at()));
+    Ok(entries)
+}
+
+fn link_target(event: &LinkEvent) -> &str {
+    match event {
+        LinkEvent::LinkAdded { target, .. } | LinkEvent::LinkRemoved { target, .. } => target,
+    }
+}
+
+/// Times as text don't sort ("…:00Z" comes after "…:00.5Z"), so they are compared as timestamps; an unreadable
+/// one sorts first, by its text.
+fn moment(at: &str) -> (Option<jiff::Timestamp>, String) {
+    match at.parse::<jiff::Timestamp>() {
+        Ok(time) => (Some(time), String::new()),
+        Err(_) => (None, at.to_owned()),
+    }
+}
+
+struct History(Vec<Entry>);
+
+impl Report for History {
     fn human(&self) -> String {
         let lines: Vec<String> = self.0.iter().map(describe).collect();
         lines.join("\n")
     }
 
     fn json(&self) -> Value {
-        Value::Array(self.0.iter().map(event_json).collect())
+        Value::Array(self.0.iter().map(entry_json).collect())
     }
 }
 
-fn event_json(event: &RecordEvent) -> Value {
-    let details = serde_json::to_value(event).expect("an event is made of strings and JSON values");
-    json!({ "at": event.at(), "kind": event.kind(), "event": details })
+fn entry_json(entry: &Entry) -> Value {
+    let details = match entry {
+        Entry::Record(event) => details_of(event),
+        Entry::Link(event, target_key) => {
+            let mut details = details_of(event);
+            details["target_key"] = json!(target_key);
+            details
+        }
+    };
+    json!({ "at": entry.at(), "kind": entry.kind(), "event": details })
 }
 
-fn describe(event: &RecordEvent) -> String {
-    format!("{}  {}", event.at(), describe_change(event))
+fn details_of(event: &impl Serialize) -> Value {
+    serde_json::to_value(event).expect("an event is made of strings and JSON values")
+}
+
+fn describe(entry: &Entry) -> String {
+    let change = match entry {
+        Entry::Record(event) => describe_change(event),
+        Entry::Link(event, target_key) => describe_link(event, target_key),
+    };
+    format!("{}  {change}", entry.at())
+}
+
+fn describe_link(event: &LinkEvent, target_key: &str) -> String {
+    match event {
+        LinkEvent::LinkAdded { kind, .. } => format!("linked {kind} {target_key}"),
+        LinkEvent::LinkRemoved { kind, .. } => format!("unlinked {kind} {target_key}"),
+    }
 }
 
 fn describe_change(event: &RecordEvent) -> String {
@@ -68,3 +145,6 @@ fn describe_change(event: &RecordEvent) -> String {
 fn shown(value: Option<&Value>) -> String {
     value.map_or_else(|| "(none)".to_owned(), Value::to_string)
 }
+
+#[cfg(test)]
+mod tests;
