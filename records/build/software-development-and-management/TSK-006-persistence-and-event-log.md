@@ -58,6 +58,8 @@ Scenario: A refused change leaves nothing behind
 - A removal also takes the removed fields out of the `required_on` rules of the types that used the trait, and
   its impact names those rules (ADR-005: "which workflow rules name its fields"); otherwise records in such a state
   could never move again (TSK-005 review). The kernel side of this is in scope.
+- What storage reads back is refused when it has unknown keys: `Transition` and `FieldDefinition` refuse them too, as
+  types and workflows already do (TSK-005 review).
 
 ## Out of scope
 - Undoing a removal (M3), relations (M2), CLI.

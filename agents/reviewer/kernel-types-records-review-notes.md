@@ -16,3 +16,10 @@
   an empty `[workspace]` table and `kernel = { path = ... }`, run with
   `nix develop . --command bash -c 'cd agents/reviewer/tmp-task/probe && cargo run --offline'` (cargo is only in
   the dev shell).
+
+## Round 2 (2026-10-11)
+- `RecordType` and `Workflow` now refuse unknown keys; `Transition` and `FieldDefinition` (TSK-002) still accept
+  and drop them, so a typo such as `requird: true` in an own field is silently lost. Worth one rule for every
+  serialised kernel type when packs arrive (M3).
+- The type example now lives in `wiki/pages/metamodel/types-and-records.md` in the serialised form; ADR-004 names no
+  file shape, so the old `type:`/`traits:` example was description, not a rule.
