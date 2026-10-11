@@ -75,3 +75,4 @@ Scenario: The command groups are there
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.8, §2.9.
+- 2026-10-11 Leader: dispatched; root Cargo.toml and Cargo.lock dependency lines allowed (shared with TSK-007) in case the cli needs an approved crate.
