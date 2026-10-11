@@ -18,4 +18,6 @@ jiff = { version = "0.2", default-features = false, features = ["std"] }
 predicates = "3"
 rusqlite = { version = "0.37", features = ["bundled"] }
 thiserror = "2"
+# Parsing only: the cli reads TOML files and never writes them.
+toml = { version = "0.8", default-features = false, features = ["parse"] }
 tempfile = "3"
