@@ -1,8 +1,6 @@
-//! Creating records and changing them: the kernel decides, storage writes the record and its event together.
+//! Creating records, changing and listing them: the kernel decides, storage writes a record and its events together.
 
-use kernel::{
-    FieldEdit, NewRecord, Record, RecordError, RecordEvent, RecordType, Schema, TraitLibrary,
-};
+use kernel::{FieldEdit, NewRecord, Record, RecordEvent, RecordType, Schema, TraitLibrary};
 use rusqlite::Connection;
 
 use crate::{Database, StorageError, definitions, event_log, numbering, record_id, record_table};
@@ -32,15 +30,31 @@ impl Database {
         })
     }
 
+    /// Applies the edits as one change: the kernel checks the record they leave behind once, and the record with
+    /// one event per changed field is saved in one transaction, or nothing is (ADR-006).
+    pub fn change_fields(
+        &mut self,
+        key_or_id: &str,
+        edits: Vec<FieldEdit>,
+        at: &str,
+    ) -> Result<Vec<RecordEvent>, StorageError> {
+        self.write(|connection| {
+            let (schema, mut record) = load_record(connection, key_or_id)?;
+            let events = schema.change_fields(&record, edits, at)?;
+            save(connection, &mut record, &events)?;
+            Ok(events)
+        })
+    }
+
+    /// One edit; `None` when it leaves the value as it is, so nothing was logged.
     pub fn change_field(
         &mut self,
         key_or_id: &str,
         edit: FieldEdit,
         at: &str,
-    ) -> Result<RecordEvent, StorageError> {
-        self.change_record(key_or_id, |schema, record| {
-            schema.change_field(record, edit, at)
-        })
+    ) -> Result<Option<RecordEvent>, StorageError> {
+        let events = self.change_fields(key_or_id, vec![edit], at)?;
+        Ok(events.into_iter().next())
     }
 
     pub fn move_record(
@@ -49,8 +63,11 @@ impl Database {
         state: &str,
         at: &str,
     ) -> Result<RecordEvent, StorageError> {
-        self.change_record(key_or_id, |schema, record| {
-            schema.move_to(record, state, at)
+        self.write(|connection| {
+            let (schema, mut record) = load_record(connection, key_or_id)?;
+            let event = schema.move_to(&record, state, at)?;
+            save(connection, &mut record, std::slice::from_ref(&event))?;
+            Ok(event)
         })
     }
 
@@ -59,27 +76,28 @@ impl Database {
         record_table::require(&self.connection, key_or_id)
     }
 
+    /// The records of the type in key order; an unknown type is refused naming it.
+    pub fn records_of_type(&self, type_key: &str) -> Result<Vec<Record>, StorageError> {
+        load_type(&self.connection, type_key)?;
+        record_table::of_type(&self.connection, type_key)
+    }
+
+    /// Every record in key order: by prefix, then by number.
+    pub fn all_records(&self) -> Result<Vec<Record>, StorageError> {
+        record_table::all(&self.connection)
+    }
+
     /// The events of the record with this key or id, oldest first; each carries its time.
     pub fn events_of(&self, key_or_id: &str) -> Result<Vec<RecordEvent>, StorageError> {
         let record = self.record(key_or_id)?;
         event_log::read_for_record(&self.connection, &record.id)
     }
+}
 
-    fn change_record(
-        &mut self,
-        key_or_id: &str,
-        decide: impl FnOnce(&Schema, &Record) -> Result<RecordEvent, RecordError>,
-    ) -> Result<RecordEvent, StorageError> {
-        self.write(|connection| {
-            let mut record = record_table::require(connection, key_or_id)?;
-            let (library, record_type) = load_type(connection, &record.type_key)?;
-            let event = decide(&Schema::new(&record_type, &library)?, &record)?;
-            record.apply(&event);
-            record_table::update(connection, &record)?;
-            event_log::append_for_record(connection, &record.id, &event)?;
-            Ok(event)
-        })
-    }
+fn load_record(connection: &Connection, key_or_id: &str) -> Result<(Schema, Record), StorageError> {
+    let record = record_table::require(connection, key_or_id)?;
+    let (library, record_type) = load_type(connection, &record.type_key)?;
+    Ok((Schema::new(&record_type, &library)?, record))
 }
 
 fn load_type(
@@ -93,4 +111,17 @@ fn load_type(
         .cloned()
         .ok_or_else(|| StorageError::UnknownType(type_key.to_owned()))?;
     Ok((library, record_type))
+}
+
+/// Writes the events and the record as they leave it, in the caller's transaction.
+fn save(
+    connection: &Connection,
+    record: &mut Record,
+    events: &[RecordEvent],
+) -> Result<(), StorageError> {
+    for event in events {
+        record.apply(event);
+        event_log::append_for_record(connection, &record.id, event)?;
+    }
+    record_table::update(connection, record)
 }

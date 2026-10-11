@@ -2,35 +2,13 @@
 
 use serde_json::Value;
 
-use super::{NewRecord, Record, RecordError, RecordEvent};
+use super::edit::apply_edits;
+use super::{FieldEdit, NewRecord, Record, RecordError, RecordEvent};
 use crate::field::FieldDefinition;
 use crate::problem::{Problem, Reason};
 use crate::traits::TraitLibrary;
 use crate::types::{RecordType, TypeError};
 use crate::validation::validate;
-
-/// Change a field to a value; `None` clears it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct FieldEdit {
-    pub field: String,
-    pub value: Option<Value>,
-}
-
-impl FieldEdit {
-    pub fn set(field: &str, value: Value) -> Self {
-        FieldEdit {
-            field: field.to_owned(),
-            value: Some(value),
-        }
-    }
-
-    pub fn clear(field: &str) -> Self {
-        FieldEdit {
-            field: field.to_owned(),
-            value: None,
-        }
-    }
-}
 
 /// Every change is checked as the whole record it would leave behind: its fields, its unknown
 /// fields and the `required_on` rule of its state. Times come from the caller.
@@ -84,20 +62,35 @@ impl Schema {
         self.accept(record)
     }
 
+    /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
+    /// are accepted together and a refusal lists every problem. Clearing a field the type does not have is
+    /// refused; an edit that leaves a value as it is gives no event.
+    pub fn change_fields(
+        &self,
+        record: &Record,
+        edits: Vec<FieldEdit>,
+        at: &str,
+    ) -> Result<Vec<RecordEvent>, RecordError> {
+        let mut problems = self.unknown_clearing_problems(&edits);
+        let mut changed = record.clone();
+        let events = apply_edits(&mut changed, edits, at);
+        problems.extend(self.problems(&changed));
+        if problems.is_empty() {
+            Ok(events)
+        } else {
+            Err(RecordError::Invalid { problems })
+        }
+    }
+
+    /// One edit, checked like `change_fields`; `None` when it leaves the value as it is.
     pub fn change_field(
         &self,
         record: &Record,
         edit: FieldEdit,
         at: &str,
-    ) -> Result<RecordEvent, RecordError> {
-        let event = RecordEvent::FieldChanged {
-            id: record.id.clone(),
-            from: record.fields.get(&edit.field).cloned(),
-            field: edit.field,
-            to: edit.value,
-            at: at.to_owned(),
-        };
-        self.accept_event(record, event)
+    ) -> Result<Option<RecordEvent>, RecordError> {
+        let events = self.change_fields(record, vec![edit], at)?;
+        Ok(events.into_iter().next())
     }
 
     pub fn move_to(
@@ -141,12 +134,27 @@ impl Schema {
     }
 
     fn unknown_field_problems(&self, record: &Record) -> Vec<Problem> {
-        record
-            .fields
-            .keys()
-            .filter(|name| !self.fields.iter().any(|field| &field.name == *name))
+        self.unknown_field_problems_of(record.fields.keys())
+    }
+
+    /// Setting an unknown field leaves it in the record, where `problems` finds it; clearing one does not.
+    fn unknown_clearing_problems(&self, edits: &[FieldEdit]) -> Vec<Problem> {
+        let cleared = edits.iter().filter(|edit| edit.is_clearing());
+        self.unknown_field_problems_of(cleared.map(|edit| &edit.field))
+    }
+
+    fn unknown_field_problems_of<'a>(
+        &self,
+        names: impl Iterator<Item = &'a String>,
+    ) -> Vec<Problem> {
+        names
+            .filter(|name| !self.has_field(name))
             .map(|name| Problem::new(name, Reason::UnknownField))
             .collect()
+    }
+
+    fn has_field(&self, name: &str) -> bool {
+        self.fields.iter().any(|field| field.name == name)
     }
 
     fn required_on_problems(&self, record: &Record) -> Vec<Problem> {

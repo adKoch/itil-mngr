@@ -81,7 +81,7 @@ pub(crate) fn read_for_record(
     connection: &Connection,
     record_id: &str,
 ) -> Result<Vec<RecordEvent>, StorageError> {
-    parse_all(&payloads_of(connection, record_id, "NOT IN")?)
+    parse_all(&payloads_of(connection, record_id, Share::RecordEvents)?)
 }
 
 /// The link events of the record as source, oldest first.
@@ -89,21 +89,40 @@ pub(crate) fn read_link_events(
     connection: &Connection,
     record_id: &str,
 ) -> Result<Vec<LinkEvent>, StorageError> {
-    parse_all(&payloads_of(connection, record_id, "IN")?)
+    parse_all(&payloads_of(connection, record_id, Share::LinkEvents)?)
 }
 
-/// Link events and record events share the log, so each reader asks for its own kinds.
+/// Link events and record events share a record's log, so each reader asks for its own share.
+#[derive(Clone, Copy)]
+enum Share {
+    RecordEvents,
+    LinkEvents,
+}
+
+impl Share {
+    /// The query of the share; `?2` and `?3` are the link event kinds.
+    fn query(self) -> &'static str {
+        match self {
+            Share::RecordEvents => {
+                "SELECT payload FROM events WHERE record_id = ?1 AND kind NOT IN (?2, ?3) ORDER BY id"
+            }
+            Share::LinkEvents => {
+                "SELECT payload FROM events WHERE record_id = ?1 AND kind IN (?2, ?3) ORDER BY id"
+            }
+        }
+    }
+}
+
 fn payloads_of(
     connection: &Connection,
     record_id: &str,
-    membership: &str,
+    share: Share,
 ) -> Result<Vec<String>, StorageError> {
     let [added, removed] = LinkEvent::KINDS;
-    let sql = format!(
-        "SELECT payload FROM events WHERE record_id = ?1 AND kind {membership} ('{added}', '{removed}') ORDER BY id"
-    );
-    let mut statement = connection.prepare(&sql)?;
-    let payloads = statement.query_map([record_id], |row| row.get::<_, String>(0))?;
+    let mut statement = connection.prepare(share.query())?;
+    let payloads = statement.query_map(params![record_id, added, removed], |row| {
+        row.get::<_, String>(0)
+    })?;
     Ok(payloads.collect::<Result<_, _>>()?)
 }
 

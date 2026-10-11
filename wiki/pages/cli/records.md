@@ -15,12 +15,12 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   on as text so the kernel refuses it as unknown. The kernel checks everything else.
 - **create** prints the key; JSON is `{"id", "key", "record"}`. **set** and **move** print `CHG-1 updated` or
   `CHG-1 moved to <state>` and the same JSON. A refused change lists every problem (exit code 1) and saves nothing.
-- **set** changes one field per command (one `--set` or one `--clear`; more are refused): storage checks the record
-  after each single-field change, so several could be refused for their order or leave some saved.
+- **set** changes one field per command (one `--set` or one `--clear`; more are refused) through `change_field`.
+  Storage's `change_fields` takes several edits as one change; the command uses it from TSK-020.
 - **list** prints `key  state  title`, types in catalog order and each by number; JSON is an array of records.
-  Storage has no listing call, so records of a type are read by key (`PREFIX-1`, `-2`, ...) until one is unknown;
-  numbers have no gaps (a refused creation rolls its number back, nothing is deleted). Replace it when storage
-  gets a listing. `--trait` keeps the types that use the trait; an unknown type or trait is refused.
+  It still reads records of a type by key (`PREFIX-1`, `-2`, ...) until one is unknown, which misses records after
+  a gap (`take_next_number` takes a number without a record); storage's `records_of_type` and `all_records`
+  replace it in TSK-020. `--trait` keeps the types that use the trait; an unknown type or trait is refused.
 - **history** prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
   `moved a -> b`, and the links the record starts: `linked <kind> <key>`, `unlinked <kind> <key>`
   (`../metamodel/relations.md`). JSON is an array of `{"at", "kind", "event"}`; a link event adds `target_key`.

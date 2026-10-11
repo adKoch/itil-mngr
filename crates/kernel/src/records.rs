@@ -1,5 +1,6 @@
 //! Records: the base fields of ADR-004 plus the values of the fields of the record's type.
 
+mod edit;
 mod error;
 mod event;
 mod schema;
@@ -12,9 +13,10 @@ use serde_json::Value;
 
 use crate::validation::FieldValues;
 
+pub use edit::FieldEdit;
 pub use error::RecordError;
 pub use event::RecordEvent;
-pub use schema::{FieldEdit, Schema};
+pub use schema::Schema;
 
 /// Times are RFC 3339 strings given by the caller; the kernel never reads a clock.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

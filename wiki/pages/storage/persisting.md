@@ -19,18 +19,23 @@ event or taken number is left). Times (`at`) are given by the caller.
   `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
   (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
 - Records: `create_record(type, NewRecord, at)` takes the number from `type_counters`, generates the UUID id and lets
-  the kernel derive the key (`CHG-12`); `change_field`, `move_record`, `record` and `events_of` (oldest first) take the
-  key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always refer to the id.
+  the kernel derive the key (`CHG-12`); `change_fields`, `change_field`, `move_record`, `record` and `events_of`
+  (oldest first) take the key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always
+  refer to the id.
+- Several edits are one change: `change_fields(key, Vec<FieldEdit>, at)` has the kernel apply them in order and check
+  the record they leave once, then saves the record and one `field_changed` event per changed field in one
+  transaction; a refusal lists every problem and saves nothing. `change_field` is the one-edit form; both return
+  only the events of edits that changed a value (`Option` for one edit), so a no-op edit logs nothing.
+- Listing: `records_of_type(type)` (an unknown type is refused, `UnknownType`) and `all_records()` return records in
+  key order, by prefix then number (`CHG-2` before `CHG-10`), in one query; gaps in the numbers do not matter.
 - Links: `add_link`, `remove_link`, `links_of`, `link_events_of`; see `../metamodel/relations.md`.
 - Removal: `plan_trait_removal(key)` returns a `RemovalImpact` (the kernel's `RemovalPlan` with types, fields and the
   `required_on` rules, plus `records_holding_values` per type); `remove_trait(key, at)` removes the trait, detaches it
   from its types and their rules, clears the fields and logs one `field_cleared` event per cleared value (with the
   record, trait and old value) plus a `trait_removed` entry holding the trait and the plan. Undo (M3) reads these.
 
-## Limits seen through the CLI
-- One field per call: `change_field` is one transaction for one `FieldEdit`; there is no call taking several. A
-  command that looped over it would not be atomic (the first edit stays saved when the second is refused, and a pair
-  valid only together is refused by its order). `itil record set` therefore takes one `--set` or `--clear`. Several
-  edits at once need a call where the kernel applies all of them and checks the final record once.
-- No listing call: `itil record list` reads records by key `PREFIX-1..n` until one is unknown, one query each; this is
-  correct only while numbers have no gaps (`../cli/records.md`).
+## Several edits: why one call
+A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is
+refused, and a pair valid only together (moving a planned window earlier: the new end is before the old start) is
+refused by its order. Use `change_fields` for several edits; the CLI moves to it and to the listing calls in TSK-020
+(`../cli/records.md`).
