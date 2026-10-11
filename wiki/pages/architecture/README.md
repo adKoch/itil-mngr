@@ -30,4 +30,4 @@ The kernel holds the metamodel's rules. Keeping it free of IO lets its unit test
 ## Keeping IO out in practice
 A dependency's default features can bring IO-capable code in (`jiff`'s defaults read the system time zone and
 zoneinfo files). The workspace declares `jiff` with `default-features = false, features = ["std"]`; `cargo tree -p
-kernel -e features -i <crate>` shows what a dependency turns on. Whether this becomes a rule is the owner's call.
+kernel -e features -i <crate>` shows what a dependency turns on. The rule is in `../development/rust.md` (ADR-011).

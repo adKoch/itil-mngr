@@ -7,6 +7,10 @@ reviewed: 2026-10-11
 Practice found in the reviews of the built kernel (TSK-002 to TSK-006). It is description; the rules are in
 `README.md`, `.claude/rules/clean-code.md` and the ADRs.
 
+## Rules
+- **Rule (ADR-011):** every kernel type that is stored, exported or imported refuses unknown keys when read.
+- **Rule (ADR-011):** a rule checked when stored data is read back is also checked when the data is written.
+
 ## Checks on write and on read
 Storage rebuilds the trait library and the type catalog from stored definitions on every call, by adding them again
 through the kernel. A rule the kernel checks only when data is read back therefore turns a missed check at write time
@@ -16,8 +20,8 @@ failed. `check_trait_fields` closed it. When a rule exists on one path, check th
 the write path.
 
 ## Serialised kernel types
-- `RecordType`, `Workflow`, `Transition`, `Record`, `Trait` and `FieldDefinition` refuse unknown keys when read; a
-  type left permissive drops a typo (`requird: true`) without a sound.
+- `RecordType`, `Workflow`, `Transition`, `Record`, `Trait` and `FieldDefinition` refuse unknown keys when read
+  (the first rule above); a type left permissive drops a typo (`requird: true`) without a sound.
 - The serde form is what packs and storage write; keep the example in `types-and-records.md` equal to it.
 - No name is reserved for base-record fields. Record JSON nests trait fields under `fields`, so serde does not clash,
   but ADR-005 asks for unique field names.

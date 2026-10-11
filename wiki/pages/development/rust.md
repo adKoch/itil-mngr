@@ -24,5 +24,6 @@ reviewed: 2026-10-11
 ## Style
 - `cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks, `scripts/format.sh` fixes.
 - Commit `Cargo.lock`; the flake and the check groups build with `--locked`.
-- A dependency's default features may carry IO into the kernel (`jiff` is declared without them in the workspace;
-  `../architecture/README.md`).
+- **Rule (ADR-011):** a dependency of `kernel` is declared without the default features that do IO (e.g. `jiff`
+  without its system time-zone features); `cargo tree -p kernel -e features` shows them
+  (`../architecture/README.md`).
