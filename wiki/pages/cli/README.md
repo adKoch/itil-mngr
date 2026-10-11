@@ -31,3 +31,4 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 | Item | What it covers |
 |---|---|
 | `commands.md` | How a command group is laid out, and how to add a command and its tests |
+| `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |

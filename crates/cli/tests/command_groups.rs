@@ -18,7 +18,7 @@ fn help_lists_every_command_group() {
 
 #[test]
 fn groups_not_built_yet_say_so_and_exit_with_2() {
-    for group in ["trait", "type", "record", "link"] {
+    for group in ["trait", "record", "link"] {
         Sandbox::new()
             .itil()
             .args([group, "list"])
