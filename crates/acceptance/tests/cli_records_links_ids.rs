@@ -304,12 +304,16 @@ fn links_are_kept_refer_to_ids_and_each_add_and_remove_is_an_event_of_the_source
     let links = database.links_of("INC-1").unwrap();
     assert_eq!(links.outgoing.len(), 1);
     assert_eq!(links.outgoing[0].id, chg2);
-    // the record's own history is unchanged by links
+    // the source record's history shows each link add and remove (DEF-001)
+    let history = itil.ok_json(&["record", "history", "INC-1"]);
+    let kinds: Vec<&str> = history
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|event| event["kind"].as_str().unwrap())
+        .collect();
     assert_eq!(
-        itil.ok_json(&["record", "history", "INC-1"])
-            .as_array()
-            .unwrap()
-            .len(),
-        1
+        kinds,
+        ["created", "link_added", "link_added", "link_removed"]
     );
 }
