@@ -33,8 +33,8 @@ Each entry: prefix; traits; own fields; workflow states in order.
 
 ## Workflows
 
-- Each workflow moves to its next state; incident also has in_progress ↔ on_hold, in_progress → resolved and
-  resolved → in_progress (reopen).
+- Each workflow moves from every listed state to the next one (incident: on_hold → resolved). Incident also has
+  on_hold → in_progress, in_progress → resolved (skipping on_hold) and resolved → in_progress (reopen).
 - Every type has a last state `cancelled`, reachable from each state before its final one (closed, or done for a
   task). The plan says "where ITIL needs it"; all six were given it, as each can be withdrawn.
 - `change` requires `backout_plan` in authorize, scheduled and implement (`required_on`), so a change cannot reach

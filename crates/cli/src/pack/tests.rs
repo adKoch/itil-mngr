@@ -57,3 +57,21 @@ fn every_type_can_be_cancelled_from_each_state_before_its_last_one() {
         }
     }
 }
+
+/// The approved list names each workflow as a chain (`new → in_progress → on_hold → resolved → closed`),
+/// so every listed state moves to the one after it; `cancelled` is last and not part of the chain.
+#[test]
+fn every_type_moves_from_each_listed_state_to_the_next_one() {
+    for record_type in itil_pack().types {
+        let states = &record_type.workflow.states;
+        let chain = &states[..states.len() - 1];
+        for pair in chain.windows(2) {
+            let allowed = record_type
+                .workflow
+                .transitions
+                .iter()
+                .any(|transition| transition.from == pair[0] && transition.to == pair[1]);
+            assert!(allowed, "{}: {} → {}", record_type.key, pair[0], pair[1]);
+        }
+    }
+}
