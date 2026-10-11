@@ -1,0 +1,33 @@
+---
+covers: [crates/cli/**]
+reviewed: 2026-10-11
+---
+# Command line
+
+The `itil` binary (`crates/cli`, ADR-009): an adapter that parses arguments, calls the kernel and storage, and prints.
+It never validates on its own; the kernel decides and storage persists (`../architecture/README.md`).
+
+## Global options
+| Option | Meaning |
+|---|---|
+| `--db <PATH>` | The database file; without it `ITIL_DB`, then the default path (`../storage/README.md`) |
+| `--json` | One JSON object on stdout; errors as one JSON object on stderr |
+
+The file is created and migrated on first use (`Database::open`). Only commands that need the database open it.
+
+## Commands
+- `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
+- `trait`, `type`, `record`, `link`: listed in `--help`; until their tasks are built (TSK-010 to TSK-013) they print
+  "not built yet" and exit with 2.
+
+## Errors and exit codes
+- Exit code 0 on success, 1 when the kernel or storage refuses, 2 for a usage error (unknown
+  command or option, clap shows the usage) or a group not built yet.
+- A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
+  each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
+- `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.
+
+## Items
+| Item | What it covers |
+|---|---|
+| `commands.md` | How a command group is laid out, and how to add a command and its tests |
