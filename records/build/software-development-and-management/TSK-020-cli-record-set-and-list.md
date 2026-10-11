@@ -67,3 +67,9 @@ Scenario: Clearing is checked
 - 2026-10-11 Leader: created; status proposed until TSK-017 merges.
 - 2026-10-11 Leader: TSK-017 merged (storage `change_fields`, `records_of_type`, `all_records`; no-op edits log nothing); constraints added from its review. Ready for dispatch.
 - 2026-10-11 Leader: dispatched on its branch @ 0ba4d8d.
+- 2026-10-11 Leader: worker submission @ 0812f69 (storage/persisting.md corrected outside scope under ADR-012). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — a name no field has is passed on as text so the kernel refuses it as unknown; the combined refusal relies on that for the unknown field.
+  Wiki: must-read wiki/pages/cli/commands.md — input refused before storage is `Failure::rejected(message, problems)`, one `error:` line per problem; used for the combined unreadable and kernel problems and for the count bounds.
+  Wiki: must-read wiki/pages/storage/persisting.md — `change_fields` checks the record once and returns only the events of changed values; an empty list drives "unchanged".
+  Wiki: updated wiki/pages/cli/records.md (set: several changes, bounds, combined refusal, "unchanged"; list: records_of_type)
+  Wiki: updated wiki/pages/storage/persisting.md (removed the forward reference to TSK-020; outside scope, ADR-012)
