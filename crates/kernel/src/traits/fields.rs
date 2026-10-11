@@ -1,4 +1,4 @@
-//! Rules on the fields of one trait: unique names, usable enums, and which changes are safe.
+//! Rules on the fields of one trait: unique names, usable enums, and which changes are safe (ADR-005).
 
 use crate::field::{FieldDefinition, FieldKind};
 
@@ -11,7 +11,9 @@ pub fn check_own_fields(fields: &[FieldDefinition]) -> Result<(), TraitError> {
             .iter()
             .any(|earlier| earlier.name == field.name)
         {
-            return Err(name_taken(&field.name, "this trait"));
+            return Err(TraitError::FieldRepeated {
+                field: field.name.clone(),
+            });
         }
         check_enum_has_values(field)?;
     }
@@ -25,25 +27,54 @@ pub fn name_taken(field: &str, owner: &str) -> TraitError {
     }
 }
 
-/// Every existing field must stay, with its name and kind; anything else is unsafe for stored records.
-pub fn check_existing_fields_kept(
+/// Only adding a field is a safe change to the fields: stored records stay valid. Existing fields stay exactly
+/// as they are, and an added field may not be required, because existing records do not have it.
+pub fn check_safe_field_edit(
     current: &[FieldDefinition],
     edited: &[FieldDefinition],
 ) -> Result<(), TraitError> {
     for field in current {
-        let kept = edited.iter().find(|candidate| candidate.name == field.name);
-        let Some(kept) = kept else {
-            return Err(TraitError::FieldRemovedOrRenamed {
-                field: field.name.clone(),
-            });
-        };
-        if kept.kind != field.kind {
-            return Err(TraitError::FieldKindChanged {
-                field: field.name.clone(),
-                from: field.kind.clone(),
-                to: kept.kind.clone(),
-            });
-        }
+        check_field_unchanged(field, edited)?;
+    }
+    for field in edited {
+        check_added_field_optional(field, current)?;
+    }
+    Ok(())
+}
+
+fn check_field_unchanged(
+    field: &FieldDefinition,
+    edited: &[FieldDefinition],
+) -> Result<(), TraitError> {
+    let Some(kept) = edited.iter().find(|candidate| candidate.name == field.name) else {
+        return Err(TraitError::FieldRemovedOrRenamed {
+            field: field.name.clone(),
+        });
+    };
+    if kept.kind != field.kind {
+        return Err(TraitError::FieldKindChanged {
+            field: field.name.clone(),
+            from: field.kind.clone(),
+            to: kept.kind.clone(),
+        });
+    }
+    if kept != field {
+        return Err(TraitError::FieldDefinitionChanged {
+            field: field.name.clone(),
+        });
+    }
+    Ok(())
+}
+
+fn check_added_field_optional(
+    field: &FieldDefinition,
+    current: &[FieldDefinition],
+) -> Result<(), TraitError> {
+    let is_added = !current.iter().any(|existing| existing.name == field.name);
+    if is_added && field.required {
+        return Err(TraitError::RequiredFieldAdded {
+            field: field.name.clone(),
+        });
     }
     Ok(())
 }

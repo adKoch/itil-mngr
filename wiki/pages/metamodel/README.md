@@ -1,11 +1,11 @@
 ---
-covers: [crates/kernel/src/field.rs, crates/kernel/src/problem.rs, crates/kernel/src/validation.rs, crates/kernel/src/validation/**, crates/kernel/src/traits.rs, crates/kernel/src/traits/**]
+covers: [crates/kernel/src/**]
 reviewed: 2026-10-11
 ---
 # Metamodel
 
-The approved design of the base record, traits and types; field kinds, field validation and the trait library are built in the kernel
-(Field validation and Trait library below), the rest is planned. Decisions and their reasons:
+The approved design of the base record, traits and types; field kinds, field validation and the trait library are
+built in the kernel (Field validation and Trait library below), the rest is planned. Decisions and their reasons:
 ADR-004, ADR-005, ADR-006.
 
 ## Base record
@@ -38,14 +38,14 @@ while either datetime is missing or invalid (an invalid one has its own problem)
 TSK-005) validate by calling this function with their fields.
 
 ## Trait library (built)
-`kernel::TraitLibrary` holds `Trait`s (`key`, `name`, `description`, `version`, `origin` base or custom, `fields`;
-serde). It accepts base traits with `add_base` (the ITIL pack supplies them, M3) and custom ones with `add_custom`.
-It refuses: a repeated trait key, a field name already in any trait (the error names the field and the owner), an
-enum field without values. `edit` takes a `TraitEdit` whose `fields` is the complete new list: name, description and
-added fields are accepted (the version grows by one); removing, renaming or changing the kind of an existing field is
-refused, and every edit or removal of a base trait is refused ("base traits are fixed"). `plan_removal(key, types)`
-returns a `RemovalPlan` (the types using the trait, which the caller supplies, and the fields to clear) without
-changing anything; `remove` then removes. Record counts are added by storage (TSK-006).
+`kernel::TraitLibrary` holds `Trait`s (key, name, description, version, base or custom origin, fields; serde).
+`add_base` accepts base traits (the ITIL pack supplies them, M3); `add_custom` adds custom ones. Refused: a repeated
+key, a field name already in any trait (the error names field and owner), an enum field without values.
+`edit(key, TraitEdit)` takes the complete new field list. Safe edits (ADR-005) are exactly: change name or
+description, add a field that is not `required`; the version grows by one. Removing, renaming or changing any
+part of an existing field is refused, as is every edit or removal of a base trait ("base traits are fixed").
+`plan_removal(key, types)` returns a `RemovalPlan` (the types, supplied by the caller, and the fields to clear)
+and changes nothing; `remove` then removes. Record counts are added by storage (TSK-006).
 
 ## Types
 A type is a prefix, a workflow (states and transitions), the traits it uses, and `required_on` rules per state.

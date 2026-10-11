@@ -19,6 +19,9 @@ pub enum TraitError {
         field: String,
         owner: String,
     },
+    FieldRepeated {
+        field: String,
+    },
     EnumWithoutValues {
         field: String,
     },
@@ -30,8 +33,15 @@ pub enum TraitError {
         from: FieldKind,
         to: FieldKind,
     },
+    FieldDefinitionChanged {
+        field: String,
+    },
+    RequiredFieldAdded {
+        field: String,
+    },
 }
 
+// Exception to the 20-line limit (clean-code rule 1): one match over every variant reads better than splitting it.
 impl fmt::Display for TraitError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -49,6 +59,12 @@ impl fmt::Display for TraitError {
                     "field \"{field}\" already exists in trait \"{owner}\""
                 )
             }
+            TraitError::FieldRepeated { field } => {
+                write!(
+                    formatter,
+                    "field \"{field}\" is declared twice in the trait"
+                )
+            }
             TraitError::EnumWithoutValues { field } => {
                 write!(formatter, "enum field \"{field}\" declares no values")
             }
@@ -59,6 +75,18 @@ impl fmt::Display for TraitError {
                 write!(
                     formatter,
                     "field \"{field}\" cannot change kind from {from} to {to}"
+                )
+            }
+            TraitError::FieldDefinitionChanged { field } => {
+                write!(
+                    formatter,
+                    "field \"{field}\" cannot be changed; only new fields are added"
+                )
+            }
+            TraitError::RequiredFieldAdded { field } => {
+                write!(
+                    formatter,
+                    "added field \"{field}\" cannot be required; existing records lack it"
                 )
             }
         }

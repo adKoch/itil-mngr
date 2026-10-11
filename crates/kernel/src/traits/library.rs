@@ -1,6 +1,6 @@
 //! The library itself: keeps ADR-005's rules whenever a trait is added, edited or removed.
 
-use super::fields::{check_existing_fields_kept, check_own_fields, name_taken};
+use super::fields::{check_own_fields, check_safe_field_edit, name_taken};
 use super::{RemovalPlan, Trait, TraitEdit, TraitError, TraitOrigin};
 use crate::field::FieldDefinition;
 
@@ -88,7 +88,9 @@ impl TraitLibrary {
             self.check_field_edit(current, &fields)?;
             edited.fields = fields;
         }
-        edited.version += 1;
+        if edited != *current {
+            edited.version = edited.version.saturating_add(1);
+        }
         Ok(edited)
     }
 
@@ -98,7 +100,7 @@ impl TraitLibrary {
         fields: &[FieldDefinition],
     ) -> Result<(), TraitError> {
         check_own_fields(fields)?;
-        check_existing_fields_kept(&current.fields, fields)?;
+        check_safe_field_edit(&current.fields, fields)?;
         self.check_names_free(fields, Some(&current.key))
     }
 
