@@ -8,10 +8,16 @@ branch: task/TSK-015-cli-cleanup
 depends_on: [TSK-010, TSK-011, TSK-012, TSK-013]
 scope: [crates/cli/src/cli.rs, crates/cli/src/main.rs, crates/cli/src/failure.rs, crates/cli/src/context.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/architecture/README.md   # the cli is an adapter; shared files (cli.rs, failure.rs, context.rs) serve all groups
+  - wiki/pages/development/rust.md   # allow(dead_code) and style limits; binary tests in crates/cli/tests/
+  - wiki/pages/development/wiki.md   # editing wiki pages (the "not built yet" lines in cli/README.md); guidelines.md for form
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/README.md   # closest model and a page this task edits: groups, exit codes, Failure cases
+- wiki/pages/cli/commands.md   # how groups register in cli.rs and what Context and Failure provide
 
 ## Goal
 Once every command group is built, the shared CLI files no longer carry what was only there while the groups were
