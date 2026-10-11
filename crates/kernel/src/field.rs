@@ -41,6 +41,7 @@ impl fmt::Display for FieldKind {
 /// A named field of one kind with its declared checks: `required`, `min`/`max`, `after`, enum values.
 /// `required_on` (per state) belongs to types, not to fields.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct FieldDefinition {
     pub name: String,
     pub kind: FieldKind,

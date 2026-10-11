@@ -18,9 +18,11 @@ problem: field validation, fields the type does not have (`UnknownField`) and th
 the record's state (`RequiredOnState`). `create`, `change_field` and `move_to` check the whole record they would
 leave behind and return a `RecordError` (the problems, or a transition the workflow does not allow); the two changes
 return a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldChanged` carries old and new value;
-`Moved`; serde, tagged `event`). `Record::apply` replays an event, so storage (TSK-006) appends events and rebuilds
-records. Times are RFC 3339 strings given to the kernel. A record's `fields` are flat values keyed by field name; a
-JSON null or a cleared field counts as no value.
+`Moved`; serde, tagged `event`). `Record::apply` replays an event, so storage appends events and rebuilds
+records. `RecordEvent::FieldCleared` (from `Record::clearing_events`) is what a trait removal logs: the value the
+field held, the trait and the time; `kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`,
+`FieldDefinition` and `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
+record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
 
 Example, in the serialised form of `kernel::RecordType` (unknown keys are refused; `own_fields` and `required_on`
 may be omitted; the first state is the initial one):

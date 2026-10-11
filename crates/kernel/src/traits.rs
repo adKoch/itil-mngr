@@ -17,7 +17,7 @@ pub use edit::TraitEdit;
 pub use error::TraitError;
 pub(crate) use fields::check_own_fields;
 pub use library::TraitLibrary;
-pub use removal::RemovalPlan;
+pub use removal::{RemovalPlan, RequiredOnRule};
 
 /// Base traits ship with the tool; custom traits are added at runtime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +29,7 @@ pub enum TraitOrigin {
 
 /// A named bundle of fields. The version starts at 1 and grows with every accepted edit.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Trait {
     pub key: String,
     pub name: String,

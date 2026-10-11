@@ -1,0 +1,98 @@
+//! The `records` table: the current state of every record, trait fields as JSON (ADR-005).
+
+use kernel::Record;
+use rusqlite::{Connection, OptionalExtension, Row, params};
+
+use crate::StorageError;
+
+const COLUMNS: &str =
+    "id, type, number, title, description, state, created_at, updated_at, tags, fields";
+
+pub(crate) fn insert(connection: &Connection, record: &Record) -> Result<(), StorageError> {
+    connection.execute(
+        &format!(
+            "INSERT INTO records ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+        ),
+        params![
+            record.id,
+            record.type_key,
+            record.number,
+            record.title,
+            record.description,
+            record.state,
+            record.created_at,
+            record.updated_at,
+            serde_json::to_string(&record.tags)?,
+            serde_json::to_string(&record.fields)?,
+        ],
+    )?;
+    Ok(())
+}
+
+/// Saves what events can change: state, fields and the update time.
+pub(crate) fn update(connection: &Connection, record: &Record) -> Result<(), StorageError> {
+    connection.execute(
+        "UPDATE records SET state = ?2, updated_at = ?3, fields = ?4 WHERE id = ?1",
+        params![
+            record.id,
+            record.state,
+            record.updated_at,
+            serde_json::to_string(&record.fields)?,
+        ],
+    )?;
+    Ok(())
+}
+
+pub(crate) fn find(connection: &Connection, id: &str) -> Result<Option<Record>, StorageError> {
+    let sql = format!("SELECT {COLUMNS} FROM records WHERE id = ?1");
+    let stored = connection.query_row(&sql, [id], read_row).optional()?;
+    stored.map(StoredRecord::into_record).transpose()
+}
+
+pub(crate) fn of_type(
+    connection: &Connection,
+    type_key: &str,
+) -> Result<Vec<Record>, StorageError> {
+    let sql = format!("SELECT {COLUMNS} FROM records WHERE type = ?1 ORDER BY number");
+    let mut statement = connection.prepare(&sql)?;
+    let stored = statement
+        .query_map([type_key], read_row)?
+        .collect::<Result<Vec<_>, _>>()?;
+    stored.into_iter().map(StoredRecord::into_record).collect()
+}
+
+/// A row before its JSON columns are parsed.
+struct StoredRecord {
+    record: Record,
+    tags: String,
+    fields: String,
+}
+
+impl StoredRecord {
+    fn into_record(self) -> Result<Record, StorageError> {
+        Ok(Record {
+            tags: serde_json::from_str(&self.tags)?,
+            fields: serde_json::from_str(&self.fields)?,
+            ..self.record
+        })
+    }
+}
+
+fn read_row(row: &Row) -> rusqlite::Result<StoredRecord> {
+    Ok(StoredRecord {
+        record: Record {
+            id: row.get(0)?,
+            type_key: row.get(1)?,
+            number: row.get(2)?,
+            title: row.get(3)?,
+            description: row.get(4)?,
+            state: row.get(5)?,
+            created_at: row.get(6)?,
+            updated_at: row.get(7)?,
+            tags: Vec::new(),
+            fields: Default::default(),
+        },
+        tags: row.get(8)?,
+        fields: row.get(9)?,
+    })
+}

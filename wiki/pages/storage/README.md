@@ -4,7 +4,7 @@ reviewed: 2026-10-11
 ---
 # Storage
 
-The SQLite adapter (`crates/storage`, ADR-009). So far: finding the file, migrating it, numbering per type.
+The SQLite adapter (`crates/storage`, ADR-009). Finding the file, migrating it, numbering per type, and persisting traits, types and records with their event log.
 
 ## Finding the file
 `resolve_database_path(explicit, &Environment)` picks, in order: the explicit path, `ITIL_DB`, then
@@ -23,6 +23,25 @@ The SQLite adapter (`crates/storage`, ADR-009). So far: finding the file, migrat
 - **Rule (ADR-004):** record numbers are counted per type. `take_next_number(type)` bumps `type_counters` in one
   `INSERT ... ON CONFLICT ... RETURNING` statement, so concurrent processes never share a number.
 
-## Schema (version 1)
-`types`, `traits`, `records` (trait fields as JSON in `fields`), `events`, `type_counters`. Nothing writes to the
-first four yet.
+## Schema (version 2)
+`types` and `traits` (`name`, `definition` as JSON, in the order added), `records` (text `id`, trait fields as JSON in
+`fields`), `events` (append-only: `record_id`, `kind`, `payload` = the serialised event, `happened_at`) and
+`type_counters`. Version 2 re-created `records` and `events` with a text record id; `events.record_id` is NULL for
+trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`).
+
+## Persisting changes
+Storage never validates: each `Database` method loads the library and catalog (re-added through the kernel, so what is
+read is checked again; stored JSON with unknown keys is refused), asks the kernel to accept the change and only then
+writes the result and its events in **one immediate transaction** (`Database::write`; a refusal rolls back, so no row,
+event or taken number is left). Times (`at`) are given by the caller.
+
+- Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
+- Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `trait_library`,
+  `type_catalog`.
+- Records: `create_record(type, NewRecord, at)` takes the number from `type_counters` and sets the id to the key
+  (`CHG-12`, so `record("CHG-12")` reads it back); `change_field`, `move_record`, `record`, `events_of` (oldest first).
+- Removal: `plan_trait_removal(key)` returns a `RemovalImpact` (the kernel's `RemovalPlan` with types, fields and the
+  `required_on` rules, plus `records_holding_values` per type); `remove_trait(key, at)` removes the trait, detaches it
+  from its types and their rules, clears the fields and logs one `field_cleared` event per cleared value (with the
+  record, trait and old value) plus a `trait_removed` entry holding the trait and the plan. Undo (M3) reads these.
+

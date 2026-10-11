@@ -147,6 +147,20 @@ fn the_key_is_the_prefix_and_the_number() {
 }
 
 #[test]
+fn clearing_events_keep_the_values_and_applying_them_removes_the_fields() {
+    let mut record = with_backout_plan(change_in_state("new"));
+    let fields = ["backout_plan".to_owned(), "assignee".to_owned()];
+
+    let events = record.clearing_events(&fields, "planned_window", T1);
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].kind(), "field_cleared");
+    events.iter().for_each(|event| record.apply(event));
+    assert!(record.fields.is_empty());
+    assert_eq!(record.updated_at, T1);
+}
+
+#[test]
 fn an_event_survives_a_serde_round_trip() {
     let event = change_in_state("new").creation_event();
 

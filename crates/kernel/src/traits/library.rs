@@ -60,6 +60,7 @@ impl TraitLibrary {
                 .iter()
                 .map(|field| field.name.clone())
                 .collect(),
+            rules: Vec::new(),
         })
     }
 

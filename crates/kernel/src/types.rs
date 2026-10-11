@@ -1,6 +1,7 @@
 //! Types: a prefix, a workflow, the traits a kind of record uses, own fields and `required_on` rules (ADR-004, ADR-006).
 
 mod catalog;
+mod catalog_removal;
 mod error;
 mod rules;
 mod workflow;
@@ -13,7 +14,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::field::FieldDefinition;
-use crate::traits::TraitLibrary;
+use crate::traits::{Trait, TraitLibrary};
 
 pub use catalog::TypeCatalog;
 pub use error::TypeError;
@@ -71,6 +72,15 @@ impl RecordType {
     /// The key of a record of this type (ADR-004): the prefix and the record's number.
     pub fn key_of(&self, number: u64) -> String {
         format!("{}-{number}", self.prefix)
+    }
+
+    pub fn uses_trait(&self, trait_key: &str) -> bool {
+        self.trait_keys.iter().any(|key| key == trait_key)
+    }
+
+    /// Takes the trait, its fields and the `required_on` entries naming them off the type (ADR-005).
+    pub fn detach_trait(&mut self, removed: &Trait) {
+        rules::detach_trait(self, removed);
     }
 
     /// The fields of every trait the type uses, then its own fields.

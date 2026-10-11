@@ -1,0 +1,93 @@
+//! Creating records and changing them: the kernel decides, storage writes the record and its event together.
+
+use kernel::{
+    FieldEdit, NewRecord, Record, RecordError, RecordEvent, RecordType, Schema, TraitLibrary,
+};
+use rusqlite::Connection;
+
+use crate::{Database, StorageError, definitions, event_log, numbering, record_table};
+
+impl Database {
+    /// Creates a record of the type. Its number comes from the type's counter and its id is its key
+    /// (`CHG-12`, ADR-004); a refused record leaves neither a number taken nor anything written.
+    pub fn create_record(
+        &mut self,
+        type_key: &str,
+        draft: NewRecord,
+        at: &str,
+    ) -> Result<Record, StorageError> {
+        self.write(|connection| {
+            let (library, record_type) = load_type(connection, type_key)?;
+            let number = numbering::take_next(connection, type_key)?;
+            let new = NewRecord {
+                id: record_type.key_of(number),
+                number,
+                ..draft
+            };
+            let record = Schema::new(&record_type, &library)?.create(new, at)?;
+            record_table::insert(connection, &record)?;
+            event_log::append_for_record(connection, &record.id, &record.creation_event())?;
+            Ok(record)
+        })
+    }
+
+    pub fn change_field(
+        &mut self,
+        id: &str,
+        edit: FieldEdit,
+        at: &str,
+    ) -> Result<RecordEvent, StorageError> {
+        self.change_record(id, |schema, record| schema.change_field(record, edit, at))
+    }
+
+    pub fn move_record(
+        &mut self,
+        id: &str,
+        state: &str,
+        at: &str,
+    ) -> Result<RecordEvent, StorageError> {
+        self.change_record(id, |schema, record| schema.move_to(record, state, at))
+    }
+
+    /// The record with this key.
+    pub fn record(&self, id: &str) -> Result<Record, StorageError> {
+        record_table::find(&self.connection, id)?
+            .ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))
+    }
+
+    /// The record's events, oldest first; each carries its time.
+    pub fn events_of(&self, id: &str) -> Result<Vec<RecordEvent>, StorageError> {
+        self.record(id)?;
+        event_log::read_for_record(&self.connection, id)
+    }
+
+    fn change_record(
+        &mut self,
+        id: &str,
+        decide: impl FnOnce(&Schema, &Record) -> Result<RecordEvent, RecordError>,
+    ) -> Result<RecordEvent, StorageError> {
+        self.write(|connection| {
+            let mut record = record_table::find(connection, id)?
+                .ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))?;
+            let (library, record_type) = load_type(connection, &record.type_key)?;
+            let event = decide(&Schema::new(&record_type, &library)?, &record)?;
+            record.apply(&event);
+            record_table::update(connection, &record)?;
+            event_log::append_for_record(connection, id, &event)?;
+            Ok(event)
+        })
+    }
+}
+
+fn load_type(
+    connection: &Connection,
+    type_key: &str,
+) -> Result<(TraitLibrary, RecordType), StorageError> {
+    let library = definitions::load_library(connection)?;
+    let catalog = definitions::load_catalog(connection, &library)?;
+    let record_type = catalog
+        .get(type_key)
+        .cloned()
+        .ok_or_else(|| StorageError::UnknownType(type_key.to_owned()))?;
+    Ok((library, record_type))
+}

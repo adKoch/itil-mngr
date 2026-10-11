@@ -1,7 +1,7 @@
 //! The rules a type must keep before the catalog accepts it (ADR-004, ADR-005).
 
 use crate::field::FieldDefinition;
-use crate::traits::{TraitLibrary, check_own_fields};
+use crate::traits::{RequiredOnRule, Trait, TraitLibrary, check_own_fields};
 
 use super::{RecordType, TypeError};
 
@@ -62,6 +62,32 @@ fn owner_of(name: &str, library: &TraitLibrary, other_types: &[RecordType]) -> O
             .find(|other| other.own_fields.iter().any(|field| field.name == name))
             .map(|other| format!("type \"{}\"", other.key))
     })
+}
+
+/// The type's `required_on` rules that name fields of the trait.
+pub fn rules_naming(record_type: &RecordType, removed: &Trait) -> Vec<RequiredOnRule> {
+    let rule = |(state, names): (&String, &Vec<String>)| {
+        let fields: Vec<String> = names
+            .iter()
+            .filter(|name| removed.has_field(name))
+            .cloned()
+            .collect();
+        (!fields.is_empty()).then(|| RequiredOnRule {
+            type_key: record_type.key.clone(),
+            state: state.clone(),
+            fields,
+        })
+    };
+    record_type.required_on.iter().filter_map(rule).collect()
+}
+
+/// The trait and its fields are gone from the type, and from its `required_on` rules (ADR-005).
+pub fn detach_trait(record_type: &mut RecordType, removed: &Trait) {
+    record_type.trait_keys.retain(|key| *key != removed.key);
+    for names in record_type.required_on.values_mut() {
+        names.retain(|name| !removed.has_field(name));
+    }
+    record_type.required_on.retain(|_, names| !names.is_empty());
 }
 
 /// `required_on` names known states and fields the type has.

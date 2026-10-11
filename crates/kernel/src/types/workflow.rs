@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::TypeError;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Transition {
     pub from: String,
     pub to: String,
