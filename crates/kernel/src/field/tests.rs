@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn test_a_definition_survives_a_round_trip_through_json() {
+fn a_definition_survives_a_round_trip_through_json() {
     let definition = FieldDefinition::new("impact", FieldKind::Number)
         .required()
         .with_min(1.0)
@@ -16,7 +16,7 @@ fn test_a_definition_survives_a_round_trip_through_json() {
 }
 
 #[test]
-fn test_a_definition_needs_only_a_name_and_a_kind() {
+fn a_definition_needs_only_a_name_and_a_kind() {
     let definition: FieldDefinition =
         serde_json::from_str(r#"{"name":"tags","kind":{"list":"text"}}"#).unwrap();
 
@@ -27,7 +27,7 @@ fn test_a_definition_needs_only_a_name_and_a_kind() {
 }
 
 #[test]
-fn test_a_kind_is_named_in_words_for_problem_messages() {
+fn a_kind_is_named_in_words_for_problem_messages() {
     let kind = FieldKind::List(Box::new(FieldKind::UserReference));
 
     assert_eq!(kind.to_string(), "list of user reference");

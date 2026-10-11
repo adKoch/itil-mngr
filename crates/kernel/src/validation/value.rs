@@ -12,7 +12,7 @@ pub(super) fn problems(
     value: &Value,
 ) -> Vec<Problem> {
     if let FieldKind::List(item_kind) = kind {
-        return list_problems(definition, kind, item_kind, value);
+        return list_problems(definition, item_kind, value);
     }
     if !has_kind(kind, value) {
         return vec![wrong_kind(definition, kind)];
@@ -24,12 +24,12 @@ pub(super) fn problems(
 
 fn list_problems(
     definition: &FieldDefinition,
-    kind: &FieldKind,
     item_kind: &FieldKind,
     value: &Value,
 ) -> Vec<Problem> {
     let Some(items) = value.as_array() else {
-        return vec![wrong_kind(definition, kind)];
+        let list_kind = FieldKind::List(Box::new(item_kind.clone()));
+        return vec![wrong_kind(definition, &list_kind)];
     };
     items
         .iter()

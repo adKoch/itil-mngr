@@ -23,7 +23,6 @@ pub enum FieldKind {
 }
 
 impl fmt::Display for FieldKind {
-    // One arm per kind reads better than splitting the match.
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             FieldKind::List(item) => write!(formatter, "list of {item}"),

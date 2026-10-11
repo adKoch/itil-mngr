@@ -19,7 +19,7 @@ fn window() -> Vec<FieldDefinition> {
 }
 
 #[test]
-fn test_values_of_every_kind_are_accepted() {
+fn values_of_every_kind_are_accepted() {
     let definitions = vec![
         FieldDefinition::new("summary", FieldKind::Text),
         FieldDefinition::new("notes", FieldKind::Markdown),
@@ -44,7 +44,7 @@ fn test_values_of_every_kind_are_accepted() {
 }
 
 #[test]
-fn test_a_value_of_the_wrong_kind_names_the_field_and_the_expected_kind() {
+fn a_value_of_the_wrong_kind_names_the_field_and_the_expected_kind() {
     let values = values_of(json!({ "planned_start": "next tuesday" }));
 
     let problems = validate(&window(), &values);
@@ -65,7 +65,7 @@ fn test_a_value_of_the_wrong_kind_names_the_field_and_the_expected_kind() {
 }
 
 #[test]
-fn test_every_declared_check_failing_is_reported_at_once() {
+fn every_declared_check_failing_is_reported_at_once() {
     let definitions = vec![
         FieldDefinition::new("risk", FieldKind::Enum).with_values(&["low", "moderate", "high"]),
         FieldDefinition::new("impact", FieldKind::Number)
@@ -87,7 +87,7 @@ fn test_every_declared_check_failing_is_reported_at_once() {
 }
 
 #[test]
-fn test_a_number_below_the_minimum_is_refused() {
+fn a_number_below_the_minimum_is_refused() {
     let definitions = vec![FieldDefinition::new("impact", FieldKind::Number).with_min(1.0)];
 
     let problems = validate(&definitions, &values_of(json!({ "impact": 0 })));
@@ -99,7 +99,7 @@ fn test_a_number_below_the_minimum_is_refused() {
 }
 
 #[test]
-fn test_a_field_that_must_come_after_another_is_refused_when_it_does_not() {
+fn a_field_that_must_come_after_another_is_refused_when_it_does_not() {
     let values = values_of(json!({
         "planned_start": "2026-11-02T10:00Z", "planned_end": "2026-11-02T09:00Z",
     }));
@@ -114,7 +114,7 @@ fn test_a_field_that_must_come_after_another_is_refused_when_it_does_not() {
 }
 
 #[test]
-fn test_the_same_moment_is_not_after() {
+fn the_same_moment_is_not_after() {
     let values = values_of(json!({
         "planned_start": "2026-11-02T10:00Z", "planned_end": "2026-11-02T11:00+01:00",
     }));
@@ -123,14 +123,14 @@ fn test_the_same_moment_is_not_after() {
 }
 
 #[test]
-fn test_a_field_after_another_is_accepted_when_the_other_has_no_value() {
+fn a_field_after_another_is_accepted_when_the_other_has_no_value() {
     let values = values_of(json!({ "planned_end": "2026-11-02T09:00Z" }));
 
     assert_eq!(validate(&window(), &values), vec![]);
 }
 
 #[test]
-fn test_only_the_required_field_without_a_value_is_reported() {
+fn only_the_required_field_without_a_value_is_reported() {
     let definitions = vec![
         FieldDefinition::new("title_suffix", FieldKind::Text).required(),
         FieldDefinition::new("nickname", FieldKind::Text),
@@ -142,7 +142,7 @@ fn test_only_the_required_field_without_a_value_is_reported() {
 }
 
 #[test]
-fn test_a_null_counts_as_no_value() {
+fn a_null_counts_as_no_value() {
     let definitions = vec![FieldDefinition::new("title_suffix", FieldKind::Text).required()];
 
     let problems = validate(&definitions, &values_of(json!({ "title_suffix": null })));
@@ -151,7 +151,7 @@ fn test_a_null_counts_as_no_value() {
 }
 
 #[test]
-fn test_each_bad_item_of_a_list_is_reported() {
+fn each_bad_item_of_a_list_is_reported() {
     let definitions = vec![
         FieldDefinition::new("scores", FieldKind::List(Box::new(FieldKind::Number))).with_max(10.0),
     ];
@@ -162,7 +162,19 @@ fn test_each_bad_item_of_a_list_is_reported() {
 }
 
 #[test]
-fn test_a_list_field_given_a_single_value_is_refused() {
+fn an_enum_field_without_declared_values_refuses_every_value() {
+    let definitions = vec![FieldDefinition::new("risk", FieldKind::Enum)];
+
+    let problems = validate(&definitions, &values_of(json!({ "risk": "low" })));
+
+    assert_eq!(
+        problems,
+        vec![problem("risk", Reason::NotAllowed { allowed: vec![] })]
+    );
+}
+
+#[test]
+fn a_list_field_given_a_single_value_is_refused() {
     let kind = FieldKind::List(Box::new(FieldKind::Text));
     let definitions = vec![FieldDefinition::new("labels", kind.clone())];
 

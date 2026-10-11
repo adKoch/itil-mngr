@@ -30,7 +30,8 @@ Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user
 ## Field validation (built)
 `kernel::validate(&[FieldDefinition], &FieldValues)` returns every `Problem` (field name plus a `Reason`: required,
 wrong kind, not an allowed enum value, below min, above max, not after another field). Values are JSON; datetimes
-are RFC 3339 strings, parsed with `jiff`. A definition is `name`, `kind` and the declared checks; it is serde
+are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator and a bracketed zone annotation). An enum without declared
+values refuses every value; rejecting such a definition belongs to traits (TSK-003). A definition is `name`, `kind` and the declared checks; it is serde
 (de)serialisable, and a list kind is written `{ list = "text" }`. A JSON null counts as no value; `min`/`max` apply
 to number fields and to the items of a list of number, `values` to enum fields and lists of enum. `after` is skipped
 while either datetime is missing or invalid (an invalid one has its own problem). Traits and types (TSK-003,
