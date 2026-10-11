@@ -15,6 +15,7 @@ use crate::field::FieldDefinition;
 
 pub use edit::TraitEdit;
 pub use error::TraitError;
+pub(crate) use fields::check_own_fields;
 pub use library::TraitLibrary;
 pub use removal::RemovalPlan;
 

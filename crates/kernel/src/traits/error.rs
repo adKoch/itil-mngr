@@ -41,54 +41,55 @@ pub enum TraitError {
     },
 }
 
-// Exception to the 20-line limit (clean-code rule 1): one match over every variant reads better than splitting it.
 impl fmt::Display for TraitError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.message())
+    }
+}
+
+// The message is spread over three matches so that none passes the function limits.
+impl TraitError {
+    fn message(&self) -> String {
         match self {
-            TraitError::UnknownTrait { key } => write!(formatter, "no trait \"{key}\""),
-            TraitError::DuplicateKey { key } => write!(formatter, "trait \"{key}\" already exists"),
+            TraitError::UnknownTrait { key } => format!("no trait \"{key}\""),
+            TraitError::DuplicateKey { key } => format!("trait \"{key}\" already exists"),
             TraitError::BaseTraitsAreFixed { key } => {
-                write!(
-                    formatter,
-                    "\"{key}\" is a base trait; base traits are fixed"
-                )
+                format!("\"{key}\" is a base trait; base traits are fixed")
             }
+            _ => self.field_message(),
+        }
+    }
+
+    fn field_message(&self) -> String {
+        match self {
             TraitError::FieldNameTaken { field, owner } => {
-                write!(
-                    formatter,
-                    "field \"{field}\" already exists in trait \"{owner}\""
-                )
+                format!("field \"{field}\" already exists in trait \"{owner}\"")
             }
             TraitError::FieldRepeated { field } => {
-                write!(
-                    formatter,
-                    "field \"{field}\" is declared twice in the trait"
-                )
+                format!("field \"{field}\" is declared twice in the trait")
             }
             TraitError::EnumWithoutValues { field } => {
-                write!(formatter, "enum field \"{field}\" declares no values")
+                format!("enum field \"{field}\" declares no values")
             }
+            _ => self.change_message(),
+        }
+    }
+
+    fn change_message(&self) -> String {
+        match self {
             TraitError::FieldRemovedOrRenamed { field } => {
-                write!(formatter, "field \"{field}\" cannot be renamed or removed")
+                format!("field \"{field}\" cannot be renamed or removed")
             }
             TraitError::FieldKindChanged { field, from, to } => {
-                write!(
-                    formatter,
-                    "field \"{field}\" cannot change kind from {from} to {to}"
-                )
+                format!("field \"{field}\" cannot change kind from {from} to {to}")
             }
             TraitError::FieldDefinitionChanged { field } => {
-                write!(
-                    formatter,
-                    "field \"{field}\" cannot be changed; only new fields are added"
-                )
+                format!("field \"{field}\" cannot be changed; only new fields are added")
             }
             TraitError::RequiredFieldAdded { field } => {
-                write!(
-                    formatter,
-                    "added field \"{field}\" cannot be required; existing records lack it"
-                )
+                format!("added field \"{field}\" cannot be required; existing records lack it")
             }
+            _ => unreachable!("message and field_message handle the other variants"),
         }
     }
 }
