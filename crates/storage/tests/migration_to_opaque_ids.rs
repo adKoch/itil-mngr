@@ -41,11 +41,12 @@ fn insert_definitions(connection: &Connection) {
 }
 
 fn insert_record_with_events(connection: &Connection) {
-    let record = json!({
-        "id": "CHG-1", "type": "change", "number": 1, "title": "Upgrade", "description": "",
-        "state": "assess", "created_at": T0, "updated_at": T2, "tags": [],
-        "fields": {"vendor_name": "Acme"}
-    });
+    insert_record(connection);
+    insert_record_events(connection);
+    insert_counter(connection);
+}
+
+fn insert_record(connection: &Connection) {
     connection
         .execute(
             "INSERT INTO records (id, type, number, title, state, created_at, updated_at, fields)
@@ -53,17 +54,24 @@ fn insert_record_with_events(connection: &Connection) {
             [T0, T2],
         )
         .unwrap();
+}
+
+fn insert_record_events(connection: &Connection) {
+    let record = json!({
+        "id": "CHG-1", "type": "change", "number": 1, "title": "Upgrade", "description": "",
+        "state": "assess", "created_at": T0, "updated_at": T2, "tags": [],
+        "fields": {"vendor_name": "Acme"}
+    });
+    let created = json!({"event": "created", "record": record});
     let changed = json!({"event": "field_changed", "id": "CHG-1", "field": "vendor_name",
                          "from": null, "to": "Acme", "at": T1});
     let moved = json!({"event": "moved", "id": "CHG-1", "from": "new", "to": "assess", "at": T2});
-    insert_event(
-        connection,
-        "'CHG-1'",
-        "created",
-        &json!({"event": "created", "record": record}),
-    );
+    insert_event(connection, "'CHG-1'", "created", &created);
     insert_event(connection, "'CHG-1'", "field_changed", &changed);
     insert_event(connection, "'CHG-1'", "moved", &moved);
+}
+
+fn insert_counter(connection: &Connection) {
     connection
         .execute("INSERT INTO type_counters VALUES ('change', 1)", [])
         .unwrap();
@@ -97,7 +105,29 @@ fn migrating_gives_every_record_an_id_and_keeps_its_key_and_content() {
 }
 
 #[test]
-fn migrated_events_refer_to_the_new_id_and_trait_events_stay_untouched() {
+fn trait_and_type_events_keep_their_payload_through_the_migration() {
+    let folder = TempDir::new().unwrap();
+    let path = folder.path().join("itil.db");
+    write_schema_2_database(&path);
+    let before = payloads_without_record(&path);
+
+    drop(open(&folder));
+
+    assert_eq!(before.len(), 2);
+    assert_eq!(payloads_without_record(&path), before);
+}
+
+fn payloads_without_record(path: &Path) -> Vec<String> {
+    let connection = Connection::open(path).unwrap();
+    let mut statement = connection
+        .prepare("SELECT payload FROM events WHERE record_id IS NULL ORDER BY id")
+        .unwrap();
+    let payloads = statement.query_map([], |row| row.get(0)).unwrap();
+    payloads.collect::<Result<_, _>>().unwrap()
+}
+
+#[test]
+fn migrated_events_refer_to_the_new_id_and_the_record_keeps_working() {
     let folder = TempDir::new().unwrap();
     write_schema_2_database(&folder.path().join("itil.db"));
     let mut database = open(&folder);
@@ -107,9 +137,8 @@ fn migrated_events_refer_to_the_new_id_and_trait_events_stay_untouched() {
 
     assert_eq!(events.len(), 3);
     assert!(matches!(&events[0], RecordEvent::Created { record: created } if *created == record));
+    assert!(matches!(&events[1], RecordEvent::FieldChanged { id, .. } if *id == record.id));
     assert!(matches!(&events[2], RecordEvent::Moved { id, .. } if *id == record.id));
-    assert!(database.trait_library().unwrap().get("vendor").is_some());
-    assert!(database.type_catalog().unwrap().get("change").is_some());
     let edit = FieldEdit::set("summary", json!("later"));
     database.change_field(&record.id, edit, T2).unwrap();
     assert_eq!(database.events_of(&record.id).unwrap().len(), 4);
