@@ -71,3 +71,11 @@ Scenario: Clearing is checked
 ## Log
 - 2026-10-11 Leader: created from the TSK-012 review (findings 1b, 3, 5) and the TSK-013 review (finding 1).
 - 2026-10-11 Leader: dispatched on its branch @ 745b854.
+- 2026-10-11 Leader: worker submission @ 6affce9 (cli/records.md corrected outside scope under ADR-012). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — storage asks the kernel to accept and writes the result and its events in one immediate transaction (`Database::write`); change_fields and move_record follow it through one `save` helper
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the known gap (clearing an unknown name accepted, empty clear logging a no-op event) is the behaviour this task closes; the gap note is replaced with the new rules
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 write/read symmetry: clearing is checked in Schema::change_fields, which both change_field and change_fields (kernel and storage) go through, so every path has the check
+  Wiki: must-read wiki/pages/storage/development.md — tests run on temporary database files (TempDir) and a refusal is tested by checking that the record and its log stay unchanged
+  Wiki: read wiki/pages/development/rust.md, .claude/rules/clean-code.md
+  Wiki: updated wiki/pages/storage/persisting.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: updated wiki/pages/cli/records.md (outside scope, made untrue by this change, ADR-012)
