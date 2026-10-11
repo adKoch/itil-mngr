@@ -7,6 +7,8 @@ mod database;
 mod definitions;
 mod error;
 mod event_log;
+mod link_table;
+mod links;
 mod location;
 mod migrations;
 mod numbering;
@@ -19,6 +21,7 @@ mod transaction;
 
 pub use database::Database;
 pub use error::StorageError;
+pub use links::{RecordLinks, RelatedRecord};
 pub use location::{Environment, resolve_database_path};
 pub use migrations::LATEST_VERSION;
 pub use removal::{RecordsHolding, RemovalImpact};

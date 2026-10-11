@@ -18,7 +18,8 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 ## Commands
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
 - `itil trait list|show|add|edit|remove`: the trait library (`traits.md`).
-- `type`, `record`, `link`: listed in `--help`; until their tasks are built (TSK-011 to TSK-013) they print
+- `itil link add|remove|list`: relations between records (`links.md`).
+- `type`, `record`: listed in `--help`; until their tasks are built (TSK-011, TSK-012) they print
   "not built yet" and exit with 2.
 
 ## Errors and exit codes
@@ -34,3 +35,4 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 | `commands.md` | How a command group is laid out, and how to add a command and its tests |
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
+| `links.md` | The `itil link` commands: kinds, output, errors |
