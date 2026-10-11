@@ -58,3 +58,10 @@ Scenario: The project passes today
 - 2026-10-11 Leader: created from the DEF-001 review (finding 1).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: dispatched on its branch @ 745b854.
+- 2026-10-11 Leader: worker submission @ d95ab5f. Wiki lines (worker):
+  Wiki: must-read wiki/pages/testing/README.md — the lint group runs with set -e and a `--locked` step hides every command after it, so the new check runs before the cargo steps.
+  Wiki: must-read wiki/pages/development/rust.md — I added the file-length limits (200 soft, 300 hard, from .claude/rules/clean-code.md) and the check to its Style section, and check_file_size.py to its `covers:`.
+  Wiki: read wiki/pages/architecture/README.md (model for the kernel dependency check script; no change needed)
+  Wiki: updated wiki/pages/development/rust.md (Style: file length ceiling and its lint check; covers: adds scripts/lib/check_file_size.py)
+  Wiki: updated wiki/pages/testing/README.md (lint group lists check_file_size.py)
+  Wiki: updated docs/checks.md (lint row names check_file_size.py and what it reports)
