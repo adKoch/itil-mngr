@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml]
+covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py]
 reviewed: 2026-10-11
 ---
 # Rust
@@ -23,6 +23,8 @@ reviewed: 2026-10-11
 
 ## Style
 - `cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks, `scripts/format.sh` fixes.
+- The `lint` group runs `scripts/lib/check_file_size.py`: it fails on a `.rs` file under `crates/` or `importers/`
+  over 300 lines and names it with its count; the file limits are rule 11 of `.claude/rules/clean-code.md`.
 - Commit `Cargo.lock`; the flake and the check groups build with `--locked`.
 - **Rule (ADR-011):** a dependency of `kernel` is declared without the default features that do IO (e.g. `jiff`
   without its system time-zone features); `cargo tree -p kernel -e features` shows them
