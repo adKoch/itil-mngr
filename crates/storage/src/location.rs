@@ -8,12 +8,16 @@ const RELATIVE_DEFAULT: &str = "itil-mngr/itil.db";
 /// The environment variables that decide where the database is, read once so resolving stays testable.
 #[derive(Debug, Default, Clone)]
 pub struct Environment {
+    /// `ITIL_DB`: the database file itself.
     pub itil_db: Option<OsString>,
+    /// `XDG_DATA_HOME`: the folder that holds `itil-mngr/itil.db`.
     pub xdg_data_home: Option<OsString>,
+    /// `HOME`: used for `.local/share` when `XDG_DATA_HOME` is unset.
     pub home: Option<OsString>,
 }
 
 impl Environment {
+    /// Reads the three variables from the running process.
     pub fn from_process() -> Self {
         Self {
             itil_db: std::env::var_os("ITIL_DB"),

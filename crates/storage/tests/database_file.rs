@@ -62,12 +62,17 @@ fn numbers_continue_after_reopening_the_file() {
 
 #[test]
 fn concurrent_connections_never_get_the_same_number() {
-    let folder = TempDir::new().unwrap();
-    let path = database_path(&folder);
+    // Each round races on a brand new file: opening it concurrently is where WAL and migration collide.
+    for _ in 0..30 {
+        let folder = TempDir::new().unwrap();
+        assert_two_workers_get_distinct_numbers(&database_path(&folder));
+    }
+}
 
+fn assert_two_workers_get_distinct_numbers(path: &Path) {
     let workers: Vec<_> = (0..2)
         .map(|_| {
-            let path = path.clone();
+            let path = path.to_path_buf();
             thread::spawn(move || take_numbers(&path, "incident", 100))
         })
         .collect();

@@ -14,6 +14,8 @@ pub enum StorageError {
     },
     #[error("database error: {0}")]
     Sqlite(#[from] rusqlite::Error),
+    #[error("the database has an invalid schema version ({0})")]
+    InvalidSchemaVersion(i64),
     #[error("the database is at schema version {found}, newer than this tool knows ({known})")]
     SchemaTooNew { found: usize, known: usize },
 }

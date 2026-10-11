@@ -30,7 +30,7 @@ fn migrate_with(connection: &mut Connection, scripts: &[&str]) -> Result<(), Sto
 
 pub(crate) fn schema_version(connection: &Connection) -> Result<usize, StorageError> {
     let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-    Ok(usize::try_from(version).unwrap_or(0))
+    usize::try_from(version).map_err(|_| StorageError::InvalidSchemaVersion(version))
 }
 
 fn apply_from(
