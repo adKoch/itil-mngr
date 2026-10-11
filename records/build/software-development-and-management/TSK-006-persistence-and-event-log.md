@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-006-persistence
 depends_on: [TSK-004, TSK-005]
-scope: [crates/storage/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**]
+scope: [crates/storage/**, crates/kernel/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**, wiki/pages/metamodel/**]
 wiki:
   - wiki/pages/glossary/metamodel.md   # terms: event, trait, type
   - wiki/pages/testing/README.md   # what to test and how
@@ -55,6 +55,9 @@ Scenario: A refused change leaves nothing behind
   written in one transaction.
 - Trait fields stored as JSON; record numbers from TSK-004.
 - Tests use temporary files.
+- A removal also takes the removed fields out of the `required_on` rules of the types that used the trait, and
+  its impact names those rules (ADR-005: "which workflow rules name its fields"); otherwise records in such a state
+  could never move again (TSK-005 review). The kernel side of this is in scope.
 
 ## Out of scope
 - Undoing a removal (M3), relations (M2), CLI.
@@ -67,3 +70,4 @@ Scenario: A refused change leaves nothing behind
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.2, §2.6 and ADR-005, ADR-006.
+- 2026-10-11 Leader: kernel and metamodel wiki added to scope; constraint on required_on rules after a removal (TSK-005 review note 7).
