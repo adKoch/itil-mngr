@@ -23,11 +23,13 @@ the write path.
 - `RecordType`, `Workflow`, `Transition`, `Record`, `Trait` and `FieldDefinition` refuse unknown keys when read
   (the first rule above); a type left permissive drops a typo (`requird: true`) without a sound.
 - The serde form is what packs and storage write; keep the example in `types-and-records.md` equal to it.
-- No name is reserved for base-record fields. Record JSON nests trait fields under `fields`, so serde does not clash,
-  but ADR-005 asks for unique field names.
+- The base record's field names are reserved (`RESERVED_FIELD_NAMES`, checked in `check_own_fields`, so traits, base
+  traits and a type's own fields all refuse them). Record JSON nests trait fields under `fields`, so serde would not
+  clash, but ADR-005 asks for unique field names.
 
 ## Code shape
-- Keep an error enum's `Display` exhaustive. Chained matches ending in `unreachable!` lose the compiler's check, so a
-  new variant panics at run time; group variants into sub-enums instead.
+- Keep an error enum's `Display` exhaustive: one `match` listing every variant, each arm a one-line `format!` or a
+  call to a small message function. A catch-all arm or `unreachable!` loses the compiler's check, so a new variant
+  would panic at run time (`TraitError` and `TypeError` follow this).
 - A NaN `min` or `max` (possible from TOML, not JSON) never equals itself, so the trait edit check, which compares
   whole definitions, would refuse every later edit of that trait.
