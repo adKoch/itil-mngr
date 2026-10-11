@@ -1,7 +1,7 @@
 ---
 id: TSK-020
 title: "CLI: several changes in one record set, record list from storage"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-020-cli-record-set-and-list
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/metamodel/types-and-records.md   # required_on and events a set produces
   - wiki/pages/storage/README.md   # the schema the listing reads
   - wiki/pages/architecture/README.md   # cli never validates; it calls the kernel and storage
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
@@ -73,3 +73,11 @@ Scenario: Clearing is checked
   Wiki: must-read wiki/pages/storage/persisting.md — `change_fields` checks the record once and returns only the events of changed values; an empty list drives "unchanged".
   Wiki: updated wiki/pages/cli/records.md (set: several changes, bounds, combined refusal, "unchanged"; list: records_of_type)
   Wiki: updated wiki/pages/storage/persisting.md (removed the forward reference to TSK-020; outside scope, ADR-012)
+- 2026-10-11 Leader: review round 1 — PASS. Non-blocking left for a follow-up before the RC: a `--set` and a `--clear`
+  of the same field in one command (sets always go first; clear-then-set ends cleared); two different refusal
+  headings for the same kind of refusal; the 1 s timing test may be flaky on a slow machine. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — set reads values per field kind and passes unknown fields as text for the kernel to refuse; a refused change lists every problem (exit 1) and saves nothing
+  Wiki: must-read wiki/pages/cli/commands.md — input refused before storage is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem
+  Wiki: must-read wiki/pages/storage/persisting.md — `change_fields` applies edits in order, checks the resulting record once and returns only the events of edits that changed a value; `records_of_type` lists in key order in one query
+  Wiki: also used wiki/pages/architecture/README.md, .claude/rules/clean-code.md
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
