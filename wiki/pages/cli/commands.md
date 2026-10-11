@@ -7,8 +7,8 @@ reviewed: 2026-10-11
 ## Layout
 Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`) with an
 `Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs` registers the
-group as a variant of `Command`; a task builds its group by changing only its own module and, for the binary tests,
-`crates/cli/tests/<group>*.rs`.
+group as a variant of `Command` with its one-line `--help` text; a task builds its group by changing only its
+own module and, for the binary tests, `crates/cli/tests/<group>*.rs`.
 
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;

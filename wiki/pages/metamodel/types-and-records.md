@@ -8,12 +8,15 @@ A type is a prefix, a workflow (states and transitions), the traits it uses, own
 state. `kernel::RecordType` is serde (de)serialisable and holds `trait_keys`, `own_fields`, a `Workflow` (`chain`
 allows each state to move to the next only; `with_transition` adds more; the first state is the initial one) and
 `required_on`. `TypeCatalog::add(type, &library)` refuses: a repeated key or prefix, a prefix that is not capital
-letters, a trait missing from the library or used twice, an own field whose name any trait or another type's own
-field holds (ADR-005), a workflow without states or with unknown ones, and a `required_on` naming an unknown
-state or field. `RecordType::fields(&library)` returns the trait fields then the own fields; `key_of(number)` gives
-the key (`CHG-12`). A `Record` has an opaque `id` (a UUID v7 that the adapter
-generates and hands in through `NewRecord`, like the times; the kernel has no `uuid` dependency) and a `key`
-(`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
+letters, a trait missing from the library or used twice, an own field whose name any trait, another type's own
+field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a workflow without states or with
+unknown ones, and a `required_on` naming an unknown state or field. `RecordType::fields(&library)` returns the
+trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `Record` has an opaque `id`
+(a UUID v7 that the adapter generates and hands in through `NewRecord`, like the times; the kernel has no `uuid`
+dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
+Known gap: `FieldEdit::clear` of a name the type does not have is accepted and logs a `field_changed` event
+(`nope: (none) -> (none)`), and clearing an empty field logs a no-op event; unknown names are refused only when a
+value is set.
 
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in

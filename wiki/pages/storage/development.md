@@ -20,6 +20,10 @@ must also be checked when that data is written, or one accepted change can make 
 and the trait-field case: `../metamodel/development.md`. A test that writes the clashing change and then loads the
 catalog finds it.
 
+## Migrations
+A migration that re-creates a table through `ALTER TABLE ... RENAME` must first drop the old table's indexes: they
+keep their names and would clash with the new table's (`0003` drops `events_by_record` first).
+
 ## Testing
 Concurrency tests (threads, several processes) are run in a loop before they are trusted
 (`../testing/README.md`). A scratch crate with its own `[workspace]` and `storage = { path = ... }` can probe the

@@ -13,6 +13,6 @@ adapter.
 | `development/` | Rules for all code (`rust.md`), writing and keeping wiki pages (`wiki.md`) |
 | `testing/` | Test layers, check groups and their budgets, concurrency tests |
 | `metamodel/` | The base record, traits, types and their rules (ADR-004 to ADR-006), and the built kernel code |
-| `storage/` | The SQLite adapter: finding the database file, migrations, numbering, persisting changes |
+| `storage/` | The SQLite adapter: the database file, migrations, numbering, persisting changes |
 | `cli/` | The `itil` binary: global options, JSON output, errors and exit codes, adding commands |
 | `glossary/` | Every term of the tool and the project: meaning, where defined, retired names |

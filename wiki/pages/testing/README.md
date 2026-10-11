@@ -9,8 +9,9 @@ reviewed: 2026-10-11
 - Storage (`crates/storage/tests/`): Real database files in temporary folders,
   including several threads and processes
 - Binary (`crates/cli/tests/`): The built `itil` binary run as a process (`assert_cmd`)
-- Acceptance (`crates/acceptance/tests/`): The tester's black-box tests of each milestone's scenarios,
-  through the public interfaces of `kernel` and `storage` until the CLI has commands; temporary database files only
+- Acceptance (`crates/acceptance/tests/`): The tester's black-box tests of each milestone's scenarios, through the
+  public interfaces of `kernel` and `storage` (`kernel_*.rs`, `storage_*.rs`) and, from M2, the `itil` binary
+  (`cli_*.rs`); temporary database files only
 
 Tests never touch the default database path; they build an `Environment` or pass a path (`../storage/README.md`).
 

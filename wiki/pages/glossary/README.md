@@ -9,7 +9,7 @@ checks that the wiki, the current requirements and `docs/` use each term as defi
 name, except in a line that tells what replaced what.
 
 - `metamodel.md`: Record, trait, base trait, custom trait, field, field kind, type, prefix and key,
-  event log, workflow, `required_on`
+  record id, event log, workflow, `required_on`
 - `project.md`: Process and wiki terms: records, releases, check groups, agents
 
 ## Form (read by the `wiki` check)

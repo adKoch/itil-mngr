@@ -15,8 +15,8 @@ A hexagon: the **kernel** in the middle, **adapters** around it, as one Cargo wo
 - Acceptance (`crates/acceptance`): Tests only: the milestone scenarios through the public interfaces
   (`../testing/README.md`)
 
-The kernel and storage are built up to persisting traits, types, records and their events; commands that use them
-come later.
+The kernel and storage persist traits, types, records, links and their events; the commands that use them are
+in `../cli/README.md`.
 
 ## Rules
 - **Rule (ADR-008):** dependencies point inward: the kernel depends on no other workspace crate, and on neither

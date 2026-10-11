@@ -58,3 +58,8 @@ reviewed: 2026-10-11
 - meaning: a type's rule that fields must have a value while a record is in a given state.
 - defined: ADR-006
 - retired: none
+
+### record id
+- meaning: the opaque UUID v7 a record gets in storage and that events and links refer to; not the key (`CHG-12`), so do not call either one "the id" or "the key" loosely.
+- defined: ADR-010
+- retired: none
