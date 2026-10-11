@@ -1,7 +1,7 @@
 ---
 id: TSK-024
 title: "The ITIL pack: base traits and six types in every new database (CLI)"
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-024-itil-pack-cli
@@ -67,6 +67,8 @@ Scenario: The pack works end to end
 - The pack is TOML files in the repository compiled into the binary, in the same form `itil trait add` and
   `itil type add` read (export and import, TSK-021, will use it). Loading it is one transaction.
 - The kernel validates; storage loads the pack in one transaction (TSK-019); no new crate.
+- A first command interrupted after creating the file but before the pack is loaded must not leave a database that
+  later commands treat as a finished one without the pack (TSK-019 review: `created_file()` is true only once).
 - Other command groups' tests keep testing what they tested; their shared test support may create empty databases.
 
 ## Out of scope
@@ -85,3 +87,4 @@ Scenario: The pack works end to end
 - 2026-10-11 Leader: split from TSK-019 after the librarian flagged it as too large; this is the CLI part (pack
   content, loading on a new file, `db init`, test support). Scope adds cli/traits.md, cli/types.md, testing/README.md.
   Status proposed until TSK-019 merges.
+- 2026-10-11 Leader: TSK-019 merged (API: `Database::load_pack(&Pack, at)`, `Database::created_file()`); constraint added from its review (interrupted first open). Ready for dispatch.
