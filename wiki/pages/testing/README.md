@@ -41,5 +41,8 @@ runs on its own while the check group passed. Before trusting one, run it in a l
 - `crates/acceptance/tests/cli_support/` runs `itil` with `HOME` in a temporary folder and `--db` on a file of its own.
   `Command::cargo_bin` finds the binary only if `cli` is built: run `cargo test --workspace` (as `scripts/test.sh`
   does), or `cargo build -p cli` before `cargo test -p acceptance`.
+- A file the binary creates gets the ITIL pack. So that tests keep their own traits and types, `Itil::run` first runs
+  `db init --empty` when no file is there and the command is not a `db` one, and the binary tests' `Sandbox::new()`
+  holds an empty `itil.db` (made with `storage::Database::open`). Pack tests use a file of another name.
 - A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
   setting `user_version` to 2; the binary then migrates it on first use.

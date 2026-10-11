@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use storage::{Database, Environment, resolve_database_path};
 
 use crate::failure::Failure;
+use crate::pack::{Contents, create_database};
 use crate::report::Report;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -38,12 +39,21 @@ impl Context {
         }
     }
 
-    /// Finds the file (`--db`, `ITIL_DB`, default path; ADR-009), creates and migrates it.
+    /// Finds the file and opens it; a missing file is created with the ITIL pack first (REQ-001 §2.7).
+    /// A file that exists is only migrated: no trait or type is added to it.
     pub fn open_database(&self) -> Result<OpenDatabase, Failure> {
-        let explicit = self.options.explicit_path.as_deref();
-        let path = resolve_database_path(explicit, &self.environment)?;
+        let path = self.database_path()?;
+        if !path.exists() {
+            create_database(&path, Contents::ItilPack, &self.now())?;
+        }
         let database = Database::open(&path)?;
         Ok(OpenDatabase { path, database })
+    }
+
+    /// Where the database file is: `--db`, `ITIL_DB`, then the default path (ADR-009).
+    pub fn database_path(&self) -> Result<PathBuf, Failure> {
+        let explicit = self.options.explicit_path.as_deref();
+        Ok(resolve_database_path(explicit, &self.environment)?)
     }
 
     /// The time handed to the kernel; the kernel never reads the clock (ADR-008).

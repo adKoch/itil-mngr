@@ -1,0 +1,11 @@
+key = "service_context"
+name = "Service context"
+description = "The service and the configuration item the record concerns."
+
+[[fields]]
+name = "service"
+kind = "text"
+
+[[fields]]
+name = "configuration_item"
+kind = "text"

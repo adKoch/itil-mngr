@@ -6,6 +6,7 @@
 use std::path::PathBuf;
 
 use assert_cmd::Command;
+use storage::Database;
 use tempfile::TempDir;
 
 pub struct Sandbox {
@@ -13,10 +14,14 @@ pub struct Sandbox {
 }
 
 impl Sandbox {
+    /// The sandbox holds an empty database, `itil.db` (no traits, no types), so tests of the command
+    /// groups set up their own definitions; a file the binary creates gets the ITIL pack.
     pub fn new() -> Self {
-        Self {
+        let sandbox = Self {
             folder: TempDir::new().expect("a temporary folder can be created"),
-        }
+        };
+        Database::open(&sandbox.path("itil.db")).expect("an empty database can be created");
+        sandbox
     }
 
     /// `itil` with HOME in the sandbox and no database variables set.

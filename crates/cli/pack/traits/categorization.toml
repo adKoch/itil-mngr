@@ -1,0 +1,11 @@
+key = "categorization"
+name = "Categorization"
+description = "What the record is about, for routing and reporting."
+
+[[fields]]
+name = "category"
+kind = "text"
+
+[[fields]]
+name = "subcategory"
+kind = "text"

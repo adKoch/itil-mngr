@@ -124,7 +124,21 @@ impl Itil {
         command
     }
 
+    /// Commands other than `db` find an empty database (`db init --empty`) when no file is there yet,
+    /// so these tests keep their own traits and types instead of the ITIL pack.
     pub fn run(&self, arguments: &[&str]) -> Run {
+        if !self.db.exists() && !arguments.contains(&"db") {
+            self.create_empty_database();
+        }
+        self.run_as_is(arguments)
+    }
+
+    fn create_empty_database(&self) {
+        let run = self.run_as_is(&["db", "init", "--empty"]);
+        assert_eq!(run.code, 0, "db init --empty: {}", run.stderr);
+    }
+
+    fn run_as_is(&self, arguments: &[&str]) -> Run {
         let output = self
             .bare()
             .arg("--db")
