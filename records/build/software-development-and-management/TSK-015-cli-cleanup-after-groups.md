@@ -47,3 +47,4 @@ Scenario: Names match what they return
 ## Log
 - 2026-10-11 Leader: created from the TSK-009 and TSK-011 reviews (leftovers in shared files while groups were built
   in parallel).
+- 2026-10-11 Leader: also wiki/pages/cli/README.md's "not built yet" lines for the built groups (TSK-011 review, finding 2).

@@ -71,3 +71,4 @@ Scenario: A refused type names the reason
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.3, §2.8.
 - 2026-10-11 Leader: TSK-010 Exception (toml not a dependency yet) → scope widened to the dependency lines of Cargo.toml, crates/cli/Cargo.toml, Cargo.lock and the page's index line in wiki/pages/cli/README.md (shared with the parallel task; Leader resolves the merge).
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED (218-line test file without exception marker). Finding 2 → TSK-015; finding 3 (NaN/inf min/max lost) → new TSK-016.
