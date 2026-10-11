@@ -25,11 +25,16 @@ traits, types and records with their event log. Changing it safely: `development
 - **Rule (ADR-004):** record numbers are counted per type. `take_next_number(type)` bumps `type_counters` in one
   `INSERT ... ON CONFLICT ... RETURNING` statement, so concurrent processes never share a number.
 
-## Schema (version 2)
-`types` and `traits` (`name`, `definition` as JSON, in the order added), `records` (text `id`, trait fields as JSON in
-`fields`), `events` (append-only: `record_id`, `kind`, `payload` = the serialised event, `happened_at`) and
-`type_counters`. Version 2 re-created `records` and `events` with a text record id; `events.record_id` is NULL for
-trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`).
+## Schema (version 3)
+`types` and `traits` (`name`, `definition` as JSON, in the order added), `records` (text `id` = an opaque UUID
+version 7, unique text `key` = `CHG-12`, trait fields as JSON in `fields`), `events` (append-only: `record_id` = the
+record's id, `kind`, `payload` = the serialised event, `happened_at`) and `type_counters`. Version 2 re-created
+`records` and `events` with text ids; version 3 gave every record a UUID id beside its key and rewrote
+`events.record_id` and the ids inside the event payloads (`created` carries the record, with `id` and `key`) to it.
+`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`).
+
+A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
+connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
 
 ## Persisting changes
 Storage never validates: each `Database` method loads the library and catalog (re-added through the kernel, so what is
@@ -40,8 +45,9 @@ event or taken number is left). Times (`at`) are given by the caller.
 - Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
 - Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `trait_library`,
   `type_catalog`.
-- Records: `create_record(type, NewRecord, at)` takes the number from `type_counters` and sets the id to the key
-  (`CHG-12`, so `record("CHG-12")` reads it back); `change_field`, `move_record`, `record`, `events_of` (oldest first).
+- Records: `create_record(type, NewRecord, at)` takes the number from `type_counters`, generates the UUID id and lets
+  the kernel derive the key (`CHG-12`); `change_field`, `move_record`, `record` and `events_of` (oldest first) take the
+  key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always refer to the id.
 - Removal: `plan_trait_removal(key)` returns a `RemovalImpact` (the kernel's `RemovalPlan` with types, fields and the
   `required_on` rules, plus `records_holding_values` per type); `remove_trait(key, at)` removes the trait, detaches it
   from its types and their rules, clears the fields and logs one `field_cleared` event per cleared value (with the

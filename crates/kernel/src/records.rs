@@ -20,7 +20,10 @@ pub use schema::{FieldEdit, Schema};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Record {
+    /// Opaque and never changing (ADR-010); events refer to it. The adapter generates it.
     pub id: String,
+    /// The readable name from the type's prefix and the record's number (`CHG-12`, ADR-004).
+    pub key: String,
     #[serde(rename = "type")]
     pub type_key: String,
     pub number: u64,
@@ -86,7 +89,8 @@ impl Record {
     }
 }
 
-/// What the caller supplies for a new record; the state, `updated_at` and the key follow from the type.
+/// What the caller supplies for a new record: the id (like the times) and the number; the state, `updated_at`
+/// and the key follow from the type.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewRecord {
     pub id: String,

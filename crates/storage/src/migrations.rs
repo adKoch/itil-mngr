@@ -1,11 +1,12 @@
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 
-use crate::StorageError;
+use crate::{StorageError, record_id};
 
 /// Numbered SQL, applied in order; the schema version is SQLite's `user_version` (ADR-009).
 const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0001_initial.sql"),
     include_str!("migrations/0002_text_record_ids.sql"),
+    include_str!("migrations/0003_opaque_record_ids.sql"),
 ];
 
 /// The schema version a fully migrated database has.
@@ -18,6 +19,7 @@ pub(crate) fn migrate(connection: &mut Connection) -> Result<(), StorageError> {
 }
 
 fn migrate_with(connection: &mut Connection, scripts: &[&str]) -> Result<(), StorageError> {
+    record_id::register_for_migrations(connection)?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let current = schema_version(&transaction)?;
     if current > scripts.len() {

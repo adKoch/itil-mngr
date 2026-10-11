@@ -43,7 +43,7 @@ fn test_traits_types_and_records_read_back_equal_after_reopening() {
         .unwrap();
     assert_eq!(stored_type, change_type().with_trait("vendor"));
     assert_eq!(reopened.record("CHG-1").unwrap(), saved);
-    assert_eq!(saved.id, "CHG-1");
+    assert_eq!(saved.key, "CHG-1");
 }
 
 #[test]
@@ -256,7 +256,7 @@ fn test_a_refused_creation_leaves_no_record_and_wastes_no_number() {
     let created = database
         .create_record("change", draft("Good"), NOW)
         .unwrap();
-    assert_eq!(created.id, "CHG-1");
+    assert_eq!(created.key, "CHG-1");
     assert_eq!(created.number, 1);
 }
 

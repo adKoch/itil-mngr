@@ -70,6 +70,7 @@ impl Schema {
             .unwrap_or_default();
         let record = Record {
             id: new.id,
+            key: self.record_type.key_of(new.number),
             type_key: self.record_type.key.clone(),
             number: new.number,
             title: new.title,

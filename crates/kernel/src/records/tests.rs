@@ -143,7 +143,9 @@ fn a_field_change_that_breaks_a_rule_is_refused() {
 fn the_key_is_the_prefix_and_the_number() {
     let record = change_in_state("new");
 
-    assert_eq!(change_type().key_of(record.number), "CHG-12");
+    assert_eq!(record.key, change_type().key_of(record.number));
+    assert_eq!(record.key, "CHG-12");
+    assert_eq!(record.id, "id-1");
 }
 
 #[test]
