@@ -7,7 +7,7 @@ runs only the groups named. The groups are defined in `scripts/lib/groups.sh`.
 |---|---|---|
 | `lint` | `cargo fmt --all --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `scripts/lib/check_kernel_dependencies.py` (fails and names a dependency of `kernel` on `storage`, `cli`, `rusqlite` or `clap`); `ruff check` and `ruff format --check` over `scripts/`; `shellcheck` over `scripts/**/*.sh` | 300 s |
 | `test` | `cargo test --workspace` | 300 s |
-| `wiki` | `scripts/lib/check_wiki.py`: page and folder limits, front matter, READMEs, links, `covers:`, Must read, glossary terms, rule copies | 300 s |
+| `wiki` | `scripts/lib/check_wiki.py`: page and folder limits, 120-character lines, front matter, READMEs, links, `covers:`, Must read, glossary terms, rule copies | 300 s |
 
 A group that runs over its budget is stopped and fails (ADR-008). Groups run whole for now; selective runs by changed
 files come when a group gets slow.
