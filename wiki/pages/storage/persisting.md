@@ -12,6 +12,12 @@ event or taken number is left). Times (`at`) are given by the caller.
 - Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
 - Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `trait_library`,
   `type_catalog`.
+- Packs: `load_pack(&Pack { traits, types }, at)` adds the traits as base traits (whatever their `origin`), then the
+  types, each with its `trait_added` / `type_added` event, in one immediate transaction. The first trait or type
+  the kernel refuses (invalid, or its key already present) is named in `PackError::Trait` / `PackError::Type` and
+  nothing of the pack is kept. It runs its own transaction: `Database::write` bodies fail only with a
+  `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
+  (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
 - Records: `create_record(type, NewRecord, at)` takes the number from `type_counters`, generates the UUID id and lets
   the kernel derive the key (`CHG-12`); `change_field`, `move_record`, `record` and `events_of` (oldest first) take the
   key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always refer to the id.

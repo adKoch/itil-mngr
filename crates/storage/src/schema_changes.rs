@@ -55,7 +55,10 @@ impl Database {
     }
 }
 
-fn accepted_trait<'a>(library: &'a TraitLibrary, key: &str) -> Result<&'a Trait, StorageError> {
+pub(crate) fn accepted_trait<'a>(
+    library: &'a TraitLibrary,
+    key: &str,
+) -> Result<&'a Trait, StorageError> {
     // The kernel just accepted it, so it is there.
     library.get(key).ok_or_else(|| {
         kernel::TraitError::UnknownTrait {

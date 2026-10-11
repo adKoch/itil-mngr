@@ -14,17 +14,29 @@ const WAL_RETRY_PAUSE: Duration = Duration::from_millis(5);
 #[derive(Debug)]
 pub struct Database {
     pub(crate) connection: Connection,
+    created_file: bool,
 }
 
 impl Database {
     /// Opens the file (creating it and its folder if missing) and migrates it.
     pub fn open(path: &Path) -> Result<Self, StorageError> {
         create_parent_folder(path)?;
+        let created_file = !path.exists();
         let mut connection = Connection::open(path)?;
         connection.busy_timeout(BUSY_TIMEOUT)?;
         enable_write_ahead_log(&connection)?;
         migrations::migrate(&mut connection)?;
-        Ok(Self { connection })
+        Ok(Self {
+            connection,
+            created_file,
+        })
+    }
+
+    /// Whether this `open` created the file, so the caller knows to give it its pack. Two processes
+    /// opening one missing file at once may both see it missing; the second pack is then refused, its
+    /// keys being present already.
+    pub fn created_file(&self) -> bool {
+        self.created_file
     }
 
     /// The schema version stored in the file; the latest one after `open`.
