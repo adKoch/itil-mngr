@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # Database::open, schema, where a fresh file is created
   - wiki/pages/architecture/README.md   # kernel validates, storage persists, cli loads the pack
   - wiki/pages/development/rust.md   # include_str, dependencies (ADR-009), crate roots (ADR-012)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", with questions 1 (a) and 2 as proposed)
 ---
 ## Must read
@@ -101,3 +101,12 @@ Scenario: The pack works end to end
   Wiki: read wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md, wiki/pages/development/rust.md, wiki/guidelines.md
   Wiki: created wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/traits.md, wiki/pages/metamodel/README.md (the "Candidate base traits" description was replaced by the settled pack traits; no rule line was changed), wiki/pages/testing/README.md
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) incident lacks the approved on_hold → resolved
+  move; storage/README.md "Opening" made untrue. Leader decision: the `db` group's help line in crates/cli/src/cli.rs
+  (finding 6) may change in this round. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — every edit or removal of a base trait is refused ("base traits are fixed"); `add_base` takes the pack's traits
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `chain` allows each state to move to the next only, the first state is the initial one; I used it to read the approved arrow lists as edges
+  Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `run(args, &Context)`, refusals are `Failure::rejected` (exit 1), binary tests use `Sandbox`
+  Wiki: must-read wiki/pages/metamodel/development.md — kernel types refuse unknown keys when read (ADR-011); the pack's `TraitFile` copy keeps `deny_unknown_fields`
+  Wiki: also used wiki/pages/storage/README.md, wiki/pages/storage/persisting.md (load_pack, created_file), wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, records/transition/release-management/v0.1-plan.md "M3 decisions"
+  Wiki: missing — a note for reviewers to check pack workflows edge by edge against the approved chains; written to /home/adam/projects/itil-mngr/agents/reviewer/itil-pack-review.md
