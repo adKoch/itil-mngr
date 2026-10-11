@@ -1,7 +1,7 @@
 ---
 id: TSK-002
 title: "Kernel: field kinds and declared validation"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-002-field-validation
@@ -10,7 +10,7 @@ scope: [crates/kernel/**, Cargo.toml, Cargo.lock, wiki/pages/metamodel/**]
 wiki:
   - wiki/pages/glossary/metamodel.md   # terms: field, trait, type
   - wiki/pages/testing/README.md   # what to test and how
-rounds: { review: 0/3 }
+rounds: { review: 1/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
@@ -71,3 +71,26 @@ Scenario: Required fields
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.1 and ADR-006.
 - 2026-10-11 Leader: root Cargo.toml added to scope; TSK-001 put crate versions in [workspace.dependencies].
+- 2026-10-11 Leader: worker submission @ a1d395b. Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/README.md — field kinds are fixed in code, and validation is declared (kind, required, min/max, after, enum values), never scripted (ADR-006)
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel depends on no adapter crate and does no IO; `check_kernel_dependencies.py` enforces it (lint passed)
+  Wiki: also used wiki/pages/development/rust.md (workspace.dependencies, tests in a child `tests.rs` file, `--locked`), wiki/pages/testing/README.md (test the risky validation logic, test names as sentences), wiki/pages/glossary/metamodel.md (field, field kind, trait)
+  Wiki: updated wiki/pages/metamodel/README.md (title and intro no longer "planned"; new "Field validation (built)" section; `covers:` set to the new kernel files)
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) `list_problems` took 4 arguments (rule 4).
+  Non-blocking taken up: jiff without default features (no tz IO in the kernel), test names without `test_`.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/README.md — validation is declared (kind, required, required_on, min/max, after, enum values), never scripted (ADR-006); the new "Field validation (built)" section matches the code
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel depends on no other workspace crate and does no file or clock access of its own; its "crates are empty shells" line is now stale (item 7)
+  Wiki: also used wiki/pages/development/rust.md (workspace.dependencies, approved crates, `--locked`), wiki/pages/testing/README.md (risky logic tested, test names are sentences), wiki/pages/development/README.md (points to the clean-code rules)
+  Wiki: missing — nothing says whether a kernel crate should turn off a dependency's IO-capable default features (item 3); written to /home/adam/projects/itil-mngr/agents/reviewer/kernel-field-validation-review-notes.md for the librarian
+- 2026-10-11 Leader: worker resubmission @ 35039bd. Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/README.md — validation is declared (kind, required, min/max, after, enum values) (ADR-006)
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel does no IO, which is why jiff's system time zone features are off
+  Wiki: updated wiki/pages/metamodel/README.md (jiff parsing leniency, an enum without values refuses every value)
+- 2026-10-11 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/README.md — validation is declared (kind, required, min/max, after, enum values), never scripted (ADR-006); the edited "Field validation (built)" section still matches the code
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel does no file or clock access of its own; with jiff's time zone features off, the kernel no longer pulls in code that reads them
+  Wiki: also used wiki/pages/development/rust.md (workspace.dependencies, `--locked`), wiki/pages/testing/README.md (test names are sentences)
+  Wiki: missing — no stated wiki line-width rule (item 8); added to /home/adam/projects/itil-mngr/agents/reviewer/kernel-field-validation-review-notes.md for the librarian
+- 2026-10-11 Leader: merged into release/0.1 @ 0fed253. For the librarian: architecture README "crates are empty
+  shells" is stale; metamodel README lines 32-33 over 120 characters.
