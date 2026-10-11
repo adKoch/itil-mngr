@@ -7,3 +7,5 @@
   written (metamodel/development.md), and nothing told the owner.
 - Fix belongs in the kernel (refuse a non-finite `min`/`max` when a trait or type is added), not in the cli. Wiki
   candidate: a rule line in `wiki/pages/metamodel/development.md` next to the NaN note.
+- Also reached by `itil trait add` (TSK-010 review): `max = inf` in a trait file is accepted, `add` prints
+  `max inf` (it echoes the parsed trait), and `itil trait show --json` returns the field without `max`.
