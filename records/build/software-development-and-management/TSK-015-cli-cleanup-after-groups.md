@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-015-cli-cleanup
 depends_on: [TSK-010, TSK-011, TSK-012, TSK-013]
-scope: [crates/cli/src/cli.rs, crates/cli/src/main.rs, crates/cli/src/failure.rs, crates/cli/src/context.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
+scope: [crates/cli/src/cli.rs, crates/cli/src/main.rs, crates/cli/src/failure.rs, crates/cli/src/failure/tests.rs, crates/cli/src/context.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
 wiki:
   - wiki/pages/architecture/README.md   # the cli is an adapter; shared files (cli.rs, failure.rs, context.rs) serve all groups
   - wiki/pages/development/rust.md   # allow(dead_code) and style limits; binary tests in crates/cli/tests/
@@ -59,3 +59,9 @@ Scenario: Names match what they return
   TSK-012 reaches release/0.1 together with this task. Merge resolution: the not-built test in command_groups.rs was
   dropped (no group is unbuilt), the cli README lists every group.
 - 2026-10-11 Leader: dispatched on task/TSK-015-cli-cleanup @ d18daf3.
+- 2026-10-11 Leader: worker submission @ 33425a2; crates/cli/src/failure/tests.rs accepted and added to scope (it holds
+  the not-built test the first criterion removes). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/README.md — the "Errors and exit codes" section said exit code 2 also covers a group not built yet; I removed that part
+  Wiki: must-read wiki/pages/cli/commands.md — groups register in src/cli.rs and use the shared `Failure::rejected` ("Add a `Failure` case only for a new exit code"), so Rejected and rejected() are in use and their allowances could go
+  Wiki: read wiki/pages/development/rust.md, wiki/pages/architecture/README.md
+  Wiki: updated wiki/pages/cli/README.md
