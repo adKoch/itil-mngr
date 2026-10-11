@@ -37,5 +37,5 @@ event or taken number is left). Times (`at`) are given by the caller.
 ## Several edits: why one call
 A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is
 refused, and a pair valid only together (moving a planned window earlier: the new end is before the old start) is
-refused by its order. Use `change_fields` for several edits; the CLI moves to it and to the listing calls in TSK-020
-(`../cli/records.md`).
+refused by its order. Use `change_fields` for several edits; `itil record set` and `itil record list` use it and
+the listing calls (`../cli/records.md`).

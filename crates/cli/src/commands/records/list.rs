@@ -1,9 +1,8 @@
-//! `record list`. Storage has no listing yet: records are numbered per type without gaps (a refused creation
-//! rolls its number back, nothing is deleted), so each type's records are read by key until one is unknown.
+//! `record list`: the types in catalog order, each type's records in key order as storage lists them.
 
 use clap::Args as ClapArgs;
-use kernel::{Record, RecordType};
-use storage::{Database, StorageError};
+use kernel::RecordType;
+use storage::Database;
 
 use super::lookup::record_type;
 use super::output::RecordList;
@@ -28,7 +27,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     let database = &opened.database;
     let mut records = Vec::new();
     for record_type in types_to_list(database, &args)? {
-        records.extend(records_of(database, &record_type)?);
+        records.extend(database.records_of_type(&record_type.key)?);
     }
     if let Some(state) = &args.state {
         records.retain(|record| &record.state == state);
@@ -56,16 +55,4 @@ fn check_trait_exists(database: &Database, trait_key: &str) -> Result<(), Failur
             Vec::new(),
         )),
     }
-}
-
-fn records_of(database: &Database, record_type: &RecordType) -> Result<Vec<Record>, Failure> {
-    let mut records = Vec::new();
-    for number in 1.. {
-        match database.record(&record_type.key_of(number)) {
-            Ok(record) => records.push(record),
-            Err(StorageError::UnknownRecord(_)) => break,
-            Err(error) => return Err(error.into()),
-        }
-    }
-    Ok(records)
 }

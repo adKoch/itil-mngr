@@ -1,7 +1,7 @@
 use kernel::{FieldDefinition, FieldKind};
 use serde_json::{Value, json};
 
-use super::read_assignments;
+use super::{read_assignments, read_each_assignment};
 
 fn fields() -> Vec<FieldDefinition> {
     vec![
@@ -51,4 +51,23 @@ fn every_unreadable_assignment_is_listed() {
 #[test]
 fn an_unknown_field_is_passed_on_as_text_for_the_kernel_to_refuse() {
     assert_eq!(read(&["other=x"]).unwrap(), vec![json!("x")]);
+}
+
+#[test]
+fn each_assignment_is_either_read_or_described() {
+    let raw: Vec<String> = ["cost=1", "urgent=maybe", "colour"]
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+
+    let read = read_each_assignment(&raw, &fields());
+
+    assert_eq!(read.readable.len(), 1);
+    assert_eq!(
+        read.unreadable,
+        [
+            "urgent: \"maybe\" is not true or false",
+            "\"colour\" is not written name=value"
+        ]
+    );
 }
