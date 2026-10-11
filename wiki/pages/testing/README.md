@@ -35,3 +35,10 @@ Tests never touch the default database path; they build an `Environment` or pass
 A test with threads or processes can pass once and still be flaky: a thread test of the storage failed 25 of 30
 runs on its own while the check group passed. Before trusting one, run it in a loop, for example
 `for i in $(seq 30); do cargo test -q -p storage --test <file> <name> || break; done`, and keep it inside the budget.
+
+## Acceptance tests through the binary (M2 onwards)
+- `crates/acceptance/tests/cli_support/` runs `itil` with `HOME` in a temporary folder and `--db` on a file of its own.
+  `Command::cargo_bin` finds the binary only if `cli` is built: run `cargo test --workspace` (as `scripts/test.sh`
+  does), or `cargo build -p cli` before `cargo test -p acceptance`.
+- A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
+  setting `user_version` to 2; the binary then migrates it on first use.
