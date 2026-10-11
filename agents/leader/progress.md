@@ -16,9 +16,8 @@
   wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
-1. M2 DONE @ 22619a7. M3 planned (release plan; TSK-017…024). Wave 1 working: TSK-017, 018, 019 (branches
-   cut @ 745b854; briefs in scratchpad TSK-0nn-brief.md = item without Log). Wave 2: 020 (after 017), 022 (after
-   017), 024 (after 019); wave 3: 021, 023 (after 024). YAML crate for TSK-023 approved (serde_norway, ADR-009).
+1. M2 DONE @ 22619a7. M3 planned (release plan; TSK-017…024). 017, 018, 019 merged. Working: 020, 022 (@ 0ba4d8d), 024 (@ e8fbb97);
+   briefs in scratchpad TSK-0nn-brief.md = item without Log. Wave 3: 021, 023 after 024. YAML crate for TSK-023 approved (serde_norway, ADR-009).
 2. After M3: milestone test, librarian batch, final testing, RC record, owner acceptance.
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)

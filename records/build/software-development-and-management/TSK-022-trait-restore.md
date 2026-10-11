@@ -1,7 +1,7 @@
 ---
 id: TSK-022
 title: "Undo a trait removal: itil trait restore"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-022-trait-restore
@@ -75,3 +75,4 @@ Scenario: The restore is kept
   impact first and `--yes`. Status proposed until TSK-017 merges (both change the kernel records module's events).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: TSK-017 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 0ba4d8d.

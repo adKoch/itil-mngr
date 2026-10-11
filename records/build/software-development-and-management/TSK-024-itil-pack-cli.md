@@ -1,7 +1,7 @@
 ---
 id: TSK-024
 title: "The ITIL pack: base traits and six types in every new database (CLI)"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-024-itil-pack-cli
@@ -88,3 +88,4 @@ Scenario: The pack works end to end
   content, loading on a new file, `db init`, test support). Scope adds cli/traits.md, cli/types.md, testing/README.md.
   Status proposed until TSK-019 merges.
 - 2026-10-11 Leader: TSK-019 merged (API: `Database::load_pack(&Pack, at)`, `Database::created_file()`); constraint added from its review (interrupted first open). Ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ e8fbb97.
