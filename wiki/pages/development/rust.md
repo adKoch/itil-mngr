@@ -1,0 +1,25 @@
+---
+covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml]
+reviewed: 2026-10-11
+---
+# Rust
+
+## Toolchain
+- Rust (stable), cargo, clippy and rustfmt come from the Nix flake (`flake.nix`); nothing is installed with rustup.
+- **Rule (ADR-002):** a new tool is a change to `flake.nix`, approved by the owner.
+- **Rule (ADR-009):** crates come from the approved list in ADR-009 only; anything else needs the owner.
+- Versions are declared once in `[workspace.dependencies]` of the root `Cargo.toml`; a crate takes one with
+  `name.workspace = true`. The workspace version (`[workspace.package]`) is the version `itil --version` prints and
+  the flake package takes.
+- `nix build` installs `result/bin/itil`; it builds the `cli` package and runs its tests.
+
+## Layout
+- The workspace is `crates/kernel`, `crates/storage` and `crates/cli` (`../architecture/README.md`).
+- Unit tests sit next to the code in `#[cfg(test)]` modules; tests that drive the binary sit in
+  `crates/cli/tests/`, using `assert_cmd`.
+- Python is only for the tooling in `scripts/` (the wiki and dependency checks); its ruff settings are
+  `scripts/ruff.toml`.
+
+## Style
+- `cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks, `scripts/format.sh` fixes.
+- Commit `Cargo.lock`; the flake and the check groups build with `--locked`.

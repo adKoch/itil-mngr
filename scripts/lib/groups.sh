@@ -7,17 +7,18 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 ensure_devshell "$@"
 cd "$REPO_ROOT" || exit
 
-PYTHON_DIRS=(src tests scripts)
-
 lint_group() {
-  ruff check "${PYTHON_DIRS[@]}"
-  ruff format --check "${PYTHON_DIRS[@]}"
+  cargo fmt --all --check
+  cargo clippy --workspace --all-targets --locked -- -D warnings
+  python3 scripts/lib/check_kernel_dependencies.py
+  ruff check scripts
+  ruff format --check scripts
   mapfile -t shell_scripts < <(find scripts -name '*.sh' | sort)
   shellcheck -x --source-path=SCRIPTDIR "${shell_scripts[@]}"
 }
 
 test_group() {
-  python3 -m pytest -q tests/unit
+  cargo test --workspace --locked
 }
 
 wiki_group() {

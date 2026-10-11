@@ -5,10 +5,8 @@ Every script works from the host or inside `nix develop` (`scripts/lib/common.sh
 | Script | What it does |
 |---|---|
 | `scripts/check.sh [--group lint\|test\|wiki ...]` | Runs every check group, or the ones named (`checks.md`) |
-| `scripts/test.sh` | The `test` group: unit tests |
-| `scripts/lint.sh` | The `lint` group: ruff check, ruff format check, shellcheck |
-| `scripts/format.sh` | Fixes what ruff can fix by itself and formats the Python code |
-| `scripts/run-server.sh` | Serves the API with reload on `127.0.0.1:${ITIL_PORT:-8000}` |
-| `scripts/db.sh start\|stop\|status\|psql` | A local Postgres in `.cache/postgres`, socket in `.cache/postgres/run`, port `${ITIL_DB_PORT:-54329}` |
+| `scripts/test.sh` | The `test` group: `cargo test --workspace` |
+| `scripts/lint.sh` | The `lint` group: rustfmt, clippy, the kernel dependency check, ruff over `scripts/`, shellcheck |
+| `scripts/format.sh` | Formats the Rust code with rustfmt, and fixes and formats `scripts/` with ruff |
 
 Logs and scratch files go to `.cache/` (gitignored).

@@ -1,0 +1,6 @@
+# Python lives only in scripts/ (the wiki check and the kernel dependency check); ruff finds this file there.
+line-length = 100
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
