@@ -1,7 +1,7 @@
 ---
 id: TSK-013
 title: Relations between records (kernel, storage, itil link)
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-013-relations
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/development.md   # one transaction per change; checks on write and on read; testing storage
   - wiki/pages/development/rust.md   # shared Cargo.toml and Cargo.lock; binary tests; style limits
   - wiki/pages/glossary/metamodel.md   # terms: record, key, event log
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
@@ -87,3 +87,14 @@ Scenario: Links are kept and logged
   Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/development.md, wiki/pages/development/rust.md
   Wiki: created wiki/pages/cli/links.md, wiki/pages/metamodel/relations.md
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/metamodel/README.md, wiki/pages/storage/README.md (schema version 4 and a one-line link entry; the full storage description is in relations.md to stay under the 600-word page limit)
+- 2026-10-11 Leader: review round 1 — PASS. Non-blocking: finding 1 (SQL mode passed as text in event_log.rs
+  `payloads_of`) → TSK-017; finding 2 (stale "not built yet" help) is TSK-015; finding 4 (links not in `record
+  history`) left for the owner. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/README.md — every accepted change appends its event in the same immediate transaction as the change (`Database::write`); checked that add_link/remove_link insert the link row and the event inside one `write`, and that migrations are numbered files appended to `MIGRATIONS` (0004 added).
+  Wiki: must-read wiki/pages/metamodel/README.md — the base record has relations to other records; relations.md is added and indexed in the folder's item table.
+  Wiki: must-read wiki/pages/architecture/README.md — kernel depends on no other workspace crate and does no IO; relations module uses only serde/std, validation in kernel, persistence in storage, presentation in cli.
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule checked on read is also checked on write, and stored types refuse unknown keys; the kind is checked on both paths, and `LinkEvent` and `Link` use deny_unknown_fields.
+  Wiki: read wiki/guidelines.md (covers, 120-char wrap), wiki/pages/glossary/metamodel.md (event log), wiki/pages/cli/README.md, wiki/pages/cli/links.md, wiki/pages/metamodel/relations.md
+  Wiki: also used .claude/rules/clean-code.md (rules 5, 11, 17)
+  Wiki: missing — no page says that group help text in crates/cli/src/cli.rs must be updated when a group is built (note saved to /home/adam/projects/itil-mngr/agents/reviewer/cli-group-help-stale.md)
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass on the merge.
