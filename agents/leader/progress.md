@@ -19,9 +19,7 @@
 1. M2 DONE @ 22619a7. M3 planned (release plan; TSK-017…024). Wave 1 working: TSK-017, 018, 019 (branches
    cut @ 745b854; briefs in scratchpad TSK-0nn-brief.md = item without Log). Wave 2: 020 (after 017), 022 (after
    017), 024 (after 019); wave 3: 021, 023 (after 024). Owner question open: YAML crate for TSK-023 (serde_norway).
-   `--clear` of an unknown/empty field writes an event (kernel). Link events in `record history` = owner option.
-2. M2 summary to the owner with "how to try it" commands; then plan M3 (ITIL pack in TOML, export/import,
-   history and undo of a removal, the Markdown importer in `importers/`).
+2. After M3: milestone test, librarian batch, final testing, RC record, owner acceptance.
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)
 - Designs in conversation; numbered questions with a recommendation first; assumptions to veto.
