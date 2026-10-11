@@ -15,7 +15,9 @@ traits, types, records, links and their event log. Persisting calls: `persisting
 
 ## Opening
 `Database::open(path)` creates the folder and file, sets a 30 s busy timeout and WAL mode (retried, see
-`development.md`), then migrates.
+`development.md`), then migrates. `created_file()` says whether that open found no file at the path (the caller
+then loads the pack, `persisting.md`). It is checked before SQLite opens the file, so two processes opening one
+missing file at once may both say true; the second pack load is then refused, its keys being present.
 
 - **Rule (ADR-009):** migrations are numbered SQL files in `crates/storage/src/migrations/`; the schema version is
   SQLite's `user_version`. To add one: create `000N_name.sql` and append it to `MIGRATIONS` in `migrations.rs`.
