@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/development.md   # a record change that passes on write but fails on load; testing storage
   - wiki/pages/development/rust.md   # binary tests in crates/cli/tests/, style limits
   - wiki/pages/glossary/metamodel.md   # terms: record, key, event log, workflow, required_on
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
@@ -84,3 +84,15 @@ Scenario: A record's history
   Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/types.md, wiki/pages/metamodel/development.md, wiki/pages/storage/development.md, wiki/pages/development/rust.md
   Wiki: created wiki/pages/cli/records.md
   Wiki: updated wiki/pages/cli/README.md (commands line and index line)
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) a multi-change `set` refused part-way leaves
+  earlier changes saved, lists only the first problem and depends on order. Leader decision: option (a), refuse more
+  than one change per `set` (within scope; storage is changing in TSK-013). Follow-ups for a later task: atomic
+  multi-field change and storage `list_records` (findings 1b, 5); `--clear` of an unknown or empty field writes an
+  event (finding 3, kernel). Finding 6 (architecture README "commands come later") → librarian batch. Wiki lines
+  (reviewer):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `change_field` checks the whole record it would leave behind and returns a `FieldChanged` event with old and new values. That is why one edit at a time cannot express a pair of changes that are valid only together (finding 1).
+  Wiki: must-read wiki/pages/storage/README.md — `change_field`, `move_record`, `record` and `events_of` take the key or the id; each change is one immediate transaction, and a refusal rolls back. Used for finding 1 and the gap-free numbering behind list.rs.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — a JSON null counts as no value, and `min`/`max` apply to number fields. I used this to check values.rs's reading by kind and the `risk` max refusal.
+  Wiki: must-read wiki/pages/architecture/README.md — the cli passes times in and never validates. values.rs only parses by kind and leaves the checks to the kernel. The page's "commands come later" line is now stale (finding 6).
+  Wiki: also used wiki/pages/cli/types.md, wiki/pages/cli/traits.md (file formats for my own setup), .claude/rules/clean-code.md
+  Wiki: missing — a storage note that several field changes need one call and one transaction to be atomic (written to /home/adam/projects/itil-mngr/agents/reviewer/multi-field-set-atomicity.md for the librarian)
