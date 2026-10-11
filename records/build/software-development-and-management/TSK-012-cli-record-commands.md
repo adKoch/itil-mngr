@@ -96,3 +96,5 @@ Scenario: A record's history
   Wiki: must-read wiki/pages/architecture/README.md — the cli passes times in and never validates. values.rs only parses by kind and leaves the checks to the kernel. The page's "commands come later" line is now stale (finding 6).
   Wiki: also used wiki/pages/cli/types.md, wiki/pages/cli/traits.md (file formats for my own setup), .claude/rules/clean-code.md
   Wiki: missing — a storage note that several field changes need one call and one transaction to be atomic (written to /home/adam/projects/itil-mngr/agents/reviewer/multi-field-set-atomicity.md for the librarian)
+- 2026-10-11 Leader: worker resubmission @ 6cb06a0 (one change per `set`; finding 4 left as is). Wiki lines (worker):
+  Wiki: updated wiki/pages/cli/records.md
