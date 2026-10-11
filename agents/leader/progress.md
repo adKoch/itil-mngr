@@ -16,12 +16,9 @@
   wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
-1. Owner answers → ADR(s) for accepted rules; plan M2 (CLI: trait, type and record commands, relations, `--json`,
-   JSON Schema) as task items; librarian references batch; dispatch.
-2. M2 follow-ups from reviews: reserve base record field names; exhaustive error messages (sub-enums); record id
-   change if the owner chooses it (migration 0003).
-3. Librarian usage lesson: assign `architecture/README.md` and the matching `metamodel/*` or `storage/*` page to
-   kernel and storage tasks.
+1. Review and merge TSK-012 and TSK-013; dispatch TSK-015; then the M2 milestone test and the librarian batch.
+2. M2 summary to the owner with "how to try it" commands; then plan M3 (ITIL pack in TOML, export/import,
+   history and undo of a removal, the Markdown importer in `importers/`).
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)
 - Designs in conversation; numbered questions with a recommendation first; assumptions to veto.
