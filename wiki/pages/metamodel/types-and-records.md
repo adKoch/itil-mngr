@@ -14,19 +14,23 @@ unknown ones, and a `required_on` naming an unknown state or field. `RecordType:
 trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `Record` has an opaque `id`
 (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the times; the kernel has no `uuid`
 dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
-Known gap: `FieldEdit::clear` of a name the type does not have is accepted and logs a `field_changed` event
-(`nope: (none) -> (none)`), and clearing an empty field logs a no-op event; unknown names are refused only when a
-value is set.
-
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
-the record's state (`RequiredOnState`). `create`, `change_field` and `move_to` check the whole record they would
-leave behind and return a `RecordError` (the problems, or a transition the workflow does not allow); the two changes
-return a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldChanged` carries old and new value;
-`Moved`; serde, tagged `event`). `Record::apply` replays an event, so storage appends events and rebuilds
-records. `RecordEvent::FieldCleared` (from `Record::clearing_events`) is what a trait removal logs: the value the
-field held, the trait and the time; `kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`,
-`FieldDefinition` and `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
+the record's state (`RequiredOnState`). `create`, `change_fields` and `move_to` check the whole record they would
+leave behind and return a `RecordError` (the problems, or a transition the workflow does not allow); `move_to`
+returns a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldChanged` carries old and new value;
+`Moved`; serde, tagged `event`).
+
+`change_fields(&record, Vec<FieldEdit>, at)` applies the edits in order (`records/edit.rs`) and checks the record
+they leave once, so edits valid only together are accepted and a refusal lists the problems of every edit. It
+returns one `FieldChanged` per edit that changed a value; an edit leaving the value as it is (clearing an empty
+field) has none. Clearing a name the type does not have is refused as `UnknownField` (a set leaves the name in the
+record, where `problems` finds it). `change_field` is the one-edit form and returns an `Option`.
+
+`Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
+(from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;
+`kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`, `FieldDefinition` and
+`Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
 record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
 
 Example, in the serialised form of `kernel::RecordType` (unknown keys are refused; `own_fields` and `required_on`

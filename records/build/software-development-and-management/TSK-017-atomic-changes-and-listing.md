@@ -1,7 +1,7 @@
 ---
 id: TSK-017
 title: "Kernel and storage: several field changes at once, record listing, clearing checked"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-017-atomic-changes-and-listing
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/architecture/README.md   # kernel validates, storage persists; dependency rules
   - wiki/pages/development/rust.md   # style limits, crate roots (ADR-012), test layout
   - wiki/pages/glossary/metamodel.md   # terms: record, key, event log
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
@@ -71,3 +71,21 @@ Scenario: Clearing is checked
 ## Log
 - 2026-10-11 Leader: created from the TSK-012 review (findings 1b, 3, 5) and the TSK-013 review (finding 1).
 - 2026-10-11 Leader: dispatched on its branch @ 745b854.
+- 2026-10-11 Leader: worker submission @ 6affce9 (cli/records.md corrected outside scope under ADR-012). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — storage asks the kernel to accept and writes the result and its events in one immediate transaction (`Database::write`); change_fields and move_record follow it through one `save` helper
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the known gap (clearing an unknown name accepted, empty clear logging a no-op event) is the behaviour this task closes; the gap note is replaced with the new rules
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 write/read symmetry: clearing is checked in Schema::change_fields, which both change_field and change_fields (kernel and storage) go through, so every path has the check
+  Wiki: must-read wiki/pages/storage/development.md — tests run on temporary database files (TempDir) and a refusal is tested by checking that the record and its log stay unchanged
+  Wiki: read wiki/pages/development/rust.md, .claude/rules/clean-code.md
+  Wiki: updated wiki/pages/storage/persisting.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: updated wiki/pages/cli/records.md (outside scope, made untrue by this change, ADR-012)
+- 2026-10-11 Leader: review round 1 — PASS. Note 1: scenario 3's "number taken by a refused creation" cannot happen
+  (refusals roll their number back); the gap was made with `take_next_number`, which meets the intent. Findings 2 and
+  4 (bound the edit count from the command line; stale comment; what a no-op set prints) → TSK-020. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting.md — each Database method has the kernel accept the change, then writes the result and its events in one immediate transaction; a refusal leaves no row, event or taken number. I used this for criterion 2 and for the scenario 3 note.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — every change is checked as the whole record it leaves behind (`Schema::problems`: field rules, `UnknownField`, `RequiredOnState`). That is why a set to an unknown name is still caught, while clearing one needs its own check.
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule checked on read must also be checked on write (ADR-011). I checked that refusing to clear an unknown name cannot strand a record that is read back with a leftover field.
+  Wiki: must-read wiki/pages/storage/development.md — "Checks on write": each method re-adds stored definitions through the kernel. That is why `records_of_type` loading the catalog to refuse an unknown type fits the pattern.
+  Wiki: read .claude/rules/clean-code.md, wiki/pages/development/rust.md (unit tests in child module files; `tests/edits.rs` as a child of `tests.rs` complies)
+  Wiki: also used agents/reviewer/storage-pack-first-open.md (what TSK-019 added to persisting.md, for the merge check)
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.

@@ -18,8 +18,8 @@ Tests never touch the default database path; they build an `Environment` or pass
 ## Check groups
 `scripts/check.sh` runs every group; `--group <name>` runs one (`docs/checks.md`).
 
-- `lint`: `check_kernel_dependencies.py`, `cargo fmt --check`, clippy with warnings as errors,
-  ruff over `scripts/`, shellcheck
+- `lint`: `check_kernel_dependencies.py`, `check_file_size.py` (300-line ceiling), `cargo fmt --check`,
+  clippy with warnings as errors, ruff over `scripts/`, shellcheck
 - `test`: `cargo test --workspace`
 - `wiki`: `scripts/lib/check_wiki.py`
 

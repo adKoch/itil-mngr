@@ -1,7 +1,7 @@
 ---
 id: TSK-024
 title: "The ITIL pack: base traits and six types in every new database (CLI)"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-024-itil-pack-cli
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # Database::open, schema, where a fresh file is created
   - wiki/pages/architecture/README.md   # kernel validates, storage persists, cli loads the pack
   - wiki/pages/development/rust.md   # include_str, dependencies (ADR-009), crate roots (ADR-012)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", with questions 1 (a) and 2 as proposed)
 ---
 ## Must read
@@ -88,3 +88,25 @@ Scenario: The pack works end to end
   content, loading on a new file, `db init`, test support). Scope adds cli/traits.md, cli/types.md, testing/README.md.
   Status proposed until TSK-019 merges.
 - 2026-10-11 Leader: TSK-019 merged (API: `Database::load_pack(&Pack, at)`, `Database::created_file()`); constraint added from its review (interrupted first open). Ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ e8fbb97.
+- 2026-10-11 Leader: worker submission @ 12a2efd. Pack content choices beyond the approved list accepted as within
+  REQ-001 and to be shown to the owner in the RC checklist: traits per type; `cancelled` on all six types from every
+  state before the last; incident reopen and on_hold moves; backout_plan required in authorize, scheduled and
+  implement; impact/urgency/priority numbers 1–4 (priority not derived); resolution_code text; no resolution on
+  service_request. Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — add_base marks traits as base, and base traits refuse every edit and removal ("base traits are fixed"); the pack relies on this for scenario 2.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — RecordType's serde form (key, name, prefix, trait_keys, own_fields, workflow with explicit transitions, required_on) is the pack's type file form; the first state is the initial one.
+  Wiki: must-read wiki/pages/cli/commands.md — the command group layout (Args + run in commands/db/mod.rs, Report for output, Failure::rejected for input refused before storage) and Sandbox-based binary tests.
+  Wiki: must-read wiki/pages/metamodel/development.md — serialised kernel types refuse unknown keys (ADR-011), so the pack's TraitFile copy also uses deny_unknown_fields.
+  Wiki: read wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md, wiki/pages/development/rust.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/traits.md, wiki/pages/metamodel/README.md (the "Candidate base traits" description was replaced by the settled pack traits; no rule line was changed), wiki/pages/testing/README.md
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) incident lacks the approved on_hold → resolved
+  move; storage/README.md "Opening" made untrue. Leader decision: the `db` group's help line in crates/cli/src/cli.rs
+  (finding 6) may change in this round. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — every edit or removal of a base trait is refused ("base traits are fixed"); `add_base` takes the pack's traits
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `chain` allows each state to move to the next only, the first state is the initial one; I used it to read the approved arrow lists as edges
+  Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `run(args, &Context)`, refusals are `Failure::rejected` (exit 1), binary tests use `Sandbox`
+  Wiki: must-read wiki/pages/metamodel/development.md — kernel types refuse unknown keys when read (ADR-011); the pack's `TraitFile` copy keeps `deny_unknown_fields`
+  Wiki: also used wiki/pages/storage/README.md, wiki/pages/storage/persisting.md (load_pack, created_file), wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, records/transition/release-management/v0.1-plan.md "M3 decisions"
+  Wiki: missing — a note for reviewers to check pack workflows edge by edge against the approved chains; written to /home/adam/projects/itil-mngr/agents/reviewer/itil-pack-review.md

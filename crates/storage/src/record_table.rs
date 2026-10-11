@@ -1,7 +1,7 @@
 //! The `records` table: the current state of every record, trait fields as JSON (ADR-005).
 
 use kernel::Record;
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Params, Row, params};
 
 use crate::StorageError;
 
@@ -64,9 +64,26 @@ pub(crate) fn of_type(
     type_key: &str,
 ) -> Result<Vec<Record>, StorageError> {
     let sql = format!("SELECT {COLUMNS} FROM records WHERE type = ?1 ORDER BY number");
-    let mut statement = connection.prepare(&sql)?;
+    select(connection, &sql, [type_key])
+}
+
+/// Key order: the prefix (the key before its `-`, capital letters only), then the number, so `CHG-2` comes
+/// before `CHG-10`.
+pub(crate) fn all(connection: &Connection) -> Result<Vec<Record>, StorageError> {
+    let sql = format!(
+        "SELECT {COLUMNS} FROM records ORDER BY substr(key, 1, instr(key, '-') - 1), number"
+    );
+    select(connection, &sql, [])
+}
+
+fn select(
+    connection: &Connection,
+    sql: &str,
+    parameters: impl Params,
+) -> Result<Vec<Record>, StorageError> {
+    let mut statement = connection.prepare(sql)?;
     let stored = statement
-        .query_map([type_key], read_row)?
+        .query_map(parameters, read_row)?
         .collect::<Result<Vec<_>, _>>()?;
     stored.into_iter().map(StoredRecord::into_record).collect()
 }
