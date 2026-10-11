@@ -16,10 +16,9 @@
   wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
-1. Review and merge TSK-012 and TSK-013; dispatch TSK-015; then the M2 milestone test and the librarian batch.
-   TSK-013 merged. TSK-012 passed review; its merge (d18daf3) is the base of task/TSK-015-cli-cleanup (lint red
-   until NotBuilt goes); TSK-015 worker dispatched — review it, then merge the branch (brings TSK-012 too).
-   Follow-up task after TSK-013 merges (TSK-017): atomic multi-field `set` (storage), storage `list_records`,
+1. All M2 tasks merged (release/0.1 @ 5e8209a). M2 milestone test dispatched to the tester (branch test/M2;
+   brief = scratchpad m2-brief.md, rebuildable from the task items without Log). Then the librarian batch.
+   Follow-up task in M3 (TSK-017): atomic multi-field `set` (storage), storage `list_records`,
    `--clear` of an unknown/empty field writes an event (kernel). Link events in `record history` = owner option.
 2. M2 summary to the owner with "how to try it" commands; then plan M3 (ITIL pack in TOML, export/import,
    history and undo of a removal, the Markdown importer in `importers/`).
