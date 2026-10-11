@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/development/README.md   # index this task may extend
   - wiki/pages/development/wiki.md   # how the other check scripts (wiki, width) are written and kept
   - wiki/pages/architecture/README.md   # the kernel dependency check, the model lint script
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; rule from owner 2026-10-11 "no, split it")
 ---
 ## Must read
@@ -65,3 +65,10 @@ Scenario: The project passes today
   Wiki: updated wiki/pages/development/rust.md (Style: file length ceiling and its lint check; covers: adds scripts/lib/check_file_size.py)
   Wiki: updated wiki/pages/testing/README.md (lint group lists check_file_size.py)
   Wiki: updated docs/checks.md (lint row names check_file_size.py and what it reports)
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) rust.md copies clean-code rule 11 and the owner
+  quote. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/testing/README.md — the lint group lists its scripts in run order and has a 300 s budget (ADR-008); the new list line keeps that order (check_kernel_dependencies.py, then check_file_size.py, then cargo fmt).
+  Wiki: must-read wiki/pages/development/rust.md — the Style section is where the lint tooling is described ("`cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks"); the new bullet goes there.
+  Wiki: read wiki/guidelines.md, wiki/pages/development/wiki.md, wiki/pages/development/README.md
+  Wiki: also used .claude/rules/clean-code.md (rule 11 and Exceptions), to compare with the new rust.md bullet
+  Wiki: missing — the `wiki` group does not check whether a wiki page copies `.claude/rules/`; only agent definitions are compared against rule lines
