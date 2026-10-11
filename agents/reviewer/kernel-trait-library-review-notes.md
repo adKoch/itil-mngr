@@ -12,3 +12,14 @@
 - `wiki/pages/architecture/README.md` still says "Today the crates are empty shells" (also noted after TSK-002).
 - `wiki/pages/metamodel/README.md` lines 2 and 7 now reach 190 and 133 characters; the wiki check still does not
   enforce the 120 width the rest of the wiki keeps.
+
+## Round 1 (2026-10-11)
+- Leader's decision on safe edits (within ADR-005): exactly name change, description change, adding a field that is
+  not `required`; any other change to an existing field is refused. The kernel compares whole `FieldDefinition`s
+  with `PartialEq`, so a field whose `min`/`max` is NaN (possible from TOML, not JSON) never compares equal and
+  blocks every later field edit of its trait.
+- `clean-code.md` is ambiguous on whether a marked exception may pass the hard ceiling ("never more than 30"):
+  `Display for TraitError` is 48 lines with an exception comment. The rule should say whether the ceiling binds
+  exceptions too.
+- The worker reports that a `covers:` list wrapped over two lines fails the wiki check (not re-tried here). Page width and `covers:` width
+  then conflict; `wiki/guidelines.md` could say a long `covers:` line is fine or allow a wrapped list.
