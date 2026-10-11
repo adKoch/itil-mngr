@@ -107,3 +107,11 @@ fn a_type_survives_a_serde_round_trip() {
 
     assert_eq!(serde_json::from_str::<RecordType>(&json).unwrap(), original);
 }
+
+#[test]
+fn a_type_with_an_unknown_key_is_refused_when_read() {
+    let json = r#"{"key":"x","name":"X","prefix":"X","traits":["a"],
+        "workflow":{"states":["new"],"transitions":[]}}"#;
+
+    assert!(serde_json::from_str::<RecordType>(json).is_err());
+}

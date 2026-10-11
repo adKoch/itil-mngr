@@ -42,6 +42,7 @@ pub struct Schema {
 
 impl Schema {
     pub fn new(record_type: &RecordType, library: &TraitLibrary) -> Result<Self, TypeError> {
+        record_type.workflow.check()?;
         Ok(Schema {
             record_type: record_type.clone(),
             fields: record_type.fields(library)?,

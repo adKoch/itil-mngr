@@ -5,8 +5,8 @@ reviewed: 2026-10-11
 # Metamodel
 
 The approved design of the base record, traits and types; field kinds, field validation and the trait library are
-built in the kernel (Field validation and Trait library below, types and records in `types-and-records.md`), the rest is planned. Decisions and their reasons:
-ADR-004, ADR-005, ADR-006.
+built in the kernel (below), types and records in `types-and-records.md`; the rest is planned. Decisions and their
+reasons: ADR-004, ADR-005, ADR-006.
 
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
@@ -51,16 +51,21 @@ and changes nothing; `remove` then removes. Record counts are added by storage (
 Built: see `types-and-records.md` (type catalog, workflow, `required_on`, records, events).
 
 
-Example:
+Example, in the serialised form of `kernel::RecordType` (unknown keys are refused; `own_fields` and `required_on`
+may be omitted; the first state is the initial one):
 ```yaml
-type: change
+key: change
+name: Change
 prefix: CHG
-traits: [assignable, planned_window, actual_window, approvable, risk_assessed, change_plans, resolvable]
+trait_keys: [assignable, planned_window, actual_window, approvable, risk_assessed, change_plans, resolvable]
 required_on:
   assess: [implementation_plan, backout_plan]
   scheduled: [planned_start, planned_end]
 workflow:
   states: [new, assess, authorize, scheduled, implement, review, closed]
+  transitions:
+    - { from: new, to: assess }
+    - { from: assess, to: authorize }
 ```
 
 ## Candidate base traits

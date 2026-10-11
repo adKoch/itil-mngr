@@ -12,6 +12,7 @@ pub struct Transition {
 
 /// The first state is where a new record starts.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Workflow {
     pub states: Vec<String>,
     pub transitions: Vec<Transition>,

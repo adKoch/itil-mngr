@@ -12,13 +12,15 @@ fn new_change() -> NewRecord {
     NewRecord::new("id-1", 12, "Upgrade the router")
 }
 
-fn change_in_state(state: &str, backout_plan: bool) -> Record {
+fn change_in_state(state: &str) -> Record {
     let schema = Schema::new(&change_type(), &library()).unwrap();
     let mut record = schema.create(new_change(), T0).unwrap();
     record.state = state.to_owned();
-    if backout_plan {
-        record.fields.insert("backout_plan".into(), json!("revert"));
-    }
+    record
+}
+
+fn with_backout_plan(mut record: Record) -> Record {
+    record.fields.insert("backout_plan".into(), json!("revert"));
     record
 }
 
@@ -61,7 +63,7 @@ fn validation_reports_a_reversed_window_and_a_field_no_trait_has() {
 #[test]
 fn a_move_the_workflow_does_not_allow_is_refused() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let record = change_in_state("new", true);
+    let record = with_backout_plan(change_in_state("new"));
 
     let refusal = schema.move_to(&record, "scheduled", T1).unwrap_err();
 
@@ -77,7 +79,7 @@ fn a_move_the_workflow_does_not_allow_is_refused() {
 #[test]
 fn a_move_without_the_field_required_on_the_state_is_refused_naming_it() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let record = change_in_state("assess", false);
+    let record = change_in_state("assess");
 
     let refusal = schema.move_to(&record, "authorize", T1).unwrap_err();
 
@@ -87,7 +89,7 @@ fn a_move_without_the_field_required_on_the_state_is_refused_naming_it() {
 #[test]
 fn a_move_with_the_required_field_is_an_event_that_replays_onto_the_record() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let mut record = change_in_state("assess", true);
+    let mut record = with_backout_plan(change_in_state("assess"));
 
     let event = schema.move_to(&record, "authorize", T1).unwrap();
     record.apply(&event);
@@ -101,7 +103,7 @@ fn a_move_with_the_required_field_is_an_event_that_replays_onto_the_record() {
 #[test]
 fn clearing_a_field_required_on_the_current_state_is_refused() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let record = change_in_state("authorize", true);
+    let record = with_backout_plan(change_in_state("authorize"));
 
     let refusal = schema.change_field(&record, FieldEdit::clear("backout_plan"), T1);
 
@@ -111,7 +113,7 @@ fn clearing_a_field_required_on_the_current_state_is_refused() {
 #[test]
 fn a_field_change_records_the_old_and_new_value() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let mut record = change_in_state("new", false);
+    let mut record = change_in_state("new");
     let first = FieldEdit::set("change_type", json!("normal"));
     let second = FieldEdit::set("change_type", json!("emergency"));
 
@@ -130,7 +132,7 @@ fn a_field_change_records_the_old_and_new_value() {
 #[test]
 fn a_field_change_that_breaks_a_rule_is_refused() {
     let schema = Schema::new(&change_type(), &library()).unwrap();
-    let record = change_in_state("new", false);
+    let record = change_in_state("new");
 
     let refusal = schema.change_field(&record, FieldEdit::set("change_type", json!("weird")), T1);
 
@@ -139,14 +141,14 @@ fn a_field_change_that_breaks_a_rule_is_refused() {
 
 #[test]
 fn the_key_is_the_prefix_and_the_number() {
-    let record = change_in_state("new", false);
+    let record = change_in_state("new");
 
     assert_eq!(change_type().key_of(record.number), "CHG-12");
 }
 
 #[test]
 fn an_event_survives_a_serde_round_trip() {
-    let event = change_in_state("new", false).creation_event();
+    let event = change_in_state("new").creation_event();
 
     let json = serde_json::to_string(&event).unwrap();
 

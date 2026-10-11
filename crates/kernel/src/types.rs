@@ -21,6 +21,7 @@ pub use workflow::{Transition, Workflow};
 
 /// A kind of record. The fields a record may carry are the fields of `trait_keys` plus `own_fields`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RecordType {
     pub key: String,
     pub name: String,
