@@ -73,3 +73,4 @@ Scenario: Links are kept and logged
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.5.
+- 2026-10-11 Leader: librarian flagged the task as spanning kernel, storage and CLI; kept whole — it runs alone in wave 2 after TSK-007's migration, and its parts depend on each other.
