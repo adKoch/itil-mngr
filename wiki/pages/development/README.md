@@ -9,5 +9,5 @@ they load when an agent opens code.
 
 | Item | What it covers |
 |---|---|
-| `python.md` | Python in this project: toolchain, layout, style, dependencies |
+| `rust.md` | Rust in this project: toolchain, workspace layout, style, dependencies |
 | `wiki.md` | Writing, using and keeping wiki pages; the librarian |

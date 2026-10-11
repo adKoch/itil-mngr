@@ -15,7 +15,7 @@ approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
 [worker, reviewer]
-- wiki/pages/development/python.md   # toolchain and layout rules this task turns into the Rust page
+- wiki/pages/development/rust.md   # toolchain and layout rules this task turns into the Rust page
 - wiki/pages/architecture/README.md   # the hexagon and the dependency rule the workspace must keep
 - wiki/pages/testing/README.md   # check groups and budgets this task changes
 

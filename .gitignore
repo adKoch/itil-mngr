@@ -5,7 +5,7 @@
 # Script logs, scratch files and the local database (scripts/lib/common.sh)
 /.cache/
 
-# Python
+# Python tooling (scripts/)
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -13,3 +13,6 @@ __pycache__/
 # Agents' temporary folders
 /agents/*/tmp-task/
 /agents/*/tmp-release/
+
+# Rust
+/target/

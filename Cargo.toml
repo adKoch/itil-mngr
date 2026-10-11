@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/kernel", "crates/storage", "crates/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+# Dependencies are approved in ADR-009; anything else needs the owner (ADR-002).
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+assert_cmd = "2"
+predicates = "3"
