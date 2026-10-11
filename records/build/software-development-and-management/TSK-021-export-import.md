@@ -5,8 +5,8 @@ status: proposed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-021-export-import
-depends_on: [TSK-019]
-scope: [crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md]
+depends_on: [TSK-024]
+scope: [crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md, wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md]
 wiki:
   - wiki/pages/cli/README.md   # global options, exit codes, command list this task extends
   - wiki/pages/cli/commands.md   # layout of a command group and its registration in cli.rs
@@ -65,4 +65,5 @@ Scenario: A conflicting import changes nothing
 - `itil pack export|import` move traits and types between databases as TOML.
 
 ## Log
-- 2026-10-11 Leader: created; status proposed until TSK-019 merges (it fixes the pack's TOML form).
+- 2026-10-11 Leader: created; status proposed until TSK-024 merges (it fixes the pack's TOML form).
+- 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).

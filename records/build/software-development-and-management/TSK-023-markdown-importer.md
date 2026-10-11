@@ -5,8 +5,8 @@ status: proposed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-023-markdown-importer
-depends_on: [TSK-019]
-scope: [importers/markdown-records/**, scripts/lib/groups.sh, wiki/pages/importers/**]
+depends_on: [TSK-024]
+scope: [importers/markdown-records/**, scripts/lib/groups.sh, wiki/pages/importers/**, wiki/pages/README.md, wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/**]
 wiki:
   - wiki/pages/cli/types.md   # the types and fields the mapping targets
   - wiki/pages/architecture/README.md   # importers are separate programs coupled only through the CLI
@@ -72,3 +72,4 @@ Scenario: Barely coupled
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §3; owner decision 2026-10-11 ("ok"): Rust, own Cargo project.
   Open: a YAML front-matter parser is not on ADR-009's crate list (owner).
+- 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).

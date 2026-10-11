@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-022-trait-restore
 depends_on: [TSK-017]
-scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/types/**, crates/kernel/src/lib.rs, crates/storage/src/removal.rs, crates/storage/src/restore.rs, crates/storage/src/restore/**, crates/storage/src/lib.rs, crates/storage/tests/trait_restore*.rs, crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md]
+scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/types/**, crates/kernel/src/lib.rs, crates/storage/src/removal.rs, crates/storage/src/restore.rs, crates/storage/src/restore/**, crates/storage/src/lib.rs, crates/storage/tests/trait_restore*.rs, crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/persisting.md, wiki/pages/metamodel/types-and-records.md]
 wiki:
   - wiki/pages/metamodel/development.md   # stored data re-read through the kernel; unknown keys refused (ADR-011)
   - wiki/pages/storage/development.md   # checks on write, immediate transactions, testing storage
@@ -73,3 +73,4 @@ Scenario: The restore is kept
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.6; owner decision 2026-10-11 ("ok"): `itil trait restore <key>` with
   impact first and `--yes`. Status proposed until TSK-017 merges (both change the kernel records module's events).
+- 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).

@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-018-file-size-check
 depends_on: []
-scope: [scripts/lib/*.py, scripts/lib/groups.sh, wiki/pages/development/rust.md, wiki/pages/development/README.md]
+scope: [scripts/lib/*.py, scripts/lib/groups.sh, wiki/pages/development/rust.md, wiki/pages/development/README.md, wiki/pages/testing/README.md, docs/checks.md]
 wiki:
   - wiki/pages/development/README.md   # index this task may extend
   - wiki/pages/development/wiki.md   # how the other check scripts (wiki, width) are written and kept
@@ -56,3 +56,4 @@ Scenario: The project passes today
 
 ## Log
 - 2026-10-11 Leader: created from the DEF-001 review (finding 1).
+- 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).

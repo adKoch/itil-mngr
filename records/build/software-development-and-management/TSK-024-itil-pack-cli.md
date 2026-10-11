@@ -1,12 +1,12 @@
 ---
-id: TSK-019
-title: "The ITIL pack: base traits and six types in every new database"
-status: submitted
+id: TSK-024
+title: "The ITIL pack: base traits and six types in every new database (CLI)"
+status: proposed
 requirement: REQ-001
 release: 0.1
-branch: task/TSK-019-itil-pack
-depends_on: []
-scope: [crates/storage/src/schema_changes.rs, crates/storage/src/database.rs, crates/storage/src/lib.rs, crates/storage/tests/base_traits*.rs, crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/main.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/support/**, crates/cli/tests/db*.rs, crates/cli/tests/pack*.rs, crates/acceptance/tests/cli_support/**, wiki/pages/cli/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/metamodel/README.md]
+branch: task/TSK-024-itil-pack-cli
+depends_on: [TSK-019]
+scope: [crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/main.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/support/**, crates/cli/tests/db*.rs, crates/cli/tests/pack*.rs, crates/acceptance/tests/cli_support/**, wiki/pages/cli/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/metamodel/README.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md, wiki/pages/testing/README.md]
 wiki:
   - wiki/pages/cli/traits.md   # base-trait refusal on edit and remove; trait file form
   - wiki/pages/cli/types.md   # the type file form the pack uses
@@ -66,15 +66,14 @@ Scenario: The pack works end to end
   record can be cancelled from any state before closed where ITIL needs it.
 - The pack is TOML files in the repository compiled into the binary, in the same form `itil trait add` and
   `itil type add` read (export and import, TSK-021, will use it). Loading it is one transaction.
-- The kernel validates (base traits through `TraitLibrary::add_base`); no new crate.
+- The kernel validates; storage loads the pack in one transaction (TSK-019); no new crate.
 - Other command groups' tests keep testing what they tested; their shared test support may create empty databases.
-- Crate roots (`lib.rs`): only this task's own lines (ADR-012).
 
 ## Out of scope
 - Export and import (TSK-021), changing the pack after it is loaded, pack versions.
 
 ## Testing notes
-- Binary tests on temporary database files; storage tests for adding base traits.
+- Binary tests on temporary database files.
 
 ## Release notes
 - New databases start with the ITIL pack: six base traits and the types incident, problem, change, service request,
@@ -83,3 +82,6 @@ Scenario: The pack works end to end
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.7; owner decisions 2026-10-11 ("ok"): load on creating a new database,
   `itil db init --empty` to skip; pack content as proposed.
+- 2026-10-11 Leader: split from TSK-019 after the librarian flagged it as too large; this is the CLI part (pack
+  content, loading on a new file, `db init`, test support). Scope adds cli/traits.md, cli/types.md, testing/README.md.
+  Status proposed until TSK-019 merges.
