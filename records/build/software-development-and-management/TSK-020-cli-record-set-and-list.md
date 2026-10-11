@@ -1,7 +1,7 @@
 ---
 id: TSK-020
 title: "CLI: several changes in one record set, record list from storage"
-status: proposed
+status: submitted
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-020-cli-record-set-and-list
@@ -51,6 +51,8 @@ Scenario: Clearing is checked
 
 ## Constraints
 - Only this command group's module and test files change.
+- The number of changes in one `set` is bounded (input bounded in size and count). A set that changes nothing says
+  so instead of "updated" (TSK-017: no-op edits log no event).
 
 ## Out of scope
 - New filters or output formats.
@@ -63,3 +65,4 @@ Scenario: Clearing is checked
 
 ## Log
 - 2026-10-11 Leader: created; status proposed until TSK-017 merges.
+- 2026-10-11 Leader: TSK-017 merged (storage `change_fields`, `records_of_type`, `all_records`; no-op edits log nothing); constraints added from its review. Ready for dispatch.
