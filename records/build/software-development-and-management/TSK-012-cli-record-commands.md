@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/development.md   # a record change that passes on write but fails on load; testing storage
   - wiki/pages/development/rust.md   # binary tests in crates/cli/tests/, style limits
   - wiki/pages/glossary/metamodel.md   # terms: record, key, event log, workflow, required_on
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
@@ -98,3 +98,12 @@ Scenario: A record's history
   Wiki: missing — a storage note that several field changes need one call and one transaction to be atomic (written to /home/adam/projects/itil-mngr/agents/reviewer/multi-field-set-atomicity.md for the librarian)
 - 2026-10-11 Leader: worker resubmission @ 6cb06a0 (one change per `set`; finding 4 left as is). Wiki lines (worker):
   Wiki: updated wiki/pages/cli/records.md
+- 2026-10-11 Leader: review round 2 — PASS, no new findings. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `change_field` checks the whole record it would leave behind. So with one edit per command, a refusal leaves the record unchanged, as the criterion requires.
+  Wiki: must-read wiki/pages/storage/README.md — each `change_field` is one immediate transaction and a refusal rolls back. I relied on this to confirm that the single-change `set` is all-or-nothing.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — `min`/`max` apply to number fields. I re-checked that the kernel still refuses `risk` above max and the cli refuses an unreadable number.
+  Wiki: must-read wiki/pages/architecture/README.md — the cli never validates. The new count check is about command usage, not record validation; the kernel still decides on the value.
+  Wiki: also used wiki/pages/cli/types.md, wiki/pages/cli/traits.md (file formats for my setup)
+  Wiki: missing — several field changes need one storage call to be atomic. My note is in /home/adam/projects/itil-mngr/agents/reviewer/multi-field-set-atomicity.md, now with the round 2 outcome added, for the librarian.
+- 2026-10-11 Leader: merge with TSK-013 resolved (d18daf3) but lint fails (`Failure::NotBuilt` unused once every group
+  is built); it reaches release/0.1 together with TSK-015, whose branch starts at d18daf3.
