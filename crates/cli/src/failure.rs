@@ -14,8 +14,6 @@ pub enum Failure {
     Refused(#[from] StorageError),
     /// A command refused the owner's input before it reached storage, for example a bad value or
     /// an unreadable file (exit code 1). Command groups use this instead of adding cases.
-    // Built by the command groups of TSK-010 and later.
-    #[allow(dead_code)]
     #[error("{message}")]
     Rejected {
         message: String,
@@ -24,17 +22,12 @@ pub enum Failure {
     /// Failing to write the output also exits with 1.
     #[error("cannot write the output: {0}")]
     Output(#[from] io::Error),
-    /// A command group that a later task builds (exit code 2, like a usage error).
-    #[error("`itil {group}` is not built yet")]
-    NotBuilt { group: &'static str },
 }
 
 const FAILED: u8 = 1;
-const USAGE: u8 = 2;
 
 impl Failure {
     /// A refusal with a message and, when there are several, each problem on its own.
-    #[allow(dead_code)] // see `Rejected`
     pub fn rejected(message: impl Into<String>, problems: Vec<String>) -> Self {
         Failure::Rejected {
             message: message.into(),
@@ -44,8 +37,7 @@ impl Failure {
 
     pub fn exit_code(&self) -> u8 {
         match self {
-            Failure::NotBuilt { .. } => USAGE,
-            _ => FAILED,
+            Failure::Refused(_) | Failure::Rejected { .. } | Failure::Output(_) => FAILED,
         }
     }
 

@@ -23,7 +23,7 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 
 ## Errors and exit codes
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
-  written, 2 for a usage error (unknown command or option, clap shows the usage) or a group not built yet.
+  written, 2 for a usage error (unknown command or option, clap shows the usage).
 - A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
   each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
 - `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.

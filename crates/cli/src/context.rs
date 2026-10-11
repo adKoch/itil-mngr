@@ -47,8 +47,6 @@ impl Context {
     }
 
     /// The time handed to the kernel; the kernel never reads the clock (ADR-008).
-    // Used by the commands that change data (TSK-010 and later).
-    #[allow(dead_code)]
     pub fn now(&self) -> String {
         jiff::Timestamp::now().to_string()
     }
