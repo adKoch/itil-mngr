@@ -1,0 +1,61 @@
+---
+id: TSK-023
+title: "Markdown importer: records from a folder of Markdown files"
+status: proposed
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-023-markdown-importer
+depends_on: [TSK-019]
+scope: [importers/markdown-records/**, scripts/lib/groups.sh, wiki/pages/importers/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 3 (a))
+---
+## Must read
+
+## Goal
+Markdown records with front matter become records in `itil`, so existing project records (such as the gamedev
+playground's) move into the tool (REQ-001 §3).
+
+## Acceptance criteria
+```gherkin
+Scenario: Files become records
+  Given a folder of Markdown files with front matter and a mapping file (front-matter keys to types, title and fields)
+  When the importer runs against a database
+  Then each mapped file is a record of its type with the mapped fields, and the importer prints each file's new key
+
+Scenario: References become links
+  Given front-matter keys that name other records (e.g. requirement: REQ-001)
+  When the import runs
+  Then they are links of the mapped kind between the imported records
+
+Scenario: A second run adds nothing
+  When the importer runs again on the same folder and database
+  Then every file is reported as already imported and nothing changes
+
+Scenario: Refused files are reported
+  Given a file whose values the tool refuses
+  Then its path and the tool's problems are printed, the other files are imported, and the exit code is 1
+
+Scenario: Barely coupled
+  Then the importer builds and is tested without the tool's crates, talks to it only by running `itil` (--json),
+    and its tests use sample records kept in its own folder
+```
+
+## Constraints
+- A Rust program in its own folder with its own Cargo files, not a member of the workspace (owner, 2026-10-11).
+- Knows nothing of the playground: a folder and a mapping file are its only inputs (REQ-001 §3).
+- Its tests run in the test group within the budget (ADR-008).
+
+## Out of scope
+- Writing back to Markdown, watching a folder, importing comments or file bodies beyond one description field.
+
+## Testing notes
+- Tests run the built `itil` against temporary databases with the sample records.
+
+## Release notes
+- `importers/markdown-records` imports Markdown records with front matter through the `itil` CLI.
+
+## Log
+- 2026-10-11 Leader: created from REQ-001 §3; owner decision 2026-10-11 ("ok"): Rust, own Cargo project.
+  Open: a YAML front-matter parser is not on ADR-009's crate list (owner).

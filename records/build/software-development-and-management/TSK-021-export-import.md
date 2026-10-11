@@ -1,0 +1,54 @@
+---
+id: TSK-021
+title: "CLI: export and import of traits and types"
+status: proposed
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-021-export-import
+depends_on: [TSK-019]
+scope: [crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
+---
+## Must read
+
+## Goal
+The trait library and the type catalog are exported to TOML and imported into another database, so a setup can be
+kept in a repository and shared (REQ-001 §2.7).
+
+## Acceptance criteria
+```gherkin
+Scenario: Export
+  When `itil pack export setup.toml` runs (or `-` for stdout)
+  Then the file holds every trait, base and custom with its origin, and every type, in the pack's TOML form
+
+Scenario: Round trip
+  Given an export from one database
+  When it is imported into a database made with `itil db init --empty`
+  Then `itil --json trait list` and `itil --json type list` give the same in both
+
+Scenario: Importing what is already there
+  When a file holds a trait or type identical to one in the database
+  Then it is skipped and reported as unchanged
+
+Scenario: A conflicting import changes nothing
+  When a file holds a trait or type with a key in use but different content, a field name in use, or an unknown key
+  Then the import is refused naming each conflict, and nothing from the file is added
+```
+
+## Constraints
+- The import is one transaction; the kernel validates every trait and type. Unknown keys are refused (ADR-011).
+- `cli.rs` and `commands.rs`: only this group's lines.
+
+## Out of scope
+- Records (export of records is a later release), merging differing definitions.
+
+## Testing notes
+- Binary tests; storage tests for the one-transaction import.
+
+## Release notes
+- `itil pack export|import` move traits and types between databases as TOML.
+
+## Log
+- 2026-10-11 Leader: created; status proposed until TSK-019 merges (it fixes the pack's TOML form).

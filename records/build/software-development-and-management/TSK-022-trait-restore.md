@@ -1,0 +1,61 @@
+---
+id: TSK-022
+title: "Undo a trait removal: itil trait restore"
+status: proposed
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-022-trait-restore
+depends_on: [TSK-017]
+scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/types/**, crates/kernel/src/lib.rs, crates/storage/src/removal.rs, crates/storage/src/restore.rs, crates/storage/src/restore/**, crates/storage/src/lib.rs, crates/storage/tests/trait_restore*.rs, crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 4 (a))
+---
+## Must read
+
+## Goal
+A trait removal can be undone: the trait, its place in types and `required_on` rules, and the cleared values come
+back from the event log (REQ-001 §2.6, ADR-005).
+
+## Acceptance criteria
+```gherkin
+Scenario: The restore shows its impact first
+  Given "vendor" used by "change", removed with `--yes` while CHG-1 held vendor_name "Acme"
+  When `itil trait restore vendor` runs
+  Then the impact is printed (types to re-attach, rules, records whose values come back) and nothing changes
+
+Scenario: The restore brings everything back
+  When `itil trait restore vendor --yes` runs
+  Then the trait, its type attachments and required_on rules are back, CHG-1 holds vendor_name "Acme" again,
+    and CHG-1's history shows the value coming back
+
+Scenario: A restore that would clash is refused
+  Given a field name or the trait key taken since the removal
+  When the trait is restored
+  Then it is refused with exit code 1 naming the clash, and nothing changes
+
+Scenario: Only a removed trait can be restored
+  When a trait that is present, or was never removed, is restored
+  Then it is refused naming it; the most recent removal of a key is the one restored
+
+Scenario: The restore is kept
+  When the database is opened again
+  Then the restored trait and values read back
+```
+
+## Constraints
+- The kernel decides what can be restored; storage restores in one transaction with its events.
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012).
+
+## Out of scope
+- Undo of other changes, restoring a removed type.
+
+## Testing notes
+- Kernel unit tests, storage integration tests, binary tests.
+
+## Release notes
+- `itil trait restore` undoes a trait removal, values included.
+
+## Log
+- 2026-10-11 Leader: created from REQ-001 §2.6; owner decision 2026-10-11 ("ok"): `itil trait restore <key>` with
+  impact first and `--yes`. Status proposed until TSK-017 merges (both change the kernel records module's events).

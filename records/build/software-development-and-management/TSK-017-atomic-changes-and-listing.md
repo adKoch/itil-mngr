@@ -1,0 +1,59 @@
+---
+id: TSK-017
+title: "Kernel and storage: several field changes at once, record listing, clearing checked"
+status: submitted
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-017-atomic-changes-and-listing
+depends_on: []
+scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/record_table.rs, crates/storage/src/event_log.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/storage/tests/refused_changes.rs, wiki/pages/storage/persisting.md, wiki/pages/metamodel/types-and-records.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
+---
+## Must read
+
+## Goal
+Several field changes to one record are checked and saved as one change, so a script never sees a half-applied
+update; records can be listed straight from storage; clearing a field the record cannot have is refused (follow-ups
+from the TSK-012 and TSK-013 reviews; REQ-001 §2.4).
+
+## Acceptance criteria
+```gherkin
+Scenario: Changes valid only together are accepted together
+  Given CHG-1 with planned_start 09:00 and planned_end 10:00
+  When planned_end 08:30 and planned_start 08:00 are applied as one change
+  Then it is accepted, the record holds both values, and the log has one event per changed field
+
+Scenario: A refused change saves nothing and lists every problem
+  Given CHG-1
+  When one change sets planned_end before planned_start and a number above its max
+  Then it is refused listing both problems, and the record and its log are unchanged
+
+Scenario: Records are listed from storage
+  Given records of several types, one number taken by a refused creation
+  Then the records of a type, or all records, are returned in key order in one call
+
+Scenario: Clearing is checked
+  When a field the record's type does not have is cleared
+  Then it is refused naming the field
+  And clearing a field that holds no value changes nothing and logs nothing
+```
+
+## Constraints
+- The kernel validates; storage applies a change and its events in one immediate transaction (ADR-008).
+- Existing storage calls keep working, so the CLI builds unchanged (its use of the new calls is TSK-020).
+- Also from the TSK-013 review: no SQL text is built from a mode passed as a string (`event_log.rs` `payloads_of`).
+- Crate roots (`lib.rs`): only this task's own `mod`/`pub use` lines (ADR-012).
+
+## Out of scope
+- CLI changes (TSK-020).
+
+## Testing notes
+- Kernel unit tests and storage integration tests on temporary database files.
+
+## Release notes
+- Several fields of a record can be changed in one step, all or nothing.
+
+## Log
+- 2026-10-11 Leader: created from the TSK-012 review (findings 1b, 3, 5) and the TSK-013 review (finding 1).
