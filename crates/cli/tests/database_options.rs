@@ -17,7 +17,7 @@ fn db_info_creates_and_migrates_the_file_and_names_its_path_and_schema_version()
         .assert()
         .success()
         .stdout(predicate::str::contains(path.display().to_string()))
-        .stdout(predicate::str::contains("schema version: 2"));
+        .stdout(predicate::str::contains("schema version: 3"));
 
     assert!(path.exists());
 }
@@ -90,6 +90,6 @@ fn json_prints_one_object_with_the_path_and_the_schema_version_and_nothing_else(
     let value: Value = serde_json::from_slice(&output).expect("stdout is one JSON object");
     assert_eq!(
         value,
-        json!({ "path": path.display().to_string(), "schema_version": 2 })
+        json!({ "path": path.display().to_string(), "schema_version": 3 })
     );
 }
