@@ -187,6 +187,7 @@ dependencies = [
  "jiff",
  "kernel",
  "predicates",
+ "serde",
  "serde_json",
  "storage",
  "tempfile",
