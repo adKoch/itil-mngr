@@ -124,7 +124,21 @@ impl Itil {
         command
     }
 
+    /// Commands other than `db` find an empty database (`db init --empty`) when no file is there yet,
+    /// so these tests keep their own traits and types instead of the ITIL pack.
     pub fn run(&self, arguments: &[&str]) -> Run {
+        if !self.db.exists() && !is_db_command(arguments) {
+            self.create_empty_database();
+        }
+        self.run_as_is(arguments)
+    }
+
+    fn create_empty_database(&self) {
+        let run = self.run_as_is(&["db", "init", "--empty"]);
+        assert_eq!(run.code, 0, "db init --empty: {}", run.stderr);
+    }
+
+    fn run_as_is(&self, arguments: &[&str]) -> Run {
         let output = self
             .bare()
             .arg("--db")
@@ -167,6 +181,15 @@ impl Itil {
         );
         run
     }
+}
+
+/// The command group is the first argument that is not an option (`--json db info`); the value of an
+/// option such as `--title db` comes after the group, so it never counts.
+fn is_db_command(arguments: &[&str]) -> bool {
+    arguments
+        .iter()
+        .find(|argument| !argument.starts_with("--"))
+        .is_some_and(|group| *group == "db")
 }
 
 /// Creates a change with change_type=normal.

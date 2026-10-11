@@ -22,7 +22,7 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Inspect the database
+    /// Create or inspect the database
     Db(db::Args),
     /// Manage traits
     #[command(name = "trait")]

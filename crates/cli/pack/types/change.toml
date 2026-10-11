@@ -1,0 +1,32 @@
+key = "change"
+name = "Change"
+prefix = "CHG"
+trait_keys = ["assignment", "prioritization", "categorization", "service_context", "planned_window"]
+
+[[own_fields]]
+name = "change_type"
+kind = "enum"
+values = ["standard", "normal", "emergency"]
+
+[workflow]
+states = ["new", "assess", "authorize", "scheduled", "implement", "review", "closed", "cancelled"]
+transitions = [
+  { from = "new", to = "assess" },
+  { from = "assess", to = "authorize" },
+  { from = "authorize", to = "scheduled" },
+  { from = "scheduled", to = "implement" },
+  { from = "implement", to = "review" },
+  { from = "review", to = "closed" },
+  { from = "new", to = "cancelled" },
+  { from = "assess", to = "cancelled" },
+  { from = "authorize", to = "cancelled" },
+  { from = "scheduled", to = "cancelled" },
+  { from = "implement", to = "cancelled" },
+  { from = "review", to = "cancelled" },
+]
+
+# The backout plan is needed from authorization on, until the change is implemented.
+[required_on]
+authorize = ["backout_plan"]
+scheduled = ["backout_plan"]
+implement = ["backout_plan"]

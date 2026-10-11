@@ -13,10 +13,12 @@ It never validates on its own; the kernel decides and storage persists (`../arch
 | `--db <PATH>` | The database file; without it `ITIL_DB`, then the default path (`../storage/README.md`) |
 | `--json` | One JSON object on stdout; errors as one JSON object on stderr |
 
-The file is created and migrated on first use (`Database::open`). Only commands that need the database open it.
+A missing file is created with the ITIL pack on first use; an existing one is only migrated (`pack.md`). Only
+commands that need the database open it.
 
 ## Commands
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
+- `itil db init [--empty]`: create the file with the pack, or without traits and types; refused if it exists.
 - `itil trait list|show|add|edit|remove`: the trait library (`traits.md`).
 - `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
@@ -36,3 +38,4 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, listing, history output |
+| `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |

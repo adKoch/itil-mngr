@@ -1,0 +1,27 @@
+key = "problem"
+name = "Problem"
+prefix = "PRB"
+trait_keys = ["assignment", "prioritization", "categorization", "service_context", "resolution"]
+
+[[own_fields]]
+name = "known_error"
+kind = "bool"
+
+[[own_fields]]
+name = "workaround"
+kind = "markdown"
+
+[workflow]
+states = ["new", "assess", "root_cause", "fix_in_progress", "resolved", "closed", "cancelled"]
+transitions = [
+  { from = "new", to = "assess" },
+  { from = "assess", to = "root_cause" },
+  { from = "root_cause", to = "fix_in_progress" },
+  { from = "fix_in_progress", to = "resolved" },
+  { from = "resolved", to = "closed" },
+  { from = "new", to = "cancelled" },
+  { from = "assess", to = "cancelled" },
+  { from = "root_cause", to = "cancelled" },
+  { from = "fix_in_progress", to = "cancelled" },
+  { from = "resolved", to = "cancelled" },
+]

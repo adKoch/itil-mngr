@@ -4,6 +4,7 @@ mod cli;
 mod commands;
 mod context;
 mod failure;
+mod pack;
 mod report;
 
 use std::process::ExitCode;

@@ -26,7 +26,8 @@ and print; the kernel decides what is accepted (`../metamodel/fields-and-traits.
 ## Removal
 The `--json` removal object also holds `records_holding_values`: `[{type, records}]`.
 `remove` without `--yes` calls `plan_trait_removal` and changes nothing; with `--yes` it calls `remove_trait` and
-prints the same impact with `removed: true`. A base trait or an unknown key is refused by storage (exit code 1).
+prints the same impact with `removed: true`. A base trait or an unknown key is refused by storage (exit code 1);
+the base traits are the ITIL pack's (`pack.md`), and `edit` refuses them too, naming the trait.
 
 ## Testing
 Binary tests (`tests/traits.rs`, `tests/traits_removal.rs`) set up a type that uses a trait through the storage

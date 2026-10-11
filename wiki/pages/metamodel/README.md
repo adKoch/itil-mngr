@@ -13,6 +13,7 @@ ADR-004, ADR-005, ADR-006.
 | `relations.md` | Built: relation kinds, links, link events |
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events; a type example |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
+| `itil-pack.md` | Built: the ITIL pack's base traits and six types, their workflows and rules |
 
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
@@ -36,7 +37,6 @@ Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user
 ## Types
 A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types-and-records.md`.
 
-## Candidate base traits
-`assignable`, `prioritized` (derives priority from impact × urgency), `severity`, `planned_window`,
-`actual_window`, `point_in_time`, `categorized`, `requested`, `resolvable` (stamps `resolved_at`), `approvable`,
-`risk_assessed`, `change_plans`, `versioned`. The list is settled by REQ-001.
+## Base traits
+The ITIL pack's six base traits (assignment, prioritization, categorization, service_context, planned_window,
+resolution) are the ones settled for 0.1; see `itil-pack.md`. None derives a value yet.
