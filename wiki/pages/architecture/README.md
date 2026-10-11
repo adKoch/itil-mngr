@@ -10,7 +10,8 @@ A hexagon: the **kernel** in the middle, **adapters** around it, as one Cargo wo
   No IO: no SQL, no file or clock access of its own (`../metamodel/README.md`)
 - Storage adapter (`crates/storage`): SQLite compiled into the binary; records in one table,
   trait fields as JSON (ADR-009; `../storage/README.md`)
-- Command line (`crates/cli`): Builds the `itil` binary; today it answers `--version` and `--help` only
+- Command line (`crates/cli`): Builds the `itil` binary: global options, `itil db info` and the command groups
+  (`../cli/README.md`)
 - Acceptance (`crates/acceptance`): Tests only: the milestone scenarios through the public interfaces
   (`../testing/README.md`)
 
