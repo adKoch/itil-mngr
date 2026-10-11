@@ -72,3 +72,9 @@ Scenario: The project passes today
   Wiki: read wiki/guidelines.md, wiki/pages/development/wiki.md, wiki/pages/development/README.md
   Wiki: also used .claude/rules/clean-code.md (rule 11 and Exceptions), to compare with the new rust.md bullet
   Wiki: missing — the `wiki` group does not check whether a wiki page copies `.claude/rules/`; only agent definitions are compared against rule lines
+- 2026-10-11 Leader: worker resubmission @ 06a6f83 (all four findings fixed). Wiki lines (worker):
+  Wiki: must-read wiki/pages/testing/README.md — the lint group stops at its first failure and `--locked` hides later steps, so the check still runs before the cargo steps.
+  Wiki: must-read wiki/pages/development/rust.md — its Style section now names the check and links clean-code rule 11 instead of restating the limits.
+  Wiki: also used wiki/pages/development/wiki.md ("Each fact once, linked elsewhere", cited in finding 1)
+  Wiki: updated wiki/pages/development/rust.md (Style bullet reduced to the check and a link to clean-code rule 11)
+  Wiki: updated docs/checks.md (lint row in run order)
