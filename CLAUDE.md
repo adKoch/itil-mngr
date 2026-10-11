@@ -1,16 +1,18 @@
 # CLAUDE.md
 
 ## Project
-- Goal: a lightweight, hosted ITSM tool. Records of any type sit on a thin base record; types compose **traits**
-  (bundles of fields + validation); traits and types are data the tool itself manages (ADR-004, ADR-005, ADR-006).
-  The ITIL types (incident, problem, change, request, release …) ship as defaults; agents extend and automate it.
-- Stack: Python 3.13 + FastAPI + Postgres (JSONB), pytest, ruff (ADR-001). Toolchain only via the Nix flake
-  (`nix develop`, ADR-002) — every step must be a script in `scripts/` or documented in `docs/`.
+- Goal: a lightweight, local ITSM tool: the `itil` CLI. Records of any type sit on a thin base record; types compose
+  **traits** (bundles of fields + validation); traits and types are data the tool itself manages (ADR-004, ADR-005,
+  ADR-006). The ITIL types (incident, problem, change, request, release …) ship as a default pack; scripts and agents
+  extend and automate it through the CLI (`--json`). Current release 0.1: REQ-001.
+- Stack: Rust, a Cargo workspace `kernel` / `storage` / `cli`, SQLite compiled in, local only (ADR-009). Toolchain
+  only via the Nix flake (`nix develop`, ADR-002) — every step must be a script in `scripts/` or documented in
+  `docs/`.
 - Commands (from the host or inside `nix develop`; every check group has a 5-min budget, ADR-008) — all checks:
   `scripts/check.sh [--group lint|test|wiki]` · tests: `scripts/test.sh` · lint: `scripts/lint.sh` · format:
-  `scripts/format.sh` · API: `scripts/run-server.sh` · local Postgres: `scripts/db.sh start|stop|status|psql`
-- Layout: `src/itil_mngr/` application (`api/` the HTTP adapter) · `tests/unit/` · `scripts/` · `docs/` · `wiki/`
-  engineering rules and knowledge (ADR-007; how it works: `wiki/guidelines.md`) · `records/` by ITIL 5
+  `scripts/format.sh` (TSK-001 switches these to cargo)
+- Layout: `crates/` the workspace (from TSK-001) · `importers/` tools coupled only through the CLI · `scripts/` ·
+  `docs/` · `wiki/` engineering rules and knowledge (ADR-007; how it works: `wiki/guidelines.md`) · `records/` by ITIL 5
   activity/practice (ADR-003): requirements `records/discover/business-analysis/`, decisions
   `records/design/architecture-management/`, tasks `records/build/software-development-and-management/`, defects
   `records/build/service-validation-and-testing/`, changes `records/transition/change-enablement/`, releases

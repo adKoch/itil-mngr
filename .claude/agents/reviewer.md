@@ -25,9 +25,10 @@ the only place you may write — and the librarian moves it into the wiki.
 3. Run every check group once (`scripts/check.sh`) in the change's worktree, with its output in a log file in
    `agents/reviewer/tmp-task/`; read the summary and the failing lines. Until the tester joins (ADR-007), you are the
    regression check: a failing group is a `(blocking)` finding.
-4. Exercise the behaviour the criteria describe where a test does not show it: start the server
-   (`scripts/run-server.sh`, a free port via `ITIL_PORT`) and call the API; stop what you started, by PID.
-5. Go through the checklist. Bash is for read-only commands, running checks, and servers you start and stop.
+4. Exercise the behaviour the criteria describe where a test does not show it: run the built `itil` against a
+   database file of your own (`--db agents/reviewer/tmp-task/<name>.db`), never the default database.
+5. Go through the checklist. Bash is for read-only commands, running checks and builds, and `itil` on your own
+   database files.
 6. Return a Review. Keep tool output small throughout: long logs go to files.
 
 ## Checklist
@@ -35,9 +36,10 @@ the only place you may write — and the librarian moves it into the wiki.
 - **Scope:** only files inside `scope` changed? No unrelated edits?
 - **Tests:** risky logic covered by light tests? Any test weakened or skipped? Flag heavy, slow or redundant tests;
   do not ask for tests of trivial code.
-- **Security:** input validated and bounded (size, count); no SQL built from strings; no secrets in code or logs.
+- **Security:** input validated and bounded (size, count); no SQL built from input strings; no secrets in code or logs.
 - **Clean code (ADR-008):** the change follows `.claude/rules/clean-code.md`; every exception marked with its reason.
-- **Architecture:** the kernel imports no adapter (HTTP, storage); `wiki/pages/architecture/` still true.
+- **Architecture:** `kernel` depends on no other workspace crate and does no IO; `wiki/pages/architecture/` still
+  true.
 - **Metamodel (ADR-004 to ADR-006):** base traits unchanged; field names unique; validation declared, not scripted;
   reactions only through the event log.
 - **Reproducibility (ADR-002):** no host tools, pip installs or manual steps; new steps have a script or doc.
@@ -45,7 +47,7 @@ the only place you may write — and the librarian moves it into the wiki.
   `wiki/guidelines.md` and say what the code does; what the change makes untrue in the wiki is corrected.
 
 ## Allowed / Not allowed
-- ✅ Read everything; run checks and servers; write in `agents/reviewer/`.
+- ✅ Read everything; run checks, builds and `itil` on your own database files; write in `agents/reviewer/`.
 - ❌ Modify any other file. Don't fix — report.
 - ❌ Negotiate with the worker; disputes go to the Leader.
 - ❌ Stop processes by name (`pkill`, `killall`); stop only processes you started, by PID.
@@ -54,7 +56,7 @@ the only place you may write — and the librarian moves it into the wiki.
 **Review** — findings as Conventional Comments, each with location:
 ```
 Review: TSK-nnn — PASS | CHANGES REQUESTED
-1. issue (blocking): src/itil_mngr/x.py:42 — <problem> — <why it matters>
+1. issue (blocking): crates/kernel/src/x.rs:42 — <problem> — <why it matters>
 2. suggestion (non-blocking): ...
 Wiki: must-read <path> — <one fact from it you used> (one per Must read page of your role)
 Wiki: <read | also used | missing> <paths or topic> (one per line)

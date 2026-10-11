@@ -20,7 +20,7 @@ them" (2026-10-11), as the way to extend it.
 - The field kinds are a fixed set in code: text, markdown, number, bool, datetime, enum, user and record references,
   lists of these.
 
-## Proposed, not yet decided by the owner
+## Accepted proposals (owner, 2026-10-11 — "Those are all good")
 - Before a removal, show its impact: the types using the trait, how many records hold values, which workflow rules
   name its fields.
 - Keep removed values in the event log so that a removal can be undone.
