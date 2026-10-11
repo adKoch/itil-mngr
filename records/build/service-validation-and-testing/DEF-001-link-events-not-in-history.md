@@ -1,14 +1,14 @@
 ---
 id: DEF-001
 title: Link events are not readable per record from the CLI
-status: submitted   # submitted → working → completed
+status: working   # submitted → working → completed
 found_in: M2 milestone test @ 5e8209a (tester)
 task: TSK-013
 requirement: REQ-001 §6
 severity: minor
 branch: task/DEF-001-link-history
 scope: [crates/acceptance/tests/cli_records_links_ids.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 ---
 ## Defect (tester, verbatim)
 Defect: TSK-013 (found while testing TSK-012's history)
@@ -32,3 +32,12 @@ Evidence: manual run; test `links_are_kept_refer_to_ids_and_each_add_and_remove_
   Wiki: must-read wiki/pages/metamodel/relations.md — link events are logged on the source record and are not `RecordEvent`s; `events_of` leaves them out, `link_events_of` returns them
   Wiki: must-read wiki/pages/storage/README.md — events_of and link_events_of are separate readers; history merges them
   Wiki: updated wiki/pages/cli/records.md
+- 2026-10-11 Leader: review — PASS. Non-blocking: cli_records_links_ids.rs is 319 lines (over 300 already before the
+  fix; the size limit is not checked by `scripts/check.sh`) → the tester splits it at the retest; lint gap → TSK-017
+  planning. Nitpick: in JSON a link event's outer `kind` is link_added/link_removed, `event.kind` the relation kind
+  → wiki note at TSK-017. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — history prints `time  change` per event, oldest first; JSON is an array of `{"at", "kind", "event"}`. The fix keeps both shapes and adds `linked/unlinked <kind> <key>` and `target_key`.
+  Wiki: must-read wiki/pages/metamodel/relations.md — link events are not `RecordEvent`s: `events_of` does not return them, `link_events_of` does. That is why the CLI must combine both.
+  Wiki: must-read wiki/pages/storage/README.md — storage offers `events_of` and `link_events_of` (in the merged tree, under storage/persisting.md "Links: add_link, remove_link, links_of, link_events_of"). The fix uses only these plus `record`, with no storage change.
+  Wiki: also used .claude/rules/clean-code.md (rule 11 file limits, test module layout), wiki/pages/storage/persisting.md (merged tree)
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass. Retest by the tester dispatched.
