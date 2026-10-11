@@ -1,7 +1,7 @@
 ---
 id: TSK-018
 title: "Lint: the 300-line file ceiling is checked"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-018-file-size-check
@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/development/README.md   # index this task may extend
   - wiki/pages/development/wiki.md   # how the other check scripts (wiki, width) are written and kept
   - wiki/pages/architecture/README.md   # the kernel dependency check, the model lint script
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; rule from owner 2026-10-11 "no, split it")
 ---
 ## Must read
@@ -78,3 +78,9 @@ Scenario: The project passes today
   Wiki: also used wiki/pages/development/wiki.md ("Each fact once, linked elsewhere", cited in finding 1)
   Wiki: updated wiki/pages/development/rust.md (Style bullet reduced to the check and a link to clean-code rule 11)
   Wiki: updated docs/checks.md (lint row in run order)
+- 2026-10-11 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/testing/README.md — the lint group lists its scripts in run order and has a 300 s budget (ADR-008); the run order (check_kernel_dependencies.py, check_file_size.py, cargo fmt …) now matches docs/checks.md too.
+  Wiki: must-read wiki/pages/development/rust.md — the Style section describes the lint tooling and now links clean-code rule 11 instead of restating it.
+  Wiki: read wiki/guidelines.md, wiki/pages/development/wiki.md, wiki/pages/development/README.md
+  Wiki: also used .claude/rules/clean-code.md (rule 11)
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
