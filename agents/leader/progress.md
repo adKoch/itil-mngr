@@ -12,8 +12,9 @@
   `.claude/agents/`, because this session started before those files existed. A new session loads them natively.
 
 ## Next
-1. Review and merge TSK-002 and TSK-004; then TSK-003, TSK-005, TSK-006.
-. M2 planning follow-ups from reviews: reserve the base record field names (state, title …) in the trait library
+1. Merge TSK-005 after review; then TSK-006 (last task of M1).
+2. End of M1: write `.claude/agents/tester.md` (ADR-007), milestone test, librarian maintenance batch, plan M2.
+3. M2 planning follow-ups from reviews: reserve the base record field names (state, title …) in the trait library
    and types (ADR-005 unique names; TSK-005 review); keep compiler-checked exhaustive error messages (sub-enums).
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)
