@@ -111,6 +111,9 @@ Add every `Wiki:` line of an agent's message to the task's Log, verbatim (ADR-00
 - A task fits in one worker session; plan it at about 30 min of worker time and split larger ones along files.
 - `scope:` is a list of files or tight globs, and includes the docs and wiki pages that describe the changed code.
 - Code scopes of concurrent tasks never overlap; text (docs, wiki pages) may be shared.
+- A task that adds code other crates use gets that crate's root (`src/lib.rs`) in `scope:`, limited to its own `mod` and
+  `pub use` lines; like the dependency lines of `Cargo.toml`, concurrent tasks may share it and the Leader resolves
+  the merge (owner, 2026-10-11: "sounds good").
 - Waves follow real dependencies: start every task that doesn't need another's result.
 - Prefer the smallest version that can be demoed.
 - Reference records by ID (REQ-, TSK-, CHG-, DEF-, ADR-).
