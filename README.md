@@ -5,7 +5,6 @@ A lightweight, local ITSM tool: the `itil` command line. Every record sits on a 
 types (incident, problem, change, request, release …) ship as defaults; agents can extend and automate it. Rust +
 SQLite, developed by an owner with a team of agents.
 
-
 ## Quick start
 
 Needs only Nix with flakes enabled; every tool comes from the flake.

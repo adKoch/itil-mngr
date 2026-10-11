@@ -15,7 +15,8 @@ reviewed: 2026-10-11
 
 ## Layout
 - The workspace is `crates/kernel`, `crates/storage` and `crates/cli` (`../architecture/README.md`).
-- Unit tests sit next to the code in `#[cfg(test)]` modules; tests that drive the binary sit in
+- **Rule (ADR-008):** unit tests live in a child module in its own file (`mod tests;`, tests in `<module>/tests.rs`),
+  never inline. Tests that drive the binary sit in
   `crates/cli/tests/`, using `assert_cmd`.
 - Python is only for the tooling in `scripts/` (the wiki and dependency checks); its ruff settings are
   `scripts/ruff.toml`.

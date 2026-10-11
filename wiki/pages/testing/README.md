@@ -1,5 +1,5 @@
 ---
-covers: [crates/**/tests/**, scripts/check.sh, scripts/lib/groups.sh]
+covers: [crates/**, scripts/check.sh, scripts/lib/groups.sh]
 reviewed: 2026-10-11
 ---
 # Testing
@@ -7,7 +7,7 @@ reviewed: 2026-10-11
 ## Layers
 | Layer | Where | What it checks |
 |---|---|---|
-| Unit | `#[cfg(test)]` modules in each crate | The kernel's rules and each crate's own logic |
+| Unit | `tests.rs` child modules next to the code (ADR-008) | The kernel's rules and each crate's own logic |
 | Binary | `crates/cli/tests/` | The built `itil` binary run as a process (`assert_cmd`); black-box tests with a real database come with the tester (ADR-007) |
 
 ## Check groups

@@ -8,9 +8,10 @@ ensure_devshell "$@"
 cd "$REPO_ROOT" || exit
 
 lint_group() {
+  # Before the --locked cargo steps: a stale lock file must not hide the dependency it names.
+  python3 scripts/lib/check_kernel_dependencies.py
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
-  python3 scripts/lib/check_kernel_dependencies.py
   ruff check scripts
   ruff format --check scripts
   mapfile -t shell_scripts < <(find scripts -name '*.sh' | sort)
