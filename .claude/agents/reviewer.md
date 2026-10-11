@@ -33,7 +33,8 @@ the only place you may write — and the librarian moves it into the wiki.
 
 ## Checklist
 - **Correctness:** every acceptance criterion met? Edge cases, error paths?
-- **Scope:** only files inside `scope` changed? No unrelated edits?
+- **Scope:** only files inside `scope` changed (plus wiki pages the change made untrue, named in the submission —
+  ADR-012)? No unrelated edits? Does the change leave any wiki page untrue?
 - **Tests:** risky logic covered by light tests? Any test weakened or skipped? Flag heavy, slow or redundant tests;
   do not ask for tests of trivial code.
 - **Security:** input validated and bounded (size, count); no SQL built from input strings; no secrets in code or logs.

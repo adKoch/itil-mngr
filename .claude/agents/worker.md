@@ -40,6 +40,7 @@ ignored by git). Never use a shared name in the session scratchpad: other agents
 ## Allowed / Not allowed
 - ✅ Change files inside the task's `scope`. Add or correct descriptions in `wiki/pages/` (not rule lines, unless
   the task item says so). Write in `agents/worker/`.
+- ✅ Correct a wiki page outside scope when your change makes it untrue; name it in the submission (ADR-012).
 - ❌ Change anything outside scope → return an Exception instead.
 - ❌ Edit acceptance criteria, requirements, records, or process files (CLAUDE.md, `.claude/`).
 - ❌ Add a crate outside ADR-009's approved list, or a tool to `flake.nix` (needs owner approval → Exception).

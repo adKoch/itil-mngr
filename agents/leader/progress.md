@@ -27,6 +27,5 @@
 - Prefers lightweight, standalone, local tools; central server and sync later.
 
 ## Waiting on the owner (2026-10-11, librarian M2 batch @ dcf26fa)
-Rule proposal 2 APPROVED (crate root in scope, own lines only; in CLAUDE.md). Still open: (1) worker may fix a page outside scope that its change makes untrue, named in the
-submission; (2) public-API tasks get the crate root in scope; (3) owner-file size bound or "none needed".
+Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
