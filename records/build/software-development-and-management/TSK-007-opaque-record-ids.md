@@ -1,7 +1,7 @@
 ---
 id: TSK-007
 title: Opaque record ids
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-007-record-ids
@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # write/read symmetry and unknown keys: a migrated or new column must obey both
   - wiki/pages/development/rust.md   # shared Cargo.toml and Cargo.lock: dependency lines only; approved crate list
   - wiki/pages/glossary/metamodel.md   # terms: key, prefix, event log
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "1. a"; M2 scope "3. ok")
 ---
 ## Must read
@@ -73,3 +73,31 @@ Scenario: The kernel generates no ids
 
 ## Log
 - 2026-10-11 Leader: created from ADR-010.
+- 2026-10-11 Leader: worker submission @ af26086 + f7456c4. Leader decisions: the two-line acceptance edit (`.id` →
+  `.key`) and the rusqlite `functions` feature accepted. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/README.md — migrations are numbered SQL files appended to `MIGRATIONS`, and the schema version is `user_version`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the kernel is given its key and times, and `Record` refuses unknown keys when read, so `key` had to be a declared field
+  Wiki: must-read wiki/pages/architecture/README.md — ids are generated in the adapter, never in the kernel
+  Wiki: must-read wiki/pages/storage/development.md — migrations run in one immediate transaction, so processes opening one new file apply each migration once; the function is registered before that transaction
+  Wiki: read wiki/pages/metamodel/development.md, wiki/pages/development/rust.md, wiki/pages/glossary/metamodel.md
+  Wiki: updated wiki/pages/storage/README.md (schema 3, the `new_record_id()` function, key-or-id lookup)
+  Wiki: updated wiki/pages/metamodel/types-and-records.md (id and key on Record)
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED: (blocking) two new wiki lines over 120 characters (branch cut
+  before TSK-014). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/README.md — to add a migration, create `000N_name.sql` and append it to `MIGRATIONS`; the version is `user_version` (0003 follows this)
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `Record` refuses unknown keys when read, so old `created` payloads must gain `key` in the migration (0003 does this with `json_set`)
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel depends on no IO-capable crate; checked that `uuid` is absent from `cargo tree -p kernel`
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted; looped the two that open one new file from two connections or processes, 25 times each
+  Wiki: read wiki/pages/metamodel/development.md, wiki/pages/development/rust.md, wiki/pages/glossary/metamodel.md
+  Wiki: missing glossary term for the record "id" next to "prefix and key" (ADR-010); note for the librarian in /home/adam/projects/itil-mngr/agents/reviewer/record-id-and-key.md (uncommitted). The note also says that branches cut before TSK-014 pass a wiki check that has no line limit.
+- 2026-10-11 Leader: worker resubmission @ df35c27 (merge of release/0.1, fixes, cli tests expect schema 3 —
+  accepted). Wiki lines (worker):
+  Wiki: updated wiki/pages/storage/README.md and wiki/pages/metamodel/types-and-records.md (re-wrap only)
+- 2026-10-11 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/README.md — schema 3 and the key-or-id lookup are described, and lines now keep the 120-character limit
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `Record` refuses unknown keys, so `key` is a declared field; this matches TSK-008's reserved base field names
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel takes no IO-capable dependency; `uuid` is still only in storage
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted; looped again after the merge, 10 times each
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/metamodel/fields-and-traits.md (reserved names)
+  Wiki: missing the glossary term for the record id, as noted in round 1. The note is still in /home/adam/projects/itil-mngr/agents/reviewer/record-id-and-key.md (uncommitted).
+- 2026-10-11 Leader: merged into release/0.1.
