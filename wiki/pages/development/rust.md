@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml]
+covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py]
 reviewed: 2026-10-11
 ---
 # Rust
@@ -23,6 +23,10 @@ reviewed: 2026-10-11
 
 ## Style
 - `cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks, `scripts/format.sh` fixes.
+- File length: at most 200 lines, never more than 300 (`.claude/rules/clean-code.md`, ADR-008). The `lint` group
+  runs `scripts/lib/check_file_size.py`, which fails on a `.rs` file under `crates/` or `importers/` over 300
+  lines and names it with its count; no file is exempt (owner, 2026-10-11: "no, split it"). The 200-line soft
+  limit stays a review matter.
 - Commit `Cargo.lock`; the flake and the check groups build with `--locked`.
 - **Rule (ADR-011):** a dependency of `kernel` is declared without the default features that do IO (e.g. `jiff`
   without its system time-zone features); `cargo tree -p kernel -e features` shows them

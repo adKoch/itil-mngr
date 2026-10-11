@@ -10,6 +10,7 @@ cd "$REPO_ROOT" || exit
 lint_group() {
   # Before the --locked cargo steps: a stale lock file must not hide the dependency it names.
   python3 scripts/lib/check_kernel_dependencies.py
+  python3 scripts/lib/check_file_size.py
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
   ruff check scripts
