@@ -3,6 +3,7 @@ use crate::field::{FieldDefinition, FieldKind};
 use super::*;
 
 mod editing;
+mod reserved;
 
 fn planned_window() -> Trait {
     Trait::new("planned_window", "Planned window")
