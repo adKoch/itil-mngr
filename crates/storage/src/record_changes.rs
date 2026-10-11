@@ -51,8 +51,7 @@ impl Database {
 
     /// The record with this key.
     pub fn record(&self, id: &str) -> Result<Record, StorageError> {
-        record_table::find(&self.connection, id)?
-            .ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))
+        record_table::require(&self.connection, id)
     }
 
     /// The record's events, oldest first; each carries its time.
@@ -67,8 +66,7 @@ impl Database {
         decide: impl FnOnce(&Schema, &Record) -> Result<RecordEvent, RecordError>,
     ) -> Result<RecordEvent, StorageError> {
         self.write(|connection| {
-            let mut record = record_table::find(connection, id)?
-                .ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))?;
+            let mut record = record_table::require(connection, id)?;
             let (library, record_type) = load_type(connection, &record.type_key)?;
             let event = decide(&Schema::new(&record_type, &library)?, &record)?;
             record.apply(&event);

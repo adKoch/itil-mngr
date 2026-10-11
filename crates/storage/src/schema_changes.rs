@@ -22,9 +22,11 @@ impl Database {
     pub fn add_trait(&mut self, new_trait: Trait, at: &str) -> Result<(), StorageError> {
         self.write(|connection| {
             let mut library = definitions::load_library(connection)?;
+            let catalog = definitions::load_catalog(connection, &library)?;
             let key = new_trait.key.clone();
             definitions::add_to_library(&mut library, new_trait)?;
             let accepted = accepted_trait(&library, &key)?;
+            catalog.check_trait_fields(&accepted.fields)?;
             definitions::insert(connection, Table::Traits, accepted)?;
             log_schema_change(connection, "trait_added", accepted, at)
         })
@@ -33,8 +35,10 @@ impl Database {
     pub fn edit_trait(&mut self, key: &str, edit: TraitEdit, at: &str) -> Result<(), StorageError> {
         self.write(|connection| {
             let mut library = definitions::load_library(connection)?;
+            let catalog = definitions::load_catalog(connection, &library)?;
             library.edit(key, edit)?;
             let edited = accepted_trait(&library, key)?;
+            catalog.check_trait_fields(&edited.fields)?;
             definitions::replace(connection, Table::Traits, edited)?;
             log_schema_change(connection, "trait_edited", edited, at)
         })

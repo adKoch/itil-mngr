@@ -46,6 +46,7 @@ impl TraitLibrary {
     }
 
     /// Reports what a removal would do; `using_types` are the keys of the types that use the trait.
+    /// The plan's `rules` stay empty: `TypeCatalog::plan_removal` finds the `required_on` rules.
     pub fn plan_removal(
         &self,
         key: &str,

@@ -43,6 +43,17 @@ fn detaching_a_trait_takes_its_fields_out_of_the_rules_and_keeps_the_others() {
 }
 
 #[test]
+fn a_trait_field_named_like_a_types_own_field_is_refused() {
+    let (_, catalog) = catalog_with_change();
+    let clashing = [FieldDefinition::new("change_type", FieldKind::Text)];
+
+    let refusal = catalog.check_trait_fields(&clashing).unwrap_err();
+
+    assert!(refusal.to_string().contains("own field of type \"change\""));
+    assert!(catalog.check_trait_fields(&[]).is_ok());
+}
+
+#[test]
 fn planning_the_removal_of_a_base_trait_is_refused() {
     let (library, catalog) = catalog_with_change();
 

@@ -19,6 +19,11 @@ pub enum TraitError {
         field: String,
         owner: String,
     },
+    /// A trait field name that one of the types already has as an own field (ADR-005).
+    FieldNameTakenByType {
+        field: String,
+        type_key: String,
+    },
     FieldRepeated {
         field: String,
     },
@@ -64,6 +69,9 @@ impl TraitError {
         match self {
             TraitError::FieldNameTaken { field, owner } => {
                 format!("field \"{field}\" already exists in trait \"{owner}\"")
+            }
+            TraitError::FieldNameTakenByType { field, type_key } => {
+                format!("field \"{field}\" is already an own field of type \"{type_key}\"")
             }
             TraitError::FieldRepeated { field } => {
                 format!("field \"{field}\" is declared twice in the trait")

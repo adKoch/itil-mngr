@@ -4,7 +4,7 @@ use kernel::{Record, RemovalPlan, TypeCatalog};
 use rusqlite::Connection;
 use serde_json::json;
 
-use crate::definitions::{self, Table};
+use crate::definitions::{self, Definitions, Table};
 use crate::schema_changes::log_schema_change;
 use crate::{Database, StorageError, event_log, record_table};
 
@@ -22,25 +22,35 @@ pub struct RecordsHolding {
     pub records: usize,
 }
 
+/// A plan being carried out at a time: what every cleared record is changed by.
+struct Clearing<'a> {
+    plan: &'a RemovalPlan,
+    at: &'a str,
+}
+
 impl Database {
     /// Reports what removing the trait would do; changes nothing.
     pub fn plan_trait_removal(&self, key: &str) -> Result<RemovalImpact, StorageError> {
-        let library = definitions::load_library(&self.connection)?;
-        let catalog = definitions::load_catalog(&self.connection, &library)?;
-        impact_of(&self.connection, &catalog, &library, key)
+        let loaded = definitions::load_definitions(&self.connection)?;
+        impact_of(&self.connection, &loaded, key)
     }
 
     /// Removes the custom trait, clears its fields from every record and takes them out of the
     /// `required_on` rules, all in one transaction. Each cleared value is logged with its record.
     pub fn remove_trait(&mut self, key: &str, at: &str) -> Result<RemovalImpact, StorageError> {
         self.write(|connection| {
-            let mut library = definitions::load_library(connection)?;
-            let mut catalog = definitions::load_catalog(connection, &library)?;
-            let impact = impact_of(connection, &catalog, &library, key)?;
-            let removed = library.remove(key)?;
-            catalog.detach_trait(&removed);
-            clear_records(connection, &impact.plan, at)?;
-            save_detached_types(connection, &catalog, &impact.plan)?;
+            let mut loaded = definitions::load_definitions(connection)?;
+            let impact = impact_of(connection, &loaded, key)?;
+            let removed = loaded.library.remove(key)?;
+            loaded.catalog.detach_trait(&removed);
+            clear_records(
+                connection,
+                &Clearing {
+                    plan: &impact.plan,
+                    at,
+                },
+            )?;
+            save_detached_types(connection, &loaded.catalog, &impact.plan)?;
             definitions::delete(connection, Table::Traits, key)?;
             let payload = json!({ "trait": removed, "plan": impact.plan });
             log_schema_change(connection, "trait_removed", &payload, at)?;
@@ -51,15 +61,17 @@ impl Database {
 
 fn impact_of(
     connection: &Connection,
-    catalog: &TypeCatalog,
-    library: &kernel::TraitLibrary,
+    loaded: &Definitions,
     key: &str,
 ) -> Result<RemovalImpact, StorageError> {
-    let plan = catalog.plan_removal(key, library)?;
+    let plan = loaded.catalog.plan_removal(key, &loaded.library)?;
     let mut records_holding_values = Vec::new();
     for type_key in &plan.types {
         let records = record_table::of_type(connection, type_key)?;
-        let holding = records.iter().filter(|r| holds_value(r, &plan)).count();
+        let holding = records
+            .iter()
+            .filter(|record| holds_value(record, &plan))
+            .count();
         records_holding_values.push(RecordsHolding {
             type_key: type_key.clone(),
             records: holding,
@@ -72,18 +84,19 @@ fn impact_of(
 }
 
 fn holds_value(record: &Record, plan: &RemovalPlan) -> bool {
-    let holds = |field: &String| record.fields.get(field).is_some_and(|v| !v.is_null());
+    let holds = |field: &String| {
+        record
+            .fields
+            .get(field)
+            .is_some_and(|value| !value.is_null())
+    };
     plan.cleared_fields.iter().any(holds)
 }
 
-fn clear_records(
-    connection: &Connection,
-    plan: &RemovalPlan,
-    at: &str,
-) -> Result<(), StorageError> {
-    for type_key in &plan.types {
+fn clear_records(connection: &Connection, clearing: &Clearing) -> Result<(), StorageError> {
+    for type_key in &clearing.plan.types {
         for record in record_table::of_type(connection, type_key)? {
-            clear_record(connection, record, plan, at)?;
+            clear_record(connection, record, clearing)?;
         }
     }
     Ok(())
@@ -92,10 +105,10 @@ fn clear_records(
 fn clear_record(
     connection: &Connection,
     mut record: Record,
-    plan: &RemovalPlan,
-    at: &str,
+    clearing: &Clearing,
 ) -> Result<(), StorageError> {
-    let events = record.clearing_events(&plan.cleared_fields, &plan.trait_key, at);
+    let plan = clearing.plan;
+    let events = record.clearing_events(&plan.cleared_fields, &plan.trait_key, clearing.at);
     for event in &events {
         record.apply(event);
         event_log::append_for_record(connection, &record.id, event)?;

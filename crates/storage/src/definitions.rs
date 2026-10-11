@@ -111,6 +111,18 @@ pub(crate) fn add_to_library(
     Ok(())
 }
 
+/// The library and the catalog as stored, loaded together.
+pub(crate) struct Definitions {
+    pub(crate) library: TraitLibrary,
+    pub(crate) catalog: TypeCatalog,
+}
+
+pub(crate) fn load_definitions(connection: &Connection) -> Result<Definitions, StorageError> {
+    let library = load_library(connection)?;
+    let catalog = load_catalog(connection, &library)?;
+    Ok(Definitions { library, catalog })
+}
+
 pub(crate) fn load_catalog(
     connection: &Connection,
     library: &TraitLibrary,

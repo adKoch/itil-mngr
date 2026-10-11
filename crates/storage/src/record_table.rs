@@ -49,6 +49,10 @@ pub(crate) fn find(connection: &Connection, id: &str) -> Result<Option<Record>, 
     stored.map(StoredRecord::into_record).transpose()
 }
 
+pub(crate) fn require(connection: &Connection, id: &str) -> Result<Record, StorageError> {
+    find(connection, id)?.ok_or_else(|| StorageError::UnknownRecord(id.to_owned()))
+}
+
 pub(crate) fn of_type(
     connection: &Connection,
     type_key: &str,

@@ -1,6 +1,6 @@
 mod support;
 
-use kernel::{FieldEdit, NewRecord};
+use kernel::{FieldDefinition, FieldEdit, FieldKind, NewRecord, Trait, TraitEdit};
 use serde_json::json;
 use support::*;
 use tempfile::TempDir;
@@ -42,6 +42,27 @@ fn a_move_the_workflow_does_not_allow_changes_nothing() {
     assert!(refusal.is_err());
     assert_eq!(database.record(&kept.id).unwrap(), kept);
     assert_eq!(database.events_of(&kept.id).unwrap().len(), 1);
+}
+
+#[test]
+fn a_trait_field_named_like_a_types_own_field_is_refused_and_the_database_stays_usable() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_change_type(&folder);
+    let kept = create_change(&mut database, "Kept");
+    let clashing =
+        Trait::new("notes", "Notes").with_field(FieldDefinition::new("summary", FieldKind::Text));
+    let widened = TraitEdit::new().with_fields(vec![
+        FieldDefinition::new("vendor_name", FieldKind::Text),
+        FieldDefinition::new("summary", FieldKind::Text),
+    ]);
+
+    let added = database.add_trait(clashing, T1);
+    let edited = database.edit_trait("vendor", widened, T1);
+
+    assert!(added.is_err() && edited.is_err());
+    assert!(database.trait_library().unwrap().get("notes").is_none());
+    assert_eq!(database.record(&kept.id).unwrap(), kept);
+    assert!(database.type_catalog().is_ok());
 }
 
 #[test]
