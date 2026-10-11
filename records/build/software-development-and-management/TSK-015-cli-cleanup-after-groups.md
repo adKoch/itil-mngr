@@ -1,0 +1,49 @@
+---
+id: TSK-015
+title: "CLI: clean-up after the command groups"
+status: submitted
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-015-cli-cleanup
+depends_on: [TSK-010, TSK-011, TSK-012, TSK-013]
+scope: [crates/cli/src/cli.rs, crates/cli/src/main.rs, crates/cli/src/failure.rs, crates/cli/src/context.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
+---
+## Must read
+
+## Goal
+Once every command group is built, the shared CLI files no longer carry what was only there while the groups were
+built in parallel, so `itil --help` and the code say what is true.
+
+## Acceptance criteria
+```gherkin
+Scenario: Help shows every group as built
+  When `itil --help` runs
+  Then no group is marked "(not built yet)", and the not-built path and its test are gone
+
+Scenario: No leftover allowances
+  Given the shared cli files
+  Then no `#[allow(dead_code)]` remains for code that is now used, and `exit_code` names every `Failure` case without
+    a wildcard arm
+
+Scenario: Names match what they return
+  Then the method returning `GlobalOptions` is called `global_options`
+```
+
+## Constraints
+- No behaviour change beyond the help text and removing the not-built path; every check group passes.
+
+## Out of scope
+- The command groups' own modules.
+
+## Testing notes
+- Binary tests for `--help`; the rest is visible in the code.
+
+## Release notes
+- `itil --help` lists every command group as available.
+
+## Log
+- 2026-10-11 Leader: created from the TSK-009 and TSK-011 reviews (leftovers in shared files while groups were built
+  in parallel).
