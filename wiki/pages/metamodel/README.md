@@ -51,23 +51,6 @@ and changes nothing; `remove` then removes. Record counts are added by storage (
 Built: see `types-and-records.md` (type catalog, workflow, `required_on`, records, events).
 
 
-Example, in the serialised form of `kernel::RecordType` (unknown keys are refused; `own_fields` and `required_on`
-may be omitted; the first state is the initial one):
-```yaml
-key: change
-name: Change
-prefix: CHG
-trait_keys: [assignable, planned_window, actual_window, approvable, risk_assessed, change_plans, resolvable]
-required_on:
-  assess: [implementation_plan, backout_plan]
-  scheduled: [planned_start, planned_end]
-workflow:
-  states: [new, assess, authorize, scheduled, implement, review, closed]
-  transitions:
-    - { from: new, to: assess }
-    - { from: assess, to: authorize }
-```
-
 ## Candidate base traits
 `assignable`, `prioritized` (derives priority from impact × urgency), `severity`, `planned_window`,
 `actual_window`, `point_in_time`, `categorized`, `requested`, `resolvable` (stamps `resolved_at`), `approvable`,

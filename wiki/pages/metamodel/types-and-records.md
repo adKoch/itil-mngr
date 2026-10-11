@@ -21,3 +21,20 @@ return a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldCha
 `Moved`; serde, tagged `event`). `Record::apply` replays an event, so storage (TSK-006) appends events and rebuilds
 records. Times are RFC 3339 strings given to the kernel. A record's `fields` are flat values keyed by field name; a
 JSON null or a cleared field counts as no value.
+
+Example, in the serialised form of `kernel::RecordType` (unknown keys are refused; `own_fields` and `required_on`
+may be omitted; the first state is the initial one):
+```yaml
+key: change
+name: Change
+prefix: CHG
+trait_keys: [assignable, planned_window, actual_window, approvable, risk_assessed, change_plans, resolvable]
+required_on:
+  assess: [implementation_plan, backout_plan]
+  scheduled: [planned_start, planned_end]
+workflow:
+  states: [new, assess, authorize, scheduled, implement, review, closed]
+  transitions:
+    - { from: new, to: assess }
+    - { from: assess, to: authorize }
+```
