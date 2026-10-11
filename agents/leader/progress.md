@@ -7,11 +7,13 @@
 - `release/0.1` cut; plan `records/transition/release-management/v0.1-plan.md`; M1 task items TSK-001 … TSK-006.
 
 ## In flight
-- M1 complete (6 tasks, milestone test passed, maintenance batch). ADR-010 (record ids) and ADR-011 (five rules)
-  accepted; M2 planned (TSK-007 … TSK-014), references set, ADR-011 rules in the wiki.
-- M2 wave 1 dispatched: TSK-007, TSK-008, TSK-009, TSK-014 (each in an agent worktree). Wave 2 after them:
-  TSK-010, TSK-011 (need 008, 009), TSK-012 (007, 009), TSK-013 (007, 008, 009).
+- M1 complete. M2 merged: TSK-007, 008, 009, 010, 011, 014, 016. In flight: TSK-012 (records) and TSK-013 (links),
+  resumed 2026-10-11 after a usage-limit stop (uncommitted work kept in their worktrees). Then TSK-015 (cli
+  clean-up), the M2 milestone test (tester, through the `itil` binary), librarian maintenance batch.
+- The project agents (worker, reviewer, librarian, tester) load natively in new sessions; dispatch them by type.
 - Agent worktrees start at an old commit: every dispatch tells the agent to `git reset --hard release/0.1` first.
+- Merging parallel cli tasks: expect conflicts in Cargo.toml/Cargo.lock, crates/cli/tests/command_groups.rs and
+  wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
 1. Owner answers → ADR(s) for accepted rules; plan M2 (CLI: trait, type and record commands, relations, `--json`,
