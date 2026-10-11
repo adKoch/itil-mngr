@@ -3,6 +3,8 @@ use crate::fixtures::{catalog_with_change, change_type, library};
 
 use super::*;
 
+mod removal;
+
 fn refused(record_type: RecordType) -> TypeError {
     let (library, mut catalog) = catalog_with_change();
     let other = RecordType {
@@ -114,4 +116,11 @@ fn a_type_with_an_unknown_key_is_refused_when_read() {
         "workflow":{"states":["new"],"transitions":[]}}"#;
 
     assert!(serde_json::from_str::<RecordType>(json).is_err());
+}
+
+#[test]
+fn a_transition_with_an_unknown_key_is_refused() {
+    let stored = r#"{"from":"new","to":"closed","guard":"x"}"#;
+
+    assert!(serde_json::from_str::<Transition>(stored).is_err());
 }

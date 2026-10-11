@@ -45,7 +45,10 @@ key, a field name already in any trait (the error names field and owner), an enu
 description, add a field that is not `required`; the version grows by one. Removing, renaming or changing any
 part of an existing field is refused, as is every edit or removal of a base trait ("base traits are fixed").
 `plan_removal(key, types)` returns a `RemovalPlan` (the types, supplied by the caller, and the fields to clear)
-and changes nothing; `remove` then removes. Record counts are added by storage (TSK-006).
+and changes nothing; `remove` then removes. `TypeCatalog::plan_removal(key, &library)` finds the using types itself and
+adds the `required_on` rules that name the fields (`RequiredOnRule`); `TypeCatalog::detach_trait(&removed)` drops the
+trait and those fields from the types and their rules, so records can still move on (TSK-005 review). Storage adds the
+record counts and clears the records (`storage/README.md`).
 
 ## Types
 Built: see `types-and-records.md` (type catalog, workflow, `required_on`, records, events).

@@ -18,6 +18,7 @@ pub use schema::{FieldEdit, Schema};
 
 /// Times are RFC 3339 strings given by the caller; the kernel never reads a clock.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Record {
     pub id: String,
     #[serde(rename = "type")]
@@ -45,7 +46,30 @@ impl Record {
                 self.state.clone_from(to);
                 self.updated_at.clone_from(at);
             }
+            RecordEvent::FieldCleared { field, at, .. } => {
+                self.set_value(field, None);
+                self.updated_at.clone_from(at);
+            }
         }
+    }
+
+    /// One event per field of `fields` the record holds; applying them clears the fields (ADR-005).
+    pub fn clearing_events(
+        &self,
+        fields: &[String],
+        trait_key: &str,
+        at: &str,
+    ) -> Vec<RecordEvent> {
+        let cleared = |field: &String| {
+            Some(RecordEvent::FieldCleared {
+                id: self.id.clone(),
+                field: field.clone(),
+                from: self.fields.get(field)?.clone(),
+                trait_key: trait_key.to_owned(),
+                at: at.to_owned(),
+            })
+        };
+        fields.iter().filter_map(cleared).collect()
     }
 
     pub fn creation_event(&self) -> RecordEvent {

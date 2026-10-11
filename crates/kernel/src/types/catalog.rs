@@ -19,6 +19,10 @@ impl TypeCatalog {
         &self.types
     }
 
+    pub(super) fn types_mut(&mut self) -> &mut [RecordType] {
+        &mut self.types
+    }
+
     pub fn get(&self, key: &str) -> Option<&RecordType> {
         self.types.iter().find(|candidate| candidate.key == key)
     }

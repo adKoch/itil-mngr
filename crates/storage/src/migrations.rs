@@ -3,7 +3,10 @@ use rusqlite::{Connection, Transaction, TransactionBehavior};
 use crate::StorageError;
 
 /// Numbered SQL, applied in order; the schema version is SQLite's `user_version` (ADR-009).
-const MIGRATIONS: &[&str] = &[include_str!("migrations/0001_initial.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("migrations/0001_initial.sql"),
+    include_str!("migrations/0002_text_record_ids.sql"),
+];
 
 /// The schema version a fully migrated database has.
 pub const LATEST_VERSION: usize = MIGRATIONS.len();

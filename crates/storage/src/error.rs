@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-/// Everything that can go wrong while opening, migrating or numbering.
+use kernel::{RecordError, TraitError, TypeError};
+
+/// Everything that can go wrong while opening, migrating, numbering, reading or changing.
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {
     #[error(
@@ -18,4 +20,17 @@ pub enum StorageError {
     InvalidSchemaVersion(i64),
     #[error("the database is at schema version {found}, newer than this tool knows ({known})")]
     SchemaTooNew { found: usize, known: usize },
+    /// Stored JSON that the kernel's types refuse, for example because of an unknown key.
+    #[error("the database holds JSON that cannot be read: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("the kernel refused the trait change: {0}")]
+    Trait(#[from] TraitError),
+    #[error("the kernel refused the type change: {0}")]
+    Type(#[from] TypeError),
+    #[error("the kernel refused the record change: {0}")]
+    Record(#[from] RecordError),
+    #[error("there is no type \"{0}\"")]
+    UnknownType(String),
+    #[error("there is no record \"{0}\"")]
+    UnknownRecord(String),
 }

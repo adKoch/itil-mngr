@@ -32,3 +32,10 @@ fn a_kind_is_named_in_words_for_problem_messages() {
 
     assert_eq!(kind.to_string(), "list of user reference");
 }
+
+#[test]
+fn a_definition_with_an_unknown_key_is_refused() {
+    let stored = r#"{"name":"tags","kind":"text","colour":"red"}"#;
+
+    assert!(serde_json::from_str::<FieldDefinition>(stored).is_err());
+}
