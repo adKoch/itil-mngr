@@ -1,7 +1,7 @@
 ---
 id: TSK-023
 title: "Markdown importer: records from a folder of Markdown files"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-023-markdown-importer
@@ -76,3 +76,4 @@ Scenario: Barely coupled
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: owner approved serde_norway for the importer ("a sounds good"); recorded in ADR-009.
 - 2026-10-11 Leader: TSK-024 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 2ea9d31.
