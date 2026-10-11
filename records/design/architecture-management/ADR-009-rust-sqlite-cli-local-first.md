@@ -24,7 +24,8 @@ specialized in making tools that properly compile into a binary. I was thinking 
 - **Packs and exports in TOML.**
 - **Approved crates** (a worker may add these without asking): clap, rusqlite (bundled), rusqlite_migration, serde,
   serde_json, toml, jiff, thiserror, anyhow, uuid (ADR-010); for tests assert_cmd, predicates, tempfile. Anything
-  else needs the owner (ADR-002).
+  else needs the owner (ADR-002). For the Markdown importer only (not the workspace): serde_norway, to read YAML
+  front matter (owner, 2026-10-11: "a sounds good").
 - Nix flake: a dev shell with the Rust toolchain, and a package build of `itil`. Python stays only for the tooling
   in `scripts/`.
 

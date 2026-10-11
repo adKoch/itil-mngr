@@ -57,6 +57,7 @@ Scenario: Barely coupled
 
 ## Constraints
 - A Rust program in its own folder with its own Cargo files, not a member of the workspace (owner, 2026-10-11).
+- YAML front matter is read with serde_norway, approved for the importer only (ADR-009, owner 2026-10-11).
 - Knows nothing of the playground: a folder and a mapping file are its only inputs (REQ-001 §3).
 - Its tests run in the test group within the budget (ADR-008).
 
@@ -73,3 +74,4 @@ Scenario: Barely coupled
 - 2026-10-11 Leader: created from REQ-001 §3; owner decision 2026-10-11 ("ok"): Rust, own Cargo project.
   Open: a YAML front-matter parser is not on ADR-009's crate list (owner).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
+- 2026-10-11 Leader: owner approved serde_norway for the importer ("a sounds good"); recorded in ADR-009.
