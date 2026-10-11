@@ -9,3 +9,6 @@ publish.workspace = true
 # The kernel depends on no other workspace crate and on no adapter library;
 # scripts/lib/check_kernel_dependencies.py enforces it in the lint group.
 [dependencies]
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true

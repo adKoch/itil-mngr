@@ -1,10 +1,11 @@
 ---
-covers: []
+covers: [crates/kernel/src/field.rs, crates/kernel/src/problem.rs, crates/kernel/src/validation.rs, crates/kernel/src/validation/**]
 reviewed: 2026-10-11
 ---
-# Metamodel (planned)
+# Metamodel
 
-The approved design of the base record, traits and types; no code builds it yet. Decisions and their reasons:
+The approved design of the base record, traits and types; field kinds and field validation are built in the kernel
+(Field validation below), the rest is planned. Decisions and their reasons:
 ADR-004, ADR-005, ADR-006.
 
 ## Base record
@@ -25,6 +26,15 @@ end after start.
   values), never scripted; derived values exist only in base traits.
 
 Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user reference, record reference, list.
+
+## Field validation (built)
+`kernel::validate(&[FieldDefinition], &FieldValues)` returns every `Problem` (field name plus a `Reason`: required,
+wrong kind, not an allowed enum value, below min, above max, not after another field). Values are JSON; datetimes
+are RFC 3339 strings, parsed with `jiff`. A definition is `name`, `kind` and the declared checks; it is serde
+(de)serialisable, and a list kind is written `{ list = "text" }`. A JSON null counts as no value; `min`/`max` apply
+to number fields and to the items of a list of number, `values` to enum fields and lists of enum. `after` is skipped
+while either datetime is missing or invalid (an invalid one has its own problem). Traits and types (TSK-003,
+TSK-005) validate by calling this function with their fields.
 
 ## Types
 A type is a prefix, a workflow (states and transitions), the traits it uses, and `required_on` rules per state.
