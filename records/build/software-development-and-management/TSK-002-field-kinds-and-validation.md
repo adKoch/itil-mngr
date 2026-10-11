@@ -8,10 +8,15 @@ branch: task/TSK-002-field-validation
 depends_on: [TSK-001]
 scope: [crates/kernel/**, Cargo.lock, wiki/pages/metamodel/**]
 wiki:
+  - wiki/pages/glossary/metamodel.md   # terms: field, trait, type
+  - wiki/pages/testing/README.md   # what to test and how
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/README.md   # field kinds and the declared-validation rule (ADR-006)
+- wiki/pages/architecture/README.md   # the kernel stays free of IO and adapters
 
 ## Goal
 The kernel can check a set of field values against their field definitions — a field kind plus declared checks —

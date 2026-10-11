@@ -8,10 +8,15 @@ branch: task/TSK-003-trait-library
 depends_on: [TSK-002]
 scope: [crates/kernel/**, wiki/pages/metamodel/**, wiki/pages/glossary/metamodel.md]
 wiki:
+  - wiki/pages/architecture/README.md   # the kernel stays free of IO and adapters
+  - wiki/pages/testing/README.md   # what to test and how
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/README.md   # trait rules: base traits fixed, unique field names, removal (ADR-005)
+- wiki/pages/glossary/metamodel.md   # terms to keep true: base trait, custom trait, field
 
 ## Goal
 The kernel holds a library of traits — base traits that cannot change and custom traits added at runtime — and keeps

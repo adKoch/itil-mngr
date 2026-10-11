@@ -8,10 +8,15 @@ branch: task/TSK-005-types-and-records
 depends_on: [TSK-003]
 scope: [crates/kernel/**, wiki/pages/metamodel/**, wiki/pages/glossary/metamodel.md]
 wiki:
+  - wiki/pages/architecture/README.md   # the kernel stays free of IO; events are how reactions travel
+  - wiki/pages/testing/README.md   # what to test and how
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/README.md   # types, the base record, required_on and key rules (ADR-004, ADR-006)
+- wiki/pages/glossary/metamodel.md   # terms to keep true: type, prefix, key, event
 
 ## Goal
 The kernel composes types from traits and own fields, and validates records against their type: fields, workflow

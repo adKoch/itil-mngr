@@ -8,10 +8,16 @@ branch: task/TSK-001-rust-workspace
 depends_on: []
 scope: [Cargo.toml, Cargo.lock, crates/**, flake.nix, flake.lock, pyproject.toml, .gitignore, scripts/**, src/**, tests/**, docs/**, README.md, wiki/pages/architecture/**, wiki/pages/development/**, wiki/pages/testing/**]
 wiki:
+  - wiki/pages/development/README.md   # folder index to update when python.md is renamed
+  - wiki/pages/development/wiki.md   # rules for updating wiki pages and the Wiki: report lines
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/python.md   # toolchain and layout rules this task turns into the Rust page
+- wiki/pages/architecture/README.md   # the hexagon and the dependency rule the workspace must keep
+- wiki/pages/testing/README.md   # check groups and budgets this task changes
 
 ## Goal
 Replace the Python/FastAPI skeleton with the Rust workspace of ADR-009, so that every later task builds on crates

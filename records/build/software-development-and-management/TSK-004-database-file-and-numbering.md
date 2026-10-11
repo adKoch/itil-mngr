@@ -8,10 +8,14 @@ branch: task/TSK-004-database-file
 depends_on: [TSK-001]
 scope: [crates/storage/**, Cargo.lock, wiki/pages/storage/**, wiki/pages/README.md]
 wiki:
+  - wiki/pages/metamodel/README.md   # the per-type number and key rule (ADR-004)
+  - wiki/pages/testing/README.md   # what to test and how
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/architecture/README.md   # storage is an adapter; what the kernel must not depend on
 
 ## Goal
 The storage crate opens the right SQLite file, brings its schema up to date, stays safe when several `itil`

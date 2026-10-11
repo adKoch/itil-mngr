@@ -8,10 +8,15 @@ branch: task/TSK-006-persistence
 depends_on: [TSK-004, TSK-005]
 scope: [crates/storage/**, wiki/pages/storage/**]
 wiki:
+  - wiki/pages/glossary/metamodel.md   # terms: event, trait, type
+  - wiki/pages/testing/README.md   # what to test and how
 rounds: { review: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/architecture/README.md   # storage adapter and the event-log rule (ADR-006)
+- wiki/pages/metamodel/README.md   # trait removal clears fields from records (ADR-005)
 
 ## Goal
 Traits, types and records survive between `itil` runs, every accepted change is appended to the event log, and a
