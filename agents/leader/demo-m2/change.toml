@@ -1,0 +1,18 @@
+key = "change"
+name = "Change"
+prefix = "CHG"
+trait_keys = ["planned_window"]
+[[own_fields]]
+name = "change_type"
+kind = "enum"
+values = ["standard", "normal", "emergency"]
+[workflow]
+states = ["new", "assess", "authorize", "closed"]
+transitions = [
+  { from = "new", to = "assess" },
+  { from = "assess", to = "authorize" },
+  { from = "authorize", to = "closed" },
+]
+
+[required_on]
+authorize = ["backout_plan"]

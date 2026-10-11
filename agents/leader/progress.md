@@ -16,9 +16,7 @@
   wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
-1. All M2 tasks merged (release/0.1 @ 5e8209a). M2 milestone test dispatched to the tester (branch test/M2;
-   brief = scratchpad m2-brief.md, rebuildable from the task items without Log). Then the librarian batch.
-   Follow-up task in M3 (TSK-017): atomic multi-field `set` (storage), storage `list_records`,
+1. M2 DONE @ 22619a7 (DEF-001 fixed and retested). Demo files: agents/leader/demo-m2/. Owner has the M2 summary.
    `--clear` of an unknown/empty field writes an event (kernel). Link events in `record history` = owner option.
 2. M2 summary to the owner with "how to try it" commands; then plan M3 (ITIL pack in TOML, export/import,
    history and undo of a removal, the Markdown importer in `importers/`).
@@ -32,4 +30,3 @@
 Rule proposals 1–3 asked: (1) worker may fix a page outside scope that its change makes untrue, named in the
 submission; (2) public-API tasks get the crate root in scope; (3) owner-file size bound or "none needed".
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
-DEF-001 fix worker running on task/DEF-001-link-history.
