@@ -5,7 +5,8 @@ use crate::field::{FieldDefinition, FieldKind};
 use super::TraitError;
 use super::reserved::check_not_reserved;
 
-/// The first problem in a trait's own field list: a reserved or repeated name, or an enum without values.
+/// The first problem in a trait's own field list: a reserved or repeated name, an enum without values, or a
+/// `min`/`max` that is not a finite number.
 pub fn check_own_fields(fields: &[FieldDefinition]) -> Result<(), TraitError> {
     for (position, field) in fields.iter().enumerate() {
         check_not_reserved(&field.name)?;
@@ -18,6 +19,7 @@ pub fn check_own_fields(fields: &[FieldDefinition]) -> Result<(), TraitError> {
             });
         }
         check_enum_has_values(field)?;
+        check_limits_are_finite(field)?;
     }
     Ok(())
 }
@@ -87,6 +89,19 @@ fn check_enum_has_values(field: &FieldDefinition) -> Result<(), TraitError> {
         return Err(TraitError::EnumWithoutValues {
             field: field.name.clone(),
         });
+    }
+    Ok(())
+}
+
+// Storage writes a non-finite float as JSON null, so it would be lost; ADR-011 rule 3 refuses it on write.
+fn check_limits_are_finite(field: &FieldDefinition) -> Result<(), TraitError> {
+    for (check, limit) in [("min", field.min), ("max", field.max)] {
+        if limit.is_some_and(|value| !value.is_finite()) {
+            return Err(TraitError::LimitNotFinite {
+                field: field.name.clone(),
+                check,
+            });
+        }
     }
     Ok(())
 }
