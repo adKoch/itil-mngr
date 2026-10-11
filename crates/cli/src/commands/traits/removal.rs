@@ -1,7 +1,8 @@
 //! `trait remove`: the impact first, the removal only with `--yes`.
 
+use kernel::RequiredOnRule;
 use serde_json::{Value, json};
-use storage::RemovalImpact;
+use storage::{RecordsHolding, RemovalImpact};
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -48,21 +49,32 @@ impl RemovalReport {
             ),
             format!("fields cleared: {}", list_or_none(&plan.cleared_fields)),
         ];
-        lines.extend(plan.rules.iter().map(|rule| {
+        lines.extend(self.rule_lines());
+        lines.extend(self.holding_lines());
+        lines
+    }
+
+    fn rule_lines(&self) -> Vec<String> {
+        let describe = |rule: &RequiredOnRule| {
             format!(
                 "required_on rule: {} in state {} names {}",
                 rule.type_key,
                 rule.state,
                 rule.fields.join(", ")
             )
-        }));
-        lines.extend(self.impact.records_holding_values.iter().map(|holding| {
+        };
+        self.impact.plan.rules.iter().map(describe).collect()
+    }
+
+    fn holding_lines(&self) -> Vec<String> {
+        let describe = |holding: &RecordsHolding| {
             format!(
                 "records of {} holding values: {}",
                 holding.type_key, holding.records
             )
-        }));
-        lines
+        };
+        let holdings = &self.impact.records_holding_values;
+        holdings.iter().map(describe).collect()
     }
 
     fn verdict(&self) -> String {

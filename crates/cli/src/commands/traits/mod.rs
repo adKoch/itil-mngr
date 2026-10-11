@@ -14,7 +14,7 @@ use crate::context::Context;
 use crate::failure::Failure;
 
 use self::file::read_trait_file;
-use self::report::{TraitDetail, TraitList};
+use self::report::TraitList;
 
 #[derive(ClapArgs)]
 pub struct Args {
@@ -60,10 +60,9 @@ fn list_traits(context: &Context) -> Result<(), Failure> {
 fn add_trait(context: &Context, path: &Path) -> Result<(), Failure> {
     let new_trait = read_trait_file(path)?;
     let mut opened = context.open_database()?;
-    opened
-        .database
-        .add_trait(new_trait.clone(), &context.now())?;
-    context.print(&TraitDetail::new(&new_trait))
+    let key = new_trait.key.clone();
+    opened.database.add_trait(new_trait, &context.now())?;
+    show::show_trait(context, &key)
 }
 
 fn edit_trait(context: &Context, path: &Path) -> Result<(), Failure> {

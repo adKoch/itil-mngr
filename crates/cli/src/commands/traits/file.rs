@@ -34,7 +34,18 @@ fn parse(path: &Path, text: &str) -> Result<TraitFile, String> {
     {
         serde_json::from_str(text).map_err(|error| error.to_string())
     } else {
-        toml::from_str(text).map_err(|error| error.to_string().trim_end().replace('\n', " | "))
+        toml::from_str(text).map_err(|error| toml_problem(&error, text))
+    }
+}
+
+/// The parser's own report spans several lines of source excerpt; one line says it as well.
+fn toml_problem(error: &toml::de::Error, text: &str) -> String {
+    match error.span() {
+        Some(span) => {
+            let line = text[..span.start].matches('\n').count() + 1;
+            format!("{} (line {line})", error.message())
+        }
+        None => error.message().to_owned(),
     }
 }
 
