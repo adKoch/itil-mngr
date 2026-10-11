@@ -1,7 +1,7 @@
 ---
 id: DEF-001
 title: Link events are not readable per record from the CLI
-status: working   # submitted → working → completed
+status: completed   # submitted → working → completed
 found_in: M2 milestone test @ 5e8209a (tester)
 task: TSK-013
 requirement: REQ-001 §6
@@ -41,3 +41,4 @@ Evidence: manual run; test `links_are_kept_refer_to_ids_and_each_add_and_remove_
   Wiki: must-read wiki/pages/storage/README.md — storage offers `events_of` and `link_events_of` (in the merged tree, under storage/persisting.md "Links: add_link, remove_link, links_of, link_events_of"). The fix uses only these plus `record`, with no storage change.
   Wiki: also used .claude/rules/clean-code.md (rule 11 file limits, test module layout), wiki/pages/storage/persisting.md (merged tree)
 - 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass. Retest by the tester dispatched.
+- 2026-10-11 Leader: retest PASS by the tester @ 2caa23d (test/M2-retest 56e703e merged; acceptance files over 300 lines split).
