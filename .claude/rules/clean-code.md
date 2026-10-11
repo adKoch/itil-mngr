@@ -51,4 +51,5 @@ These rules apply to product code and test code alike.
 
 ## Exceptions
 A limit may be broken only where the alternative reads worse (for example one `match` over every field kind). Mark it
-in the code with a one-line comment saying why; the reviewer checks it.
+in the code with a one-line comment saying why; the reviewer checks it. An exception never passes the hard ceilings: 30 lines
+per function, 300 lines per file (owner, 2026-10-11: "no, split it").

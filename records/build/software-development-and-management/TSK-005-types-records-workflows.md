@@ -68,3 +68,6 @@ Scenario: The key comes from the type
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.1, §2.3, §2.4 and ADR-004.
+- 2026-10-11 Leader: added while in flight (owner, 2026-10-11, on a marked exception past 30 lines: "no, split it"):
+  split `Display for TraitError` (crates/kernel/src/traits/error.rs, 48 lines) under the 30-line ceiling; within
+  this task's scope.
