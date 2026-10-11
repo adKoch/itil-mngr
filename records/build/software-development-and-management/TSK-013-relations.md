@@ -75,3 +75,15 @@ Scenario: Links are kept and logged
 - 2026-10-11 Leader: created from REQ-001 §2.5.
 - 2026-10-11 Leader: librarian flagged the task as spanning kernel, storage and CLI; kept whole — it runs alone in wave 2 after TSK-007's migration, and its parts depend on each other.
 - 2026-10-11 Leader: dispatched; also allowed: drop `link` from crates/cli/tests/command_groups.rs, the page's index line in wiki/pages/cli/README.md, crates/cli/Cargo.toml dependency lines, and the schema version expected in crates/cli/tests/database_options.rs.
+- 2026-10-11 Leader: work interrupted by the quota stop and resumed; worker merged release/0.1 (f99c4ce) into the branch.
+- 2026-10-11 Leader: worker submission @ 9251221 (on 826ecec merge and c37f55f; allowed shared edits only). Leader
+  decision: link events as a separate `kernel::LinkEvent`, stored in the source record's log and kept out of
+  `events_of`, is within the criteria ("each add and remove is an event of the source record"); showing them in
+  `record history` is left for later. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/README.md — change and event in one transaction (`Database::write`), numbered migrations (added 0004), ids per ADR-010
+  Wiki: must-read wiki/pages/metamodel/README.md — the base record has relations; added relations.md to its index
+  Wiki: must-read wiki/pages/architecture/README.md — kernel validates, storage persists, cli presents; link rules are in the kernel, no IO there
+  Wiki: must-read wiki/pages/metamodel/development.md — stored data is re-read through the kernel and unknown values refused, applied to the stored link kind
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/development.md, wiki/pages/development/rust.md
+  Wiki: created wiki/pages/cli/links.md, wiki/pages/metamodel/relations.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/metamodel/README.md, wiki/pages/storage/README.md (schema version 4 and a one-line link entry; the full storage description is in relations.md to stay under the 600-word page limit)
