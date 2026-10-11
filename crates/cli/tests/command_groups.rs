@@ -18,5 +18,11 @@ fn help_lists_every_command_group() {
 
 #[test]
 fn groups_not_built_yet_say_so_and_exit_with_2() {
-    { Sandbox::new().itil().args([group, "list"]).assert().code(2) }
+    let group = "record";
+    Sandbox::new()
+        .itil()
+        .args([group, "list"])
+        .assert()
+        .code(2)
+        .stderr(format!("error: `itil {group}` is not built yet\n"));
 }
