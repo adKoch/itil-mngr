@@ -7,10 +7,13 @@
 - `release/0.1` cut; plan `records/transition/release-management/v0.1-plan.md`; M1 task items TSK-001 … TSK-006.
 
 ## In flight
-- Librarian references batch for TSK-001 … TSK-006, then TSK-001 (wave 1) to a worker.
+- TSK-001 completed and merged @ d5c9f24 (1 review round). Wave 2 dispatched: TSK-002 and TSK-004, each in an
+  agent worktree under `.claude/worktrees/`.
+- Project agents (worker, reviewer, librarian) are run as general-purpose agents told to read their definition in
+  `.claude/agents/`, because this session started before those files existed. A new session loads them natively.
 
 ## Next
-1. After TSK-001 merges: wave 2 = TSK-002 + TSK-004 in parallel; then TSK-003, TSK-005, TSK-006.
+1. Review and merge TSK-002 and TSK-004; then TSK-003, TSK-005, TSK-006.
 2. End of M1: write `.claude/agents/tester.md` (ADR-007), milestone test, librarian maintenance batch, plan M2.
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)
