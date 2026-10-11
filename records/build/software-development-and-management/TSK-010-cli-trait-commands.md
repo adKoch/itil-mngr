@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-010-trait-commands
 depends_on: [TSK-008, TSK-009]
-scope: [crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md]
+scope: [Cargo.toml, crates/cli/Cargo.toml, Cargo.lock, wiki/pages/cli/README.md, crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md]
 wiki:
   - wiki/pages/metamodel/types-and-records.md   # types using a trait: what removal detaches and how required_on is affected
   - wiki/pages/storage/development.md   # a rule checked on read must be checked on write: test by loading after a change
@@ -74,3 +74,4 @@ Scenario: A removal shows its impact first
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.2.
+- 2026-10-11 Leader: TSK-010 Exception (toml not a dependency yet) → scope widened to the dependency lines of Cargo.toml, crates/cli/Cargo.toml, Cargo.lock and the page's index line in wiki/pages/cli/README.md (shared with the parallel task; Leader resolves the merge).

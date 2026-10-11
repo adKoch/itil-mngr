@@ -1,7 +1,7 @@
 ---
 id: TSK-014
 title: "Wiki check: 120-character lines"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-014-wiki-width
@@ -60,3 +60,16 @@ Scenario: The wiki keeps the rule
 
 ## Log
 - 2026-10-11 Leader: created from ADR-011 rule 4.
+- 2026-10-11 Leader: worker submission @ 7e4475e. Leader decision on the judgement call: converting the 7 over-long
+  table rows (architecture, testing, glossary READMEs) into list items with unchanged wording is accepted. Wiki
+  lines (worker):
+  Wiki: must-read wiki/pages/development/wiki.md — the wiki check is check_wiki.py, which has a 600-word page limit, and I extended it
+  Wiki: must-read wiki/pages/testing/README.md — the wiki group has a 300 s budget and runs `scripts/check.sh --group wiki`
+  Wiki: read wiki/pages/glossary/README.md (glossary form), wiki/guidelines.md (rule ADR-011)
+  Wiki: updated wiki/pages/development/wiki.md (width check, `wiki_width.py` added to `covers:`), docs/checks.md
+- 2026-10-11 Leader: review — PASS (round 1). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/wiki.md — the wiki check is check_wiki.py, which has a 600-word page limit, and the new width check extends it (that page stays under the limit)
+  Wiki: must-read wiki/pages/testing/README.md — the wiki group has a 300 s budget and runs `scripts/check.sh --group wiki`
+  Wiki: read wiki/guidelines.md (rule ADR-011 line 20: 120 characters, `covers:` and glossary one-line fields exempt), wiki/pages/glossary/README.md
+- 2026-10-11 Leader: merged into release/0.1. Non-blocking left: `covers:` is exempt anywhere in a page, not only in
+  the front matter (unused FRONT_MATTER_FENCE constant).

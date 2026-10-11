@@ -1,0 +1,26 @@
+---
+covers: [crates/cli/src/**, crates/cli/tests/**]
+reviewed: 2026-10-11
+---
+# Adding commands
+
+## Layout
+Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`) with an
+`Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs` registers the
+group as a variant of `Command`; a task builds its group by changing only its own module and, for the binary tests,
+`crates/cli/tests/<group>*.rs`.
+
+## Writing a command
+1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
+   `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock.
+2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
+   nothing else on stdout, so `--json` stays one object.
+3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
+   an unreadable file) is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem, and
+   in JSON the message and the list. Add a `Failure` case only for a new exit code; it is shared by all groups.
+
+## Testing
+- Binary tests use `tests/support/mod.rs`: `Sandbox::new().itil()` runs the binary with `HOME` in a temporary folder
+  and `ITIL_DB` and `XDG_DATA_HOME` unset; pass `--db` with `sandbox.path("name.db")`.
+- Check stdout, stderr and the exit code of each scenario. Unit tests of a type go in its `tests.rs` child module.
+- Tests never touch the default database path (`../testing/README.md`).

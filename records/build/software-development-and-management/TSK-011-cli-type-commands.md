@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-011-type-commands
 depends_on: [TSK-008, TSK-009]
-scope: [crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, wiki/pages/cli/types.md]
+scope: [Cargo.toml, crates/cli/Cargo.toml, Cargo.lock, wiki/pages/cli/README.md, crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, wiki/pages/cli/types.md]
 wiki:
   - wiki/pages/storage/README.md   # add_type and type_catalog, what storage persists
   - wiki/pages/storage/development.md   # a rule checked on read must be checked on write
@@ -70,3 +70,4 @@ Scenario: A refused type names the reason
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.3, §2.8.
+- 2026-10-11 Leader: TSK-010 Exception (toml not a dependency yet) → scope widened to the dependency lines of Cargo.toml, crates/cli/Cargo.toml, Cargo.lock and the page's index line in wiki/pages/cli/README.md (shared with the parallel task; Leader resolves the merge).

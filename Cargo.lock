@@ -184,9 +184,13 @@ version = "0.1.0"
 dependencies = [
  "assert_cmd",
  "clap",
+ "jiff",
  "kernel",
  "predicates",
+ "serde_json",
  "storage",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

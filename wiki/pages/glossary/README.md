@@ -8,10 +8,9 @@ Every term of the tool and the project, as the requirements and decisions define
 checks that the wiki, the current requirements and `docs/` use each term as defined. Use the term, not a retired
 name, except in a line that tells what replaced what.
 
-| Page | What it covers |
-|---|---|
-| `metamodel.md` | Record, trait, base trait, custom trait, field, field kind, type, prefix and key, event log, workflow, `required_on` |
-| `project.md` | Process and wiki terms: records, releases, check groups, agents |
+- `metamodel.md`: Record, trait, base trait, custom trait, field, field kind, type, prefix and key,
+  event log, workflow, `required_on`
+- `project.md`: Process and wiki terms: records, releases, check groups, agents
 
 ## Form (read by the `wiki` check)
 Each term is a `### term` heading followed by a list. The first three lines are always there, in this order:

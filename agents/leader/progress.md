@@ -7,12 +7,11 @@
 - `release/0.1` cut; plan `records/transition/release-management/v0.1-plan.md`; M1 task items TSK-001 … TSK-006.
 
 ## In flight
-- M1 complete: TSK-001 … TSK-006 merged (1 review round each); milestone test passed (53 acceptance tests,
-  no defects); librarian maintenance batch @ b57fa7e.
-- Waiting on the owner: record id scheme (opaque id + key, recommended), librarian rule proposals (domain layout,
-  wiki line width, kernel default features, unknown keys refused, write/read symmetry).
-- Project agents are run as general-purpose agents told to read their definition in `.claude/agents/`, because this
-  session started before those files existed. A new session loads them natively.
+- M1 complete (6 tasks, milestone test passed, maintenance batch). ADR-010 (record ids) and ADR-011 (five rules)
+  accepted; M2 planned (TSK-007 … TSK-014), references set, ADR-011 rules in the wiki.
+- M2 wave 1 dispatched: TSK-007, TSK-008, TSK-009, TSK-014 (each in an agent worktree). Wave 2 after them:
+  TSK-010, TSK-011 (need 008, 009), TSK-012 (007, 009), TSK-013 (007, 008, 009).
+- Agent worktrees start at an old commit: every dispatch tells the agent to `git reset --hard release/0.1` first.
 
 ## Next
 1. Owner answers → ADR(s) for accepted rules; plan M2 (CLI: trait, type and record commands, relations, `--json`,
