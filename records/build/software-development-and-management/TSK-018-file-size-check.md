@@ -1,7 +1,7 @@
 ---
 id: TSK-018
 title: "Lint: the 300-line file ceiling is checked"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-018-file-size-check
@@ -57,3 +57,4 @@ Scenario: The project passes today
 ## Log
 - 2026-10-11 Leader: created from the DEF-001 review (finding 1).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
+- 2026-10-11 Leader: dispatched on its branch @ 745b854.

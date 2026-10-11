@@ -1,7 +1,7 @@
 ---
 id: TSK-017
 title: "Kernel and storage: several field changes at once, record listing, clearing checked"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-017-atomic-changes-and-listing
@@ -70,3 +70,4 @@ Scenario: Clearing is checked
 
 ## Log
 - 2026-10-11 Leader: created from the TSK-012 review (findings 1b, 3, 5) and the TSK-013 review (finding 1).
+- 2026-10-11 Leader: dispatched on its branch @ 745b854.

@@ -1,7 +1,7 @@
 ---
 id: TSK-019
 title: "Storage: base traits and a pack loaded in one transaction"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-019-pack-loading-storage
@@ -67,3 +67,4 @@ Scenario: Opening says whether it created the file
 ## Log
 - 2026-10-11 Leader: split from the first TSK-019 (now TSK-024) after the librarian flagged it as too large; this is
   the storage part. References taken from the librarian's batch for the whole task, narrowed to storage.
+- 2026-10-11 Leader: dispatched on its branch @ 745b854.
