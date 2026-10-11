@@ -22,6 +22,10 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   numbers have no gaps (a refused creation rolls its number back, nothing is deleted). Replace it when storage
   gets a listing. `--trait` keeps the types that use the trait; an unknown type or trait is refused.
 - **history** prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
-  `moved a -> b`. JSON is an array of `{"at", "kind", "event"}`.
+  `moved a -> b`, and the links the record starts: `linked <kind> <key>`, `unlinked <kind> <key>`
+  (`../metamodel/relations.md`). JSON is an array of `{"at", "kind", "event"}`; a link event adds `target_key`.
+- History merges `events_of` and `link_events_of` (storage keeps them apart) and sorts by time, read as a
+  timestamp: as text `…:00Z` sorts after `…:00.5Z`. On equal times the record's own events come first.
+  A record's incoming links are in the source record's history only.
 
 Tests: `crates/cli/tests/records*.rs`; `records_support.rs` seeds traits and types through the storage crate.
