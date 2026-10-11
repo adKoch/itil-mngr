@@ -17,6 +17,9 @@
 
 ## Next
 1. Review and merge TSK-012 and TSK-013; dispatch TSK-015; then the M2 milestone test and the librarian batch.
+   TSK-012 is in fix round 1 (one change per `set`); TSK-013 in review.
+   Follow-up task after TSK-013 merges (TSK-017): atomic multi-field `set` (storage), storage `list_records`,
+   `--clear` of an unknown/empty field writes an event (kernel). Link events in `record history` = owner option.
 2. M2 summary to the owner with "how to try it" commands; then plan M3 (ITIL pack in TOML, export/import,
    history and undo of a removal, the Markdown importer in `importers/`).
 
