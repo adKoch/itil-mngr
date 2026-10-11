@@ -75,3 +75,12 @@ Scenario: A record's history
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.4, §2.6, §2.8.
 - 2026-10-11 Leader: dispatched; also allowed: drop `record` from crates/cli/tests/command_groups.rs, the page's index line in wiki/pages/cli/README.md, cli dependency lines (Cargo.toml, crates/cli/Cargo.toml, Cargo.lock) for approved crates.
+- 2026-10-11 Leader: work interrupted by the quota stop and resumed; worker merged release/0.1 into the branch.
+- 2026-10-11 Leader: worker submission @ 06601da (on 43c9c63 and merge 18a2fb7; scope kept). Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — required_on is checked on the whole record a change leaves behind, so a move to authorize is refused naming backout_plan
+  Wiki: must-read wiki/pages/storage/README.md — change_field, move_record, record and events_of take a key or an id and refuse an unknown one with UnknownRecord; create_record takes the type, a draft and the time
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — field kinds (number, bool, datetime as RFC 3339 text, list of an item kind) decide how --set reads a value
+  Wiki: must-read wiki/pages/architecture/README.md — the cli reads the clock (context.now()), passes it in, and never validates
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/types.md, wiki/pages/metamodel/development.md, wiki/pages/storage/development.md, wiki/pages/development/rust.md
+  Wiki: created wiki/pages/cli/records.md
+  Wiki: updated wiki/pages/cli/README.md (commands line and index line)
