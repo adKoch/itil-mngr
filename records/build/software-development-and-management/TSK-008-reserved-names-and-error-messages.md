@@ -8,10 +8,17 @@ branch: task/TSK-008-reserved-names
 depends_on: []
 scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/types.rs, crates/kernel/src/types/**, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/metamodel/development.md]
 wiki:
+  - wiki/pages/glossary/metamodel.md   # terms: base trait, field, field kind
+  - wiki/pages/development/rust.md   # style limits and unit tests in tests.rs child modules
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/fields-and-traits.md   # closest model: field-name uniqueness (ADR-005) and check_trait_fields
+- wiki/pages/metamodel/types-and-records.md   # a type's own fields and base record fields; where its checks live
+- wiki/pages/metamodel/development.md   # exhaustive error Display, no unreachable!; the unreserved base names found in review
+- wiki/pages/architecture/README.md   # the kernel's place and its rules (ADR-008, ADR-006)
 
 ## Goal
 No trait or type can declare a field named like a base record field, and every kernel error has a message the

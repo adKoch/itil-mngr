@@ -8,10 +8,23 @@ branch: task/TSK-010-trait-commands
 depends_on: [TSK-008, TSK-009]
 scope: [crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md]
 wiki:
+  - wiki/pages/metamodel/types-and-records.md   # types using a trait: what removal detaches and how required_on is affected
+  - wiki/pages/storage/development.md   # a rule checked on read must be checked on write: test by loading after a change
+  - wiki/pages/development/rust.md   # binary tests in crates/cli/tests/, style limits
+  - wiki/pages/glossary/metamodel.md   # terms: trait, base trait, custom trait, field kind
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/fields-and-traits.md   # closest model: the trait library, safe-edit rule, field kinds and checks
+- wiki/pages/storage/README.md   # add_trait, edit_trait, plan_trait_removal, remove_trait and the RemovalImpact it returns
+- wiki/pages/architecture/README.md   # the cli reads the clock and calls kernel and storage; it never validates (ADR-008)
+- wiki/pages/metamodel/development.md   # unknown keys are refused (ADR-011); trait removal and edit pitfalls
+
+[tester]
+- wiki/pages/testing/README.md   # binary and acceptance layers, temporary databases
+- wiki/pages/metamodel/fields-and-traits.md   # what a trait file and its checks mean
 
 ## Goal
 The owner, scripts and agents manage the trait library from the command line: list, show, add, edit and remove

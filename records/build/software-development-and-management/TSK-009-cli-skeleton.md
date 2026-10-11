@@ -8,10 +8,23 @@ branch: task/TSK-009-cli-skeleton
 depends_on: []
 scope: [crates/cli/**, wiki/pages/cli/**, wiki/pages/README.md, docs/**, README.md]
 wiki:
+  - wiki/pages/development/wiki.md   # this task adds wiki/pages/cli/ and its README: how to write and register a page
+  - wiki/pages/README.md   # the map this task extends with the cli folder (guidelines: a built adapter has README.md plus a page per subject)
+  - wiki/pages/metamodel/development.md   # error enums with checked messages: the shape the CLI's errors should follow
+  - wiki/pages/glossary/project.md   # terms of the process and tool
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/architecture/README.md   # the cli crate and the dependency rules: clap only in cli, never in the kernel (ADR-008)
+- wiki/pages/storage/README.md   # path resolution (--db, ITIL_DB, defaults), Environment, Database::open
+- wiki/pages/development/rust.md   # workspace layout, binary tests in crates/cli/tests/ with assert_cmd (ADR-008)
+- wiki/pages/testing/README.md   # binary layer, tests never touch the default database path
+
+[tester]
+- wiki/pages/testing/README.md   # layers and budgets
+- wiki/pages/storage/README.md   # database path order the CLI must follow
 
 ## Goal
 `itil` gets the shared behaviour every command needs — choosing the database, human or JSON output, clear errors and

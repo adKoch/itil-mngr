@@ -8,10 +8,22 @@ branch: task/TSK-007-record-ids
 depends_on: []
 scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/storage/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**, wiki/pages/metamodel/types-and-records.md]
 wiki:
+  - wiki/pages/metamodel/development.md   # write/read symmetry and unknown keys: a migrated or new column must obey both
+  - wiki/pages/development/rust.md   # shared Cargo.toml and Cargo.lock: dependency lines only; approved crate list
+  - wiki/pages/glossary/metamodel.md   # terms: key, prefix, event log
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "1. a"; M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/README.md   # closest model: migrations (add 000N_name.sql), schema 2 text ids, events by record id
+- wiki/pages/metamodel/types-and-records.md   # the record type and how the kernel is given its key and times
+- wiki/pages/architecture/README.md   # ids are generated in the adapter, never in the kernel (ADR-008 dependency rule)
+- wiki/pages/storage/development.md   # opening a new file from several processes: the migration runs there
+
+[tester]
+- wiki/pages/testing/README.md   # temporary databases, concurrency tests, the acceptance layer
+- wiki/pages/storage/README.md   # what to observe: reopen, migrate, read by key and by id
 
 ## Goal
 Every record has an opaque, never-changing id (a UUID) next to its key `CHG-12`, and events refer to the id, so a

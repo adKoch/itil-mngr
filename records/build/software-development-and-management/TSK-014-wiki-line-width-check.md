@@ -8,10 +8,18 @@ branch: task/TSK-014-wiki-width
 depends_on: []
 scope: [scripts/lib/check_wiki.py, scripts/lib/wiki_form.py, scripts/lib/wiki_width.py, wiki/**, docs/checks.md]
 wiki:
+  - wiki/pages/glossary/README.md   # glossary one-line fields are exempt from the width: their form
+  - wiki/pages/development/rust.md   # ruff settings and the Python tooling in scripts/
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — "2. all", ADR-011 rule 4)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/wiki.md   # the practice of pages and the wiki check this task extends
+- wiki/pages/testing/README.md   # check groups, their 300 s budget, how a check fails
+
+[tester]
+- wiki/pages/development/wiki.md   # what the wiki check enforces
 
 ## Goal
 The `wiki` check enforces ADR-011 rule 4: wiki pages wrap at 120 characters, so the width stops depending on

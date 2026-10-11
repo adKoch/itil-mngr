@@ -8,10 +8,23 @@ branch: task/TSK-013-relations
 depends_on: [TSK-007, TSK-008, TSK-009]
 scope: [crates/kernel/src/lib.rs, crates/kernel/src/relations.rs, crates/kernel/src/relations/**, crates/storage/**, crates/cli/src/commands/links/**, crates/cli/tests/links*.rs, Cargo.toml, Cargo.lock, wiki/pages/metamodel/relations.md, wiki/pages/metamodel/README.md, wiki/pages/storage/**, wiki/pages/cli/links.md]
 wiki:
+  - wiki/pages/metamodel/types-and-records.md   # records and events the relations attach to
+  - wiki/pages/storage/development.md   # one transaction per change; checks on write and on read; testing storage
+  - wiki/pages/development/rust.md   # shared Cargo.toml and Cargo.lock; binary tests; style limits
+  - wiki/pages/glossary/metamodel.md   # terms: record, key, event log
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/README.md   # closest model: change and event in one transaction, numbered migrations, ids (ADR-010)
+- wiki/pages/metamodel/README.md   # the base record has relations; this task adds relations.md to the folder
+- wiki/pages/architecture/README.md   # kernel validates, storage persists, cli presents (ADR-008, ADR-006)
+- wiki/pages/metamodel/development.md   # write/read symmetry (ADR-011); unknown keys refused
+
+[tester]
+- wiki/pages/testing/README.md   # layers and temporary databases
+- wiki/pages/metamodel/README.md   # what a relation is
 
 ## Goal
 Records are linked to each other by named relations — an incident caused by a change, a change that resolves a

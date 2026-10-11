@@ -8,10 +8,23 @@ branch: task/TSK-012-record-commands
 depends_on: [TSK-007, TSK-009]
 scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
 wiki:
+  - wiki/pages/metamodel/development.md   # checks on write and on read; unknown keys refused (ADR-011)
+  - wiki/pages/storage/development.md   # a record change that passes on write but fails on load; testing storage
+  - wiki/pages/development/rust.md   # binary tests in crates/cli/tests/, style limits
+  - wiki/pages/glossary/metamodel.md   # terms: record, key, event log, workflow, required_on
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/types-and-records.md   # closest model: records, workflow moves, required_on, events
+- wiki/pages/storage/README.md   # create_record, change_field, move_record, record, events_of; ids and keys (ADR-004, ADR-010)
+- wiki/pages/metamodel/fields-and-traits.md   # field kinds: how --set reads a value by kind
+- wiki/pages/architecture/README.md   # the cli reads the clock, passes times in, never validates (ADR-008)
+
+[tester]
+- wiki/pages/testing/README.md   # binary and acceptance layers, temporary databases
+- wiki/pages/metamodel/types-and-records.md   # workflow and required_on behaviour to observe
 
 ## Goal
 Records are created, changed, moved through their workflow, listed and traced from the command line — the daily

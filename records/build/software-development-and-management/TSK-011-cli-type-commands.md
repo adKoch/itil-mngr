@@ -8,10 +8,23 @@ branch: task/TSK-011-type-commands
 depends_on: [TSK-008, TSK-009]
 scope: [crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, wiki/pages/cli/types.md]
 wiki:
+  - wiki/pages/storage/README.md   # add_type and type_catalog, what storage persists
+  - wiki/pages/storage/development.md   # a rule checked on read must be checked on write
+  - wiki/pages/development/rust.md   # binary tests in crates/cli/tests/, style limits
+  - wiki/pages/glossary/metamodel.md   # terms: type, prefix and key, workflow, required_on
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/types-and-records.md   # closest model: type catalog, workflow, required_on, a type example (the serde form)
+- wiki/pages/metamodel/fields-and-traits.md   # field kinds, enum values, min/max: what the JSON Schema must carry
+- wiki/pages/architecture/README.md   # the cli builds on kernel types and never validates by itself (ADR-008)
+- wiki/pages/metamodel/development.md   # unknown keys are refused (ADR-011); the serde form equals what is written
+
+[tester]
+- wiki/pages/testing/README.md   # binary and acceptance layers, temporary databases
+- wiki/pages/metamodel/types-and-records.md   # what a type file and its describe output must contain
 
 ## Goal
 Types are created and inspected from the command line, and any type can be described as JSON Schema, so scripts and
