@@ -18,13 +18,12 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 ## Commands
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
 - `itil trait list|show|add|edit|remove`: the trait library (`traits.md`).
+- `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
-- `type`, `record`: listed in `--help`; until their tasks are built (TSK-011, TSK-012) they print
-  "not built yet" and exit with 2.
 
 ## Errors and exit codes
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
-  written, 2 for a usage error (unknown command or option, clap shows the usage) or a group not built yet.
+  written, 2 for a usage error (unknown command or option, clap shows the usage).
 - A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
   each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
 - `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.
@@ -36,3 +35,4 @@ The file is created and migrated on first use (`Database::open`). Only commands 
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
 | `links.md` | The `itil link` commands: kinds, output, errors |
+| `records.md` | `itil record`: naming a record, reading `--set` values, listing, history output |

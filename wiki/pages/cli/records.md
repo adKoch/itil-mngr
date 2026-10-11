@@ -1,0 +1,27 @@
+---
+covers: [crates/cli/src/commands/records/**]
+reviewed: 2026-10-11
+---
+# Record commands
+
+`itil record create <type> --title T [--description D] [--tag X] [--set name=value]... | show <record> |
+set <record> (--set name=value | --clear name) | move <record> <state> | list [--type] [--state] [--trait] |
+history <record>`; the module is `crates/cli/src/commands/records/`.
+
+- A record is named by its key (`CHG-1`) or its id (ADR-010); an unknown one is refused by name.
+- `--set` reads the value by the field's kind (`values.rs`): number (whole numbers stay whole), bool (`true` or
+  `false`), a list as comma separated items read by the item kind, everything else (text, enum, datetime,
+  references) as text. An unreadable value is `Failure::rejected`, listing every one. A name no field has is passed
+  on as text so the kernel refuses it as unknown. The kernel checks everything else.
+- **create** prints the key; JSON is `{"id", "key", "record"}`. **set** and **move** print `CHG-1 updated` or
+  `CHG-1 moved to <state>` and the same JSON. A refused change lists every problem (exit code 1) and saves nothing.
+- **set** changes one field per command (one `--set` or one `--clear`; more are refused): storage checks the record
+  after each single-field change, so several could be refused for their order or leave some saved.
+- **list** prints `key  state  title`, types in catalog order and each by number; JSON is an array of records.
+  Storage has no listing call, so records of a type are read by key (`PREFIX-1`, `-2`, ...) until one is unknown;
+  numbers have no gaps (a refused creation rolls its number back, nothing is deleted). Replace it when storage
+  gets a listing. `--trait` keeps the types that use the trait; an unknown type or trait is refused.
+- **history** prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
+  `moved a -> b`. JSON is an array of `{"at", "kind", "event"}`.
+
+Tests: `crates/cli/tests/records*.rs`; `records_support.rs` seeds traits and types through the storage crate.

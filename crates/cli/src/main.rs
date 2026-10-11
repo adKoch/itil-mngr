@@ -16,7 +16,7 @@ use crate::failure::Failure;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let context = Context::new(cli.database_options());
+    let context = Context::new(cli.global_options());
     match cli.command.run(&context) {
         Ok(()) => ExitCode::SUCCESS,
         Err(failure) => report_failure(&failure, &context),

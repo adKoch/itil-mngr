@@ -24,20 +24,20 @@ pub struct Cli {
 pub enum Command {
     /// Inspect the database
     Db(db::Args),
-    /// Manage traits (not built yet)
+    /// Manage traits
     #[command(name = "trait")]
     Trait(traits::Args),
-    /// Manage record types (not built yet)
+    /// Manage record types
     #[command(name = "type")]
     Type(types::Args),
-    /// Create and change records (not built yet)
+    /// Create and change records
     Record(records::Args),
-    /// Link records (not built yet)
+    /// Link records
     Link(links::Args),
 }
 
 impl Cli {
-    pub fn database_options(&self) -> GlobalOptions {
+    pub fn global_options(&self) -> GlobalOptions {
         let format = if self.json {
             Format::Json
         } else {
