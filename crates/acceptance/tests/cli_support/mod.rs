@@ -168,3 +168,24 @@ impl Itil {
         run
     }
 }
+
+/// Creates a change with change_type=normal.
+pub fn change(itil: &Itil, title: &str) {
+    itil.ok(&[
+        "record",
+        "create",
+        "change",
+        "--title",
+        title,
+        "--set",
+        "change_type=normal",
+    ]);
+}
+
+pub fn trait_file(key: &str, fields: &str) -> String {
+    format!("key = \"{key}\"\nname = \"{key}\"\n{fields}")
+}
+
+pub fn field(name: &str, kind: &str, extra: &str) -> String {
+    format!("[[fields]]\nname = \"{name}\"\nkind = \"{kind}\"\n{extra}\n")
+}
