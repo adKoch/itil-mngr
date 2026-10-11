@@ -1,0 +1,15 @@
+# Nix / direnv
+/result
+/.direnv/
+
+# Script logs, scratch files and the local database (scripts/lib/common.sh)
+/.cache/
+
+# Python
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Agents' temporary folders
+/agents/*/tmp-task/
+/agents/*/tmp-release/

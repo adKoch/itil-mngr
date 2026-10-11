@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The check groups (docs/checks.md). Each one runs within its budget (ADR-008): the script calls
+# itself with --inside-budget under `timeout`, since `timeout` cannot run a shell function.
+# Usage: scripts/lib/groups.sh lint|test|wiki
+# shellcheck source=common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+ensure_devshell "$@"
+cd "$REPO_ROOT" || exit
+
+PYTHON_DIRS=(src tests scripts)
+
+lint_group() {
+  ruff check "${PYTHON_DIRS[@]}"
+  ruff format --check "${PYTHON_DIRS[@]}"
+  mapfile -t shell_scripts < <(find scripts -name '*.sh' | sort)
+  shellcheck -x --source-path=SCRIPTDIR "${shell_scripts[@]}"
+}
+
+test_group() {
+  python3 -m pytest -q tests/unit
+}
+
+wiki_group() {
+  python3 scripts/lib/check_wiki.py
+}
+
+case "${1:-}" in
+  --inside-budget) "${2}_group" ;;
+  lint | test | wiki) run_group "$1" "$0" --inside-budget "$1" ;;
+  *) die "usage: scripts/lib/groups.sh lint|test|wiki" ;;
+esac
