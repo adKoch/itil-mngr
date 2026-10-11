@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use clap::{Args as ClapArgs, Subcommand};
 use kernel::RecordType;
+use storage::Database;
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -71,14 +72,19 @@ fn add_type(file: &Path, context: &Context) -> Result<(), Failure> {
 }
 
 fn describe_type(key: &str, context: &Context) -> Result<(), Failure> {
-    let record_type = find_type(key, context)?;
-    let library = context.open_database()?.database.trait_library()?;
+    let database = context.open_database()?.database;
+    let record_type = find_type_in(key, &database)?;
+    let library = database.trait_library()?;
     let fields = record_type.fields(&library).map_err(unusable_type)?;
     context.print(&TypeSchema::new(&record_type, &fields))
 }
 
 fn find_type(key: &str, context: &Context) -> Result<RecordType, Failure> {
-    let catalog = context.open_database()?.database.type_catalog()?;
+    find_type_in(key, &context.open_database()?.database)
+}
+
+fn find_type_in(key: &str, database: &Database) -> Result<RecordType, Failure> {
+    let catalog = database.type_catalog()?;
     match catalog.get(key) {
         Some(found) => Ok(found.clone()),
         None => Err(Failure::rejected(format!("no type \"{key}\""), Vec::new())),

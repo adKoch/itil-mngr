@@ -1,3 +1,4 @@
+// Over 200 lines (clean-code rule 11): the scenarios share the builders below, and tests/support/ is outside this task.
 mod support;
 
 use kernel::{FieldDefinition, FieldKind, Trait};
@@ -206,13 +207,20 @@ fn a_type_file_with_an_unknown_key_is_refused_naming_the_key() {
 }
 
 #[test]
-fn a_missing_file_and_an_unknown_type_exit_with_1() {
+fn a_missing_type_file_exits_with_1() {
     let sandbox = Sandbox::new();
     let database = database_with_scheduling_trait(&sandbox);
     let missing = sandbox.path("nothing.toml").display().to_string();
 
     let add = ["--db", &database, "type", "add", &missing];
     sandbox.itil().args(add).assert().code(1);
+}
+
+#[test]
+fn showing_an_unknown_type_exits_with_1() {
+    let sandbox = Sandbox::new();
+    let database = database_with_scheduling_trait(&sandbox);
+
     let show = ["--db", &database, "type", "show", "nothing"];
     sandbox.itil().args(show).assert().code(1);
 }

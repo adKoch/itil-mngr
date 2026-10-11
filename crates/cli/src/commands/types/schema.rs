@@ -19,6 +19,7 @@ impl TypeSchema {
         TypeSchema(json!({
             "$schema": DRAFT,
             "title": record_type.name,
+            "description": "The `fields` object of a record of this type; the base record's own fields are not part of it.",
             "type": "object",
             "properties": properties(fields),
             "required": required_names(fields),

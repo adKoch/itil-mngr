@@ -31,6 +31,6 @@ fn unreadable(path: &Path, cause: &std::io::Error) -> Failure {
 
 fn invalid(path: &Path, reason: &str) -> Failure {
     let message = format!("{} is not a valid type file", path.display());
-    let problems = reason.lines().map(str::to_owned).collect();
-    Failure::rejected(message, problems)
+    let problem = format!("{message}: {}", reason.trim_end());
+    Failure::rejected(message, vec![problem])
 }

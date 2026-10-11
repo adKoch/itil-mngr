@@ -38,9 +38,9 @@ fn an_enum_field_lists_its_values() {
 #[test]
 fn a_list_field_describes_its_items() {
     let kind = FieldKind::List(Box::new(FieldKind::Enum));
-    let tags = FieldDefinition::new("labels", kind).with_values(&["a"]);
+    let labels = FieldDefinition::new("labels", kind).with_values(&["a"]);
 
-    let schema = schema_of(vec![tags]);
+    let schema = schema_of(vec![labels]);
 
     let property = &schema["properties"]["labels"];
     assert_eq!(property["type"], json!("array"));
