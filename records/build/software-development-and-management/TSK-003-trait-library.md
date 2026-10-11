@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-003-trait-library
 depends_on: [TSK-002]
-scope: [crates/kernel/**, wiki/pages/metamodel/**, wiki/pages/glossary/metamodel.md]
+scope: [crates/kernel/**, Cargo.toml, Cargo.lock, wiki/pages/metamodel/**, wiki/pages/glossary/metamodel.md]
 wiki:
   - wiki/pages/architecture/README.md   # the kernel stays free of IO and adapters
   - wiki/pages/testing/README.md   # what to test and how

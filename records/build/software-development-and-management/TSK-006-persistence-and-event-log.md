@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-006-persistence
 depends_on: [TSK-004, TSK-005]
-scope: [crates/storage/**, wiki/pages/storage/**]
+scope: [crates/storage/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**]
 wiki:
   - wiki/pages/glossary/metamodel.md   # terms: event, trait, type
   - wiki/pages/testing/README.md   # what to test and how

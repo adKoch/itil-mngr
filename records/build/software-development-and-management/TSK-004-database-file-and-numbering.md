@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-004-database-file
 depends_on: [TSK-001]
-scope: [crates/storage/**, Cargo.lock, wiki/pages/storage/**, wiki/pages/README.md]
+scope: [crates/storage/**, Cargo.toml, Cargo.lock, wiki/pages/storage/**, wiki/pages/README.md]
 wiki:
   - wiki/pages/metamodel/README.md   # the per-type number and key rule (ADR-004)
   - wiki/pages/testing/README.md   # what to test and how
@@ -53,8 +53,9 @@ Scenario: Concurrent processes do not collide
 - The schema created here may already hold the tables later tasks need (records, traits, types, events), but no
   behaviour beyond opening, migrating and numbering.
 - Tests use temporary files, never the default path.
-- Dependencies go in the crate's own `Cargo.toml`. `Cargo.lock` is shared with the task running at the same time:
-  on a merge conflict, keep both sides' crates and regenerate it.
+- Crate versions go in the root `Cargo.toml` `[workspace.dependencies]` (wiki rust.md); the root `Cargo.toml` and
+  `Cargo.lock` are shared with the task running at the same time: change only dependency lines there; on a merge
+  conflict keep both sides' crates and regenerate the lock.
 
 ## Out of scope
 - Persisting traits, types, records and events (TSK-006); CLI flags (M2).
@@ -68,3 +69,4 @@ Scenario: Concurrent processes do not collide
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.9 and ADR-009.
+- 2026-10-11 Leader: root Cargo.toml added to scope; TSK-001 put crate versions in [workspace.dependencies].

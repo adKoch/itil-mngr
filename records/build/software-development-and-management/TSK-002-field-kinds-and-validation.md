@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-002-field-validation
 depends_on: [TSK-001]
-scope: [crates/kernel/**, Cargo.lock, wiki/pages/metamodel/**]
+scope: [crates/kernel/**, Cargo.toml, Cargo.lock, wiki/pages/metamodel/**]
 wiki:
   - wiki/pages/glossary/metamodel.md   # terms: field, trait, type
   - wiki/pages/testing/README.md   # what to test and how
@@ -55,8 +55,9 @@ Scenario: Required fields
 - The declared checks are exactly those of ADR-006: kind, `required`, `min`/`max`, `after`, enum values;
   `required_on` (per state) comes with types in TSK-005. No expression language.
 - Field definitions must be (de)serialisable, since traits are stored and exported (TOML) later.
-- Dependencies go in the crate's own `Cargo.toml`. `Cargo.lock` is shared with the task running at the same time:
-  on a merge conflict, keep both sides' crates and regenerate it.
+- Crate versions go in the root `Cargo.toml` `[workspace.dependencies]` (wiki rust.md); the root `Cargo.toml` and
+  `Cargo.lock` are shared with the task running at the same time: change only dependency lines there; on a merge
+  conflict keep both sides' crates and regenerate the lock.
 
 ## Out of scope
 - Traits, types, records, storage, CLI.
@@ -69,3 +70,4 @@ Scenario: Required fields
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.1 and ADR-006.
+- 2026-10-11 Leader: root Cargo.toml added to scope; TSK-001 put crate versions in [workspace.dependencies].
