@@ -1,7 +1,7 @@
 ---
 id: TSK-024
 title: "The ITIL pack: base traits and six types in every new database (CLI)"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-024-itil-pack-cli
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # Database::open, schema, where a fresh file is created
   - wiki/pages/architecture/README.md   # kernel validates, storage persists, cli loads the pack
   - wiki/pages/development/rust.md   # include_str, dependencies (ADR-009), crate roots (ADR-012)
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", with questions 1 (a) and 2 as proposed)
 ---
 ## Must read
@@ -116,3 +116,11 @@ Scenario: The pack works end to end
   Wiki: must-read wiki/pages/cli/commands.md — clap help lines are the one-line doc comments on the `Command` variants in src/cli.rs.
   Wiki: must-read wiki/pages/metamodel/development.md — when a rule is enforced in one place, check that the matching path enforces it too; the new chain test covers this for the pack.
   Wiki: updated wiki/pages/metamodel/itil-pack.md, wiki/pages/storage/README.md (outside scope, ADR-012)
+- 2026-10-11 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — every edit or removal of a base trait is refused ("base traits are fixed"); confirmed with `trait remove assignment --yes`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `chain` allows each state to move to the next only; the approved arrow lists read as edges, now checked by the new unit test
+  Wiki: must-read wiki/pages/cli/commands.md — refusals are `Failure::rejected` with exit code 1; `db init` on an existing file follows it
+  Wiki: must-read wiki/pages/metamodel/development.md — kernel types refuse unknown keys when read (ADR-011); the pack's TOML is read through those types and `TraitFile` with `deny_unknown_fields`
+  Wiki: also used wiki/pages/storage/README.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/cli/pack.md
+  Wiki: read /home/adam/projects/itil-mngr/agents/reviewer/itil-pack-review.md (round-1 note: check workflows edge by edge)
+- 2026-10-11 Leader: merged into release/0.1 after TSK-020; `scripts/check.sh` all groups pass.

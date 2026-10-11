@@ -76,3 +76,11 @@ Scenario: The restore is kept
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: TSK-017 merged; ready for dispatch.
 - 2026-10-11 Leader: dispatched on its branch @ 0ba4d8d.
+- 2026-10-11 Leader: worker submission @ ad94826 (storage/README.md corrected outside scope under ADR-012). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — remove_trait logs one field_cleared per value plus a trait_removed entry holding the trait and the plan, all in one transaction; restore reads exactly those back and writes in one `Database::write` transaction
+  Wiki: must-read wiki/pages/cli/traits.md — remove shows the impact without --yes and acts with --yes, refusals exit with 1; restore follows the same pattern
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — add_custom keeps the given version (the restore needs it) and field names are unique across traits and types' own fields (check_trait_fields)
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — FieldCleared carries the old value and trait for undo; Record::apply replays events, used to put the values back
+  Wiki: read wiki/pages/storage/README.md
+  Wiki: updated wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: updated wiki/pages/storage/README.md (outside scope, ADR-012: the list of schema-change event kinds)
