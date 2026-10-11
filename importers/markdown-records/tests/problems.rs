@@ -1,0 +1,88 @@
+//! Problems the importer finds itself, before or after the tool answers.
+
+mod support;
+
+use std::fs;
+use std::path::PathBuf;
+
+use support::Sandbox;
+
+fn folder_with(sandbox: &Sandbox, files: &[(&str, &str)]) -> PathBuf {
+    let folder = sandbox.path().join("records");
+    fs::create_dir(&folder).unwrap();
+    for (name, text) in files {
+        fs::write(folder.join(name), text).unwrap();
+    }
+    folder
+}
+
+#[test]
+fn a_reference_to_an_id_no_file_has_is_reported_and_the_record_stays() {
+    let sandbox = Sandbox::new();
+    let folder = folder_with(
+        &sandbox,
+        &[(
+            "TSK-001.md",
+            "---\nid: TSK-001\ntitle: T\ndepends_on: TSK-404\n---\n",
+        )],
+    );
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(1));
+    assert!(
+        imported
+            .stderr
+            .contains("depends_on TSK-404: no imported file has this id"),
+        "{}",
+        imported.stderr
+    );
+    assert!(imported.line_of("TSK-001").ends_with("created TSK-1"));
+}
+
+#[test]
+fn a_second_file_with_the_same_id_is_refused() {
+    let sandbox = Sandbox::new();
+    let task = "---\nid: TSK-001\ntitle: T\n---\n";
+    let folder = folder_with(&sandbox, &[("a.md", task), ("b.md", task)]);
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(1));
+    assert!(
+        imported.stderr.contains("b.md: refused"),
+        "{}",
+        imported.stderr
+    );
+    assert!(
+        imported.stderr.contains("the id TSK-001 is also in"),
+        "{}",
+        imported.stderr
+    );
+    assert_eq!(
+        sandbox.itil(&["record", "list"]).as_array().unwrap().len(),
+        1
+    );
+}
+
+#[test]
+fn a_file_without_a_title_is_refused_before_the_tool_is_asked() {
+    let sandbox = Sandbox::new();
+    let folder = folder_with(&sandbox, &[("TSK-001.md", "---\nid: TSK-001\n---\n")]);
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(1));
+    assert!(
+        imported.stderr.contains("`title`: a title is needed"),
+        "{}",
+        imported.stderr
+    );
+    assert!(
+        sandbox
+            .itil(&["record", "list"])
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+}

@@ -1,0 +1,86 @@
+use super::*;
+
+const MAPPING: &str = r#"
+description_from_body = true
+
+[[types]]
+id_prefix = "TSK-"
+type = "task"
+fields = { effort = "impact", team = "assignment_group" }
+
+[links]
+requirement = "relates_to"
+blocked_by = "depends_on"
+"#;
+
+fn plan_of(text: &str) -> Result<Plan, Vec<String>> {
+    let document = Document::parse(text).unwrap().unwrap();
+    plan(&document, &Mapping::parse(MAPPING).unwrap())
+}
+
+fn planned_record(text: &str) -> PlannedRecord {
+    match plan_of(text) {
+        Ok(Plan::Record(record)) => record,
+        _ => panic!("expected a record"),
+    }
+}
+
+#[test]
+fn a_mapped_file_plans_its_type_title_fields_and_body() {
+    let record = planned_record(
+        "---\nid: TSK-7\ntitle: Ship\neffort: 2\nteam: ops\nstatus: x\n---\nThe body.\n",
+    );
+
+    assert_eq!(record.source_id, "TSK-7");
+    assert_eq!(record.type_key, "task");
+    assert_eq!(record.title, "Ship");
+    assert_eq!(record.description, "The body.");
+    let values: Vec<_> = record
+        .values
+        .iter()
+        .map(|value| (&*value.field, &*value.text))
+        .collect();
+    assert_eq!(values, [("impact", "2"), ("assignment_group", "ops")]);
+}
+
+#[test]
+fn references_name_their_kind_and_target() {
+    let record = planned_record(
+        "---\nid: TSK-7\ntitle: T\nrequirement: REQ-1\nblocked_by: [TSK-1, TSK-2]\n---\n",
+    );
+
+    let links: Vec<_> = record
+        .references
+        .iter()
+        .map(|link| (&*link.kind, &*link.target_id))
+        .collect();
+    assert_eq!(
+        links,
+        [
+            ("depends_on", "TSK-1"),
+            ("depends_on", "TSK-2"),
+            ("relates_to", "REQ-1")
+        ]
+    );
+}
+
+#[test]
+fn a_file_without_an_id_or_a_mapped_type_is_skipped() {
+    assert!(matches!(
+        plan_of("---\ntitle: T\n---\n"),
+        Ok(Plan::Skipped(_))
+    ));
+    assert!(matches!(
+        plan_of("---\nid: ADR-1\ntitle: T\n---\n"),
+        Ok(Plan::Skipped(_))
+    ));
+}
+
+#[test]
+fn every_problem_of_a_file_is_listed() {
+    let problems = plan_of("---\nid: TSK-7\neffort: {a: 1}\nrequirement: {b: 2}\n---\n")
+        .err()
+        .unwrap();
+
+    assert_eq!(problems.len(), 3, "{problems:?}");
+}

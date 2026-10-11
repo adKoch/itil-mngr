@@ -1,5 +1,5 @@
 ---
-covers: [crates/**/tests.rs, crates/**/tests/**, scripts/check.sh, scripts/lib/groups.sh]
+covers: [crates/**/tests.rs, crates/**/tests/**, importers/*/tests/**, scripts/check.sh, scripts/lib/groups.sh]
 reviewed: 2026-10-11
 ---
 # Testing
@@ -9,6 +9,8 @@ reviewed: 2026-10-11
 - Storage (`crates/storage/tests/`): Real database files in temporary folders,
   including several threads and processes
 - Binary (`crates/cli/tests/`): The built `itil` binary run as a process (`assert_cmd`)
+- Importer (`importers/*/tests/`): The importer and the built `itil` as processes, on temporary databases, with
+  sample records in the importer's folder (`../importers/README.md`)
 - Acceptance (`crates/acceptance/tests/`): The tester's black-box tests of each milestone's scenarios, through the
   public interfaces of `kernel` and `storage` (`kernel_*.rs`, `storage_*.rs`) and, from M2, the `itil` binary
   (`cli_*.rs`); temporary database files only
@@ -19,8 +21,9 @@ Tests never touch the default database path; they build an `Environment` or pass
 `scripts/check.sh` runs every group; `--group <name>` runs one (`docs/checks.md`).
 
 - `lint`: `check_kernel_dependencies.py`, `check_file_size.py` (300-line ceiling), `cargo fmt --check`,
-  clippy with warnings as errors, ruff over `scripts/`, shellcheck
-- `test`: `cargo test --workspace`
+  clippy with warnings as errors (the workspace, then each importer), ruff over `scripts/`, shellcheck
+- `test`: `cargo test --workspace`, then each importer's tests with `ITIL_BIN` set to the `itil` the workspace
+  tests built (`../importers/README.md`)
 - `wiki`: `scripts/lib/check_wiki.py`
 
 - **Rule (ADR-008):** every group finishes within 300 s; `scripts/check.sh` stops a group that runs longer.

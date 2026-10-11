@@ -1,0 +1,34 @@
+---
+covers: [importers/markdown-records/**]
+reviewed: 2026-10-11
+---
+# Markdown records importer
+
+`importers/markdown-records` reads a folder of Markdown files with YAML front matter and a mapping file, and makes
+records and links with `itil record create` and `itil link add`. How to run it and the mapping file's keys are in
+its `README.md`; its inputs are only the folder and the mapping, so it knows no project's records.
+
+## Flow (`src/import.rs`)
+1. `itil record list` gives every record tagged `markdown:<id>`: the files imported before, by id.
+2. Each `.md` file, in path order, is read (`document.rs`: front matter between `---` lines, then the body) and
+   planned (`plan.rs`): the id picks the type by the first matching `id_prefix`; title, mapped fields and
+   references are read. It is skipped (no front matter, no id, no type for the id), already imported, created, or
+   refused.
+3. Then the links: for each file whose record exists, `itil link list` gives the links it starts and the missing
+   ones are added. Records come first so a file may refer to one read after it.
+
+## Decisions
+- The `markdown:<id>` tag is the only mark of an import; the importer keeps no state. A second run finds every file
+  and adds nothing; a changed file is not updated (out of scope).
+- Values pass as `--set field=text` (`values.rs`): scalars as written, lists comma separated
+  (`../cli/records.md`). The importer checks no kind or range; the tool's refusal is printed as it is.
+- Problems the importer finds itself are refused the same way: an unreadable file, a missing title, a nested value,
+  an id two files give, a link to an id no imported file has.
+- `itil` exit code 1 is a refusal of one file and the run goes on; any other failure (the binary missing, exit code
+  2, unreadable JSON) stops the run with `error:`.
+- The importer prints to stdout per file and link, and refusals to stderr; exit code 1 when anything was refused.
+
+## Tests
+- Unit tests (`src/*/tests.rs`): front matter, values, mapping, plan.
+- `tests/import.rs`, `tests/problems.rs`: the built importer and `itil` (`ITIL_BIN`) on a temporary database, with
+  the sample records in `samples/` (`records/` imports cleanly, `refused/` holds a file the tool refuses).
