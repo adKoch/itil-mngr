@@ -15,12 +15,15 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   on as text so the kernel refuses it as unknown. The kernel checks everything else.
 - **create** prints the key; JSON is `{"id", "key", "record"}`. **set** and **move** print `CHG-1 updated` or
   `CHG-1 moved to <state>` and the same JSON. A refused change lists every problem (exit code 1) and saves nothing.
-- **set** changes one field per command (one `--set` or one `--clear`; more are refused) through `change_field`.
-  Storage's `change_fields` takes several edits as one change; the command uses it from TSK-020.
+- **set** takes 1 to 100 `--set` and `--clear` (`MAX_CHANGES`; none or more is refused) and saves them as one
+  change through `change_fields`: the `--set` edits in their order, then the `--clear` ones, checked once on the
+  record they leave, so a pair valid only together passes. When a value cannot be read, the kernel still checks
+  the readable edits (`Schema::change_fields`, nothing saved) and the refusal lists both kinds of problem.
+  Clearing a field the type does not have is refused by the kernel. A set that changes no value prints
+  `CHG-1 unchanged` and logs no event.
 - **list** prints `key  state  title`, types in catalog order and each by number; JSON is an array of records.
-  It still reads records of a type by key (`PREFIX-1`, `-2`, ...) until one is unknown, which misses records after
-  a gap (`take_next_number` takes a number without a record); storage's `records_of_type` and `all_records`
-  replace it in TSK-020. `--trait` keeps the types that use the trait; an unknown type or trait is refused.
+  Each type's records come from storage's `records_of_type` (one query, gaps in the numbers do not matter).
+  `--trait` keeps the types that use the trait; an unknown type or trait is refused.
 - **history** prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
   `moved a -> b`, and the links the record starts: `linked <kind> <key>`, `unlinked <kind> <key>`
   (`../metamodel/relations.md`). JSON is an array of `{"at", "kind", "event"}`; a link event adds `target_key`.

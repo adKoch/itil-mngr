@@ -18,15 +18,34 @@ pub fn read_assignments(
     raw: &[String],
     fields: &[FieldDefinition],
 ) -> Result<Vec<Assignment>, Failure> {
-    let (readable, unreadable): (Vec<_>, Vec<_>) = raw
-        .iter()
-        .map(|text| read_assignment(text, fields))
-        .partition(Result::is_ok);
-    if unreadable.is_empty() {
-        return Ok(readable.into_iter().flatten().collect());
+    let read = read_each_assignment(raw, fields);
+    if read.unreadable.is_empty() {
+        return Ok(read.readable);
     }
-    let problems = unreadable.into_iter().filter_map(Result::err).collect();
-    Err(Failure::rejected("the values cannot be read", problems))
+    Err(Failure::rejected(
+        "the values cannot be read",
+        read.unreadable,
+    ))
+}
+
+/// The assignments that could be read, and a description of each one that could not.
+#[derive(Debug, Default)]
+pub struct ReadAssignments {
+    pub readable: Vec<Assignment>,
+    pub unreadable: Vec<String>,
+}
+
+/// Reads every assignment it can and describes each one it cannot, so a caller can list the kernel's
+/// problems with the readable ones next to them.
+pub fn read_each_assignment(raw: &[String], fields: &[FieldDefinition]) -> ReadAssignments {
+    let mut read = ReadAssignments::default();
+    for text in raw {
+        match read_assignment(text, fields) {
+            Ok(assignment) => read.readable.push(assignment),
+            Err(problem) => read.unreadable.push(problem),
+        }
+    }
+    read
 }
 
 fn read_assignment(text: &str, fields: &[FieldDefinition]) -> Result<Assignment, String> {

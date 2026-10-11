@@ -52,6 +52,11 @@ impl Itil {
         serde_json::from_str(&self.succeeds(&all)).expect("stdout is one JSON value")
     }
 
+    /// The test database through the storage crate, to seed many records quickly.
+    pub fn storage(&self) -> Database {
+        Database::open(&self.database).expect("the database opens")
+    }
+
     /// A change in the state assess, planned from 2026-11-01 to 2026-11-02.
     pub fn with_planned_change(self) -> Self {
         self.succeeds(&[

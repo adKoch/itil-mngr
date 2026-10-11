@@ -1,5 +1,8 @@
 mod records_support;
 
+use std::time::{Duration, Instant};
+
+use kernel::NewRecord;
 use records_support::Itil;
 use serde_json::{Value, json};
 
@@ -69,6 +72,39 @@ fn an_empty_list_says_so() {
 
     assert_eq!(itil.succeeds(&["record", "list"]), "no records\n");
     assert_eq!(itil.succeeds_with_json(&["record", "list"]), json!([]));
+}
+
+#[test]
+fn records_after_a_gap_in_the_numbers_are_listed() {
+    let itil = Itil::with_change_and_task_types().with_planned_change();
+    itil.storage()
+        .take_next_number("change")
+        .expect("a number is taken");
+    itil.succeeds(&["record", "create", "change", "--title", "After the gap"]);
+
+    let listed = itil.succeeds_with_json(&["record", "list"]);
+
+    assert_eq!(keys_of(&listed), ["CHG-1", "CHG-3"]);
+}
+
+#[test]
+fn a_thousand_records_are_listed_in_under_a_second() {
+    let itil = Itil::with_change_and_task_types();
+    let mut storage = itil.storage();
+    for number in 1..=1000 {
+        let draft = NewRecord::new("", 0, &format!("Task {number}"));
+        storage
+            .create_record("task", draft, "2026-10-11T10:00:00Z")
+            .expect("the record is created");
+    }
+
+    let started = Instant::now();
+    let text = itil.succeeds(&["record", "list"]);
+    let took = started.elapsed();
+
+    assert_eq!(text.lines().count(), 1000);
+    assert!(text.lines().nth(9).unwrap().starts_with("TSK-10 "));
+    assert!(took < Duration::from_secs(1), "listing took {took:?}");
 }
 
 #[test]
