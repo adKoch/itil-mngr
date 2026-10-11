@@ -48,3 +48,13 @@ reviewed: 2026-10-11
 - meaning: the append-only list of every change to records, traits and types; automation subscribes to it.
 - defined: ADR-006
 - retired: none
+
+### workflow
+- meaning: the states of a type and the transitions allowed between them; the first state is where a record starts.
+- defined: ADR-004
+- retired: none
+
+### required_on
+- meaning: a type's rule that fields must have a value while a record is in a given state.
+- defined: ADR-006
+- retired: none

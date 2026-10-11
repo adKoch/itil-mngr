@@ -1,0 +1,92 @@
+//! Records: the base fields of ADR-004 plus the values of the fields of the record's type.
+
+mod error;
+mod event;
+mod schema;
+
+#[cfg(test)]
+mod tests;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::validation::FieldValues;
+
+pub use error::RecordError;
+pub use event::RecordEvent;
+pub use schema::{FieldEdit, Schema};
+
+/// Times are RFC 3339 strings given by the caller; the kernel never reads a clock.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Record {
+    pub id: String,
+    #[serde(rename = "type")]
+    pub type_key: String,
+    pub number: u64,
+    pub title: String,
+    pub description: String,
+    pub state: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub tags: Vec<String>,
+    pub fields: FieldValues,
+}
+
+impl Record {
+    /// Replays an event onto the record; a creation event carries the whole record, so it changes nothing.
+    pub fn apply(&mut self, event: &RecordEvent) {
+        match event {
+            RecordEvent::Created { .. } => {}
+            RecordEvent::FieldChanged { field, to, at, .. } => {
+                self.set_value(field, to.clone());
+                self.updated_at.clone_from(at);
+            }
+            RecordEvent::Moved { to, at, .. } => {
+                self.state.clone_from(to);
+                self.updated_at.clone_from(at);
+            }
+        }
+    }
+
+    pub fn creation_event(&self) -> RecordEvent {
+        RecordEvent::Created {
+            record: self.clone(),
+        }
+    }
+
+    fn set_value(&mut self, field: &str, value: Option<Value>) {
+        match value {
+            Some(value) => self.fields.insert(field.to_owned(), value),
+            None => self.fields.remove(field),
+        };
+    }
+}
+
+/// What the caller supplies for a new record; the state, `updated_at` and the key follow from the type.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewRecord {
+    pub id: String,
+    pub number: u64,
+    pub title: String,
+    pub description: String,
+    pub tags: Vec<String>,
+    pub fields: FieldValues,
+}
+
+impl NewRecord {
+    pub fn new(id: &str, number: u64, title: &str) -> Self {
+        NewRecord {
+            id: id.to_owned(),
+            number,
+            title: title.to_owned(),
+            description: String::new(),
+            tags: Vec::new(),
+            fields: FieldValues::new(),
+        }
+    }
+
+    pub fn with_field(mut self, name: &str, value: Value) -> Self {
+        self.fields.insert(name.to_owned(), value);
+        self
+    }
+}

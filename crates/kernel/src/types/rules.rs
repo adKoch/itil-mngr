@@ -1,0 +1,85 @@
+//! The rules a type must keep before the catalog accepts it (ADR-004, ADR-005).
+
+use crate::field::FieldDefinition;
+use crate::traits::{TraitLibrary, check_own_fields};
+
+use super::{RecordType, TypeError};
+
+pub fn check_prefix(prefix: &str) -> Result<(), TypeError> {
+    if !prefix.is_empty() && prefix.chars().all(|letter| letter.is_ascii_uppercase()) {
+        return Ok(());
+    }
+    Err(TypeError::InvalidPrefix {
+        prefix: prefix.to_owned(),
+    })
+}
+
+/// The fields of the type's traits; a trait missing from the library, or used twice, is an error.
+pub fn trait_fields(
+    record_type: &RecordType,
+    library: &TraitLibrary,
+) -> Result<Vec<FieldDefinition>, TypeError> {
+    let mut fields = Vec::new();
+    for (position, key) in record_type.trait_keys.iter().enumerate() {
+        if record_type.trait_keys[..position].contains(key) {
+            return Err(TypeError::TraitRepeated { key: key.clone() });
+        }
+        let used = library
+            .get(key)
+            .ok_or_else(|| TypeError::UnknownTrait { key: key.clone() })?;
+        fields.extend(used.fields.iter().cloned());
+    }
+    Ok(fields)
+}
+
+/// Own fields are valid, and their names are free in every trait and in the other types' own fields.
+pub fn check_own_field_names(
+    record_type: &RecordType,
+    library: &TraitLibrary,
+    other_types: &[RecordType],
+) -> Result<(), TypeError> {
+    check_own_fields(&record_type.own_fields).map_err(TypeError::OwnField)?;
+    for field in &record_type.own_fields {
+        if let Some(owner) = owner_of(&field.name, library, other_types) {
+            return Err(TypeError::FieldNameTaken {
+                field: field.name.clone(),
+                owner,
+            });
+        }
+    }
+    Ok(())
+}
+
+fn owner_of(name: &str, library: &TraitLibrary, other_types: &[RecordType]) -> Option<String> {
+    let in_trait = library
+        .traits()
+        .iter()
+        .find(|candidate| candidate.fields.iter().any(|field| field.name == name))
+        .map(|candidate| format!("trait \"{}\"", candidate.key));
+    in_trait.or_else(|| {
+        other_types
+            .iter()
+            .find(|other| other.own_fields.iter().any(|field| field.name == name))
+            .map(|other| format!("type \"{}\"", other.key))
+    })
+}
+
+/// `required_on` names known states and fields the type has.
+pub fn check_required_on(
+    record_type: &RecordType,
+    fields: &[FieldDefinition],
+) -> Result<(), TypeError> {
+    for (state, names) in &record_type.required_on {
+        record_type.workflow.check_known(state)?;
+        if let Some(missing) = names
+            .iter()
+            .find(|name| !fields.iter().any(|field| &field.name == *name))
+        {
+            return Err(TypeError::UnknownRequiredField {
+                state: state.clone(),
+                field: missing.clone(),
+            });
+        }
+    }
+    Ok(())
+}
