@@ -4,6 +4,7 @@ use crate::fixtures::{catalog_with_change, change_type, library};
 use super::*;
 
 mod removal;
+mod reserved;
 
 fn refused(record_type: RecordType) -> TypeError {
     let (library, mut catalog) = catalog_with_change();

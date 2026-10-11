@@ -15,7 +15,9 @@ group as a variant of `Command`; a task builds its group by changing only its ow
    `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock.
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.
-3. Return storage's errors with `?`; `Failure` converts them. Add a `Failure` case only for a new kind of failure.
+3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
+   an unreadable file) is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem, and
+   in JSON the message and the list. Add a `Failure` case only for a new exit code; it is shared by all groups.
 
 ## Testing
 - Binary tests use `tests/support/mod.rs`: `Sandbox::new().itil()` runs the binary with `HOME` in a temporary folder

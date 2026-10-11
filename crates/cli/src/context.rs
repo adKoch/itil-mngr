@@ -13,7 +13,7 @@ pub enum Format {
 }
 
 /// What the global options say about the database and the output.
-pub struct DatabaseOptions {
+pub struct GlobalOptions {
     pub explicit_path: Option<PathBuf>,
     pub format: Format,
 }
@@ -26,12 +26,12 @@ pub struct OpenDatabase {
 
 /// What every command shares: where the database is, how to print, and the clock.
 pub struct Context {
-    options: DatabaseOptions,
+    options: GlobalOptions,
     environment: Environment,
 }
 
 impl Context {
-    pub fn new(options: DatabaseOptions) -> Self {
+    pub fn new(options: GlobalOptions) -> Self {
         Self {
             options,
             environment: Environment::from_process(),
@@ -54,19 +54,18 @@ impl Context {
     }
 
     pub fn print(&self, report: &impl Report) -> Result<(), Failure> {
+        Ok(self.write_report(report, io::stdout())?)
+    }
+
+    pub fn print_failure(&self, failure: &Failure) -> io::Result<()> {
+        self.write_report(failure, io::stderr())
+    }
+
+    fn write_report(&self, report: &impl Report, mut stream: impl Write) -> io::Result<()> {
         let text = match self.options.format {
             Format::Human => report.human(),
             Format::Json => report.json().to_string(),
         };
-        writeln!(io::stdout(), "{text}")?;
-        Ok(())
-    }
-
-    pub fn print_failure(&self, failure: &Failure) -> io::Result<()> {
-        let text = match self.options.format {
-            Format::Human => failure.human(),
-            Format::Json => failure.json().to_string(),
-        };
-        writeln!(io::stderr(), "{text}")
+        writeln!(stream, "{text}")
     }
 }

@@ -25,19 +25,19 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
 
 fn show_info(context: &Context) -> Result<(), Failure> {
     let opened = context.open_database()?;
-    let info = DatabaseInfo {
+    let info = DatabaseSummary {
         path: opened.path.display().to_string(),
         schema_version: opened.database.schema_version()?,
     };
     context.print(&info)
 }
 
-struct DatabaseInfo {
+struct DatabaseSummary {
     path: String,
     schema_version: usize,
 }
 
-impl Report for DatabaseInfo {
+impl Report for DatabaseSummary {
     fn human(&self) -> String {
         format!(
             "database: {}\nschema version: {}",

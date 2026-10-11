@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 use crate::commands::{db, links, records, traits, types};
-use crate::context::{Context, DatabaseOptions, Format};
+use crate::context::{Context, Format, GlobalOptions};
 use crate::failure::Failure;
 
 /// A lightweight, local ITSM tool built on a trait-based metamodel.
@@ -37,13 +37,13 @@ pub enum Command {
 }
 
 impl Cli {
-    pub fn database_options(&self) -> DatabaseOptions {
+    pub fn database_options(&self) -> GlobalOptions {
         let format = if self.json {
             Format::Json
         } else {
             Format::Human
         };
-        DatabaseOptions {
+        GlobalOptions {
             explicit_path: self.database.clone(),
             format,
         }

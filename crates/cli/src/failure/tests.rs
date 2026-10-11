@@ -3,6 +3,7 @@ use serde_json::json;
 use storage::StorageError;
 
 use super::Failure;
+use crate::report::Report;
 
 fn invalid_record() -> Failure {
     let problems = vec![
@@ -36,6 +37,17 @@ fn a_refusal_with_one_cause_is_one_problem() {
 fn refusals_exit_with_1_and_groups_not_built_with_2() {
     assert_eq!(invalid_record().exit_code(), 1);
     assert_eq!(Failure::NotBuilt { group: "trait" }.exit_code(), 2);
+}
+
+#[test]
+fn a_rejection_with_problems_lists_them_and_without_them_shows_its_message() {
+    let listed = Failure::rejected("bad input", vec!["a".to_owned(), "b".to_owned()]);
+    let single = Failure::rejected("unreadable file", Vec::new());
+
+    assert_eq!(listed.problems(), vec!["a", "b"]);
+    assert_eq!(listed.json()["error"], "bad input");
+    assert_eq!(single.human(), "error: unreadable file");
+    assert_eq!(single.exit_code(), 1);
 }
 
 #[test]

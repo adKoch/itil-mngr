@@ -31,6 +31,13 @@ impl Sandbox {
         command
     }
 
+    /// A file that is not a SQLite database, so opening it is refused.
+    pub fn broken_database(&self) -> PathBuf {
+        let path = self.path("broken.db");
+        std::fs::write(&path, "this is not a database file at all").expect("the file is written");
+        path
+    }
+
     pub fn path(&self, relative: &str) -> PathBuf {
         self.folder.path().join(relative)
     }

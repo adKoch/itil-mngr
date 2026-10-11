@@ -15,6 +15,10 @@ pub enum TraitError {
     BaseTraitsAreFixed {
         key: String,
     },
+    /// A field name that the base record already has (ADR-004, ADR-005).
+    FieldNameReserved {
+        field: String,
+    },
     FieldNameTaken {
         field: String,
         owner: String,
@@ -52,54 +56,66 @@ impl fmt::Display for TraitError {
     }
 }
 
-// The message is spread over three matches so that none passes the function limits.
 impl TraitError {
+    // Every variant is listed, with no catch-all arm, so a new variant fails to compile until it has a message.
     fn message(&self) -> String {
         match self {
             TraitError::UnknownTrait { key } => format!("no trait \"{key}\""),
             TraitError::DuplicateKey { key } => format!("trait \"{key}\" already exists"),
-            TraitError::BaseTraitsAreFixed { key } => {
-                format!("\"{key}\" is a base trait; base traits are fixed")
-            }
-            _ => self.field_message(),
-        }
-    }
-
-    fn field_message(&self) -> String {
-        match self {
-            TraitError::FieldNameTaken { field, owner } => {
-                format!("field \"{field}\" already exists in trait \"{owner}\"")
-            }
+            TraitError::BaseTraitsAreFixed { key } => base_trait_fixed(key),
+            TraitError::FieldNameReserved { field } => field_reserved(field),
+            TraitError::FieldNameTaken { field, owner } => field_taken(field, owner),
             TraitError::FieldNameTakenByType { field, type_key } => {
-                format!("field \"{field}\" is already an own field of type \"{type_key}\"")
+                field_taken_by_type(field, type_key)
             }
-            TraitError::FieldRepeated { field } => {
-                format!("field \"{field}\" is declared twice in the trait")
-            }
-            TraitError::EnumWithoutValues { field } => {
-                format!("enum field \"{field}\" declares no values")
-            }
-            _ => self.change_message(),
+            TraitError::FieldRepeated { field } => field_repeated(field),
+            TraitError::EnumWithoutValues { field } => enum_without_values(field),
+            TraitError::FieldRemovedOrRenamed { field } => field_removed(field),
+            TraitError::FieldKindChanged { field, from, to } => kind_changed(field, from, to),
+            TraitError::FieldDefinitionChanged { field } => definition_changed(field),
+            TraitError::RequiredFieldAdded { field } => required_added(field),
         }
     }
+}
 
-    fn change_message(&self) -> String {
-        match self {
-            TraitError::FieldRemovedOrRenamed { field } => {
-                format!("field \"{field}\" cannot be renamed or removed")
-            }
-            TraitError::FieldKindChanged { field, from, to } => {
-                format!("field \"{field}\" cannot change kind from {from} to {to}")
-            }
-            TraitError::FieldDefinitionChanged { field } => {
-                format!("field \"{field}\" cannot be changed; only new fields are added")
-            }
-            TraitError::RequiredFieldAdded { field } => {
-                format!("added field \"{field}\" cannot be required; existing records lack it")
-            }
-            _ => unreachable!("message and field_message handle the other variants"),
-        }
-    }
+fn base_trait_fixed(key: &str) -> String {
+    format!("\"{key}\" is a base trait; base traits are fixed")
+}
+
+fn field_reserved(field: &str) -> String {
+    format!("field \"{field}\" belongs to the base record; choose another name")
+}
+
+fn field_taken(field: &str, owner: &str) -> String {
+    format!("field \"{field}\" already exists in trait \"{owner}\"")
+}
+
+fn field_taken_by_type(field: &str, type_key: &str) -> String {
+    format!("field \"{field}\" is already an own field of type \"{type_key}\"")
+}
+
+fn field_repeated(field: &str) -> String {
+    format!("field \"{field}\" is declared twice in the trait")
+}
+
+fn enum_without_values(field: &str) -> String {
+    format!("enum field \"{field}\" declares no values")
+}
+
+fn field_removed(field: &str) -> String {
+    format!("field \"{field}\" cannot be renamed or removed")
+}
+
+fn kind_changed(field: &str, from: &FieldKind, to: &FieldKind) -> String {
+    format!("field \"{field}\" cannot change kind from {from} to {to}")
+}
+
+fn definition_changed(field: &str) -> String {
+    format!("field \"{field}\" cannot be changed; only new fields are added")
+}
+
+fn required_added(field: &str) -> String {
+    format!("added field \"{field}\" cannot be required; existing records lack it")
 }
 
 impl std::error::Error for TraitError {}

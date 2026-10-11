@@ -46,38 +46,39 @@ impl fmt::Display for TypeError {
     }
 }
 
-// The message is spread over two matches so that none passes the function limits.
 impl TypeError {
+    // Every variant is listed, with no catch-all arm, so a new variant fails to compile until it has a message.
     fn message(&self) -> String {
         match self {
             TypeError::DuplicateKey { key } => format!("type \"{key}\" already exists"),
-            TypeError::DuplicatePrefix { prefix } => {
-                format!("prefix \"{prefix}\" belongs to another type")
-            }
-            TypeError::InvalidPrefix { prefix } => {
-                format!("prefix \"{prefix}\" must be capital letters A-Z")
-            }
+            TypeError::DuplicatePrefix { prefix } => duplicate_prefix(prefix),
+            TypeError::InvalidPrefix { prefix } => invalid_prefix(prefix),
             TypeError::UnknownTrait { key } => format!("no trait \"{key}\" in the library"),
             TypeError::TraitRepeated { key } => format!("trait \"{key}\" is used twice"),
-            _ => self.content_message(),
-        }
-    }
-
-    fn content_message(&self) -> String {
-        match self {
             TypeError::OwnField(cause) => format!("own field: {cause}"),
-            TypeError::FieldNameTaken { field, owner } => {
-                format!("field \"{field}\" already exists in {owner}")
-            }
+            TypeError::FieldNameTaken { field, owner } => field_taken(field, owner),
             TypeError::WorkflowWithoutStates => "the workflow has no states".to_owned(),
             TypeError::StateRepeated { state } => format!("state \"{state}\" is declared twice"),
             TypeError::UnknownState { state } => format!("no state \"{state}\" in the workflow"),
-            TypeError::UnknownRequiredField { state, field } => {
-                format!("required on \"{state}\": the type has no field \"{field}\"")
-            }
-            _ => unreachable!("message handles the other variants"),
+            TypeError::UnknownRequiredField { state, field } => unknown_required(state, field),
         }
     }
+}
+
+fn duplicate_prefix(prefix: &str) -> String {
+    format!("prefix \"{prefix}\" belongs to another type")
+}
+
+fn invalid_prefix(prefix: &str) -> String {
+    format!("prefix \"{prefix}\" must be capital letters A-Z")
+}
+
+fn field_taken(field: &str, owner: &str) -> String {
+    format!("field \"{field}\" already exists in {owner}")
+}
+
+fn unknown_required(state: &str, field: &str) -> String {
+    format!("required on \"{state}\": the type has no field \"{field}\"")
 }
 
 impl std::error::Error for TypeError {}

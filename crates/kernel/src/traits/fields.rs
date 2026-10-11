@@ -3,10 +3,12 @@
 use crate::field::{FieldDefinition, FieldKind};
 
 use super::TraitError;
+use super::reserved::check_not_reserved;
 
-/// The first problem in a trait's own field list: a repeated name or an enum without values.
+/// The first problem in a trait's own field list: a reserved or repeated name, or an enum without values.
 pub fn check_own_fields(fields: &[FieldDefinition]) -> Result<(), TraitError> {
     for (position, field) in fields.iter().enumerate() {
+        check_not_reserved(&field.name)?;
         if fields[..position]
             .iter()
             .any(|earlier| earlier.name == field.name)

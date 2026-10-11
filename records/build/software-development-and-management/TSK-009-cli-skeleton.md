@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-009-cli-skeleton
 depends_on: []
-scope: [crates/cli/**, wiki/pages/cli/**, wiki/pages/README.md, docs/**, README.md]
+scope: [crates/cli/**, wiki/pages/cli/**, wiki/pages/architecture/README.md, wiki/pages/README.md, docs/**, README.md]
 wiki:
   - wiki/pages/development/wiki.md   # this task adds wiki/pages/cli/ and its README: how to write and register a page
   - wiki/pages/README.md   # the map this task extends with the cli folder (guidelines: a built adapter has README.md plus a page per subject)
@@ -75,3 +75,8 @@ Scenario: The command groups are there
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.8, §2.9.
+- 2026-10-11 Leader: dispatched; root Cargo.toml and Cargo.lock dependency lines allowed (shared with TSK-007) in case the cli needs an approved crate.
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED (out-of-scope, over-long, conflicting edit of the
+  architecture page). Decisions: architecture README added to scope for the Command line line (the correction is
+  needed; merge release/0.1 first); `Failure` gets one general case for a command's own input refusals now, so
+  TSK-010 … TSK-013 never edit it in parallel.
