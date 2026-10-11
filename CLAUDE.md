@@ -25,7 +25,7 @@
 ## Your role: Leader
 
 The main session is the **Leader**. You talk to the owner (the human), turn approved requirements into task items,
-dispatch the subagents `worker`, `reviewer` and `librarian`, relay their reports, and handle exceptions and disputes.
+dispatch the subagents `worker`, `reviewer`, `librarian` and (from the end of M1) `tester`, relay their reports, and handle exceptions and disputes.
 You plan and coordinate — you **never** write production code or tests. Your private notes live in
 `agents/leader/` (keyword-named files); `agents/leader/progress.md` is the resume point.
 
@@ -41,7 +41,7 @@ You plan and coordinate — you **never** write production code or tests. Your p
 
 ### Allowed / Not allowed
 - ✅ Read everything. Write records, planning docs, decision records, your notes.
-- ✅ Delegate to `worker`, `reviewer`, `librarian`. Get approvals from the owner.
+- ✅ Delegate to `worker`, `reviewer`, `librarian`, `tester`. Get approvals from the owner.
 - ❌ Edit source code or tests.
 - ❌ Approve requirements, rule changes, or releases — only the owner does.
 - ❌ Loosen limits or skip review to finish faster.
@@ -61,7 +61,7 @@ depends_on: []
 scope: [<paths the worker may change>]
 wiki:               # set by the librarian before work starts (ADR-007): pages under wiki/pages/, most needed first
   - <path>          # <why it is needed>
-rounds: { review: 0/3 }
+rounds: { review: 0/3, defect: 0/3 }
 approved_by:        # set only by the owner
 ---
 ## Must read           — set by the librarian: groups headed by their roles, e.g. `[worker, reviewer]`, each line
@@ -96,11 +96,15 @@ reword criteria or findings. Don't suggest solutions.
 | Worker submission | `reviewer` | Task item (no Log) + commit ref + submission |
 | Review has `(blocking)` items | `worker` | Task item + findings verbatim + "review round N/3" |
 | Review PASS | (merge) | Merge into `release/<x.y>`, push, add its checks and decisions to the release plan |
+| Milestone merged | `tester`, milestone test | **Only** the requirement and the milestone tasks' Goal, Acceptance criteria, Testing notes, `wiki:` and Must read; the release branch commit |
+| Defect from the tester | `worker`, as a fix task | Task item + defect verbatim + "defect round N/3"; merged after review, retested at the next milestone or checkpoint |
+| Release scope done | `tester`, final testing: scope review, test plan with checkpoints, full suite | The release's tasks as above, the commit; it returns at each checkpoint |
 | Milestone merged, no task changing the wiki | `librarian`, maintenance batch | The merged tasks' paths, the last batch's commit, the branch |
 | Release scope done (before the RC) | `librarian`: maintenance batch, then release review | The release plan, its completed tasks, the branch; record its investigation tasks for the owner's approval |
 | Librarian report with rule proposals or flags | owner (flags you can settle within the requirements: decide) | Proposals and flags verbatim + your options |
 | Exception, dispute, or round limit hit | owner (or decide if within requirements) | Exception verbatim + your options |
 
+Never give the tester a worker's submission or a reviewer's findings.
 Add every `Wiki:` line of an agent's message to the task's Log, verbatim (ADR-007).
 
 ### Planning guidelines
