@@ -7,7 +7,7 @@ task: TSK-013
 requirement: REQ-001 §6
 severity: minor
 branch: task/DEF-001-link-history
-scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
+scope: [crates/acceptance/tests/cli_records_links_ids.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
 rounds: { review: 0/3, defect: 1/3 }
 ---
 ## Defect (tester, verbatim)
@@ -23,3 +23,7 @@ Evidence: manual run; test `links_are_kept_refer_to_ids_and_each_add_and_remove_
 - 2026-10-11 Leader: REQ-001 §6 requires the event log to be readable per record, so this is fixed in 0.1 (Leader
   decision within the requirement; it supersedes the "owner option" noted on TSK-013). Fix task on
   `itil record history`, scope: the records command group only (storage already offers `link_events_of`).
+- 2026-10-11 Leader: worker Exception (fix @ 9b3b672): the M2 acceptance test
+  `links_are_kept_refer_to_ids_and_each_add_and_remove_is_an_event_of_the_source` asserts the defective behaviour
+  (history of INC-1 has 1 entry). Decision: option 1, the file is added to scope and only that assertion changes to
+  the expected result; the reviewer checks nothing else in it changes, and the tester retests at the next checkpoint.
