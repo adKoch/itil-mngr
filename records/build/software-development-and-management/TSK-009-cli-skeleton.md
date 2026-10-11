@@ -1,7 +1,7 @@
 ---
 id: TSK-009
 title: "CLI skeleton: database options, --json, errors and exit codes, itil db info"
-status: submitted
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-009-cli-skeleton
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/README.md   # the map this task extends with the cli folder (guidelines: a built adapter has README.md plus a page per subject)
   - wiki/pages/metamodel/development.md   # error enums with checked messages: the shape the CLI's errors should follow
   - wiki/pages/glossary/project.md   # terms of the process and tool
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M2 scope "3. ok")
 ---
 ## Must read
@@ -80,3 +80,34 @@ Scenario: The command groups are there
   architecture page). Decisions: architecture README added to scope for the Command line line (the correction is
   needed; merge release/0.1 first); `Failure` gets one general case for a command's own input refusals now, so
   TSK-010 … TSK-013 never edit it in parallel.
+- 2026-10-11 Leader: worker submission @ dd39897. Wiki lines (worker):
+  Wiki: must-read wiki/pages/architecture/README.md — the cli crate is an adapter, clap stays out of the kernel
+  Wiki: must-read wiki/pages/storage/README.md — resolve_database_path(explicit, &Environment) order is --db, ITIL_DB, then the XDG/HOME default; Database::open creates and migrates
+  Wiki: must-read wiki/pages/development/rust.md — binary tests go in crates/cli/tests/ using assert_cmd; unit tests go in a tests.rs child module
+  Wiki: must-read wiki/pages/testing/README.md — tests never touch the default database path
+  Wiki: read wiki/pages/development/wiki.md, wiki/pages/metamodel/development.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/README.md, wiki/pages/cli/commands.md
+  Wiki: updated wiki/pages/README.md, wiki/pages/architecture/README.md
+  Wiki: missing nothing
+- 2026-10-11 Leader: review round 1 wiki lines (reviewer):
+  Wiki: must-read wiki/pages/architecture/README.md — the cli crate is an adapter; clap and IO stay out of the kernel. The cli code keeps to this, but the page's own Command line line is the conflict in item 1.
+  Wiki: must-read wiki/pages/storage/README.md — the path order is the explicit path, then ITIL_DB, then the XDG/HOME default, and Database::open creates and migrates. Context::open_database follows this, and I confirmed it by running the binary.
+  Wiki: must-read wiki/pages/development/rust.md — binary tests use assert_cmd in crates/cli/tests/, and unit tests sit in a tests.rs child module. failure/tests.rs and tests/*.rs follow this.
+  Wiki: must-read wiki/pages/testing/README.md — tests never touch the default database path. The Sandbox sets HOME and unsets ITIL_DB and XDG_DATA_HOME, so they don't.
+  Wiki: read wiki/guidelines.md (release/0.1 version, 120-character rule), wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/README.md
+  Wiki: missing nothing in the wiki says what to do when a change makes a page outside the task's scope untrue (see the librarian note)
+- 2026-10-11 Leader: worker resubmission @ b5bf155. Wiki lines (worker):
+  Wiki: must-read wiki/pages/architecture/README.md — the cli crate is an adapter and clap stays out of the kernel
+  Wiki: must-read wiki/pages/storage/README.md — path order is --db, then ITIL_DB, then the default
+  Wiki: must-read wiki/pages/development/rust.md — binary tests go in crates/cli/tests/ with assert_cmd
+  Wiki: must-read wiki/pages/testing/README.md — tests never touch the default database path
+  Wiki: updated wiki/pages/architecture/README.md, wiki/pages/cli/README.md, wiki/pages/cli/commands.md
+- 2026-10-11 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/architecture/README.md — the cli crate is an adapter and clap stays out of the kernel. The Command line item now matches what the crate does.
+  Wiki: must-read wiki/pages/storage/README.md — path order is --db, ITIL_DB, then the default, and Database::open creates and migrates. Context::open_database is unchanged and still follows this.
+  Wiki: must-read wiki/pages/development/rust.md — binary tests use assert_cmd in crates/cli/tests/, and unit tests sit in tests.rs child modules. The new tests follow this.
+  Wiki: must-read wiki/pages/testing/README.md — tests never touch the default database path. The Sandbox still sets HOME and unsets ITIL_DB and XDG_DATA_HOME.
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/guidelines.md (120-character rule)
+  Wiki: missing the wiki has no convention on whether review fixes may go into a merge commit; it is only the nitpick in item 3.
+- 2026-10-11 Leader: merged into release/0.1. Non-blocking left: `database_options()` returns `GlobalOptions`;
+  `exit_code` keeps a wildcard arm.
