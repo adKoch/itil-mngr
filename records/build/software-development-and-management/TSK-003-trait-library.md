@@ -68,3 +68,7 @@ Scenario: A removal reports its impact first
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.2 and ADR-005.
+- 2026-10-11 Leader: review round 1 — CHANGES REQUESTED (two unmarked clean-code limits). Reviewer question on
+  narrowing edits decided by the Leader within ADR-005 ("add a field, change a label or a description; no rename, no
+  kind change"): safe edits are exactly those three; any other change to an existing field is refused, and an added
+  field must not be `required`. Sent to the worker with the findings.
