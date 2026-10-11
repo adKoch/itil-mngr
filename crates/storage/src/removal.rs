@@ -1,8 +1,7 @@
 //! Removing a custom trait: its fields leave every record, and the cleared values stay in the event log (ADR-005).
 
-use kernel::{Record, RemovalPlan, TypeCatalog};
+use kernel::{Record, RemovalPlan, TraitRemoval, TypeCatalog};
 use rusqlite::Connection;
-use serde_json::json;
 
 use crate::definitions::{self, Definitions, Table};
 use crate::schema_changes::log_schema_change;
@@ -52,7 +51,10 @@ impl Database {
             )?;
             save_detached_types(connection, &loaded.catalog, &impact.plan)?;
             definitions::delete(connection, Table::Traits, key)?;
-            let payload = json!({ "trait": removed, "plan": impact.plan });
+            let payload = TraitRemoval {
+                removed,
+                plan: impact.plan.clone(),
+            };
             log_schema_change(connection, "trait_removed", &payload, at)?;
             Ok(impact)
         })

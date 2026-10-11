@@ -55,15 +55,7 @@ impl RemovalReport {
     }
 
     fn rule_lines(&self) -> Vec<String> {
-        let describe = |rule: &RequiredOnRule| {
-            format!(
-                "required_on rule: {} in state {} names {}",
-                rule.type_key,
-                rule.state,
-                rule.fields.join(", ")
-            )
-        };
-        self.impact.plan.rules.iter().map(describe).collect()
+        self.impact.plan.rules.iter().map(describe_rule).collect()
     }
 
     fn holding_lines(&self) -> Vec<String> {
@@ -87,7 +79,16 @@ impl RemovalReport {
     }
 }
 
-fn list_or_none(items: &[String]) -> String {
+pub(super) fn describe_rule(rule: &RequiredOnRule) -> String {
+    format!(
+        "required_on rule: {} in state {} names {}",
+        rule.type_key,
+        rule.state,
+        rule.fields.join(", ")
+    )
+}
+
+pub(super) fn list_or_none(items: &[String]) -> String {
     if items.is_empty() {
         "none".to_owned()
     } else {
