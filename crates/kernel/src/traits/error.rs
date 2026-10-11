@@ -34,6 +34,11 @@ pub enum TraitError {
     EnumWithoutValues {
         field: String,
     },
+    /// A `min` or `max` that is NaN or infinite; storage could not read it back (ADR-011).
+    LimitNotFinite {
+        field: String,
+        check: &'static str,
+    },
     FieldRemovedOrRenamed {
         field: String,
     },
@@ -70,6 +75,7 @@ impl TraitError {
             }
             TraitError::FieldRepeated { field } => field_repeated(field),
             TraitError::EnumWithoutValues { field } => enum_without_values(field),
+            TraitError::LimitNotFinite { field, check } => limit_not_finite(field, check),
             TraitError::FieldRemovedOrRenamed { field } => field_removed(field),
             TraitError::FieldKindChanged { field, from, to } => kind_changed(field, from, to),
             TraitError::FieldDefinitionChanged { field } => definition_changed(field),
@@ -100,6 +106,10 @@ fn field_repeated(field: &str) -> String {
 
 fn enum_without_values(field: &str) -> String {
     format!("enum field \"{field}\" declares no values")
+}
+
+fn limit_not_finite(field: &str, check: &str) -> String {
+    format!("field \"{field}\": {check} must be a finite number")
 }
 
 fn field_removed(field: &str) -> String {

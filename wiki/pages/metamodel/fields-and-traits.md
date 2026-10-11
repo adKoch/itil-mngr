@@ -24,7 +24,8 @@ are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator a
 - Refused: a repeated key, a field name of the base record (`RESERVED_FIELD_NAMES`: id, key, type, number, title,
   description, state, created_at, updated_at, tags; also for base traits and for a type's own fields, via
   `TraitError::FieldNameReserved`), a field name already in any trait (the error names field and owner), an enum field
-  without values.
+  without values, a `min` or `max` that is not finite (NaN or infinity: `TraitError::LimitNotFinite`, names the
+  field and the check; storage would write it as JSON null and lose it).
 - `TypeCatalog::check_trait_fields(&fields)` refuses a field name that a type's own field already holds
   (`TraitError::FieldNameTakenByType`); the library alone cannot see types, so the caller (storage) asks both.
 - `edit(key, TraitEdit)` takes the complete new field list. Safe edits (ADR-005) are exactly: change name or

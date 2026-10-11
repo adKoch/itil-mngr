@@ -32,4 +32,5 @@ the write path.
   call to a small message function. A catch-all arm or `unreachable!` loses the compiler's check, so a new variant
   would panic at run time (`TraitError` and `TypeError` follow this).
 - A NaN `min` or `max` (possible from TOML, not JSON) never equals itself, so the trait edit check, which compares
-  whole definitions, would refuse every later edit of that trait.
+  whole definitions, would refuse every later edit of that trait. `check_own_fields` now refuses a non-finite
+  `min`/`max` for traits and types alike, so none is stored.
