@@ -10,7 +10,7 @@ name, except in a line that tells what replaced what.
 
 | Page | What it covers |
 |---|---|
-| `metamodel.md` | Record, trait, base trait, custom trait, field, type, prefix, key, event |
+| `metamodel.md` | Record, trait, base trait, custom trait, field, field kind, type, prefix and key, event log, workflow, `required_on` |
 | `project.md` | Process and wiki terms: records, releases, check groups, agents |
 
 ## Form (read by the `wiki` check)

@@ -14,13 +14,15 @@ reviewed: 2026-10-11
 - `nix build` installs `result/bin/itil`; it builds the `cli` package and runs its tests.
 
 ## Layout
-- The workspace is `crates/kernel`, `crates/storage` and `crates/cli` (`../architecture/README.md`).
+- The workspace is `crates/kernel`, `crates/storage`, `crates/cli` and `crates/acceptance` (tests only)
+  (`../architecture/README.md`).
 - **Rule (ADR-008):** unit tests live in a child module in its own file (`mod tests;`, tests in `<module>/tests.rs`),
-  never inline. Tests that drive the binary sit in
-  `crates/cli/tests/`, using `assert_cmd`.
+  never inline. Tests that drive the binary sit in `crates/cli/tests/`, using `assert_cmd`.
 - Python is only for the tooling in `scripts/` (the wiki and dependency checks); its ruff settings are
   `scripts/ruff.toml`.
 
 ## Style
 - `cargo fmt` and clippy with warnings as errors: `scripts/lint.sh` checks, `scripts/format.sh` fixes.
 - Commit `Cargo.lock`; the flake and the check groups build with `--locked`.
+- A dependency's default features may carry IO into the kernel (`jiff` is declared without them in the workspace;
+  `../architecture/README.md`).

@@ -4,13 +4,14 @@ reviewed: 2026-10-11
 ---
 # Wiki pages
 
-The map of the wiki; how it works is in `../guidelines.md`. Cross-cutting pages first, then one folder per domain.
+The map of the wiki; how it works is in `../guidelines.md`. Cross-cutting pages first, then one folder per domain or
+adapter.
 
 | Item | What it covers |
 |---|---|
 | `architecture/` | The kernel and its adapters (HTTP API, storage); the dependency rules |
-| `development/` | Rules for all code (`python.md`), writing and keeping wiki pages (`wiki.md`) |
-| `storage/` | The SQLite adapter: finding the database file, migrations, per-type numbering |
-| `testing/` | Test layers, check groups and their budgets |
-| `metamodel/` | Planned: the base record, traits, types and their rules (approved design, ADR-004 to ADR-006) |
+| `development/` | Rules for all code (`rust.md`), writing and keeping wiki pages (`wiki.md`) |
+| `testing/` | Test layers, check groups and their budgets, concurrency tests |
+| `metamodel/` | The base record, traits, types and their rules (ADR-004 to ADR-006), and the built kernel code |
+| `storage/` | The SQLite adapter: finding the database file, migrations, numbering, persisting changes |
 | `glossary/` | Every term of the tool and the project: meaning, where defined, retired names |

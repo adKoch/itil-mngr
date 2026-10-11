@@ -4,7 +4,8 @@ reviewed: 2026-10-11
 ---
 # Storage
 
-The SQLite adapter (`crates/storage`, ADR-009). Finding the file, migrating it, numbering per type, and persisting traits, types and records with their event log.
+The SQLite adapter (`crates/storage`, ADR-009): finding the file, migrating it, numbering per type, and persisting
+traits, types and records with their event log. Changing it safely: `development.md`.
 
 ## Finding the file
 `resolve_database_path(explicit, &Environment)` picks, in order: the explicit path, `ITIL_DB`, then
@@ -12,7 +13,8 @@ The SQLite adapter (`crates/storage`, ADR-009). Finding the file, migrating it, 
 `Environment::from_process()` reads the variables; tests build an `Environment` by hand and never touch the default.
 
 ## Opening
-`Database::open(path)` creates the folder and file, sets a 30 s busy timeout and WAL mode, then migrates.
+`Database::open(path)` creates the folder and file, sets a 30 s busy timeout and WAL mode (retried, see
+`development.md`), then migrates.
 
 - **Rule (ADR-009):** migrations are numbered SQL files in `crates/storage/src/migrations/`; the schema version is
   SQLite's `user_version`. To add one: create `000N_name.sql` and append it to `MIGRATIONS` in `migrations.rs`.
@@ -45,3 +47,8 @@ event or taken number is left). Times (`at`) are given by the caller.
   from its types and their rules, clears the fields and logs one `field_cleared` event per cleared value (with the
   record, trait and old value) plus a `trait_removed` entry holding the trait and the plan. Undo (M3) reads these.
 
+
+## Items
+| Item | What it covers |
+|---|---|
+| `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

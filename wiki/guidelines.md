@@ -19,7 +19,7 @@ to work on it. Requirements and decisions, with their reasons, stay in `records/
 
 ## Limits
 - A page has at most 600 words (`wc -w`, front matter included). A longer page becomes a folder of the same name:
-  `development/python.md` becomes `development/python/README.md` (the overview) and one page per subsection.
+  `development/rust.md` becomes `development/rust/README.md` (the overview) and one page per subsection.
 - A folder has at most 10 items, its `README.md` included. More become subfolders.
 
 ## Pages

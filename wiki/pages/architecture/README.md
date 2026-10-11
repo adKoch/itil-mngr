@@ -8,11 +8,13 @@ A hexagon: the **kernel** in the middle, **adapters** around it, as one Cargo wo
 
 | Part | Crate | What it holds |
 |---|---|---|
-| Kernel | `crates/kernel` | Base record, traits, types, validation, the event model. No IO: no SQL, no file or clock access of its own |
-| Storage adapter | `crates/storage` | SQLite compiled into the binary; records in one table, trait fields as JSON (ADR-009) |
-| Command line | `crates/cli` | Builds the `itil` binary; turns arguments into kernel calls and results into output |
+| Kernel | `crates/kernel` | Base record, traits, types, validation, the event model. No IO: no SQL, no file or clock access of its own (`../metamodel/README.md`) |
+| Storage adapter | `crates/storage` | SQLite compiled into the binary; records in one table, trait fields as JSON (ADR-009; `../storage/README.md`) |
+| Command line | `crates/cli` | Builds the `itil` binary; today it answers `--version` and `--help` only |
+| Acceptance | `crates/acceptance` | Tests only: the milestone scenarios through the public interfaces (`../testing/README.md`) |
 
-Today the crates are empty shells and `itil` answers `--version` and `--help` only.
+The kernel and storage are built up to persisting traits, types, records and their events; commands that use them
+come later.
 
 ## Rules
 - **Rule (ADR-008):** dependencies point inward: the kernel depends on no other workspace crate, and on neither
@@ -22,5 +24,10 @@ Today the crates are empty shells and `itil` answers `--version` and `--help` on
   the event log, never into trait definitions.
 
 ## Why
-The kernel holds the metamodel's rules (`../metamodel/README.md`). Keeping it free of IO lets its unit tests run fast
-and lets other adapters (a sync server, an importer of Markdown records) reuse it.
+The kernel holds the metamodel's rules. Keeping it free of IO lets its unit tests run fast and lets other adapters
+(a sync server, an importer of Markdown records) reuse it.
+
+## Keeping IO out in practice
+A dependency's default features can bring IO-capable code in (`jiff`'s defaults read the system time zone and
+zoneinfo files). The workspace declares `jiff` with `default-features = false, features = ["std"]`; `cargo tree -p
+kernel -e features -i <crate>` shows what a dependency turns on. Whether this becomes a rule is the owner's call.
