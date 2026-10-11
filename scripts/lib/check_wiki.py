@@ -4,6 +4,8 @@
 The rules are those of wiki/guidelines.md; content is the librarian's to judge, not this check's.
 - Limits: a page (every .md under wiki/) has at most 600 words, as `wc -w` counts them, front
   matter included; a folder under wiki/ has at most 10 items, its README.md included.
+- Width: no wiki line is longer than 120 characters, except the front-matter `covers:` line and the
+  glossary's one-line fields (ADR-011).
 - Form: a page under wiki/pages/ starts with front matter giving `covers: [...]` and
   `reviewed: YYYY-MM-DD`; every folder of wiki/pages/ has a README.md naming each of its items.
 - References: every relative Markdown link in the wiki points to something; so does every path in
@@ -40,6 +42,7 @@ from wiki_references import (
 from wiki_rule_copies import rule_copy_problems
 from wiki_staleness import stale_pages
 from wiki_terms import term_problems
+from wiki_width import line_width_problems
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 TASKS_DIRECTORY = "records/build/software-development-and-management"
@@ -75,6 +78,7 @@ def wiki_problems(root: Path) -> list[str]:
     tasks = sorted((root / TASKS_DIRECTORY).glob("TSK-*.md"))
     return [
         *word_count_problems(pages, root),
+        *line_width_problems(pages, root),
         *item_count_problems([wiki, *content_folders], root),
         *front_matter_problems(content_pages(root), root),
         *readme_problems(content_folders, root),

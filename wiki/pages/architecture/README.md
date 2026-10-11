@@ -6,12 +6,13 @@ reviewed: 2026-10-11
 
 A hexagon: the **kernel** in the middle, **adapters** around it, as one Cargo workspace (ADR-009).
 
-| Part | Crate | What it holds |
-|---|---|---|
-| Kernel | `crates/kernel` | Base record, traits, types, validation, the event model. No IO: no SQL, no file or clock access of its own (`../metamodel/README.md`) |
-| Storage adapter | `crates/storage` | SQLite compiled into the binary; records in one table, trait fields as JSON (ADR-009; `../storage/README.md`) |
-| Command line | `crates/cli` | Builds the `itil` binary; today it answers `--version` and `--help` only |
-| Acceptance | `crates/acceptance` | Tests only: the milestone scenarios through the public interfaces (`../testing/README.md`) |
+- Kernel (`crates/kernel`): Base record, traits, types, validation, the event model.
+  No IO: no SQL, no file or clock access of its own (`../metamodel/README.md`)
+- Storage adapter (`crates/storage`): SQLite compiled into the binary; records in one table,
+  trait fields as JSON (ADR-009; `../storage/README.md`)
+- Command line (`crates/cli`): Builds the `itil` binary; today it answers `--version` and `--help` only
+- Acceptance (`crates/acceptance`): Tests only: the milestone scenarios through the public interfaces
+  (`../testing/README.md`)
 
 The kernel and storage are built up to persisting traits, types, records and their events; commands that use them
 come later.
