@@ -8,10 +8,19 @@ branch: task/TSK-018-file-size-check
 depends_on: []
 scope: [scripts/lib/*.py, scripts/lib/groups.sh, wiki/pages/development/rust.md, wiki/pages/development/README.md]
 wiki:
+  - wiki/pages/development/README.md   # index this task may extend
+  - wiki/pages/development/wiki.md   # how the other check scripts (wiki, width) are written and kept
+  - wiki/pages/architecture/README.md   # the kernel dependency check, the model lint script
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; rule from owner 2026-10-11 "no, split it")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/testing/README.md   # closest model: the lint group, its scripts and the 300 s budget (ADR-008); names the checks it lists
+- wiki/pages/development/rust.md   # the style limits (200 soft, 300 hard) the check enforces
+
+[tester]
+- wiki/pages/testing/README.md   # check groups and how to run one
 
 ## Goal
 A source file over the hard ceiling of 300 lines fails the lint group, so it is caught before review (found in the

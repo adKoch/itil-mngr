@@ -8,10 +8,22 @@ branch: task/TSK-020-cli-record-set-and-list
 depends_on: [TSK-017]
 scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
 wiki:
+  - wiki/pages/cli/README.md   # global options, errors and exit codes
+  - wiki/pages/metamodel/types-and-records.md   # required_on and events a set produces
+  - wiki/pages/storage/README.md   # the schema the listing reads
+  - wiki/pages/architecture/README.md   # cli never validates; it calls the kernel and storage
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/records.md   # closest model and the page this task changes: --set/--clear reading, listing, output
+- wiki/pages/cli/commands.md   # layout of a command group, its tests, Failure cases
+- wiki/pages/storage/persisting.md   # the new storage calls from TSK-017 (several changes, listing)
+
+[tester]
+- wiki/pages/cli/records.md   # what set and list do
+- wiki/pages/testing/README.md   # binary tests on temporary databases
 
 ## Goal
 `itil record set` takes several `--set` and `--clear` again, all or nothing, and `itil record list` reads the

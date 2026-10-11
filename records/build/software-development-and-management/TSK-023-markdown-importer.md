@@ -8,10 +8,23 @@ branch: task/TSK-023-markdown-importer
 depends_on: [TSK-019]
 scope: [importers/markdown-records/**, scripts/lib/groups.sh, wiki/pages/importers/**]
 wiki:
+  - wiki/pages/cli/types.md   # the types and fields the mapping targets
+  - wiki/pages/architecture/README.md   # importers are separate programs coupled only through the CLI
+  - wiki/pages/testing/README.md   # test group and its 300 s budget (the importer's tests join it)
+  - wiki/pages/glossary/project.md   # terms: records, check groups
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 3 (a))
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/records.md   # closest model: record create/--set value forms and JSON output the importer parses
+- wiki/pages/cli/links.md   # link add and its kinds: references become links
+- wiki/pages/cli/README.md   # global options, --json, exit codes the importer relies on
+- wiki/pages/development/rust.md   # style limits and dependency rules (ADR-009) in a Cargo project outside the workspace
+
+[tester]
+- wiki/pages/testing/README.md   # layers; how importer tests run in the test group
+- wiki/pages/cli/records.md   # what the importer's output is checked against
 
 ## Goal
 Markdown records with front matter become records in `itil`, so existing project records (such as the gamedev

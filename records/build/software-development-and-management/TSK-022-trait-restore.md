@@ -8,10 +8,24 @@ branch: task/TSK-022-trait-restore
 depends_on: [TSK-017]
 scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/types/**, crates/kernel/src/lib.rs, crates/storage/src/removal.rs, crates/storage/src/restore.rs, crates/storage/src/restore/**, crates/storage/src/lib.rs, crates/storage/tests/trait_restore*.rs, crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md]
 wiki:
+  - wiki/pages/metamodel/development.md   # stored data re-read through the kernel; unknown keys refused (ADR-011)
+  - wiki/pages/storage/development.md   # checks on write, immediate transactions, testing storage
+  - wiki/pages/storage/README.md   # events table and how trait removals are stored
+  - wiki/pages/glossary/metamodel.md   # terms: event log, required_on, base trait
+  - wiki/pages/architecture/README.md   # kernel decides, storage persists
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 4 (a))
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/persisting.md   # closest model: trait removal, its impact and events in one transaction; restore reverses it
+- wiki/pages/cli/traits.md   # the removal command, impact output and --yes; restore follows it
+- wiki/pages/metamodel/fields-and-traits.md   # trait library, removal clears fields, field-name uniqueness
+- wiki/pages/metamodel/types-and-records.md   # type attachments, required_on, record events
+
+[tester]
+- wiki/pages/cli/traits.md   # the removal and its impact output
+- wiki/pages/testing/README.md   # binary and storage tests on temporary databases
 
 ## Goal
 A trait removal can be undone: the trait, its place in types and `required_on` rules, and the cleared values come

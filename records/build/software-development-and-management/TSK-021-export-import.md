@@ -8,10 +8,24 @@ branch: task/TSK-021-export-import
 depends_on: [TSK-019]
 scope: [crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md]
 wiki:
+  - wiki/pages/cli/README.md   # global options, exit codes, command list this task extends
+  - wiki/pages/cli/commands.md   # layout of a command group and its registration in cli.rs
+  - wiki/pages/metamodel/fields-and-traits.md   # trait library, origin (base or custom), what the kernel validates
+  - wiki/pages/storage/README.md   # schema: traits and types tables, definitions as JSON
+  - wiki/pages/architecture/README.md   # layer rules
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # closest model: trait files read and refused by the CLI; output and exit codes
+- wiki/pages/cli/types.md   # the type file form that export writes and import reads
+- wiki/pages/storage/persisting.md   # one immediate transaction per change; extended by the one-transaction import
+- wiki/pages/metamodel/development.md   # unknown keys refused, write/read symmetry (ADR-011)
+
+[tester]
+- wiki/pages/cli/README.md   # global options and exit codes
+- wiki/pages/testing/README.md   # binary tests with temporary databases
 
 ## Goal
 The trait library and the type catalog are exported to TOML and imported into another database, so a setup can be

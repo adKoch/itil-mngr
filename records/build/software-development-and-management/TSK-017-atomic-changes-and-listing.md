@@ -8,10 +8,23 @@ branch: task/TSK-017-atomic-changes-and-listing
 depends_on: []
 scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/record_table.rs, crates/storage/src/event_log.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/storage/tests/refused_changes.rs, wiki/pages/storage/persisting.md, wiki/pages/metamodel/types-and-records.md]
 wiki:
+  - wiki/pages/storage/README.md   # schema, events table, opening; the listing reads from here
+  - wiki/pages/architecture/README.md   # kernel validates, storage persists; dependency rules
+  - wiki/pages/development/rust.md   # style limits, crate roots (ADR-012), test layout
+  - wiki/pages/glossary/metamodel.md   # terms: record, key, event log
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/persisting.md   # closest model: kernel accepts, one immediate transaction with its events; this task extends it
+- wiki/pages/metamodel/types-and-records.md   # records, events and the checks a change goes through; this task changes it
+- wiki/pages/metamodel/development.md   # write/read symmetry (ADR-011): clearing is checked the same on every path
+- wiki/pages/storage/development.md   # checks on write, immediate transactions, testing storage
+
+[tester]
+- wiki/pages/testing/README.md   # layers and temporary databases
+- wiki/pages/metamodel/types-and-records.md   # what a record change and its events are
 
 ## Goal
 Several field changes to one record are checked and saved as one change, so a script never sees a half-applied

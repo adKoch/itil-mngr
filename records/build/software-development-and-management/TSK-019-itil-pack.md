@@ -8,10 +8,24 @@ branch: task/TSK-019-itil-pack
 depends_on: []
 scope: [crates/storage/src/schema_changes.rs, crates/storage/src/database.rs, crates/storage/src/lib.rs, crates/storage/tests/base_traits*.rs, crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/main.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/support/**, crates/cli/tests/db*.rs, crates/cli/tests/pack*.rs, crates/acceptance/tests/cli_support/**, wiki/pages/cli/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/metamodel/README.md]
 wiki:
+  - wiki/pages/cli/traits.md   # base-trait refusal on edit and remove; trait file form
+  - wiki/pages/cli/types.md   # the type file form the pack uses
+  - wiki/pages/storage/README.md   # Database::open, schema, where a fresh file is created
+  - wiki/pages/architecture/README.md   # kernel validates, storage persists, cli loads the pack
+  - wiki/pages/development/rust.md   # include_str, dependencies (ADR-009), crate roots (ADR-012)
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", with questions 1 (a) and 2 as proposed)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/fields-and-traits.md   # closest model: the trait library, base traits and add_base
+- wiki/pages/metamodel/types-and-records.md   # type catalog, workflow, required_on: what the six types declare
+- wiki/pages/cli/commands.md   # how a command group (db init) is laid out and tested
+- wiki/pages/metamodel/development.md   # unknown keys refused when files are read (ADR-011): the pack TOML
+
+[tester]
+- wiki/pages/cli/README.md   # global options, exit codes, db commands
+- wiki/pages/testing/README.md   # binary acceptance tests with a temporary database
 
 ## Goal
 A new database starts with the ITIL defaults, so `itil record create incident` works on a fresh install
