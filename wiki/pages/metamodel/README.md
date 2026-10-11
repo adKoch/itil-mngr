@@ -5,7 +5,7 @@ reviewed: 2026-10-11
 # Metamodel
 
 The approved design of the base record, traits and types; field kinds, field validation and the trait library are
-built in the kernel (Field validation, Trait library, Types and records below), the rest is planned. Decisions and their reasons:
+built in the kernel (Field validation and Trait library below, types and records in `types-and-records.md`), the rest is planned. Decisions and their reasons:
 ADR-004, ADR-005, ADR-006.
 
 ## Base record
@@ -47,24 +47,9 @@ part of an existing field is refused, as is every edit or removal of a base trai
 `plan_removal(key, types)` returns a `RemovalPlan` (the types, supplied by the caller, and the fields to clear)
 and changes nothing; `remove` then removes. Record counts are added by storage (TSK-006).
 
-## Types and records (built)
-A type is a prefix, a workflow (states and transitions), the traits it uses, own fields and `required_on` rules per
-state. `kernel::RecordType` is serde (de)serialisable and holds `trait_keys`, `own_fields`, a `Workflow` (`chain`
-allows each state to move to the next only; `with_transition` adds more; the first state is the initial one) and
-`required_on`. `TypeCatalog::add(type, &library)` refuses: a repeated key or prefix, a prefix that is not capital
-letters, a trait missing from the library or used twice, an own field whose name any trait or another type's own
-field holds (ADR-005), a workflow without states or with unknown ones, and a `required_on` naming an unknown
-state or field. `RecordType::fields(&library)` returns the trait fields then the own fields; `key_of(number)` gives
-the key (`CHG-12`).
+## Types
+Built: see `types-and-records.md` (type catalog, workflow, `required_on`, records, events).
 
-`Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
-problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
-the record's state (`RequiredOnState`). `create`, `change_field` and `move_to` check the whole record they would
-leave behind and return a `RecordError` (the problems, or a transition the workflow does not allow); the two changes
-return a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldChanged` carries old and new value;
-`Moved`; serde, tagged `event`). `Record::apply` replays an event, so storage (TSK-006) appends events and rebuilds
-records. Times are RFC 3339 strings given to the kernel. A record's `fields` are flat values keyed by field name; a
-JSON null or a cleared field counts as no value.
 
 Example:
 ```yaml
