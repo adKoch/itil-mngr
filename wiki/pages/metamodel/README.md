@@ -10,6 +10,7 @@ ADR-004, ADR-005, ADR-006.
 | Item | What it covers |
 |---|---|
 | `fields-and-traits.md` | Built: field kinds, field validation, the trait library |
+| `relations.md` | Built: relation kinds, links, link events |
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events; a type example |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 

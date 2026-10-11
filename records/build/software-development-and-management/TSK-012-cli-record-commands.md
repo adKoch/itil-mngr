@@ -74,3 +74,4 @@ Scenario: A record's history
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.4, §2.6, §2.8.
+- 2026-10-11 Leader: dispatched; also allowed: drop `record` from crates/cli/tests/command_groups.rs, the page's index line in wiki/pages/cli/README.md, cli dependency lines (Cargo.toml, crates/cli/Cargo.toml, Cargo.lock) for approved crates.

@@ -1,17 +1,80 @@
-//! `itil trait`: built by TSK-010; until then the group only says it is not built.
+//! `itil trait`: list, show, add, edit and remove the trait library (REQ-001 §2.2, ADR-005).
 
-use clap::Args as ClapArgs;
+mod file;
+mod removal;
+mod report;
+mod show;
+
+use std::path::{Path, PathBuf};
+
+use clap::{Args as ClapArgs, Subcommand};
+use kernel::TraitEdit;
 
 use crate::context::Context;
 use crate::failure::Failure;
 
+use self::file::read_trait_file;
+use self::report::TraitList;
+
 #[derive(ClapArgs)]
 pub struct Args {
-    /// Accepted so that the usage is not an error; nothing is built yet
-    #[arg(trailing_var_arg = true, allow_hyphen_values = true, hide = true)]
-    _arguments: Vec<String>,
+    #[command(subcommand)]
+    command: Command,
 }
 
-pub fn run(_args: Args, _context: &Context) -> Result<(), Failure> {
-    Err(Failure::NotBuilt { group: "trait" })
+#[derive(Subcommand)]
+enum Command {
+    /// List the traits with their origin
+    List,
+    /// Show the fields, kinds and checks of a trait
+    Show { key: String },
+    /// Add a custom trait from a TOML file (or a JSON file ending in .json)
+    Add { file: PathBuf },
+    /// Edit a custom trait from a file: change its name or description, or add optional fields
+    Edit { file: PathBuf },
+    /// Show what removing a custom trait would do; with --yes, remove it
+    Remove {
+        key: String,
+        /// Carry out the removal instead of only showing its impact
+        #[arg(long)]
+        yes: bool,
+    },
+}
+
+pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
+    match args.command {
+        Command::List => list_traits(context),
+        Command::Show { key } => show::show_trait(context, &key),
+        Command::Add { file } => add_trait(context, &file),
+        Command::Edit { file } => edit_trait(context, &file),
+        Command::Remove { key, yes: false } => removal::show_impact(context, &key),
+        Command::Remove { key, yes: true } => removal::remove(context, &key),
+    }
+}
+
+fn list_traits(context: &Context) -> Result<(), Failure> {
+    let library = context.open_database()?.database.trait_library()?;
+    context.print(&TraitList::new(library.traits()))
+}
+
+fn add_trait(context: &Context, path: &Path) -> Result<(), Failure> {
+    let new_trait = read_trait_file(path)?;
+    let mut opened = context.open_database()?;
+    let key = new_trait.key.clone();
+    opened.database.add_trait(new_trait, &context.now())?;
+    show::show_trait(context, &key)
+}
+
+fn edit_trait(context: &Context, path: &Path) -> Result<(), Failure> {
+    let edited = read_trait_file(path)?;
+    let edit = TraitEdit {
+        name: Some(edited.name.clone()),
+        description: Some(edited.description.clone()),
+        fields: Some(edited.fields.clone()),
+    };
+    let mut opened = context.open_database()?;
+    opened
+        .database
+        .edit_trait(&edited.key, edit, &context.now())?;
+    show::show_trait(context, &edited.key)
 }
