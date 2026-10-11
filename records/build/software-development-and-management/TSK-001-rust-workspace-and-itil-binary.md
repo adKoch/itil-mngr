@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-001-rust-workspace
 depends_on: []
-scope: [Cargo.toml, Cargo.lock, crates/**, flake.nix, flake.lock, pyproject.toml, .gitignore, scripts/**, src/**, tests/**, docs/**, README.md, wiki/pages/architecture/**, wiki/pages/development/**, wiki/pages/testing/**]
+scope: [records/build/software-development-and-management/TSK-001-rust-workspace-and-itil-binary.md, Cargo.toml, Cargo.lock, crates/**, flake.nix, flake.lock, pyproject.toml, .gitignore, scripts/**, src/**, tests/**, docs/**, README.md, wiki/pages/architecture/**, wiki/pages/development/**, wiki/pages/testing/**]
 wiki:
   - wiki/pages/development/README.md   # folder index to update when python.md is renamed
   - wiki/pages/development/wiki.md   # rules for updating wiki pages and the Wiki: report lines
@@ -54,6 +54,7 @@ Scenario: Nothing of the Python application is left
 - `kernel` depends on no other workspace crate (ADR-009); `cli` builds the binary named `itil`.
 - Python remains only for `scripts/` (the wiki check); its lint config may move out of `pyproject.toml`.
 - The `wiki` check keeps passing; `wiki/pages/development/python.md` becomes a Rust page (rename in the README).
+  Update that path in this item's Must read too (the only edit allowed in this record; librarian flag).
 
 ## Out of scope
 - Any command beyond `--version` and `--help`; any SQLite code; selective test runs.
@@ -67,3 +68,5 @@ Scenario: Nothing of the Python application is left
 
 ## Log
 - 2026-10-11 Leader: created from REQ-001 §2.10 and ADR-009.
+- 2026-10-11 Leader: librarian references batch @ 96d44c6. Flag: the task renames development/python.md, which its own
+  Must read names → the worker may update that one path in this item (added to scope).
