@@ -16,3 +16,6 @@ __pycache__/
 
 # Rust
 /target/
+
+# Agents' git worktrees (Agent tool isolation)
+/.claude/worktrees/

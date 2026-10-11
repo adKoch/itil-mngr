@@ -10,8 +10,9 @@
   `docs/`.
 - Commands (from the host or inside `nix develop`; every check group has a 5-min budget, ADR-008) — all checks:
   `scripts/check.sh [--group lint|test|wiki]` · tests: `scripts/test.sh` · lint: `scripts/lint.sh` · format:
-  `scripts/format.sh` (TSK-001 switches these to cargo)
-- Layout: `crates/` the workspace (from TSK-001) · `importers/` tools coupled only through the CLI · `scripts/` ·
+  `scripts/format.sh` · build the binary: `nix build` (`./result/bin/itil`), or `cargo run -p cli -- <args>` in the
+  dev shell
+- Layout: `crates/` the workspace (`kernel`, `storage`, `cli`) · `importers/` tools coupled only through the CLI · `scripts/` ·
   `docs/` · `wiki/` engineering rules and knowledge (ADR-007; how it works: `wiki/guidelines.md`) · `records/` by ITIL 5
   activity/practice (ADR-003): requirements `records/discover/business-analysis/`, decisions
   `records/design/architecture-management/`, tasks `records/build/software-development-and-management/`, defects
