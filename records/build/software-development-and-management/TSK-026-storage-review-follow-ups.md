@@ -8,10 +8,21 @@ branch: task/TSK-026-storage-review-follow-ups
 depends_on: [TSK-021, TSK-022]
 scope: [crates/storage/src/removal.rs, crates/storage/src/restore.rs, crates/storage/src/restore/**, crates/storage/src/pack_import.rs, crates/storage/src/lib.rs, crates/storage/tests/trait_removal.rs, crates/storage/tests/trait_restore.rs, crates/storage/tests/import.rs, wiki/pages/storage/persisting.md, wiki/pages/cli/packs.md]
 wiki:
+  - wiki/pages/storage/README.md   # storage rules, events table and event kinds
+  - wiki/pages/storage/development.md   # practice from earlier storage reviews (transactions, tests)
+  - wiki/pages/metamodel/fields-and-traits.md   # what trait removal and restore mean in the kernel
+  - wiki/pages/testing/README.md   # storage integration tests on temporary files; timing tests
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/persisting.md   # closest model and page the task edits: removal, restore and the event-order they rely on
+- wiki/pages/cli/packs.md   # pack file format and import refusals; edited by this task
+
+[tester]
+- wiki/pages/storage/persisting.md   # expected removal, restore and event behaviour
+- wiki/pages/cli/packs.md   # expected import refusals
 
 ## Goal
 Trait removal and restore share their logic and stay correct and fast as data grows, and a pack import refuses a

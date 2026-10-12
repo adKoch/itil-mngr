@@ -8,10 +8,22 @@ branch: task/TSK-025-cli-review-follow-ups
 depends_on: [TSK-020, TSK-021]
 scope: [crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/**, crates/cli/tests/records_set.rs, crates/cli/tests/records_list_and_history.rs, crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/types/source.rs, crates/cli/tests/types_commands.rs, crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/cli/src/toml_problem.rs, crates/cli/src/main.rs, crates/cli/tests/traits.rs, crates/cli/tests/packs*.rs, wiki/pages/cli/records.md, wiki/pages/cli/packs.md, wiki/pages/cli/traits.md]
 wiki:
+  - wiki/pages/cli/README.md   # error line format, exit codes, JSON output of a refusal
+  - wiki/pages/cli/types.md   # `type add` reading and its refusal of an unreadable file
+  - wiki/pages/metamodel/development.md   # ADR-011 rules on reading files into kernel types, unknown keys
+  - wiki/pages/testing/README.md   # binary tests and how the listing-speed test is run
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/records.md   # closest model: `record set`, its readable edits and the refusal that lists both kinds of problem
+- wiki/pages/cli/traits.md   # `trait add` file reading, one of three readers whose parser message changes
+- wiki/pages/cli/packs.md   # `pack import` file reading and its refusals
+
+[tester]
+- wiki/pages/cli/records.md   # expected behaviour of `record set` and its refusals
+- wiki/pages/cli/README.md   # the `error:` line and `--json` error form
 
 ## Goal
 The command line says exactly what happens: a set that names one field twice is not silently reordered, the same
