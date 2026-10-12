@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use storage::Pack;
 
 use crate::failure::Failure;
+use crate::toml_problem::toml_problem;
 
 /// The name that stands for stdin or stdout instead of a file.
 pub const STANDARD_STREAM: &str = "-";
@@ -61,17 +62,6 @@ fn read_text(path: &Path) -> std::io::Result<String> {
         Ok(text)
     } else {
         std::fs::read_to_string(path)
-    }
-}
-
-/// The parser's own report spans several lines of source excerpt; one line says it as well.
-fn toml_problem(error: &toml::de::Error, text: &str) -> String {
-    match error.span() {
-        Some(span) => {
-            let line = text[..span.start].matches('\n').count() + 1;
-            format!("{} (line {line})", error.message().trim_end())
-        }
-        None => error.message().trim_end().to_owned(),
     }
 }
 

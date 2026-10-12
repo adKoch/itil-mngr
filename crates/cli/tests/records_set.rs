@@ -11,12 +11,17 @@ fn history_length(itil: &Itil) -> usize {
     history.as_array().expect("the history is an array").len()
 }
 
-/// Runs a set with `--json` that must be refused and returns the problems it lists.
-fn refused_problems(itil: &Itil, arguments: &[&str]) -> Vec<String> {
+/// Runs a set with `--json` that must be refused and returns the JSON error it prints.
+fn refusal(itil: &Itil, arguments: &[&str]) -> Value {
     let mut all = vec!["--json", "record", "set"];
     all.extend_from_slice(arguments);
     let output = itil.command(&all).assert().code(1).get_output().clone();
-    let error: Value = serde_json::from_slice(&output.stderr).expect("stderr is one JSON value");
+    serde_json::from_slice(&output.stderr).expect("stderr is one JSON value")
+}
+
+/// The problems a refused set lists.
+fn refused_problems(itil: &Itil, arguments: &[&str]) -> Vec<String> {
+    let error = refusal(itil, arguments);
     serde_json::from_value(error["problems"].clone()).expect("the problems are text")
 }
 
@@ -148,4 +153,43 @@ fn setting_nothing_or_too_much_is_refused() {
         .assert()
         .code(1)
         .stderr(predicate::str::contains("at most 100"));
+}
+
+#[test]
+fn a_field_both_set_and_cleared_is_refused_naming_it() {
+    let itil = Itil::with_change_and_task_types().with_planned_change();
+    let events_before = history_length(&itil);
+
+    let problems = refused_problems(
+        &itil,
+        &[
+            "CHG-1",
+            "--clear",
+            "backout_plan",
+            "--set",
+            "backout_plan=x",
+        ],
+    );
+
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(problems[0].contains("backout_plan"), "{problems:?}");
+    let shown = itil.succeeds_with_json(&["record", "show", "CHG-1"]);
+    assert!(shown["record"]["fields"].get("backout_plan").is_none());
+    assert_eq!(history_length(&itil), events_before);
+}
+
+#[test]
+fn an_unreadable_value_and_a_refused_value_have_the_same_heading() {
+    let itil = Itil::with_change_and_task_types().with_planned_change();
+    let too_early = "planned_end=2026-10-30T09:00Z";
+
+    let unreadable = refusal(
+        &itil,
+        &["CHG-1", "--set", "not an assignment", "--set", too_early],
+    );
+    let refused = refusal(&itil, &["CHG-1", "--set", too_early]);
+
+    assert_eq!(unreadable["error"], refused["error"]);
+    assert_eq!(unreadable["problems"].as_array().unwrap().len(), 2);
+    assert_eq!(refused["problems"].as_array().unwrap().len(), 1);
 }

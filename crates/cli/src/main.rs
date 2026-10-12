@@ -6,6 +6,7 @@ mod context;
 mod failure;
 mod pack;
 mod report;
+mod toml_problem;
 
 use std::process::ExitCode;
 
