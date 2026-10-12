@@ -55,14 +55,6 @@ fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_
 - A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
   setting `user_version` to 2; the binary then migrates it on first use.
 
-## Acceptance tests of M3
-- `crates/acceptance/tests/m3_support/` runs `itil` on a database that the test creates itself (`db init`, with or
-  without `--empty`), so pack tests see the ITIL pack; the M2 `cli_support` always starts empty.
-- `importer_markdown.rs` builds the importer once (`cargo build --manifest-path importers/markdown-records/Cargo.toml`,
-  cold about 12 s) and runs it as a process on generated Markdown files. The importer is no workspace member.
-- A lint-ceiling check is tried on a copy of the repository: `git ls-files | cpio`-style copy, `git init && git add -A`
-  (the flake needs tracked files), add a 301-line `.rs` file, `scripts/check.sh --group lint` fails naming it.
-
 ## M3 acceptance tests
 - `m3_support/` starts `itil` on a database the test makes itself, so pack tests see the ITIL pack.
 - `importer_markdown.rs` builds the importer (no workspace member, cold about 12 s) and runs it on generated files.
