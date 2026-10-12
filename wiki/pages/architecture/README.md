@@ -18,6 +18,9 @@ A hexagon: the **kernel** in the middle, **adapters** around it, as one Cargo wo
 The kernel and storage persist traits, types, records, links and their events; the commands that use them are
 in `../cli/README.md`.
 
+Importers (`importers/`) sit outside the workspace: each is a Cargo project of its own that runs the `itil` binary
+with `--json` and shares no crate with it (`../importers/README.md`).
+
 ## Rules
 - **Rule (ADR-008):** dependencies point inward: the kernel depends on no other workspace crate, and on neither
   `rusqlite` nor `clap`. The `lint` group runs `scripts/lib/check_kernel_dependencies.py`, which names the
@@ -27,7 +30,7 @@ in `../cli/README.md`.
 
 ## Why
 The kernel holds the metamodel's rules. Keeping it free of IO lets its unit tests run fast and lets other adapters
-(a sync server, an importer of Markdown records) reuse it.
+(a sync server) reuse it. The Markdown importer does not: it goes through the CLI.
 
 ## Keeping IO out in practice
 A dependency's default features can bring IO-capable code in (`jiff`'s defaults read the system time zone and

@@ -29,6 +29,11 @@ reviewed: 2026-10-11
 - defined: ADR-007; CLAUDE.md
 - retired: none
 
+### importer
+- meaning: a program outside the workspace (`importers/`) that brings records into `itil` only by running the binary.
+- defined: REQ-001 §3
+- retired: none
+
 ### Must read
 - meaning: the section of a task item, set by the librarian, naming per role at most 4 pages to read before starting.
 - defined: ADR-007

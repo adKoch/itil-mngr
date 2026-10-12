@@ -10,7 +10,7 @@ name, except in a line that tells what replaced what.
 
 - `metamodel.md`: Record, trait, base trait, custom trait, field, field kind, type, prefix and key,
   record id, event log, workflow, `required_on`
-- `project.md`: Process and wiki terms: records, releases, check groups, agents
+- `project.md`: Process and wiki terms: records, releases, check groups, agents, importers
 
 ## Form (read by the `wiki` check)
 Each term is a `### term` heading followed by a list. The first three lines are always there, in this order:

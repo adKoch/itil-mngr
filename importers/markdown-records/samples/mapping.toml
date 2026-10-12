@@ -1,0 +1,24 @@
+# Maps the sample records onto the ITIL pack's types (README.md explains every key).
+id = "id"
+title = "title"
+description_from_body = true
+
+[[types]]
+id_prefix = "INC-"
+type = "incident"
+fields = { impact = "impact", urgency = "urgency", priority = "priority", category = "category", service = "service" }
+
+[[types]]
+id_prefix = "CHG-"
+type = "change"
+fields = { change_type = "change_type", team = "assignment_group", priority = "priority" }
+
+[[types]]
+id_prefix = "TSK-"
+type = "task"
+fields = { team = "assignment_group", impact = "impact" }
+
+[links]
+resolves = "resolves"
+change = "relates_to"
+depends_on = "depends_on"
