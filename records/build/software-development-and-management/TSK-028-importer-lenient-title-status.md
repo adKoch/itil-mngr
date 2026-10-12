@@ -85,3 +85,8 @@ Scenario: A second run still adds nothing
   Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/importers/README.md, wiki/pages/importers/markdown-loose-records.md
   Wiki: also used crates/cli/pack/types/*.toml (workflow transitions, to check shortest paths)
 - 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
+- 2026-10-12 Leader: follow-up (TSK-028b) submission @ 45fc369: heading taken outside code fences; a repeated key
+  is named. Wiki lines (worker):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — the importer's own problems are refused per file and the run goes on; the repeated-key refusal follows this.
+  Wiki: must-read wiki/pages/cli/records.md — the tool refuses an empty or blank title; a file whose only `# ` lines are in code blocks gets no heading and is refused before the tool runs, as before.
+  Wiki: updated wiki/pages/importers/markdown-loose-records.md
