@@ -54,12 +54,25 @@ fn a_broken_value_over_several_lines_is_refused() {
 }
 
 #[test]
-fn a_key_repeated_beside_a_loose_line_is_refused() {
+fn a_key_repeated_beside_a_loose_line_is_refused_by_its_line_and_name() {
     let error = FrontMatter::parse("id: A\nnote: a: b\nid: B\n")
         .err()
         .unwrap();
 
-    assert!(error.starts_with("unreadable front matter"), "{error}");
+    assert_eq!(
+        error,
+        "unreadable front matter: line 4 repeats the key `id`"
+    );
+}
+
+#[test]
+fn a_loose_line_repeating_a_key_is_named_too() {
+    let error = FrontMatter::parse("note: x\nnote: a: b\n").err().unwrap();
+
+    assert_eq!(
+        error,
+        "unreadable front matter: line 3 repeats the key `note`"
+    );
 }
 
 #[test]

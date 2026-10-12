@@ -48,8 +48,8 @@ depends_on = "depends_on"
   files still go in.
 - A front-matter line that is not valid YAML (`requirement: REQ-001 (rules: REQ-001-A §1)`) gets the text after
   its first `: ` as its value, and the output names the line. A broken value over several lines is still refused.
-- A file without a title (or with an empty `title:`) takes `title_fallback`; without one, or without a heading to
-  take, it is refused. `title: ""` is passed on and the tool refuses it.
+- A file without a title (or with an empty `title:`) takes `title_fallback`; a `# ` line inside a fenced code
+  block is no heading. Without a fallback, or without a heading to take, it is refused. `title: ""` is passed on and the tool refuses it.
 - For a type with `states`, a new record is moved, one transition at a time, to the state its status translates
   to. A status with no translation, a state the workflow lacks or cannot reach, or a move the tool refuses (a
   field the state requires) is refused for that file; the record stays where it is. A type without `states`
