@@ -98,3 +98,9 @@ Scenario: Barely coupled
   Wiki: read wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/project.md, wiki/pages/importers/README.md, wiki/pages/importers/markdown-records.md, .claude/rules/clean-code.md
   Wiki: also used scripts/lib/check_file_size.py — it does walk `importers/` and skip `<package>/target/`, as the new importers README says
   Wiki: missing how text from files must be passed to `itil` when it may start with `-` (written up in /home/adam/projects/itil-mngr/agents/reviewer/cli-hyphen-values.md for the librarian)
+- 2026-10-12 Leader: worker resubmission @ 993bc3e (on merge 5530da4 of release/0.1). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `--set` splits a list at commas by item kind, which is why a list item holding a comma is now refused
+  Wiki: must-read wiki/pages/cli/links.md — link add refusals exit 1 (the duplicate "already linked" case of finding 2)
+  Wiki: must-read wiki/pages/cli/README.md — exit 2 is a clap usage error, the cause of finding 1
+  Wiki: must-read wiki/pages/development/rust.md — `scripts/format.sh` fixes what `cargo fmt --check` in lint finds, so it now covers the importer
+  Wiki: updated wiki/pages/importers/markdown-records.md (values joined to options and `--`; comma items; repeated links), wiki/pages/importers/README.md (format.sh formats the importer)
