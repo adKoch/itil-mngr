@@ -8,10 +8,21 @@ branch: task/TSK-027-importer-and-title-follow-ups
 depends_on: [TSK-023]
 scope: [importers/markdown-records/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/problem.rs, wiki/pages/importers/markdown-records.md, wiki/pages/metamodel/types-and-records.md]
 wiki:
+  - wiki/pages/cli/records.md   # how `record create` and a title change print a refusal and exit (the importer reads it)
+  - wiki/pages/importers/README.md   # importer rules and how importer tests run against `itil`
+  - wiki/pages/metamodel/development.md   # write/read symmetry when a new check sits on one path
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/importers/markdown-records.md   # closest model: the importer flow, refusal handling and exit codes this task extends
+- wiki/pages/metamodel/types-and-records.md   # where records are created and fields changed (the title check)
+- wiki/pages/metamodel/fields-and-traits.md   # `Problem` and `Reason` (problem.rs), how a refusal is reported
+
+[tester]
+- wiki/pages/testing/README.md   # how importer and binary tests run on temporary databases
 
 ## Goal
 One file can never stop an import, and every record has a real title (findings from the TSK-023 review; REQ-001
