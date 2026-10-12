@@ -5,6 +5,7 @@ use std::path::Path;
 use kernel::RecordType;
 
 use crate::failure::Failure;
+use crate::toml_problem::toml_problem;
 
 pub fn read_type_file(path: &Path) -> Result<RecordType, Failure> {
     let text = std::fs::read_to_string(path).map_err(|cause| unreadable(path, &cause))?;
@@ -15,7 +16,7 @@ fn parse(path: &Path, text: &str) -> Result<RecordType, String> {
     if is_json(path) {
         serde_json::from_str(text).map_err(|cause| cause.to_string())
     } else {
-        toml::from_str(text).map_err(|cause| cause.to_string())
+        toml::from_str(text).map_err(|cause| toml_problem(&cause, text))
     }
 }
 
@@ -31,6 +32,6 @@ fn unreadable(path: &Path, cause: &std::io::Error) -> Failure {
 
 fn invalid(path: &Path, reason: &str) -> Failure {
     let message = format!("{} is not a valid type file", path.display());
-    let problem = format!("{message}: {}", reason.trim_end());
+    let problem = format!("{message}: {reason}");
     Failure::rejected(message, vec![problem])
 }

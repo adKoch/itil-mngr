@@ -34,12 +34,19 @@ pub struct MoveArgs {
     state: String,
 }
 
+/// The heading of every refused set, whether a value could not be read or the kernel refused the record.
+const SET_REFUSED: &str = "the changes cannot be made";
+
 pub fn set(args: SetArgs, context: &Context) -> Result<(), Failure> {
     check_change_count(&args)?;
+    check_set_and_cleared(&args)?;
     let mut opened = context.open_database()?;
     let at = context.now();
     let edits = read_edits(&args, &opened.database, &at)?;
-    let events = opened.database.change_fields(&args.record, edits, &at)?;
+    let events = opened
+        .database
+        .change_fields(&args.record, edits, &at)
+        .map_err(set_refused)?;
     let record = opened.database.record(&args.record)?;
     let outcome = if events.is_empty() {
         "unchanged"
@@ -81,6 +88,36 @@ fn check_change_count(args: &SetArgs) -> Result<(), Failure> {
     Ok(())
 }
 
+/// The clears are applied after the sets, so a field both set and cleared would silently end up cleared.
+fn check_set_and_cleared(args: &SetArgs) -> Result<(), Failure> {
+    let set_names: Vec<&str> = args
+        .assignments
+        .iter()
+        .filter_map(|assignment| assignment.split_once('=').map(|(name, _)| name))
+        .collect();
+    let problems: Vec<String> = args
+        .cleared
+        .iter()
+        .filter(|name| set_names.contains(&name.as_str()))
+        .map(|name| format!("{name}: give either --set or --clear, not both"))
+        .collect();
+    if problems.is_empty() {
+        return Ok(());
+    }
+    Err(Failure::rejected(SET_REFUSED, problems))
+}
+
+/// The kernel's refusal of the record under the same heading as an unreadable value.
+fn set_refused(error: StorageError) -> Failure {
+    match error {
+        StorageError::Record(RecordError::Invalid { problems }) => Failure::rejected(
+            SET_REFUSED,
+            problems.iter().map(ToString::to_string).collect(),
+        ),
+        other => other.into(),
+    }
+}
+
 /// The `--set` edits in their order, then the `--clear` ones. When a value cannot be read nothing is saved, but
 /// the kernel still checks the readable edits, so the refusal lists every problem at once.
 fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<FieldEdit>, Failure> {
@@ -98,7 +135,7 @@ fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<Field
     }
     let mut problems = read.unreadable;
     problems.extend(problems_of(schema.change_fields(&record, edits, at)));
-    Err(Failure::rejected("the changes cannot be made", problems))
+    Err(Failure::rejected(SET_REFUSED, problems))
 }
 
 fn schema_of(database: &Database, record: &Record) -> Result<Schema, Failure> {

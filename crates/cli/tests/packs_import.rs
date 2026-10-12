@@ -71,3 +71,21 @@ fn a_file_with_an_unknown_key_is_refused_naming_it() {
     let listed = itil.json(&target, &["trait", "list"]);
     assert_eq!(listed["traits"], json!([]));
 }
+
+#[test]
+fn a_file_with_a_syntax_error_is_named_on_one_line_with_the_line_number() {
+    let itil = Itil::in_sandbox();
+    let file = itil.write("broken.toml", "[[traits]]\nkey = \n");
+    let target = itil.empty_database("target.db");
+
+    let output = itil.run(&target, &["pack", "import", text(&file)]);
+
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(stderr.lines().count(), 1, "{stderr}");
+    assert!(
+        stderr.starts_with(&format!("error: {} ", text(&file))),
+        "{stderr}"
+    );
+    assert!(stderr.trim_end().ends_with("(line 2)"), "{stderr}");
+}

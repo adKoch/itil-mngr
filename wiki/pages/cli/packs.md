@@ -14,7 +14,7 @@ databases as TOML (REQ-001 §2.7), so a setup can be kept in a repository. Recor
   structs: `[[traits.fields]]`, `[types.workflow]` and the like become tables. The unit tests in
   `packs/file/tests.rs` read every export back, the whole ITIL pack included.
 - Reading refuses unknown keys (ADR-011) and an unreadable file: exit code 1, `Failure::rejected`, the parser's
-  message on one line with its line number.
+  message on one line with its line number (`src/toml_problem.rs`, shared with `trait add` and `type add`).
 
 ## Commands
 | Command | Human | `--json` |

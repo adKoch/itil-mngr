@@ -11,7 +11,8 @@ call storage and print; the kernel decides what is accepted (`../metamodel/field
 - TOML (ADR-009), or JSON when the file name ends in `.json`. Keys: `key`, `name`, optional `description`, and
   `[[fields]]` with the field definition keys (`name`, `kind`, `required`, `min`, `max`, `after`, `values`).
 - `origin` and `version` are not written by the owner: `add` makes the trait custom at version 1, `edit` grows the
-  version. Unknown keys are refused (ADR-011), as is an unreadable file (exit code 1, `Failure::rejected`).
+  version. Unknown keys are refused (ADR-011), as is an unreadable file (exit code 1, `Failure::rejected`): one
+  `error: cannot read <file>: <problem> (line N)` line (`README.md`).
 - `edit` takes the whole file: its `key` picks the trait and its `fields` are the complete new list, so only the
   safe edits pass (name, description, an added optional field).
 
