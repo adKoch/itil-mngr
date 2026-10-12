@@ -1,7 +1,7 @@
 ---
 id: TSK-028
 title: "Importer: lenient front-matter lines, title fallback, status to state"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-028-importer-lenient-title-status
@@ -70,3 +70,4 @@ Scenario: A second run still adds nothing
 
 ## Log
 - 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decisions 1a, 2a, 3a.
+- 2026-10-12 Leader: referenced (librarian @ 9b037e4); dispatched on its branch.

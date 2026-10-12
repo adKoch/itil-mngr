@@ -1,7 +1,7 @@
 ---
 id: TSK-029
 title: "Records: change title, description and tags after create"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-029-record-set-title-description-tags
@@ -68,3 +68,4 @@ Scenario: Kept and readable
 
 ## Log
 - 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decision 4a.
+- 2026-10-12 Leader: referenced (librarian @ 9b037e4); dispatched on its branch.
