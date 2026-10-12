@@ -21,6 +21,18 @@ impl Report {
         println!("{}: created {key}", path.display());
     }
 
+    /// A front-matter line that is not valid YAML: the file is read, but the owner should know how (2026-10-12: 1a).
+    pub fn loose_line(&self, path: &Path, line_number: usize) {
+        println!(
+            "{}: line {line_number} is not valid YAML, its value is the text after the first \": \"",
+            path.display()
+        );
+    }
+
+    pub fn moved(&self, path: &Path, key: &str, state: &str) {
+        println!("{}: moved {key} to {state}", path.display());
+    }
+
     pub fn already_imported(&self, path: &Path, key: &str) {
         println!("{}: already imported as {key}", path.display());
     }

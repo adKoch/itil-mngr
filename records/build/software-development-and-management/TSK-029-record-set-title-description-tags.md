@@ -6,11 +6,11 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-029-record-set-title-description-tags
 depends_on: []
-scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/records.md, wiki/pages/cli/records.md]
+scope: [crates/storage/src/record_table.rs, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/records.md, wiki/pages/cli/records.md]
 wiki:
   - wiki/pages/architecture/README.md   # kernel, storage and cli dependency rules for code placed in all three
   - wiki/pages/storage/README.md   # the method shape: one immediate transaction, events in it
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-12 — "4a")
 ---
 ## Must read
@@ -69,3 +69,30 @@ Scenario: Kept and readable
 ## Log
 - 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decision 4a.
 - 2026-10-12 Leader: referenced (librarian @ 9b037e4); dispatched on its branch.
+- 2026-10-12 Leader: worker Exception (WIP @ 309103d): `record_table::update` saves only state, fields and the time.
+  Decision: option 1, crates/storage/src/record_table.rs added to scope. Also decided (within REQ-001): an empty or
+  blank tag is refused, on create and on set. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` saves all its changes as one change, checked once, and a refusal lists every problem under SET_REFUSED. I extended that to title, description and tags.
+  Wiki: must-read wiki/pages/storage/persisting/records.md — `change_fields` lets the kernel apply the edits and storage saves the record and its events in one transaction. `change_record` follows the same pattern.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only on create, so that records saved with a blank title stay editable. I kept this by checking only a title an edit gives.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written. The new events derive deny_unknown_fields and a round-trip test covers them.
+  Wiki: updated wiki/pages/cli/records.md, wiki/pages/storage/persisting/records.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: missing nothing found that says `record_table::update` limits which columns events can change. I added that fact to wiki/pages/storage/persisting/records.md; it becomes true once the fix lands.
+- 2026-10-12 Leader: worker submission @ d9f98ac (replaces WIP 309103d). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` saves all its changes as one change, checked once, and a refusal lists every problem under SET_REFUSED. The title, description and tag options follow the same path.
+  Wiki: must-read wiki/pages/storage/persisting/records.md — the kernel applies the edits and storage saves the record and its events in one transaction. `change_record` is built the same way as `change_fields`.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only where it is given, so a record saved with a blank title stays editable. Blank tags are checked the same way.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written. The new events use deny_unknown_fields, and a round-trip plus unknown-key test covers them.
+  Wiki: also used wiki/pages/storage/README.md, wiki/pages/architecture/README.md
+  Wiki: updated wiki/pages/cli/records.md — set options, title and tag refusals, how history shows events other than field changes, JSON `kind`
+  Wiki: updated wiki/pages/storage/persisting/records.md — `change_record` is the atomic path for several edits; `record_table::update` writes every column an event can change. Also fixed an old error: a no-op `--clear` prints `CHG-1 unchanged`.
+  Wiki: updated wiki/pages/metamodel/types-and-records.md — RecordEdit and the new events, how tags work (each held once, blank refused), and where the title and tag rules live (`records/base_rules.rs`)
+- 2026-10-12 Leader: review round 1 — CHANGES REQUESTED: (blocking) the wiki says each tag is held once, but create
+  keeps a repeated `--tag`. Leader decision: a record holds each tag once everywhere, so create keeps one copy of a
+  repeated tag (the page stays as written). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` is all-or-nothing under the heading `the changes cannot be made`, and a set that changes nothing prints `CHG-1 unchanged`; both checked by hand
+  Wiki: must-read wiki/pages/storage/persisting/records.md — the kernel applies the edits and storage saves the record with one event per changed edit in one transaction; checked in `Database::change_record`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only where given, never in `problems`, so a record saved with a blank title is not locked; kept in base_rules.rs
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back as written; checked in event.rs and in the base_edits test
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/persisting/removal.md (restore uses the `field_cleared` run before the removal entry, so the new events do not affect it)
+  Wiki: missing — that `record create` keeps a repeated `--tag` (saved as agents/reviewer/record-tags-duplicates.md)

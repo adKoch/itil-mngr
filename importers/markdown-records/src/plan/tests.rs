@@ -91,3 +91,63 @@ fn a_reference_named_twice_is_planned_once() {
 
     assert_eq!(record.references.len(), 1);
 }
+
+const LENIENT_MAPPING: &str = r#"
+title_fallback = "id"
+
+[[types]]
+id_prefix = "TSK-"
+type = "task"
+states = { completed = "done" }
+"#;
+
+fn lenient_record(text: &str) -> PlannedRecord {
+    let document = Document::parse(text).unwrap().unwrap();
+    match plan(&document, &Mapping::parse(LENIENT_MAPPING).unwrap()) {
+        Ok(Plan::Record(record)) => record,
+        _ => panic!("expected a record"),
+    }
+}
+
+#[test]
+fn a_file_without_a_title_takes_the_mappings_fallback() {
+    assert_eq!(lenient_record("---\nid: TSK-7\n---\n").title, "TSK-7");
+    assert_eq!(
+        lenient_record("---\nid: TSK-7\ntitle:\n---\n").title,
+        "TSK-7"
+    );
+}
+
+#[test]
+fn a_written_title_wins_over_the_fallback() {
+    assert_eq!(
+        lenient_record("---\nid: TSK-7\ntitle: Ship\n---\n").title,
+        "Ship"
+    );
+}
+
+#[test]
+fn a_status_is_planned_with_the_state_the_rule_translates_it_to() {
+    let status = lenient_record("---\nid: TSK-7\nstatus: completed\n---\n")
+        .status
+        .unwrap();
+    assert_eq!(
+        (&*status.value, status.state.as_deref()),
+        ("completed", Some("done"))
+    );
+
+    let untranslated = lenient_record("---\nid: TSK-7\nstatus: someday\n---\n")
+        .status
+        .unwrap();
+    assert_eq!(untranslated.state, None);
+}
+
+#[test]
+fn a_status_is_left_alone_for_a_rule_without_states_or_a_file_without_one() {
+    assert!(
+        planned_record("---\nid: TSK-7\ntitle: T\nstatus: x\n---\n")
+            .status
+            .is_none()
+    );
+    assert!(lenient_record("---\nid: TSK-7\n---\n").status.is_none());
+}

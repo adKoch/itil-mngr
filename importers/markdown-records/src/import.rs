@@ -4,17 +4,20 @@
 //! source tag and left as it is; its missing links are still added, so a run after a refusal completes them.
 
 mod files;
+mod states;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;
+use serde_json::Value;
 
 use crate::document::Document;
 use crate::itil::{Itil, Link, Reply};
 use crate::mapping::Mapping;
 use crate::plan::{Plan, PlannedRecord, Reference, plan};
 use crate::report::{Outcome, Report};
+use states::{NewRecord, StateMoves};
 
 pub fn import_folder(folder: &Path, mapping: &Mapping, itil: &Itil) -> anyhow::Result<Outcome> {
     let mut run = ImportRun {
@@ -24,6 +27,7 @@ pub fn import_folder(folder: &Path, mapping: &Mapping, itil: &Itil) -> anyhow::R
         files_by_id: BTreeMap::new(),
         records: Vec::new(),
         report: Report::default(),
+        state_moves: StateMoves::new(itil),
     };
     for path in files::markdown_files(folder)? {
         run.import_file(path)?;
@@ -41,6 +45,7 @@ struct ImportRun<'a> {
     files_by_id: BTreeMap<String, PathBuf>,
     records: Vec<RecordFile>,
     report: Report,
+    state_moves: StateMoves<'a>,
 }
 
 /// A file whose record exists, with the links it should start.
@@ -53,7 +58,12 @@ struct RecordFile {
 impl ImportRun<'_> {
     fn import_file(&mut self, path: PathBuf) -> anyhow::Result<()> {
         match read_document(&path) {
-            Ok(Some(document)) => return self.import_document(path, &document),
+            Ok(Some(document)) => {
+                for line_number in &document.loose_lines {
+                    self.report.loose_line(&path, *line_number);
+                }
+                return self.import_document(path, &document);
+            }
             Ok(None) => self.report.skipped(&path, "no front matter"),
             Err(problem) => self.report.refused(&path, &[problem]),
         }
@@ -89,17 +99,40 @@ impl ImportRun<'_> {
 
     fn create(&mut self, path: PathBuf, record: PlannedRecord) -> anyhow::Result<()> {
         match self.itil.create(&record)? {
-            Reply::Accepted(answer) => {
-                let key = answer["key"]
-                    .as_str()
-                    .context("itil record create printed no key")?
-                    .to_owned();
-                self.report.created(&path, &key);
-                self.keys.insert(record.source_id.clone(), key.clone());
-                self.remember(path, key, record);
+            Reply::Accepted(answer) => self.created(path, record, &answer),
+            Reply::Refused(problems) => {
+                self.report.refused(&path, &problems);
+                Ok(())
             }
-            Reply::Refused(problems) => self.report.refused(&path, &problems),
         }
+    }
+
+    fn created(
+        &mut self,
+        path: PathBuf,
+        record: PlannedRecord,
+        answer: &Value,
+    ) -> anyhow::Result<()> {
+        let key = answer["key"]
+            .as_str()
+            .context("itil record create printed no key")?
+            .to_owned();
+        self.report.created(&path, &key);
+        self.keys.insert(record.source_id.clone(), key.clone());
+        if let Some(status) = &record.status {
+            let state = answer["record"]["state"]
+                .as_str()
+                .context("itil record create printed no state")?;
+            let new_record = NewRecord {
+                path: &path,
+                key: &key,
+                type_key: &record.type_key,
+                state,
+            };
+            self.state_moves
+                .move_to_status(&new_record, status, &mut self.report)?;
+        }
+        self.remember(path, key, record);
         Ok(())
     }
 

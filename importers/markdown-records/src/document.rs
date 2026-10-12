@@ -1,12 +1,17 @@
 //! A Markdown file read as YAML front matter between `---` lines, and the body after it.
 
+mod front_matter;
 #[cfg(test)]
 mod tests;
 
 use serde_norway::{Mapping, Value};
 
+use front_matter::FrontMatter;
+
 pub struct Document {
     pub front_matter: Mapping,
+    /// The file's line numbers that were not valid YAML and were read as the text after their first `: `.
+    pub loose_lines: Vec<usize>,
     pub body: String,
 }
 
@@ -16,15 +21,26 @@ impl Document {
         let Some((yaml, body)) = split(text) else {
             return Ok(None);
         };
-        let front_matter = parse_front_matter(yaml)?;
+        let front_matter = FrontMatter::parse(yaml)?;
         Ok(Some(Self {
-            front_matter,
+            front_matter: front_matter.mapping,
+            loose_lines: front_matter.loose_lines,
             body: body.trim().to_owned(),
         }))
     }
 
     pub fn value(&self, key: &str) -> Option<&Value> {
         self.front_matter.get(key)
+    }
+
+    /// The text of the body's first `# ` heading, when it has any.
+    pub fn first_heading(&self) -> Option<String> {
+        let heading = self
+            .body
+            .lines()
+            .find_map(|line| line.strip_prefix("# "))?
+            .trim();
+        (!heading.is_empty()).then(|| heading.to_owned())
     }
 }
 
@@ -41,14 +57,4 @@ fn split(text: &str) -> Option<(&str, &str)> {
         offset += line.len();
     }
     None
-}
-
-fn parse_front_matter(yaml: &str) -> Result<Mapping, String> {
-    let value: Value = serde_norway::from_str(yaml)
-        .map_err(|error| format!("unreadable front matter: {error}"))?;
-    match value {
-        Value::Mapping(mapping) => Ok(mapping),
-        Value::Null => Ok(Mapping::new()),
-        _ => Err("the front matter is not a mapping of keys to values".to_owned()),
-    }
 }
