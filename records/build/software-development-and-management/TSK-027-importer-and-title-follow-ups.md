@@ -1,7 +1,7 @@
 ---
 id: TSK-027
 title: "Follow-ups: very large Markdown bodies, empty titles"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-027-importer-and-title-follow-ups
@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/cli/records.md   # how `record create` and a title change print a refusal and exit (the importer reads it)
   - wiki/pages/importers/README.md   # importer rules and how importer tests run against `itil`
   - wiki/pages/metamodel/development.md   # write/read symmetry when a new check sits on one path
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
@@ -86,3 +86,9 @@ Scenario: An empty title in a file is reported
   Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — title is in RESERVED_FIELD_NAMES, so a `title` field edit is refused as UnknownField.
   Wiki: updated wiki/pages/importers/markdown-records.md — the argument-size check is named in `src/itil/arguments.rs`; unit tests listed as `itil/arguments`.
   Wiki: updated wiki/pages/metamodel/types-and-records.md — the reviewer's wording for why the title check is in create only.
+- 2026-10-12 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — `itil` exit code 1 refuses one file and the run continues; the oversized-argument refusal follows that path, and the page now names `src/itil/arguments.rs`.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only in `create`; an edit of `title` is refused as `UnknownField`. I confirmed both with the binary.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — a `Problem` is a field name plus a `Reason`. `Problem("title", Reason::Required)` gives "title: is required".
+  Wiki: also used wiki/pages/cli/records.md; .claude/rules/clean-code.md (rules 3 and 11)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
