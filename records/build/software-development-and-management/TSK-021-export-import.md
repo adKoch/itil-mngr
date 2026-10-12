@@ -83,3 +83,13 @@ Scenario: A conflicting import changes nothing
   Wiki: created wiki/pages/cli/packs.md
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/storage/persisting.md (Imports line, shortened to keep the page under 600 words after the merge with TSK-022)
   Wiki: updated wiki/pages/cli/commands.md (outside scope, ADR-012: the list of command groups now includes `packs`)
+- 2026-10-12 Leader: worker resubmission @ fa573ad (toml crate's serializer; `toml_write` is a transitive package of
+  the approved `toml` crate, accepted). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — trait files refuse unknown keys, and an unreadable file is `Failure::rejected` with exit code 1; import follows the same pattern.
+  Wiki: must-read wiki/pages/cli/types.md — the type file is read straight into `kernel::RecordType`, so the export writes the kernel's serde form.
+  Wiki: must-read wiki/pages/storage/persisting.md — `load_pack` runs its own immediate transaction because `Database::write` bodies can only fail with a `StorageError`; `import_pack` does the same so it can list conflicts.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 write/read symmetry: import adds items through the same kernel calls that `load_library` uses, so what is imported loads again.
+  Wiki: also used wiki/pages/cli/pack.md, wiki/pages/cli/commands.md, wiki/pages/cli/README.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/packs.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/storage/persisting.md (Imports line kept short so the page stays under 600 words after TSK-022), wiki/pages/cli/types.md (`toml` is now used for parsing and for writing)
+  Wiki: updated wiki/pages/cli/commands.md (outside scope, ADR-012: `packs` added to the list of command groups)
