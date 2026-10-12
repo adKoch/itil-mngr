@@ -55,3 +55,6 @@ fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_
 - A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
   setting `user_version` to 2; the binary then migrates it on first use.
 - M3: `m3_support/` makes the test's own database (with the pack); `importer_markdown.rs` builds the importer, runs it.
+- Final testing (0.1): `cli_final_*.rs` read the `events` table with `rusqlite` for trait and type events (the CLI
+  shows record history only), run every command with `--json`, and run the importer on the pack's `REQ-`/`REL-` types.
+  The plan is `crates/acceptance/test-plan-0.1.md`.
