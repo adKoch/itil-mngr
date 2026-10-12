@@ -1,7 +1,7 @@
 ---
 id: TSK-025
 title: "CLI: review follow-ups (set and clear of one field, refusal heading, parser messages)"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-025-cli-review-follow-ups
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/types.md   # `type add` reading and its refusal of an unreadable file
   - wiki/pages/metamodel/development.md   # ADR-011 rules on reading files into kernel types, unknown keys
   - wiki/pages/testing/README.md   # binary tests and how the listing-speed test is run
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
@@ -70,3 +70,10 @@ Scenario: Listing speed is checked without depending on a slow machine
   Wiki: must-read wiki/pages/cli/packs.md — reading the pack file already gave the parser's message on one line with its line number; now it is the shared helper
   Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/types.md, wiki/pages/testing/README.md
   Wiki: updated wiki/pages/cli/README.md (one-line TOML error, `src/toml_problem.rs`), wiki/pages/cli/records.md (set refusal heading, set/clear conflict, how the listing-speed test works), wiki/pages/cli/types.md, wiki/pages/cli/traits.md, wiki/pages/cli/packs.md (one-line form, shared helper)
+- 2026-10-12 Leader: review round 1 — PASS (two nitpicks left). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` applies the `--set` edits in their order, then the `--clear` ones. I used it to confirm the set-and-clear refusal is needed and that two `--set` of one field must keep their order.
+  Wiki: must-read wiki/pages/cli/traits.md — reading a trait file refuses unknown keys and an unreadable file with exit code 1 and `Failure::rejected`. I checked the new one-line form `error: cannot read <file>: <problem> (line N)` against the binary.
+  Wiki: must-read wiki/pages/cli/packs.md — reading a pack file prints the parser's message on one line with its line number. It now points to the shared `src/toml_problem.rs`, which I confirmed for `pack import`.
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/types.md, wiki/pages/testing/README.md, .claude/rules/clean-code.md
+  Wiki: also used agents/reviewer/cli-set-clear-order.md (earlier note: how to reach the unreadable-value path)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
