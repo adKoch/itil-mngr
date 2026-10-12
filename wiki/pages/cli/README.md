@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Command line
 
@@ -19,7 +19,7 @@ commands that need the database open it.
 ## Commands
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
 - `itil db init [--empty]`: create the file with the pack, or without traits and types; refused if it exists.
-- `itil trait list|show|add|edit|remove`: the trait library (`traits.md`).
+- `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).
 - `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).

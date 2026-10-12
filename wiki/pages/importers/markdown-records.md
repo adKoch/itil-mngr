@@ -1,6 +1,6 @@
 ---
 covers: [importers/markdown-records/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Markdown records importer
 

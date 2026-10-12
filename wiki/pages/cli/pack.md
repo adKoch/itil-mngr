@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/commands/db/**, crates/cli/pack/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Loading the ITIL pack
 

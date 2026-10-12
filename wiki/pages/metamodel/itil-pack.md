@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/pack/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # The ITIL pack (built)
 

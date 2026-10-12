@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Metamodel terms
 
@@ -62,4 +62,14 @@ reviewed: 2026-10-11
 ### record id
 - meaning: the opaque UUID v7 a record gets in storage and that events and links refer to; not the key (`CHG-12`), so do not call either one "the id" or "the key" loosely.
 - defined: ADR-010
+- retired: none
+
+### pack
+- meaning: a set of base traits and types loaded together; the ITIL pack is in every new database, and `itil pack export|import` moves custom ones as TOML.
+- defined: REQ-001 §2.7; ADR-005
+- retired: none
+
+### link
+- meaning: a named, directed relation between two records (by record id); adding and removing one is logged in the event log.
+- defined: ADR-004; REQ-001
 - retired: none

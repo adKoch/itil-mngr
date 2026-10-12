@@ -7,3 +7,14 @@
 - Max 4 pages per role counts shared plus own group; keep the shared group at 4 and the [tester] group at 2.
 - guidelines.md is outside pages/, so it cannot be listed; name it in a reason instead.
 - Do not run python3 directly (not on PATH); use scripts/check.sh. perl -0pi works for record edits.
+
+## Usage after M3 (TSK-017 to TSK-027)
+- Most read: storage/persisting (now a folder: README, records, removal), metamodel/types-and-records, fields-and-traits,
+  metamodel/development, development/rust, cli/records, cli/traits, cli/packs, cli/commands.
+- Not read in these tasks: architecture/README, glossary, metamodel/relations, metamodel/itil-pack, cli/pack. Assign
+  architecture only when code is placed across crates; itil-pack only to tasks that change the pack files.
+- After a split, `wiki:` of unstarted tasks must name the new page (storage/persisting/records.md or removal.md).
+- Reviewer notes cannot be rewritten by the librarian: moving a note means deleting it, so keep process tips in
+  wiki/pages/development/reviewing.md.
+- Pages not re-checked against code in the M3 batch (only stamped by commits): cli/records, cli/traits, cli/types,
+  development/rust, development/wiki, metamodel/development, testing/README (tester edits it on test/M3).

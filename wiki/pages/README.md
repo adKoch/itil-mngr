@@ -10,7 +10,7 @@ adapter.
 | Item | What it covers |
 |---|---|
 | `architecture/` | The kernel and its adapters (HTTP API, storage); the dependency rules |
-| `development/` | Rules for all code (`rust.md`), writing and keeping wiki pages (`wiki.md`) |
+| `development/` | Rules for all code (`rust.md`), reviewing (`reviewing.md`), wiki pages (`wiki.md`) |
 | `testing/` | Test layers, check groups and their budgets, concurrency tests |
 | `metamodel/` | The base record, traits, types and their rules (ADR-004 to ADR-006), and the built kernel code |
 | `storage/` | The SQLite adapter: the database file, migrations, numbering, persisting changes |

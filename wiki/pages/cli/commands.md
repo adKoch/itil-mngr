@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/**, crates/cli/tests/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Adding commands
 

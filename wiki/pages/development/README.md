@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Development
 
@@ -11,3 +11,4 @@ they load when an agent opens code.
 |---|---|
 | `rust.md` | Rust in this project: toolchain, workspace layout, style, dependencies |
 | `wiki.md` | Writing, using and keeping wiki pages; the librarian |
+| `reviewing.md` | What no check catches, how to try a change by hand, merge and timing checks |

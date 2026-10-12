@@ -1,11 +1,11 @@
 ---
 covers: [crates/storage/**]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Storage
 
 The SQLite adapter (`crates/storage`, ADR-009): finding the file, migrating it, numbering per type, and persisting
-traits, types, records, links and their event log. Persisting calls: `persisting.md`. Changing it safely:
+traits, types, records, links and their event log. Persisting calls: `persisting/`. Changing it safely:
 `development.md`.
 
 ## Finding the file
@@ -45,5 +45,5 @@ connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never 
 ## Items
 | Item | What it covers |
 |---|---|
-| `persisting.md` | Persisting changes: the calls, one transaction per change, removal and restore |
+| `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |
