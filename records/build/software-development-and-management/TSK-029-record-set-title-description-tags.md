@@ -1,7 +1,7 @@
 ---
 id: TSK-029
 title: "Records: change title, description and tags after create"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-029-record-set-title-description-tags
@@ -10,7 +10,7 @@ scope: [crates/storage/src/record_table.rs, crates/kernel/src/records.rs, crates
 wiki:
   - wiki/pages/architecture/README.md   # kernel, storage and cli dependency rules for code placed in all three
   - wiki/pages/storage/README.md   # the method shape: one immediate transaction, events in it
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-12 — "4a")
 ---
 ## Must read
@@ -102,3 +102,11 @@ Scenario: Kept and readable
   Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only where it is given, so a record saved with a blank title stays editable; blank tags and the once-per-tag rule follow the same principle (nothing is checked on read)
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written; the new events use deny_unknown_fields and a round-trip test covers them
   Wiki: updated wiki/pages/cli/records.md — the `set` synopsis no longer suggests that the whole group of options repeats
+- 2026-10-12 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` synopsis and its all-or-nothing refusal under `the changes cannot be made`; checked again
+  Wiki: must-read wiki/pages/storage/persisting/records.md — one transaction saves the record and its events, and `record_table::update` writes every column an event can change, tags included
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — "Tags … each held once" now matches create and `Tagged`
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: the new events refuse unknown keys and read back as written; unchanged since round 1
+  Wiki: read wiki/pages/development/reviewing.md (merge check and checking a merged branch)
+  Wiki: missing — the dev shell has no `sqlite3` for faking legacy rows (noted in agents/reviewer/record-tags-duplicates.md)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
