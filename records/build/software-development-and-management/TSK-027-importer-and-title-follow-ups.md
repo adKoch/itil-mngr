@@ -1,12 +1,12 @@
 ---
 id: TSK-027
 title: "Follow-ups: very large Markdown bodies, empty titles"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-027-importer-and-title-follow-ups
 depends_on: [TSK-023]
-scope: [importers/markdown-records/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/problem.rs, wiki/pages/importers/markdown-records.md, wiki/pages/metamodel/types-and-records.md]
+scope: [importers/markdown-records/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/problem.rs, wiki/pages/importers/markdown-records.md, wiki/pages/metamodel/types-and-records.md, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/cli/records.md]
 wiki:
   - wiki/pages/cli/records.md   # how `record create` and a title change print a refusal and exit (the importer reads it)
   - wiki/pages/importers/README.md   # importer rules and how importer tests run against `itil`
@@ -60,3 +60,5 @@ Scenario: An empty title in a file is reported
 ## Log
 - 2026-10-12 Leader: created from the TSK-023 review round 2 (findings 1, 2). Empty title refused: Leader decision
   within REQ-001 (the base record has a title).
+- 2026-10-12 Leader: scope adds metamodel/fields-and-traits.md and cli/records.md (librarian flag; cli/records.md is
+  shared text with TSK-025). Dispatched on its branch, merged up to the references batch.
