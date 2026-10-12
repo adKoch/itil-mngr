@@ -1,7 +1,7 @@
 ---
 id: TSK-021
 title: "CLI: export and import of traits and types"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-021-export-import
@@ -68,3 +68,4 @@ Scenario: A conflicting import changes nothing
 - 2026-10-11 Leader: created; status proposed until TSK-024 merges (it fixes the pack's TOML form).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: TSK-024 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 2ea9d31.

@@ -1,7 +1,7 @@
 ---
 id: TSK-023
 title: "Markdown importer: records from a folder of Markdown files"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-023-markdown-importer
@@ -76,3 +76,14 @@ Scenario: Barely coupled
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: owner approved serde_norway for the importer ("a sounds good"); recorded in ADR-009.
 - 2026-10-11 Leader: TSK-024 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 2ea9d31.
+- 2026-10-11 Leader: worker submission @ 736b094. Follow-up noted: docs/checks.md and scripts/format.sh do not cover
+  the importer (outside scope). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — create prints JSON `{"id","key","record"}` and `--set` reads lists as comma-separated items by the item kind, so the importer passes values as text and reads `key`
+  Wiki: must-read wiki/pages/cli/links.md — `link list` JSON has `outgoing: [{"kind","key","id"}]`, used to skip links that already exist; refusals exit 1
+  Wiki: must-read wiki/pages/cli/README.md — exit 1 is a refusal with `{"error","problems"}` on stderr, 2 a usage error; the importer treats only 1 as a per-file refusal
+  Wiki: must-read wiki/pages/development/rust.md — crates only from ADR-009's list; Cargo.lock committed and built `--locked`; check_file_size covers importers/ and skips `<package>/target/`
+  Wiki: read wiki/guidelines.md, wiki/pages/cli/types.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/metamodel/relations.md, wiki/pages/development/wiki.md
+  Wiki: created wiki/pages/importers/README.md, wiki/pages/importers/markdown-records.md
+  Wiki: updated wiki/pages/README.md, wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/project.md, wiki/pages/glossary/README.md
+  Wiki: missing how to format and check a Cargo project outside the workspace (docs/checks.md, scripts/format.sh are outside this task's scope)

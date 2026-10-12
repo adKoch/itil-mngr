@@ -18,6 +18,7 @@ mod record_changes;
 mod record_id;
 mod record_table;
 mod removal;
+mod restore;
 mod schema_changes;
 mod transaction;
 
@@ -29,3 +30,4 @@ pub use migrations::LATEST_VERSION;
 pub use pack_import::{ImportConflict, ImportError, Imported, PackKeys};
 pub use pack_loading::{Pack, PackError};
 pub use removal::{RecordsHolding, RemovalImpact};
+pub use restore::RestoreImpact;

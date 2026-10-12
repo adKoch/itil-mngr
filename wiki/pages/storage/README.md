@@ -36,7 +36,8 @@ record's id, `kind`, `payload` = the serialised event, `happened_at`) and `type_
 `records` and `events` with text ids; version 3 gave every record a UUID id beside its key and rewrote
 `events.record_id` and the ids inside the event payloads (`created` carries the record, with `id` and `key`) to it.
 Version 4 added `links` (record ids, unique per triple).
-`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`).
+`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`,
+`trait_restored`).
 
 A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
 connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
@@ -44,5 +45,5 @@ connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never 
 ## Items
 | Item | What it covers |
 |---|---|
-| `persisting.md` | Persisting changes: the calls, one transaction per change, removal |
+| `persisting.md` | Persisting changes: the calls, one transaction per change, removal and restore |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

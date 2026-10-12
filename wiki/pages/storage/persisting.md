@@ -36,7 +36,13 @@ event or taken number is left). Times (`at`) are given by the caller.
 - Removal: `plan_trait_removal(key)` returns a `RemovalImpact` (the kernel's `RemovalPlan` with types, fields and the
   `required_on` rules, plus `records_holding_values` per type); `remove_trait(key, at)` removes the trait, detaches it
   from its types and their rules, clears the fields and logs one `field_cleared` event per cleared value (with the
-  record, trait and old value) plus a `trait_removed` entry holding the trait and the plan. Undo (M3) reads these.
+  record, trait and old value) plus a `trait_removed` entry (`kernel::TraitRemoval`: the trait and the plan).
+- Restore: `plan_trait_restore(key)` and `restore_trait(key, at)` return a `RestoreImpact` (the plan carried out,
+  `records_getting_values` as keys). They read the newest `trait_removed` entry of the key (none:
+  `TraitError::NeverRemoved`) and the run of the key's `field_cleared` events right before it: the removal's own,
+  as one transaction logs them in a row (`restore/removal_log.rs`). The kernel refuses a key or field name taken
+  since (`TypeCatalog::restore_trait`); then the trait is inserted, the types saved, each value set again with a
+  `field_changed` event (from none) and a `trait_restored` entry (the `TraitRemoval`) logged, in one transaction.
 
 ## Several edits: why one call
 A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is

@@ -6,6 +6,7 @@ mod fields;
 mod library;
 mod removal;
 mod reserved;
+mod restore;
 
 #[cfg(test)]
 mod tests;
@@ -20,6 +21,7 @@ pub(crate) use fields::check_own_fields;
 pub use library::TraitLibrary;
 pub use removal::{RemovalPlan, RequiredOnRule};
 pub use reserved::RESERVED_FIELD_NAMES;
+pub use restore::TraitRemoval;
 
 /// Base traits ship with the tool; custom traits are added at runtime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

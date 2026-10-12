@@ -15,6 +15,10 @@ pub enum TraitError {
     BaseTraitsAreFixed {
         key: String,
     },
+    /// A restore of a trait whose removal the event log does not hold (ADR-005).
+    NeverRemoved {
+        key: String,
+    },
     /// A field name that the base record already has (ADR-004, ADR-005).
     FieldNameReserved {
         field: String,
@@ -68,6 +72,7 @@ impl TraitError {
             TraitError::UnknownTrait { key } => format!("no trait \"{key}\""),
             TraitError::DuplicateKey { key } => format!("trait \"{key}\" already exists"),
             TraitError::BaseTraitsAreFixed { key } => base_trait_fixed(key),
+            TraitError::NeverRemoved { key } => never_removed(key),
             TraitError::FieldNameReserved { field } => field_reserved(field),
             TraitError::FieldNameTaken { field, owner } => field_taken(field, owner),
             TraitError::FieldNameTakenByType { field, type_key } => {
@@ -86,6 +91,10 @@ impl TraitError {
 
 fn base_trait_fixed(key: &str) -> String {
     format!("\"{key}\" is a base trait; base traits are fixed")
+}
+
+fn never_removed(key: &str) -> String {
+    format!("trait \"{key}\" has no removal to undo")
 }
 
 fn field_reserved(field: &str) -> String {

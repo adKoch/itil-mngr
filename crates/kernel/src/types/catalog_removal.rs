@@ -1,9 +1,9 @@
-//! What adding or removing a trait does to the types (ADR-005).
+//! What adding, removing or restoring a trait does to the types (ADR-005).
 
 use crate::field::FieldDefinition;
-use crate::traits::{RemovalPlan, Trait, TraitError, TraitLibrary};
+use crate::traits::{RemovalPlan, Trait, TraitError, TraitLibrary, TraitRemoval};
 
-use super::rules::rules_naming;
+use super::rules::{reattach_rule, rules_naming};
 use super::{RecordType, TypeCatalog};
 
 impl TypeCatalog {
@@ -58,5 +58,69 @@ impl TypeCatalog {
         let has_it =
             |record_type: &&RecordType| record_type.own_fields.iter().any(|own| own.name == name);
         self.types().iter().find(has_it)
+    }
+}
+
+impl TypeCatalog {
+    /// What restoring would do: the removal's plan, limited to the types still in the catalog. Refuses
+    /// what `restore_trait` refuses, and changes nothing.
+    pub fn plan_restore(
+        &self,
+        removal: &TraitRemoval,
+        library: &TraitLibrary,
+    ) -> Result<RemovalPlan, TraitError> {
+        let mut trial = library.clone();
+        self.clone().restore_trait(removal, &mut trial)
+    }
+
+    /// Puts the removed trait back into the library at its version, and back into the types still present
+    /// with the `required_on` rules it was taken out of. Refused, changing nothing, when the key or a field
+    /// name has been taken since the removal. Returns the plan carried out.
+    pub fn restore_trait(
+        &mut self,
+        removal: &TraitRemoval,
+        library: &mut TraitLibrary,
+    ) -> Result<RemovalPlan, TraitError> {
+        let removed = &removal.removed;
+        if library.get(&removed.key).is_some() {
+            return Err(TraitError::DuplicateKey {
+                key: removed.key.clone(),
+            });
+        }
+        self.check_trait_fields(&removed.fields)?;
+        library.add_custom(removed.clone())?;
+        let plan = self.present_part(&removal.plan);
+        self.reattach(&plan);
+        Ok(plan)
+    }
+
+    fn present_part(&self, plan: &RemovalPlan) -> RemovalPlan {
+        let present = |type_key: &String| self.get(type_key).is_some();
+        RemovalPlan {
+            types: plan
+                .types
+                .iter()
+                .filter(|key| present(key))
+                .cloned()
+                .collect(),
+            rules: plan
+                .rules
+                .iter()
+                .filter(|rule| present(&rule.type_key))
+                .cloned()
+                .collect(),
+            ..plan.clone()
+        }
+    }
+
+    fn reattach(&mut self, plan: &RemovalPlan) {
+        for record_type in self.types_mut() {
+            if plan.types.contains(&record_type.key) {
+                record_type.trait_keys.push(plan.trait_key.clone());
+            }
+            let type_key = record_type.key.clone();
+            let own_rules = plan.rules.iter().filter(|rule| rule.type_key == type_key);
+            own_rules.for_each(|rule| reattach_rule(record_type, rule));
+        }
     }
 }

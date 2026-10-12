@@ -1,7 +1,7 @@
 ---
 id: TSK-022
 title: "Undo a trait removal: itil trait restore"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-022-trait-restore
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # events table and how trait removals are stored
   - wiki/pages/glossary/metamodel.md   # terms: event log, required_on, base trait
   - wiki/pages/architecture/README.md   # kernel decides, storage persists
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 4 (a))
 ---
 ## Must read
@@ -84,3 +84,14 @@ Scenario: The restore is kept
   Wiki: read wiki/pages/storage/README.md
   Wiki: updated wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/metamodel/types-and-records.md
   Wiki: updated wiki/pages/storage/README.md (outside scope, ADR-012: the list of schema-change event kinds)
+- 2026-10-11 Leader: review round 1 — PASS. Non-blocking → follow-up before the RC: restore and removal repeat
+  their record and type loops (rule 17); `records_cleared_by` is quadratic in the records cleared; no test pins
+  the removal's event order that restore relies on. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting.md — removal logs one `field_cleared` per cleared value plus a `trait_removed` entry holding the trait and the plan, in one transaction; restore relies on that order.
+  Wiki: must-read wiki/pages/cli/traits.md — without `--yes` the remove command shows the impact and changes nothing, refusals exit with code 1; I checked that restore does the same.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — field names are unique across traits and types' own fields; the restore refuses with FieldNameTaken / FieldNameTakenByType.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `RecordEvent::FieldCleared` carries the old value and the trait; the restore turns it into a `FieldChanged`, and `Record`/`Trait` refuse unknown keys when read.
+  Wiki: also used wiki/pages/storage/README.md (events.record_id NULL for schema entries; item table)
+  Wiki: also used .claude/rules/clean-code.md (rules 1, 11, 17)
+  Wiki: missing type file format (keys `trait_keys`, `own_fields`, `[workflow]` with `transitions = [{from, to}]`) is not easy to find for building a hand test; I found it from the parse errors.
+- 2026-10-11 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
