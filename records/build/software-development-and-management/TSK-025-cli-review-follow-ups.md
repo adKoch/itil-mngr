@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-025-cli-review-follow-ups
 depends_on: [TSK-020, TSK-021]
-scope: [crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/**, crates/cli/tests/records_set.rs, crates/cli/tests/records_list_and_history.rs, crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/cli/src/toml_problem.rs, crates/cli/src/main.rs, crates/cli/tests/traits.rs, crates/cli/tests/packs*.rs, wiki/pages/cli/records.md, wiki/pages/cli/packs.md, wiki/pages/cli/traits.md]
+scope: [crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/**, crates/cli/tests/records_set.rs, crates/cli/tests/records_list_and_history.rs, crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/types/source.rs, crates/cli/tests/types_commands.rs, crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/cli/src/toml_problem.rs, crates/cli/src/main.rs, crates/cli/tests/traits.rs, crates/cli/tests/packs*.rs, wiki/pages/cli/records.md, wiki/pages/cli/packs.md, wiki/pages/cli/traits.md]
 wiki:
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
