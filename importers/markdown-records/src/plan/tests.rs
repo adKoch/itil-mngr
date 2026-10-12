@@ -84,3 +84,10 @@ fn every_problem_of_a_file_is_listed() {
 
     assert_eq!(problems.len(), 3, "{problems:?}");
 }
+
+#[test]
+fn a_reference_named_twice_is_planned_once() {
+    let record = planned_record("---\nid: TSK-7\ntitle: T\nblocked_by: [TSK-1, TSK-1]\n---\n");
+
+    assert_eq!(record.references.len(), 1);
+}

@@ -29,6 +29,7 @@ pub struct FieldValue {
 }
 
 /// A link of `kind` from the record to the one imported from the file whose id is `target_id`.
+#[derive(PartialEq)]
 pub struct Reference {
     pub kind: String,
     pub target_id: String,
@@ -113,14 +114,24 @@ fn references(
             continue;
         };
         match values::ids(value) {
-            Ok(ids) => found.extend(ids.into_iter().map(|target_id| Reference {
-                kind: kind.clone(),
-                target_id,
-            })),
+            Ok(ids) => add_new_references(&mut found, kind, ids),
             Err(problem) => problems.push(format!("`{key}` {problem}")),
         }
     }
     found
+}
+
+/// A link named twice is planned once: the tool refuses a second link of the same kind to the same record.
+fn add_new_references(found: &mut Vec<Reference>, kind: &str, ids: Vec<String>) {
+    for target_id in ids {
+        let reference = Reference {
+            kind: kind.to_owned(),
+            target_id,
+        };
+        if !found.contains(&reference) {
+            found.push(reference);
+        }
+    }
 }
 
 fn description(document: &Document, mapping: &Mapping) -> String {

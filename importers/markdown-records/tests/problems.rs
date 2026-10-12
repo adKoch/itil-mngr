@@ -86,3 +86,19 @@ fn a_file_without_a_title_is_refused_before_the_tool_is_asked() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_title_and_a_body_starting_with_a_dash_are_imported_and_the_run_goes_on() {
+    let sandbox = Sandbox::new();
+    let dashed = "---\nid: TSK-001\ntitle: \"-dash title\"\n---\n- first item\n";
+    let plain = "---\nid: TSK-002\ntitle: Plain\n---\n";
+    let folder = folder_with(&sandbox, &[("a.md", dashed), ("b.md", plain)]);
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(0), "{}", imported.stderr);
+    let record = &sandbox.itil(&["record", "show", "TSK-1"])["record"];
+    assert_eq!(record["title"], "-dash title");
+    assert_eq!(record["description"], "- first item");
+    assert!(imported.line_of("b.md").ends_with("created TSK-2"));
+}

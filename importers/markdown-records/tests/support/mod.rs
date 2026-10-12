@@ -3,6 +3,7 @@
 //! The `itil` binary is named by `ITIL_BIN`; the `test` check group builds it and sets it
 //! (`scripts/lib/groups.sh`), so these tests use no crate of the tool.
 
+// Each test file uses a part of the support, so the rest is unused in that file.
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};

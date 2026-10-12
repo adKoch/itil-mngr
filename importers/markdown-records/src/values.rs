@@ -25,8 +25,17 @@ pub fn ids(value: &Value) -> Result<Vec<String>, String> {
 }
 
 fn list_text(items: &[Value]) -> Result<String, String> {
-    let texts: Vec<String> = items.iter().map(scalar_text).collect::<Result<_, _>>()?;
+    let texts: Vec<String> = items.iter().map(list_item_text).collect::<Result<_, _>>()?;
     Ok(texts.join(","))
+}
+
+/// The tool splits a list at commas, so an item holding one would silently become several.
+fn list_item_text(item: &Value) -> Result<String, String> {
+    let text = scalar_text(item)?;
+    if text.contains(',') {
+        return Err(format!("has the list item {text:?}, which holds a comma"));
+    }
+    Ok(text)
 }
 
 fn scalar_text(value: &Value) -> Result<String, String> {

@@ -48,3 +48,10 @@ fn a_reference_names_one_id_or_a_list_of_them() {
     assert_eq!(ids(&yaml("[TSK-1, TSK-2]")).unwrap(), ["TSK-1", "TSK-2"]);
     assert!(ids(&yaml("~")).unwrap().is_empty());
 }
+
+#[test]
+fn a_list_item_holding_a_comma_is_refused() {
+    let problem = set_text(&yaml("[a, \"b,c\"]")).unwrap_err();
+
+    assert!(problem.contains("\"b,c\""), "{problem}");
+}

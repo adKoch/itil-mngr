@@ -14,7 +14,7 @@ with it, so the CLI's commands and JSON (`../cli/README.md`) are all it relies o
 - Crates come from ADR-009's list; `serde_norway` is approved for the Markdown importer only.
 - `scripts/lib/groups.sh` names its manifest: the `lint` group runs `cargo fmt --check` and clippy on it, the
   `test` group runs its tests after the workspace's, with `ITIL_BIN` naming the `itil` those built
-  (`../testing/README.md`). `scripts/format.sh` formats the workspace only.
+  (`../testing/README.md`). `scripts/format.sh` formats it too.
 - `check_file_size.py` counts its `.rs` files and skips its `target/`.
 
 ## Items

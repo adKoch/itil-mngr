@@ -37,9 +37,10 @@ fields = { team = "assignment_group", impact = "impact" }   # front-matter key =
 depends_on = "depends_on"
 ```
 - Field values are passed as `--set field=value`: text, numbers and `true`/`false` as written, a list as comma
-  separated items. The tool reads them by the field's kind and refuses what does not fit.
+  separated items, so a list item holding a comma is refused. The tool reads them by the field's kind and refuses
+  what does not fit. A title or body starting with `-` is fine.
 - A file without front matter, without an id, or whose id no rule maps is skipped and is no problem.
-- A link to an id that no imported file has is refused; the record itself stays.
+- A link to an id that no imported file has is refused; the record itself stays. A link named twice is added once.
 
 ## Running it again
 Each record gets the tag `markdown:<id>`. A file whose id is already tagged is reported as already imported and

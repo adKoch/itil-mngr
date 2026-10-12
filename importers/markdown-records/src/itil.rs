@@ -64,7 +64,14 @@ impl Itil {
     }
 
     pub fn add_link(&self, source_key: &str, link: &Link) -> anyhow::Result<Reply> {
-        self.run(&["link", "add", source_key, &link.kind, &link.target_key])
+        self.run(&[
+            "link",
+            "add",
+            "--",
+            source_key,
+            &link.kind,
+            &link.target_key,
+        ])
     }
 
     /// A command that must succeed: a refusal ends the import.
@@ -91,24 +98,19 @@ impl Itil {
     }
 }
 
+/// Every value from a file is joined to its option (`--title=<text>`) and the type follows `--`, so a text that
+/// starts with `-` (a body opening with a list) is never read as an option.
 fn creation_arguments(record: &PlannedRecord) -> Vec<String> {
-    let mut arguments = vec![
-        "record".to_owned(),
-        "create".to_owned(),
-        record.type_key.clone(),
-    ];
-    arguments.extend(["--title".to_owned(), record.title.clone()]);
+    let mut arguments = vec!["record".to_owned(), "create".to_owned()];
+    arguments.push(format!("--title={}", record.title));
     if !record.description.is_empty() {
-        arguments.extend(["--description".to_owned(), record.description.clone()]);
+        arguments.push(format!("--description={}", record.description));
     }
-    let tag = format!("{SOURCE_TAG_PREFIX}{}", record.source_id);
-    arguments.extend(["--tag".to_owned(), tag]);
+    arguments.push(format!("--tag={SOURCE_TAG_PREFIX}{}", record.source_id));
     for value in &record.values {
-        arguments.extend([
-            "--set".to_owned(),
-            format!("{}={}", value.field, value.text),
-        ]);
+        arguments.push(format!("--set={}={}", value.field, value.text));
     }
+    arguments.extend(["--".to_owned(), record.type_key.clone()]);
     arguments
 }
 

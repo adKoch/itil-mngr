@@ -22,10 +22,13 @@ its `README.md`; its inputs are only the folder and the mapping, so it knows no 
   and adds nothing; a changed file is not updated (out of scope).
 - Values pass as `--set field=text` (`values.rs`): scalars as written, lists comma separated
   (`../cli/records.md`). The importer checks no kind or range; the tool's refusal is printed as it is.
+- Every text from a file is joined to its option (`--title=<text>`) and positionals follow `--` (`itil.rs`): clap
+  reads a separate argument starting with `-` (a body opening with a list) as an option and exits with 2.
 - Problems the importer finds itself are refused the same way: an unreadable file, a missing title, a nested value,
-  an id two files give, a link to an id no imported file has.
+  a list item holding a comma (the tool would split it), an id two files give, a link to an id no imported file
+  has. A link a file names twice is planned once.
 - `itil` exit code 1 is a refusal of one file and the run goes on; any other failure (the binary missing, exit code
-  2, unreadable JSON) stops the run with `error:`.
+  2, unreadable JSON) stops the run with `error:`, so no file's content may cause exit code 2.
 - The importer prints to stdout per file and link, and refusals to stderr; exit code 1 when anything was refused.
 
 ## Tests
