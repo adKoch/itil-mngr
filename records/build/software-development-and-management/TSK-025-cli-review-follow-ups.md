@@ -64,3 +64,9 @@ Scenario: Listing speed is checked without depending on a slow machine
 - 2026-10-12 Leader: created from the TSK-020 review (findings 1–3) and the TSK-021 review (finding 2).
 - 2026-10-12 Leader: scope adds cli/types.md and cli/README.md (librarian flag; the shared parser-message helper).
 - 2026-10-12 Leader: dispatched on its branch @ be5d54b.
+- 2026-10-12 Leader: worker submission @ fae07eb. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — set saves the `--set` edits, then the `--clear` ones, so a set and a clear of one field would silently end cleared; that is why the conflict is refused
+  Wiki: must-read wiki/pages/cli/traits.md — an unreadable trait file is `Failure::rejected` with exit code 1; its `error: cannot read <file>: ...` form is kept
+  Wiki: must-read wiki/pages/cli/packs.md — reading the pack file already gave the parser's message on one line with its line number; now it is the shared helper
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/cli/types.md, wiki/pages/testing/README.md
+  Wiki: updated wiki/pages/cli/README.md (one-line TOML error, `src/toml_problem.rs`), wiki/pages/cli/records.md (set refusal heading, set/clear conflict, how the listing-speed test works), wiki/pages/cli/types.md, wiki/pages/cli/traits.md, wiki/pages/cli/packs.md (one-line form, shared helper)
