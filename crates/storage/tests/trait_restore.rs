@@ -1,6 +1,8 @@
 mod support;
 
-use kernel::{FieldDefinition, FieldEdit, FieldKind, RecordEvent, Trait, TraitEdit};
+use std::time::{Duration, Instant};
+
+use kernel::{FieldDefinition, FieldEdit, FieldKind, Record, RecordEvent, Trait, TraitEdit};
 use serde_json::json;
 use storage::Database;
 use support::*;
@@ -138,5 +140,61 @@ fn a_trait_removed_twice_comes_back_as_it_was_last_removed() {
     assert_eq!(
         database.record("CHG-1").unwrap().fields["vendor_name"],
         json!("Beta")
+    );
+}
+
+/// `count` changes holding "Acme": one created, the rest copied from it in one statement, so the setup
+/// stays fast.
+fn database_with_vendor_changes(folder: &TempDir, count: usize) -> Database {
+    let mut database = database_with_change_type(folder);
+    create_change_with_vendor(&mut database, "First");
+    let connection = rusqlite::Connection::open(folder.path().join("itil.db")).unwrap();
+    let copies = "WITH RECURSIVE copy(number) AS \
+                  (SELECT 2 UNION ALL SELECT number + 1 FROM copy WHERE number < ?1) \
+                  INSERT INTO records SELECT 'copy-' || copy.number, 'CHG-' || copy.number, type, \
+                  copy.number, title, description, state, created_at, updated_at, tags, fields \
+                  FROM records, copy WHERE key = 'CHG-1'";
+    connection.execute(copies, [count]).unwrap();
+    database
+}
+
+/// The fastest of three restores of `count` records, each after a removal.
+fn fastest_restore(count: usize) -> Duration {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_vendor_changes(&folder, count);
+    let mut fastest = Duration::MAX;
+    for _ in 0..3 {
+        database.remove_trait("vendor", T1).unwrap();
+        let started = Instant::now();
+        database.restore_trait("vendor", T2).unwrap();
+        fastest = fastest.min(started.elapsed());
+    }
+    fastest
+}
+
+#[test]
+fn restoring_a_trait_removed_from_5000_records_gives_every_value_back() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_vendor_changes(&folder, 5000);
+    database.remove_trait("vendor", T1).unwrap();
+
+    let impact = database.restore_trait("vendor", T2).unwrap();
+
+    assert_eq!(impact.records_getting_values.len(), 5000);
+    let records = database.records_of_type("change").unwrap();
+    let holding = |record: &&Record| record.fields.get("vendor_name") == Some(&json!("Acme"));
+    assert_eq!(records.iter().filter(holding).count(), 5000);
+}
+
+/// Five times the records may take five times as long, with room for noise; a square would take 25 times.
+/// Finding each cleared record by a linear search made it 6.6 times (TSK-026).
+#[test]
+fn restore_time_grows_in_proportion_to_the_records() {
+    let thousand = fastest_restore(1000);
+    let five_thousand = fastest_restore(5000);
+
+    assert!(
+        five_thousand < thousand * 6,
+        "1000 records took {thousand:?}, 5000 took {five_thousand:?}"
     );
 }

@@ -1,6 +1,6 @@
 //! Removing a custom trait: its fields leave every record, and the cleared values stay in the event log (ADR-005).
 
-use kernel::{Record, RemovalPlan, TraitRemoval, TypeCatalog};
+use kernel::{Record, RecordEvent, RemovalPlan, TraitRemoval, TypeCatalog};
 use rusqlite::Connection;
 
 use crate::definitions::{self, Definitions, Table};
@@ -42,20 +42,13 @@ impl Database {
             let impact = impact_of(connection, &loaded, key)?;
             let removed = loaded.library.remove(key)?;
             loaded.catalog.detach_trait(&removed);
-            clear_records(
-                connection,
-                &Clearing {
-                    plan: &impact.plan,
-                    at,
-                },
-            )?;
             save_detached_types(connection, &loaded.catalog, &impact.plan)?;
             definitions::delete(connection, Table::Traits, key)?;
-            let payload = TraitRemoval {
+            let removal = TraitRemoval {
                 removed,
                 plan: impact.plan.clone(),
             };
-            log_schema_change(connection, "trait_removed", &payload, at)?;
+            clear_records_then_log_removal(connection, &removal, at)?;
             Ok(impact)
         })
     }
@@ -95,6 +88,32 @@ fn holds_value(record: &Record, plan: &RemovalPlan) -> bool {
     plan.cleared_fields.iter().any(holds)
 }
 
+fn save_detached_types(
+    connection: &Connection,
+    catalog: &TypeCatalog,
+    plan: &RemovalPlan,
+) -> Result<(), StorageError> {
+    for record_type in plan.types.iter().filter_map(|key| catalog.get(key)) {
+        definitions::replace(connection, Table::Types, record_type)?;
+    }
+    Ok(())
+}
+
+/// Nothing may be logged between the cleared values and the `trait_removed` entry: a restore takes the
+/// run of `field_cleared` events right before the entry as the removal's own (`restore/removal_log.rs`).
+fn clear_records_then_log_removal(
+    connection: &Connection,
+    removal: &TraitRemoval,
+    at: &str,
+) -> Result<(), StorageError> {
+    let clearing = Clearing {
+        plan: &removal.plan,
+        at,
+    };
+    clear_records(connection, &clearing)?;
+    log_schema_change(connection, "trait_removed", removal, at)
+}
+
 fn clear_records(connection: &Connection, clearing: &Clearing) -> Result<(), StorageError> {
     for type_key in &clearing.plan.types {
         for record in record_table::of_type(connection, type_key)? {
@@ -106,28 +125,27 @@ fn clear_records(connection: &Connection, clearing: &Clearing) -> Result<(), Sto
 
 fn clear_record(
     connection: &Connection,
-    mut record: Record,
+    record: Record,
     clearing: &Clearing,
 ) -> Result<(), StorageError> {
     let plan = clearing.plan;
     let events = record.clearing_events(&plan.cleared_fields, &plan.trait_key, clearing.at);
-    for event in &events {
+    apply_and_log(connection, record, &events)
+}
+
+/// Applies the events to the record and logs each of them, then saves the record if any changed it.
+/// Removal and restore both change records this way.
+pub(crate) fn apply_and_log(
+    connection: &Connection,
+    mut record: Record,
+    events: &[RecordEvent],
+) -> Result<(), StorageError> {
+    for event in events {
         record.apply(event);
         event_log::append_for_record(connection, &record.id, event)?;
     }
     if !events.is_empty() {
         record_table::update(connection, &record)?;
-    }
-    Ok(())
-}
-
-fn save_detached_types(
-    connection: &Connection,
-    catalog: &TypeCatalog,
-    plan: &RemovalPlan,
-) -> Result<(), StorageError> {
-    for record_type in plan.types.iter().filter_map(|key| catalog.get(key)) {
-        definitions::replace(connection, Table::Types, record_type)?;
     }
     Ok(())
 }

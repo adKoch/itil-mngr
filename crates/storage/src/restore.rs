@@ -3,12 +3,13 @@
 
 mod removal_log;
 
-use kernel::{Record, RecordEvent, RemovalPlan, TraitRemoval};
+use kernel::{RemovalPlan, TraitRemoval};
 use rusqlite::Connection;
 
 use crate::definitions::{self, Definitions, Table};
+use crate::removal::apply_and_log;
 use crate::schema_changes::{accepted_trait, log_schema_change};
-use crate::{Database, StorageError, event_log, record_table};
+use crate::{Database, StorageError};
 
 use self::removal_log::ClearedRecord;
 
@@ -47,10 +48,7 @@ impl Database {
             let removal = &restoration.removal;
             let plan = loaded.catalog.restore_trait(removal, &mut loaded.library)?;
             save_definitions(connection, &loaded, &plan)?;
-            for cleared in &restoration.cleared {
-                let events = removal.restoring_events(&cleared.record, &cleared.events, at);
-                give_values_back(connection, cleared.record.clone(), &events)?;
-            }
+            restoration.give_values_back(connection, at)?;
             log_schema_change(connection, "trait_restored", removal, at)?;
             Ok(restoration.impact(plan))
         })
@@ -59,11 +57,35 @@ impl Database {
 
 fn restoration_of(connection: &Connection, key: &str) -> Result<Restoration, StorageError> {
     let (position, removal) = removal_log::last_removal(connection, key)?;
-    let cleared = removal_log::records_cleared_by(connection, position, key)?;
+    let cleared = removal_log::records_cleared_by(connection, position, &removal)?;
     Ok(Restoration { removal, cleared })
 }
 
+fn save_definitions(
+    connection: &Connection,
+    loaded: &Definitions,
+    plan: &RemovalPlan,
+) -> Result<(), StorageError> {
+    let restored = accepted_trait(&loaded.library, &plan.trait_key)?;
+    definitions::insert(connection, Table::Traits, restored)?;
+    for record_type in plan.types.iter().filter_map(|key| loaded.catalog.get(key)) {
+        definitions::replace(connection, Table::Types, record_type)?;
+    }
+    Ok(())
+}
+
 impl Restoration {
+    /// Sets every cleared value again, each with a `field_changed` event.
+    fn give_values_back(&self, connection: &Connection, at: &str) -> Result<(), StorageError> {
+        for cleared in &self.cleared {
+            let events = self
+                .removal
+                .restoring_events(&cleared.record, &cleared.events, at);
+            apply_and_log(connection, cleared.record.clone(), &events)?;
+        }
+        Ok(())
+    }
+
     fn impact(&self, plan: RemovalPlan) -> RestoreImpact {
         let gets_values = |cleared: &&ClearedRecord| {
             self.removal
@@ -80,33 +102,4 @@ impl Restoration {
             records_getting_values,
         }
     }
-}
-
-fn save_definitions(
-    connection: &Connection,
-    loaded: &Definitions,
-    plan: &RemovalPlan,
-) -> Result<(), StorageError> {
-    let restored = accepted_trait(&loaded.library, &plan.trait_key)?;
-    definitions::insert(connection, Table::Traits, restored)?;
-    for record_type in plan.types.iter().filter_map(|key| loaded.catalog.get(key)) {
-        definitions::replace(connection, Table::Types, record_type)?;
-    }
-    Ok(())
-}
-
-/// Applies the restoring events to the record and logs each of them.
-fn give_values_back(
-    connection: &Connection,
-    mut record: Record,
-    events: &[RecordEvent],
-) -> Result<(), StorageError> {
-    for event in events {
-        record.apply(event);
-        event_log::append_for_record(connection, &record.id, event)?;
-    }
-    if !events.is_empty() {
-        record_table::update(connection, &record)?;
-    }
-    Ok(())
 }
