@@ -96,3 +96,9 @@ Scenario: Kept and readable
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back as written; checked in event.rs and in the base_edits test
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/persisting/removal.md (restore uses the `field_cleared` run before the removal entry, so the new events do not affect it)
   Wiki: missing — that `record create` keeps a repeated `--tag` (saved as agents/reviewer/record-tags-duplicates.md)
+- 2026-10-12 Leader: worker resubmission @ d72872b (on merge ae942f2 of release/0.1 with TSK-028). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` saves all its changes as one change, checked once, and a refusal lists every problem under SET_REFUSED; the title, description and tag options follow the same path
+  Wiki: must-read wiki/pages/storage/persisting/records.md — the kernel applies the edits and storage saves the record and its events in one transaction; `change_record` is built the same way as `change_fields`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only where it is given, so a record saved with a blank title stays editable; blank tags and the once-per-tag rule follow the same principle (nothing is checked on read)
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written; the new events use deny_unknown_fields and a round-trip test covers them
+  Wiki: updated wiki/pages/cli/records.md — the `set` synopsis no longer suggests that the whole group of options repeats
