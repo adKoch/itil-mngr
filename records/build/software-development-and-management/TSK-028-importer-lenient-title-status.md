@@ -90,3 +90,8 @@ Scenario: A second run still adds nothing
   Wiki: must-read wiki/pages/importers/markdown-records.md — the importer's own problems are refused per file and the run goes on; the repeated-key refusal follows this.
   Wiki: must-read wiki/pages/cli/records.md — the tool refuses an empty or blank title; a file whose only `# ` lines are in code blocks gets no heading and is refused before the tool runs, as before.
   Wiki: updated wiki/pages/importers/markdown-loose-records.md
+- 2026-10-12 Leader: TSK-028b review — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — the importer refuses problems it finds itself, per file, on stderr. I checked that the repeated key comes out as one `error:` line for that file and the run goes on (exit 1).
+  Wiki: must-read wiki/pages/cli/records.md — `record create` refuses an empty or blank `--title`. A file whose fences hide every heading gets no fallback title and is refused before `itil` is called, as before.
+  Wiki: read wiki/pages/importers/markdown-loose-records.md, wiki/pages/development/reviewing.md
+- 2026-10-12 Leader: TSK-028b merged into release/0.1; `scripts/check.sh` all groups pass.

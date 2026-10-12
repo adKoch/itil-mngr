@@ -6,3 +6,6 @@
   shows the strict parser's error (`mapping values are not allowed`), not "key given twice".
 - Status to state: check every pack workflow by hand. With the pack, the shortest path never goes through
   `cancelled`, and a change stops at `assess` because `backout_plan` is `required_on` authorize.
+- TSK-028b (45fc369) fixed both. The heading fallback now skips lines inside ``` and ~~~ fences, and a repeated key
+  reads `line N repeats the key `<key>``. Fences are found by a simple rule that is not exact CommonMark: a fence
+  line may be indented and its length is not checked.
