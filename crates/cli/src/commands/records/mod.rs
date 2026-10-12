@@ -26,7 +26,7 @@ enum Command {
     Create(create::Args),
     /// Show one record
     Show(show::Args),
-    /// Change fields of a record
+    /// Change the title, description, tags or fields of a record
     Set(change::SetArgs),
     /// Move a record to another state of its workflow
     Move(change::MoveArgs),

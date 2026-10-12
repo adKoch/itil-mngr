@@ -16,19 +16,25 @@ trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `
 dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
-the record's state (`RequiredOnState`). `create` also refuses an empty or blank title (`title: is required`;
-REQ-001: the base record has a title). It is checked there only: no change edits a title (an edit of a `title`
-field is refused as `UnknownField`), and a check in `problems` would lock a record that an earlier version saved
-with a blank title.
-`create`, `change_fields` and `move_to` check the whole record they would leave behind and return a `RecordError`
+the record's state (`RequiredOnState`). `create` and a title edit refuse an empty or blank title (`title: is
+required`; REQ-001: the base record has a title; `records/base_rules.rs`). Only a title given is checked, never
+in `problems`: that would lock a record an earlier version saved with a blank title. An edit of a `title` *field*
+is refused as `UnknownField`; the title is a base field, changed with `RecordEdit::Title`.
+`create`, `change_record` and `move_to` check the whole record they would leave behind and return a `RecordError`
 (the problems, or a transition the workflow does not allow); `move_to` returns a `RecordEvent` (`Created` comes from
 `Record::creation_event`; `FieldChanged` carries old and new value; `Moved`; serde, tagged `event`).
 
-`change_fields(&record, Vec<FieldEdit>, at)` applies the edits in order (`records/edit.rs`) and checks the record
-they leave once, so edits valid only together are accepted and a refusal lists the problems of every edit. It
-returns one `FieldChanged` per edit that changed a value; an edit leaving the value as it is (clearing an empty
-field) has none. Clearing a name the type does not have is refused as `UnknownField` (a set leaves the name in the
-record, where `problems` finds it). `change_field` is the one-edit form and returns an `Option`.
+`change_record(&record, Vec<RecordEdit>, at)` applies the edits in order (`records/edit.rs`) and checks the record
+they leave once, so edits valid only together are accepted and a refusal lists the problems of every edit. A
+`RecordEdit` is `Title`, `Description`, `Tag`, `Untag` or `Field(FieldEdit)`; their events are `TitleChanged` and
+`DescriptionChanged` (old and new text; an empty description is none), `Tagged`, `Untagged` and `FieldChanged`.
+An edit leaving the record as it is (clearing an empty field, adding a held tag) has no event. Clearing a name
+the type does not have is refused as `UnknownField` (a set leaves the name in the record, where `problems` finds
+it). `change_fields` takes field edits only, `change_field` one and returns an `Option`.
+
+Tags are plain strings in the order added, each held once (`apply` of `Tagged` skips a held tag). A blank tag is
+refused (`tag: is required`, after the `--tag` option; Leader, 2026-10-12) on `create` and in a `Tag` or `Untag`
+edit: like the title, only where given.
 
 `Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
 (from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;

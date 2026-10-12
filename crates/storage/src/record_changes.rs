@@ -1,6 +1,8 @@
 //! Creating records, changing and listing them: the kernel decides, storage writes a record and its events together.
 
-use kernel::{FieldEdit, NewRecord, Record, RecordEvent, RecordType, Schema, TraitLibrary};
+use kernel::{
+    FieldEdit, NewRecord, Record, RecordEdit, RecordEvent, RecordType, Schema, TraitLibrary,
+};
 use rusqlite::Connection;
 
 use crate::{Database, StorageError, definitions, event_log, numbering, record_id, record_table};
@@ -30,20 +32,32 @@ impl Database {
         })
     }
 
-    /// Applies the edits as one change: the kernel checks the record they leave behind once, and the record with
-    /// one event per changed field is saved in one transaction, or nothing is (ADR-006).
+    /// Applies the edits (title, description, tags and fields) as one change: the kernel checks the record they
+    /// leave behind once, and the record with one event per edit that changed it is saved in one transaction, or
+    /// nothing is (ADR-006).
+    pub fn change_record(
+        &mut self,
+        key_or_id: &str,
+        edits: Vec<RecordEdit>,
+        at: &str,
+    ) -> Result<Vec<RecordEvent>, StorageError> {
+        self.write(|connection| {
+            let (schema, mut record) = load_record(connection, key_or_id)?;
+            let events = schema.change_record(&record, edits, at)?;
+            save(connection, &mut record, &events)?;
+            Ok(events)
+        })
+    }
+
+    /// Field edits only, saved like `change_record`.
     pub fn change_fields(
         &mut self,
         key_or_id: &str,
         edits: Vec<FieldEdit>,
         at: &str,
     ) -> Result<Vec<RecordEvent>, StorageError> {
-        self.write(|connection| {
-            let (schema, mut record) = load_record(connection, key_or_id)?;
-            let events = schema.change_fields(&record, edits, at)?;
-            save(connection, &mut record, &events)?;
-            Ok(events)
-        })
+        let edits = edits.into_iter().map(RecordEdit::Field).collect();
+        self.change_record(key_or_id, edits, at)
     }
 
     /// One edit; `None` when it leaves the value as it is, so nothing was logged.

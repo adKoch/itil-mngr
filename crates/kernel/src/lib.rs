@@ -12,7 +12,7 @@ mod validation;
 
 pub use field::{FieldDefinition, FieldKind};
 pub use problem::{Problem, Reason};
-pub use records::{FieldEdit, NewRecord, Record, RecordError, RecordEvent, Schema};
+pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};
 pub use traits::{
     RESERVED_FIELD_NAMES, RemovalPlan, RequiredOnRule, Trait, TraitEdit, TraitError, TraitLibrary,

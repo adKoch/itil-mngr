@@ -30,14 +30,18 @@ pub(crate) fn insert(connection: &Connection, record: &Record) -> Result<(), Sto
     Ok(())
 }
 
-/// Saves what events can change: state, fields and the update time.
+/// Saves what events can change: title, description, state, tags, fields and the update time.
 pub(crate) fn update(connection: &Connection, record: &Record) -> Result<(), StorageError> {
     connection.execute(
-        "UPDATE records SET state = ?2, updated_at = ?3, fields = ?4 WHERE id = ?1",
+        "UPDATE records SET title = ?2, description = ?3, state = ?4, updated_at = ?5, tags = ?6, fields = ?7 \
+         WHERE id = ?1",
         params![
             record.id,
+            record.title,
+            record.description,
             record.state,
             record.updated_at,
+            serde_json::to_string(&record.tags)?,
             serde_json::to_string(&record.fields)?,
         ],
     )?;

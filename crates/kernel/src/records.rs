@@ -1,5 +1,6 @@
 //! Records: the base fields of ADR-004 plus the values of the fields of the record's type.
 
+mod base_rules;
 mod edit;
 mod error;
 mod event;
@@ -13,7 +14,7 @@ use serde_json::Value;
 
 use crate::validation::FieldValues;
 
-pub use edit::FieldEdit;
+pub use edit::{FieldEdit, RecordEdit};
 pub use error::RecordError;
 pub use event::RecordEvent;
 pub use schema::Schema;
@@ -42,20 +43,16 @@ impl Record {
     /// Replays an event onto the record; a creation event carries the whole record, so it changes nothing.
     pub fn apply(&mut self, event: &RecordEvent) {
         match event {
-            RecordEvent::Created { .. } => {}
-            RecordEvent::FieldChanged { field, to, at, .. } => {
-                self.set_value(field, to.clone());
-                self.updated_at.clone_from(at);
-            }
-            RecordEvent::Moved { to, at, .. } => {
-                self.state.clone_from(to);
-                self.updated_at.clone_from(at);
-            }
-            RecordEvent::FieldCleared { field, at, .. } => {
-                self.set_value(field, None);
-                self.updated_at.clone_from(at);
-            }
+            RecordEvent::Created { .. } => return,
+            RecordEvent::FieldChanged { field, to, .. } => self.set_value(field, to.clone()),
+            RecordEvent::Moved { to, .. } => self.state.clone_from(to),
+            RecordEvent::FieldCleared { field, .. } => self.set_value(field, None),
+            RecordEvent::TitleChanged { to, .. } => self.title.clone_from(to),
+            RecordEvent::DescriptionChanged { to, .. } => self.description.clone_from(to),
+            RecordEvent::Tagged { tag, .. } => self.add_tag(tag),
+            RecordEvent::Untagged { tag, .. } => self.tags.retain(|held| held != tag),
         }
+        self.updated_at = event.at().to_owned();
     }
 
     /// One event per field of `fields` the record holds; applying them clears the fields (ADR-005).
@@ -88,6 +85,13 @@ impl Record {
             Some(value) => self.fields.insert(field.to_owned(), value),
             None => self.fields.remove(field),
         };
+    }
+
+    /// A tag is held once, so adding one the record has already changes nothing.
+    fn add_tag(&mut self, tag: &str) {
+        if !self.tags.iter().any(|held| held == tag) {
+            self.tags.push(tag.to_owned());
+        }
     }
 }
 

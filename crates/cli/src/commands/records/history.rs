@@ -139,11 +139,25 @@ fn describe_change(event: &RecordEvent) -> String {
             trait_key,
             ..
         } => format!("{field}: {from} -> (none), the trait {trait_key} was removed"),
+        RecordEvent::TitleChanged { from, to, .. } => {
+            format!("title: {} -> {}", shown_text(from), shown_text(to))
+        }
+        RecordEvent::DescriptionChanged { from, to, .. } => {
+            format!("description: {} -> {}", shown_text(from), shown_text(to))
+        }
+        RecordEvent::Tagged { tag, .. } => format!("tagged {tag}"),
+        RecordEvent::Untagged { tag, .. } => format!("untagged {tag}"),
     }
 }
 
 fn shown(value: Option<&Value>) -> String {
     value.map_or_else(|| "(none)".to_owned(), Value::to_string)
+}
+
+/// Text quoted like a field's text value; an empty one is shown as no value.
+fn shown_text(text: &str) -> String {
+    let value = (!text.is_empty()).then(|| Value::from(text));
+    shown(value.as_ref())
 }
 
 #[cfg(test)]

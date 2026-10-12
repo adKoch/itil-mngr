@@ -2,8 +2,9 @@
 
 use serde_json::Value;
 
+use super::base_rules;
 use super::edit::apply_edits;
-use super::{FieldEdit, NewRecord, Record, RecordError, RecordEvent};
+use super::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent};
 use crate::field::FieldDefinition;
 use crate::problem::{Problem, Reason};
 use crate::traits::TraitLibrary;
@@ -39,9 +40,10 @@ impl Schema {
         problems
     }
 
-    /// The new record starts in the workflow's first state. Its title is checked here only: no change edits a
-    /// title (an edit of a `title` field is refused as unknown), so a record keeps the title it was created with.
+    /// The new record starts in the workflow's first state and holds a repeated tag once; an empty or blank
+    /// title or tag is refused.
     pub fn create(&self, new: NewRecord, at: &str) -> Result<Record, RecordError> {
+        let mut problems = base_rules::problems_of_new(&new);
         let state = self
             .record_type
             .workflow
@@ -57,21 +59,11 @@ impl Schema {
             state: state.to_owned(),
             created_at: at.to_owned(),
             updated_at: at.to_owned(),
-            tags: new.tags,
+            tags: base_rules::each_tag_once(new.tags),
             fields: new.fields,
         };
-        let mut problems = Self::title_problems(&record.title);
         problems.extend(self.problems(&record));
         Self::unless_any(problems).map(|()| record)
-    }
-
-    /// The base record's title (ADR-004) is what lists and histories show, so an empty or blank one is refused.
-    fn title_problems(title: &str) -> Vec<Problem> {
-        if title.trim().is_empty() {
-            vec![Problem::new("title", Reason::Required)]
-        } else {
-            Vec::new()
-        }
     }
 
     /// A change is refused with every problem it has, or accepted when it has none.
@@ -84,19 +76,31 @@ impl Schema {
     }
 
     /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
-    /// are accepted together and a refusal lists every problem. Clearing a field the type does not have is
-    /// refused; an edit that leaves a value as it is gives no event.
+    /// are accepted together and a refusal lists every problem. A blank title or tag and clearing a field the
+    /// type does not have are refused; an edit that leaves the record as it is gives no event.
+    pub fn change_record(
+        &self,
+        record: &Record,
+        edits: Vec<RecordEdit>,
+        at: &str,
+    ) -> Result<Vec<RecordEvent>, RecordError> {
+        let mut problems = base_rules::problems_of_edits(&edits);
+        problems.extend(self.unknown_clearing_problems(&edits));
+        let mut changed = record.clone();
+        let events = apply_edits(&mut changed, edits, at);
+        problems.extend(self.problems(&changed));
+        Self::unless_any(problems).map(|()| events)
+    }
+
+    /// Field edits only, checked like `change_record`.
     pub fn change_fields(
         &self,
         record: &Record,
         edits: Vec<FieldEdit>,
         at: &str,
     ) -> Result<Vec<RecordEvent>, RecordError> {
-        let mut problems = self.unknown_clearing_problems(&edits);
-        let mut changed = record.clone();
-        let events = apply_edits(&mut changed, edits, at);
-        problems.extend(self.problems(&changed));
-        Self::unless_any(problems).map(|()| events)
+        let edits = edits.into_iter().map(RecordEdit::Field).collect();
+        self.change_record(record, edits, at)
     }
 
     /// One edit, checked like `change_fields`; `None` when it leaves the value as it is.
@@ -146,9 +150,12 @@ impl Schema {
     }
 
     /// Setting an unknown field leaves it in the record, where `problems` finds it; clearing one does not.
-    fn unknown_clearing_problems(&self, edits: &[FieldEdit]) -> Vec<Problem> {
-        let cleared = edits.iter().filter(|edit| edit.is_clearing());
-        self.unknown_field_problems_of(cleared.map(|edit| &edit.field))
+    fn unknown_clearing_problems(&self, edits: &[RecordEdit]) -> Vec<Problem> {
+        let cleared = edits.iter().filter_map(|edit| match edit {
+            RecordEdit::Field(field_edit) if field_edit.is_clearing() => Some(&field_edit.field),
+            _ => None,
+        });
+        self.unknown_field_problems_of(cleared)
     }
 
     fn unknown_field_problems_of<'a>(
