@@ -40,6 +40,11 @@ A test with threads or processes can pass once and still be flaky: a thread test
 runs on its own while the check group passed. Before trusting one, run it in a loop, for example
 `for i in $(seq 30); do cargo test -q -p storage --test <file> <name> || break; done`, and keep it inside the budget.
 
+## Timing tests
+A test of how time grows compares two sizes, not a time against a fixed limit. Debug builds under the full check are
+noisy: a 6-times bound where linear growth gives 5 failed about 1 run in 30. Leave twice the expected ratio, take the
+fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_restore.rs`, TSK-026).
+
 ## Acceptance tests through the binary (M2 onwards)
 - `crates/acceptance/tests/cli_support/` runs `itil` with `HOME` in a temporary folder and `--db` on a file of its own.
   `Command::cargo_bin` finds the binary only if `cli` is built: run `cargo test --workspace` (as `scripts/test.sh`

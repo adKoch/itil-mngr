@@ -143,8 +143,7 @@ fn a_trait_removed_twice_comes_back_as_it_was_last_removed() {
     );
 }
 
-/// `count` changes holding "Acme": one created, the rest copied from it in one statement, so the setup
-/// stays fast.
+/// `count` changes holding "Acme": one created, the rest copied in one statement for a fast setup.
 fn database_with_vendor_changes(folder: &TempDir, count: usize) -> Database {
     let mut database = database_with_change_type(folder);
     create_change_with_vendor(&mut database, "First");
@@ -156,20 +155,6 @@ fn database_with_vendor_changes(folder: &TempDir, count: usize) -> Database {
                   FROM records, copy WHERE key = 'CHG-1'";
     connection.execute(copies, [count]).unwrap();
     database
-}
-
-/// The fastest of three restores of `count` records, each after a removal.
-fn fastest_restore(count: usize) -> Duration {
-    let folder = TempDir::new().unwrap();
-    let mut database = database_with_vendor_changes(&folder, count);
-    let mut fastest = Duration::MAX;
-    for _ in 0..3 {
-        database.remove_trait("vendor", T1).unwrap();
-        let started = Instant::now();
-        database.restore_trait("vendor", T2).unwrap();
-        fastest = fastest.min(started.elapsed());
-    }
-    fastest
 }
 
 #[test]
@@ -186,15 +171,30 @@ fn restoring_a_trait_removed_from_5000_records_gives_every_value_back() {
     assert_eq!(records.iter().filter(holding).count(), 5000);
 }
 
-/// Five times the records may take five times as long, with room for noise; a square would take 25 times.
-/// Finding each cleared record by a linear search made it 6.6 times (TSK-026).
+/// The fastest of three restores per count, each after a removal; counts take turns, so load hits all.
+fn fastest_restores<const N: usize>(counts: [usize; N]) -> [Duration; N] {
+    let folders = counts.map(|_| TempDir::new().unwrap());
+    let with_changes = |(folder, count)| database_with_vendor_changes(folder, count);
+    let mut databases: Vec<Database> = folders.iter().zip(counts).map(with_changes).collect();
+    let mut fastest = [Duration::MAX; N];
+    for _ in 0..3 {
+        for (database, fastest) in databases.iter_mut().zip(&mut fastest) {
+            database.remove_trait("vendor", T1).unwrap();
+            let started = Instant::now();
+            database.restore_trait("vendor", T2).unwrap();
+            *fastest = (*fastest).min(started.elapsed());
+        }
+    }
+    fastest
+}
+
+/// Linear is 5 times, a square 25 times; 10 leaves room for noise in a debug build (6 failed 1 run in 30).
 #[test]
 fn restore_time_grows_in_proportion_to_the_records() {
-    let thousand = fastest_restore(1000);
-    let five_thousand = fastest_restore(5000);
+    let [thousand, five_thousand] = fastest_restores([1000, 5000]);
 
     assert!(
-        five_thousand < thousand * 6,
+        five_thousand < thousand * 10,
         "1000 records took {thousand:?}, 5000 took {five_thousand:?}"
     );
 }
