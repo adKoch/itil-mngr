@@ -15,10 +15,14 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   on as text so the kernel refuses it as unknown. The kernel checks everything else.
 - **create** prints the key; JSON is `{"id", "key", "record"}`. **set** and **move** print `CHG-1 updated` or
   `CHG-1 moved to <state>` and the same JSON. A refused change lists every problem (exit code 1) and saves nothing.
+  **create** refuses an empty or blank `--title` (`title: is required`, the kernel's check).
 - **set** takes 1 to 100 `--set` and `--clear` (`MAX_CHANGES`; none or more is refused) and saves them as one
   change through `change_fields`: the `--set` edits in their order, then the `--clear` ones, checked once on the
   record they leave, so a pair valid only together passes. When a value cannot be read, the kernel still checks
   the readable edits (`Schema::change_fields`, nothing saved) and the refusal lists both kinds of problem.
+  Every refusal of a set has the heading `the changes cannot be made` (the `--json` `error`), whether a value was
+  unreadable or only the kernel refused (`SET_REFUSED`). A field given to both `--set` and `--clear` is refused
+  before the database is opened, naming it: the clears come last, so the set would silently be lost.
   Clearing a field the type does not have is refused by the kernel. A set that changes no value prints
   `CHG-1 unchanged` and logs no event.
 - **list** prints `key  state  title`, types in catalog order and each by number; JSON is an array of records.
@@ -32,3 +36,5 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   A record's incoming links are in the source record's history only.
 
 Tests: `crates/cli/tests/records*.rs`; `records_support.rs` seeds traits and types through the storage crate.
+The 1,000-record listing test takes the fastest of three runs and allows a second, or twenty times a listing of
+no records when the machine is loaded, so it guards the speed without failing on a busy machine.

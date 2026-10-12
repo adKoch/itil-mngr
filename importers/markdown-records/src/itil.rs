@@ -1,6 +1,7 @@
 //! The tool, reached only by running the `itil` binary with `--json` (`wiki/pages/cli/README.md`).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
@@ -9,6 +10,10 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::plan::PlannedRecord;
+
+mod arguments;
+
+use arguments::{creation_arguments, oversized_arguments};
 
 /// The tag that marks a record as imported from the file with the id after it, so a second run finds it.
 pub const SOURCE_TAG_PREFIX: &str = "markdown:";
@@ -50,8 +55,14 @@ impl Itil {
         Ok(marked.collect())
     }
 
+    /// A value too long for one argument is refused before the tool is run, which would fail to start.
     pub fn create(&self, record: &PlannedRecord) -> anyhow::Result<Reply> {
-        self.run(&creation_arguments(record))
+        let arguments = creation_arguments(record);
+        let oversized = oversized_arguments(&arguments);
+        if !oversized.is_empty() {
+            return Ok(Reply::Refused(oversized));
+        }
+        self.run(&arguments)
     }
 
     pub fn outgoing_links(&self, key: &str) -> anyhow::Result<BTreeSet<Link>> {
@@ -91,27 +102,16 @@ impl Itil {
             command.arg("--db").arg(database);
         }
         command.args(arguments.iter().map(AsRef::as_ref));
-        let output = command
-            .output()
-            .with_context(|| format!("cannot run {}", self.binary.display()))?;
-        reply(&output)
+        match command.output() {
+            Ok(output) => reply(&output),
+            Err(error) if error.kind() == ErrorKind::ArgumentListTooLong => {
+                Ok(Reply::Refused(vec![format!(
+                    "the values together are too long for one itil command ({error})"
+                )]))
+            }
+            Err(error) => Err(error).context(format!("cannot run {}", self.binary.display())),
+        }
     }
-}
-
-/// Every value from a file is joined to its option (`--title=<text>`) and the type follows `--`, so a text that
-/// starts with `-` (a body opening with a list) is never read as an option.
-fn creation_arguments(record: &PlannedRecord) -> Vec<String> {
-    let mut arguments = vec!["record".to_owned(), "create".to_owned()];
-    arguments.push(format!("--title={}", record.title));
-    if !record.description.is_empty() {
-        arguments.push(format!("--description={}", record.description));
-    }
-    arguments.push(format!("--tag={SOURCE_TAG_PREFIX}{}", record.source_id));
-    for value in &record.values {
-        arguments.push(format!("--set={}={}", value.field, value.text));
-    }
-    arguments.extend(["--".to_owned(), record.type_key.clone()]);
-    arguments
 }
 
 /// Exit code 0 is an answer on stdout, 1 a refusal on stderr; anything else (2 is a usage error) is a fault of

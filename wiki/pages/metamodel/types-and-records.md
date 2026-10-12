@@ -16,10 +16,13 @@ trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `
 dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
-the record's state (`RequiredOnState`). `create`, `change_fields` and `move_to` check the whole record they would
-leave behind and return a `RecordError` (the problems, or a transition the workflow does not allow); `move_to`
-returns a `RecordEvent` (`Created` comes from `Record::creation_event`; `FieldChanged` carries old and new value;
-`Moved`; serde, tagged `event`).
+the record's state (`RequiredOnState`). `create` also refuses an empty or blank title (`title: is required`;
+REQ-001: the base record has a title). It is checked there only: no change edits a title (an edit of a `title`
+field is refused as `UnknownField`), and a check in `problems` would lock a record that an earlier version saved
+with a blank title.
+`create`, `change_fields` and `move_to` check the whole record they would leave behind and return a `RecordError`
+(the problems, or a transition the workflow does not allow); `move_to` returns a `RecordEvent` (`Created` comes from
+`Record::creation_event`; `FieldChanged` carries old and new value; `Moved`; serde, tagged `event`).
 
 `change_fields(&record, Vec<FieldEdit>, at)` applies the edits in order (`records/edit.rs`) and checks the record
 they leave once, so edits valid only together are accepted and a refusal lists the problems of every edit. It

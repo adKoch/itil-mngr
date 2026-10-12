@@ -9,9 +9,10 @@ reviewed: 2026-10-11
 - **add** reads a TOML file (a file ending in `.json` is read as JSON) straight into `kernel::RecordType`, whose
   serde form refuses unknown keys (ADR-011); the key is named in the error. The file must say `key`, `name`,
   `prefix` and `workflow`; the shape is the example in `../metamodel/types-and-records.md`. A file that is
-  unreadable or fails to parse is `Failure::rejected`; everything else (unknown trait, duplicate key or prefix,
-  bad workflow) is the kernel's refusal, returned by `Database::add_type` and printed with `?`. The dependency
-  is `toml` (parsing, and writing for `itil pack export`, `packs.md`).
+  unreadable or fails to parse is `Failure::rejected`, one `error: <file> is not a valid type file: <problem>
+  (line N)` line (`README.md`); everything else (unknown trait, duplicate key or prefix, bad workflow) is the
+  kernel's refusal, returned by `Database::add_type` and printed with `?`. The dependency is `toml` (parsing,
+  and writing for `itil pack export`, `packs.md`).
 - **list** prints `key (PREFIX): name` per type; `--json` is `{"types": [...]}`.
 - **show** prints traits, own fields, states, transitions and `required_on`; `--json` is the type as stored.
   An unknown key is rejected (exit code 1).

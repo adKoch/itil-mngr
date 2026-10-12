@@ -30,6 +30,9 @@ commands that need the database open it.
 - A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
   each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
 - `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.
+- A file that is not valid TOML is one `error:` line naming the file, the parser's message and its line number:
+  `src/toml_problem.rs` joins the message's lines (the parser may write two) and drops its source excerpt. Every
+  command that reads a TOML file uses it (`trait add|edit`, `type add`, `pack import`).
 
 ## Items
 | Item | What it covers |
