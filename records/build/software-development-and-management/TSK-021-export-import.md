@@ -1,7 +1,7 @@
 ---
 id: TSK-021
 title: "CLI: export and import of traits and types"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-021-export-import
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # trait library, origin (base or custom), what the kernel validates
   - wiki/pages/storage/README.md   # schema: traits and types tables, definitions as JSON
   - wiki/pages/architecture/README.md   # layer rules
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok")
 ---
 ## Must read
@@ -93,3 +93,13 @@ Scenario: A conflicting import changes nothing
   Wiki: created wiki/pages/cli/packs.md
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/storage/persisting.md (Imports line kept short so the page stays under 600 words after TSK-022), wiki/pages/cli/types.md (`toml` is now used for parsing and for writing)
   Wiki: updated wiki/pages/cli/commands.md (outside scope, ADR-012: `packs` added to the list of command groups)
+- 2026-10-12 Leader: review round 1 — PASS. Non-blocking → clean-up task before the RC: a key twice in the file and
+  already stored identically is not refused (packs.md says it is); multi-line parser messages (also traits/file.rs,
+  shared helper); `check_trait`/`check_type` change state. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a refused file is exit code 1 through `Failure::rejected`, one `error:` line per problem; the pack import follows this, and `--json` puts them in `problems`
+  Wiki: must-read wiki/pages/cli/types.md — the type file is the kernel's serde form read with `toml` parsing; its line now correctly says `toml` also writes for `itil pack export`
+  Wiki: must-read wiki/pages/storage/persisting.md — each change runs in one immediate transaction and a refusal rolls back with no row or event left; `import_pack` follows `load_pack`'s own-transaction pattern, and the storage test checks the event count stays unchanged on a conflict
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: unknown keys are refused, and checks on write match checks on read; `check_trait_fields` plus `add_to_library` run in the same order as `add_trait`, and an unknown key (`feilds`) is refused and named
+  Wiki: read wiki/pages/cli/packs.md, wiki/pages/cli/commands.md, wiki/pages/cli/README.md, wiki/pages/storage/README.md, .claude/rules/clean-code.md
+  Wiki: missing — no page says that `toml::de::Error::message()` can hold several lines
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
