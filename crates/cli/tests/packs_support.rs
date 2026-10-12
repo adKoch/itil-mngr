@@ -30,7 +30,7 @@ pub struct Itil {
 }
 
 impl Itil {
-    pub fn new() -> Self {
+    pub fn in_sandbox() -> Self {
         Self {
             sandbox: Sandbox::new(),
         }

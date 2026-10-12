@@ -17,7 +17,7 @@ feilds = []
 
 #[test]
 fn importing_what_is_already_there_reports_it_unchanged() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let file = itil.exported_file();
 
     let output = itil.succeed(&itil.path(SOURCE), &["pack", "import", text(&file)]);
@@ -30,7 +30,7 @@ fn importing_what_is_already_there_reports_it_unchanged() {
 
 #[test]
 fn a_conflicting_import_names_each_conflict_and_changes_nothing() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let exported = std::fs::read_to_string(itil.exported_file()).unwrap();
     let file = itil.write(
         "renamed.toml",
@@ -59,7 +59,7 @@ fn a_conflicting_import_names_each_conflict_and_changes_nothing() {
 
 #[test]
 fn a_file_with_an_unknown_key_is_refused_naming_it() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let file = itil.write("typo.toml", MISSPELT_KEY);
     let target = itil.empty_database("target.db");
 

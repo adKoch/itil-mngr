@@ -7,7 +7,7 @@ use serde_json::Value;
 
 #[test]
 fn export_writes_every_trait_with_its_origin_and_every_type() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let database = itil.source_database();
     let file = itil.path("setup.toml");
 
@@ -30,7 +30,7 @@ fn export_writes_every_trait_with_its_origin_and_every_type() {
 
 #[test]
 fn export_to_a_dash_prints_the_same_text_on_stdout() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let file = itil.exported_file();
 
     let printed = itil.succeed(&itil.path(SOURCE), &["pack", "export", "-"]);
@@ -41,7 +41,7 @@ fn export_to_a_dash_prints_the_same_text_on_stdout() {
 
 #[test]
 fn an_import_into_an_empty_database_gives_the_same_traits_and_types() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let file = itil.exported_file();
     let target = itil.empty_database("target.db");
 
@@ -57,7 +57,7 @@ fn an_import_into_an_empty_database_gives_the_same_traits_and_types() {
 
 #[test]
 fn an_import_from_a_dash_reads_stdin() {
-    let itil = Itil::new();
+    let itil = Itil::in_sandbox();
     let exported = std::fs::read_to_string(itil.exported_file()).unwrap();
     let target = itil.empty_database("target.db");
 
