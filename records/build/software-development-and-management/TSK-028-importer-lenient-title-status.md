@@ -8,10 +8,22 @@ branch: task/TSK-028-importer-lenient-title-status
 depends_on: []
 scope: [importers/markdown-records/**, wiki/pages/importers/**]
 wiki:
+  - wiki/pages/importers/README.md   # how an importer is built and checked (own Cargo project, ITIL_BIN)
+  - wiki/pages/testing/README.md   # importer process tests and the check groups
+  - wiki/pages/metamodel/types-and-records.md   # workflow and the Moved events the history shows
+  - wiki/pages/cli/types.md   # workflow states and transitions as the tool reports them
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-12 — "1a 2a 3a")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/importers/markdown-records.md   # closest model: the importer's flow, mapping and problem rules to extend
+- wiki/pages/cli/records.md   # the `record create`, `move` and `list` the importer calls, and their refusals
+
+[tester]
+- wiki/pages/importers/markdown-records.md   # what the importer does and how it reports files
+- wiki/pages/testing/acceptance.md   # how the black-box importer tests build and run it
 
 ## Goal
 The owner's real Markdown records import fully: front-matter lines that are not strict YAML, files without a title

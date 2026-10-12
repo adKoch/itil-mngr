@@ -8,10 +8,22 @@ branch: task/TSK-029-record-set-title-description-tags
 depends_on: []
 scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/records.md, wiki/pages/cli/records.md]
 wiki:
+  - wiki/pages/architecture/README.md   # kernel, storage and cli dependency rules for code placed in all three
+  - wiki/pages/storage/README.md   # the method shape: one immediate transaction, events in it
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-12 — "4a")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/records.md   # closest model: `record set` and its all-or-nothing change, to gain title, description, tags
+- wiki/pages/storage/persisting/records.md   # `change_fields`: the kernel applies, storage saves events in one transaction
+- wiki/pages/metamodel/types-and-records.md   # Record, RecordEvent and `FieldChanged`: new events and their serde
+- wiki/pages/metamodel/development.md   # ADR-011: unknown keys refused, write/read symmetry for stored events
+
+[tester]
+- wiki/pages/cli/records.md   # what `record set` and `history` print, exit codes and `--json`
+- wiki/pages/testing/acceptance.md   # how the black-box CLI tests run the binary
 
 ## Goal
 A record's title, description and tags can be changed after it is created, checked and logged like any other change
