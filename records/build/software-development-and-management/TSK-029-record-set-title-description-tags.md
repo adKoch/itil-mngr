@@ -78,3 +78,12 @@ Scenario: Kept and readable
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written. The new events derive deny_unknown_fields and a round-trip test covers them.
   Wiki: updated wiki/pages/cli/records.md, wiki/pages/storage/persisting/records.md, wiki/pages/metamodel/types-and-records.md
   Wiki: missing nothing found that says `record_table::update` limits which columns events can change. I added that fact to wiki/pages/storage/persisting/records.md; it becomes true once the fix lands.
+- 2026-10-12 Leader: worker submission @ d9f98ac (replaces WIP 309103d). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` saves all its changes as one change, checked once, and a refusal lists every problem under SET_REFUSED. The title, description and tag options follow the same path.
+  Wiki: must-read wiki/pages/storage/persisting/records.md — the kernel applies the edits and storage saves the record and its events in one transaction. `change_record` is built the same way as `change_fields`.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the title is checked only where it is given, so a record saved with a blank title stays editable. Blank tags are checked the same way.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored events refuse unknown keys and read back what was written. The new events use deny_unknown_fields, and a round-trip plus unknown-key test covers them.
+  Wiki: also used wiki/pages/storage/README.md, wiki/pages/architecture/README.md
+  Wiki: updated wiki/pages/cli/records.md — set options, title and tag refusals, how history shows events other than field changes, JSON `kind`
+  Wiki: updated wiki/pages/storage/persisting/records.md — `change_record` is the atomic path for several edits; `record_table::update` writes every column an event can change. Also fixed an old error: a no-op `--clear` prints `CHG-1 unchanged`.
+  Wiki: updated wiki/pages/metamodel/types-and-records.md — RecordEdit and the new events, how tags work (each held once, blank refused), and where the title and tag rules live (`records/base_rules.rs`)
