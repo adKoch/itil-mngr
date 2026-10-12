@@ -1,6 +1,6 @@
 ---
 covers: [crates/**/tests.rs, crates/**/tests/**, importers/*/tests/**, scripts/check.sh, scripts/lib/groups.sh]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Testing
 
@@ -45,13 +45,7 @@ A test of how time grows compares two sizes, not a time against a fixed limit. D
 noisy: a 6-times bound where linear growth gives 5 failed about 1 run in 30. Leave twice the expected ratio, take the
 fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_restore.rs`, TSK-026).
 
-## Acceptance tests through the binary (M2 onwards)
-- `crates/acceptance/tests/cli_support/` runs `itil` with `HOME` in a temporary folder and `--db` on a file of its own.
-  `Command::cargo_bin` finds the binary only if `cli` is built: run `cargo test --workspace` (as `scripts/test.sh`
-  does), or `cargo build -p cli` before `cargo test -p acceptance`.
-- A file the binary creates gets the ITIL pack. So that tests keep their own traits and types, `Itil::run` first runs
-  `db init --empty` when no file is there and the command is not a `db` one, and the binary tests' `Sandbox::new()`
-  holds an empty `itil.db` (made with `storage::Database::open`). Pack tests use a file of another name.
-- A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
-  setting `user_version` to 2; the binary then migrates it on first use.
-- M3: `m3_support/` makes the test's own database (with the pack); `importer_markdown.rs` builds the importer, runs it.
+## Items
+| Item | What it covers |
+|---|---|
+| `acceptance.md` | The tester's black-box tests: helpers, building the binary, schema-2 databases |

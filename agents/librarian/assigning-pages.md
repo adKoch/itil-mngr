@@ -18,3 +18,8 @@
   wiki/pages/development/reviewing.md.
 - Pages not re-checked against code in the M3 batch (only stamped by commits): cli/records, cli/traits, cli/types,
   development/rust, development/wiki, metamodel/development, testing/README (tester edits it on test/M3).
+
+## Release review 0.1
+- "May be stale" flags after M3 came only from `crates/**` covers matching the acceptance tests; the code was unchanged.
+- Testing now has `testing/acceptance.md` (split from README); metamodel has `type-example.md` (split from
+  types-and-records). Unstarted tasks that named the old sections should name these.

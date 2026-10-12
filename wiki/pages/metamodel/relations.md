@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/relations.rs, crates/kernel/src/relations/**, crates/storage/src/links.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Relations
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/links/**, crates/cli/tests/links*.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # `itil link`
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Trait commands
 

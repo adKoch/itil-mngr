@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/field/**, crates/kernel/src/validation/**, crates/kernel/src/traits/**, crates/kernel/src/problem.rs]
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Fields and traits (built)
 
