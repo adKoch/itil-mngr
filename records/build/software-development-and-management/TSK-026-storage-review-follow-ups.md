@@ -66,3 +66,10 @@ Scenario: Behaviour is otherwise unchanged
 ## Log
 - 2026-10-12 Leader: created from the TSK-022 review (findings 1–3) and the TSK-021 review (findings 1, 3).
 - 2026-10-12 Leader: dispatched on its branch @ be5d54b.
+- 2026-10-12 Leader: worker submission @ ba94ef2. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — restore takes the run of `field_cleared` events right before the newest `trait_removed` entry as the removal's own, so nothing may be logged between them (the order the new test guards)
+  Wiki: must-read wiki/pages/cli/packs.md — a key twice in the file is an `ImportConflict` and any conflict means nothing is written (now applied even when both copies match the stored trait)
+  Wiki: read wiki/pages/storage/development.md, wiki/pages/testing/README.md
+  Wiki: updated wiki/pages/storage/persisting.md (removal order and its guard test; restore reads records once per type, groups by id, is linear; shared `apply_and_log`; Imports bullet shortened to stay under 600 words)
+  Wiki: updated wiki/pages/cli/packs.md (key twice refused whatever the database holds; storage test list)
+  Wiki: missing timing tests in wiki/pages/testing/README.md: it describes no ratio-based timing test practice (fastest of N runs, comparing two sizes), though the task's wiki list points there for timing tests
