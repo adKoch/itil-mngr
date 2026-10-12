@@ -4,9 +4,9 @@ release: 0.1.0
 tag: v0.1.0-rc.1
 branch: release/0.1
 requirement: REQ-001
-status: awaiting owner acceptance
+status: accepted
 date: 2026-10-12
-approved_by:        # set only by the owner
+approved_by: owner (chat, 2026-10-12 — "1. keep 2a 3 approve, accept")
 ---
 # Release candidate v0.1.0-rc.1 — the `itil` CLI
 
@@ -77,3 +77,7 @@ made and stays in its first state), and 1 link to a non-record ("the v0.3 plan")
 
 ## Approval
 Reply "accept" to merge `release/0.1` into `main` and tag `v0.1.0`, or name what to change for an `rc.2`.
+
+## Owner decision (2026-10-12)
+"1. keep 2a 3 approve, accept" — pack choices kept; the 200-line soft limit stays with reviewers; the 0.2 wiki
+investigations are approved; the release is accepted → merged into `main`, tagged `v0.1.0`.
