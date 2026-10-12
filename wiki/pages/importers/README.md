@@ -21,3 +21,4 @@ with it, so the CLI's commands and JSON (`../cli/README.md`) are all it relies o
 | Item | What it covers |
 |---|---|
 | `markdown-records.md` | Markdown files with front matter to records and links: mapping, re-runs, problems |
+| `markdown-loose-records.md` | The same importer on loose records: non-YAML lines, title fallback, status to state |

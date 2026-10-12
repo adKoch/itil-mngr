@@ -31,6 +31,24 @@ fn front_matter_that_is_not_a_mapping_is_refused() {
 }
 
 #[test]
+fn the_first_heading_is_the_first_line_opening_with_a_hash_and_a_space() {
+    let text = "---\nid: X-1\n---\nIntro.\n## Section\n# The title \n# Another\n";
+
+    let document = Document::parse(text).unwrap().unwrap();
+
+    assert_eq!(document.first_heading().as_deref(), Some("The title"));
+}
+
+#[test]
+fn a_body_without_a_heading_has_none() {
+    let document = Document::parse("---\nid: X-1\n---\n## Only a section\n")
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(document.first_heading(), None);
+}
+
+#[test]
 fn windows_line_ends_are_read() {
     let document = Document::parse("---\r\nid: X-1\r\n---\r\nbody\r\n")
         .unwrap()

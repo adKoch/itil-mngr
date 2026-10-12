@@ -11,10 +11,11 @@ its `README.md`; its inputs are only the folder and the mapping, so it knows no 
 ## Flow (`src/import.rs`)
 1. `itil record list` gives every record tagged `markdown:<id>`: the files imported before, by id.
 2. Each `.md` file, in path order, is read (`document.rs`: front matter between `---` lines, then the body) and
-   planned (`plan.rs`): the id picks the type by the first matching `id_prefix`; title, mapped fields and
-   references are read. It is skipped (no front matter, no id, no type for the id), already imported, created, or
-   refused.
-3. Then the links: for each file whose record exists, `itil link list` gives the links it starts and the missing
+   planned (`plan.rs`): the id picks the type by the first matching `id_prefix`; title, mapped fields,
+   references and status are read. It is skipped (no front matter, no id, no type for the id), already imported,
+   created, or refused.
+3. A created record whose rule has `states` is moved to its status's state (`markdown-loose-records.md`).
+4. Then the links: for each file whose record exists, `itil link list` gives the links it starts and the missing
    ones are added. Records come first so a file may refer to one read after it.
 
 ## Decisions
@@ -32,11 +33,15 @@ its `README.md`; its inputs are only the folder and the mapping, so it knows no 
   the start would fail. A start that fails because all arguments together are too long (`ArgumentListTooLong`)
   is refused the same way.
 - The tool refuses an empty or blank title (`title: is required`); the importer passes `title: ""` on.
+- Loose front-matter lines, the title fallback and statuses: `markdown-loose-records.md`.
 - `itil` exit code 1 is a refusal of one file and the run goes on; any other failure (the binary missing, exit code
   2, unreadable JSON) stops the run with `error:`, so no file's content may cause exit code 2.
-- The importer prints to stdout per file and link, and refusals to stderr; exit code 1 when anything was refused.
+- The importer prints to stdout per file, link, move and loose line, and refusals to stderr; exit code 1 when
+  anything was refused.
 
 ## Tests
-- Unit tests (`src/*/tests.rs`): front matter, values, mapping, plan, oversized arguments (`itil/arguments`).
-- `tests/import.rs`, `tests/problems.rs`: the built importer and `itil` (`ITIL_BIN`) on a temporary database, with
-  the sample records in `samples/` (`records/` imports cleanly, `refused/` holds a file the tool refuses).
+- Unit tests (`src/*/tests.rs`): front matter (strict and loose), values, mapping, plan, workflow steps,
+  oversized arguments (`itil/arguments`).
+- `tests/import.rs`, `tests/problems.rs`, `tests/lenient.rs`: the built importer and `itil` (`ITIL_BIN`) on a
+  temporary database, with the sample records in `samples/` (`records/` imports cleanly, `refused/` holds a file
+  the tool refuses, `lenient/` with `lenient-mapping.toml` holds loose lines, a heading title and statuses).

@@ -10,6 +10,7 @@ mod mapping;
 mod plan;
 mod report;
 mod values;
+mod workflow;
 
 use std::path::PathBuf;
 use std::process::ExitCode;

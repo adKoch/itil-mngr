@@ -35,11 +35,15 @@ impl Sandbox {
     }
 
     pub fn import(&self, folder: &Path) -> Imported {
+        self.import_with_mapping(folder, &samples().join("mapping.toml"))
+    }
+
+    pub fn import_with_mapping(&self, folder: &Path, mapping: &Path) -> Imported {
         let output = Command::cargo_bin("markdown-records")
             .expect("the importer is built")
             .arg(folder)
             .arg("--mapping")
-            .arg(samples().join("mapping.toml"))
+            .arg(mapping)
             .arg("--db")
             .arg(&self.database)
             .arg("--itil")
