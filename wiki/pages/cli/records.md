@@ -15,6 +15,7 @@ history <record>`; the module is `crates/cli/src/commands/records/`.
   on as text so the kernel refuses it as unknown. The kernel checks everything else.
 - **create** prints the key; JSON is `{"id", "key", "record"}`. **set** and **move** print `CHG-1 updated` or
   `CHG-1 moved to <state>` and the same JSON. A refused change lists every problem (exit code 1) and saves nothing.
+  **create** refuses an empty or blank `--title` (`title: is required`, the kernel's check).
 - **set** takes 1 to 100 `--set` and `--clear` (`MAX_CHANGES`; none or more is refused) and saves them as one
   change through `change_fields`: the `--set` edits in their order, then the `--clear` ones, checked once on the
   record they leave, so a pair valid only together passes. When a value cannot be read, the kernel still checks

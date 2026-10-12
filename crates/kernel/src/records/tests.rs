@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use crate::fixtures::{catalog_with_change, change_type, library};
-use crate::problem::Reason;
+use crate::problem::{Problem, Reason};
 
 use super::*;
 
@@ -132,4 +132,27 @@ fn an_event_survives_a_serde_round_trip() {
     let json = serde_json::to_string(&event).unwrap();
 
     assert_eq!(serde_json::from_str::<RecordEvent>(&json).unwrap(), event);
+}
+
+#[test]
+fn an_empty_or_blank_title_is_refused_naming_the_title() {
+    let schema = Schema::new(&change_type(), &library()).unwrap();
+
+    for title in ["", " \t\n"] {
+        let refusal = schema.create(NewRecord::new("id-1", 1, title), T0);
+
+        let expected = vec![Problem::new("title", Reason::Required)];
+        assert_eq!(refusal, Err(RecordError::Invalid { problems: expected }));
+    }
+}
+
+#[test]
+fn a_title_is_no_field_a_change_may_edit() {
+    let schema = Schema::new(&change_type(), &library()).unwrap();
+    let record = change_in_state("new");
+
+    let refusal = schema.change_field(&record, FieldEdit::set("title", json!("")), T1);
+
+    let expected = vec![Problem::new("title", Reason::UnknownField)];
+    assert_eq!(refusal, Err(RecordError::Invalid { problems: expected }));
 }

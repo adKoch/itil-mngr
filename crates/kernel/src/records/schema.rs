@@ -39,7 +39,8 @@ impl Schema {
         problems
     }
 
-    /// The new record starts in the workflow's first state.
+    /// The new record starts in the workflow's first state. Its title is checked here only: no change edits a
+    /// title (an edit of a `title` field is refused as unknown), so a record keeps the title it was created with.
     pub fn create(&self, new: NewRecord, at: &str) -> Result<Record, RecordError> {
         let state = self
             .record_type
@@ -59,7 +60,9 @@ impl Schema {
             tags: new.tags,
             fields: new.fields,
         };
-        self.accept(record)
+        let mut problems = title_problems(&record.title);
+        problems.extend(self.problems(&record));
+        unless_any(problems).map(|()| record)
     }
 
     /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
@@ -75,11 +78,7 @@ impl Schema {
         let mut changed = record.clone();
         let events = apply_edits(&mut changed, edits, at);
         problems.extend(self.problems(&changed));
-        if problems.is_empty() {
-            Ok(events)
-        } else {
-            Err(RecordError::Invalid { problems })
-        }
+        unless_any(problems).map(|()| events)
     }
 
     /// One edit, checked like `change_fields`; `None` when it leaves the value as it is.
@@ -114,15 +113,6 @@ impl Schema {
         self.accept_event(record, event)
     }
 
-    fn accept(&self, record: Record) -> Result<Record, RecordError> {
-        let problems = self.problems(&record);
-        if problems.is_empty() {
-            Ok(record)
-        } else {
-            Err(RecordError::Invalid { problems })
-        }
-    }
-
     fn accept_event(
         &self,
         record: &Record,
@@ -130,7 +120,7 @@ impl Schema {
     ) -> Result<RecordEvent, RecordError> {
         let mut changed = record.clone();
         changed.apply(&event);
-        self.accept(changed).map(|_| event)
+        unless_any(self.problems(&changed)).map(|()| event)
     }
 
     fn unknown_field_problems(&self, record: &Record) -> Vec<Problem> {
@@ -168,5 +158,23 @@ impl Schema {
                 Problem::new(name, Reason::RequiredOnState { state })
             })
             .collect()
+    }
+}
+
+/// The base record's title (ADR-004) is what lists and histories show, so an empty or blank one is refused.
+fn title_problems(title: &str) -> Vec<Problem> {
+    if title.trim().is_empty() {
+        vec![Problem::new("title", Reason::Required)]
+    } else {
+        Vec::new()
+    }
+}
+
+/// A change is refused with every problem it has, or accepted when it has none.
+fn unless_any(problems: Vec<Problem>) -> Result<(), RecordError> {
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(RecordError::Invalid { problems })
     }
 }

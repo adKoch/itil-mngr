@@ -102,3 +102,34 @@ fn a_title_and_a_body_starting_with_a_dash_are_imported_and_the_run_goes_on() {
     assert_eq!(record["description"], "- first item");
     assert!(imported.line_of("b.md").ends_with("created TSK-2"));
 }
+
+#[test]
+fn a_body_too_long_for_one_argument_is_refused_and_the_other_files_are_imported() {
+    let sandbox = Sandbox::new();
+    let body = "x".repeat(200 * 1024);
+    let large = format!("---\nid: TSK-001\ntitle: Large\n---\n{body}\n");
+    let plain = "---\nid: TSK-002\ntitle: Plain\n---\n";
+    let folder = folder_with(&sandbox, &[("a.md", &large), ("b.md", plain)]);
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(1), "{}", imported.stderr);
+    let expected = "a.md: refused\n  error: --description is 204814 bytes";
+    assert!(imported.stderr.contains(expected), "{}", imported.stderr);
+    assert!(imported.line_of("b.md").ends_with("created TSK-1"));
+}
+
+#[test]
+fn an_empty_title_is_refused_by_the_tool_and_the_other_files_are_imported() {
+    let sandbox = Sandbox::new();
+    let untitled = "---\nid: TSK-001\ntitle: \"\"\n---\n";
+    let plain = "---\nid: TSK-002\ntitle: Plain\n---\n";
+    let folder = folder_with(&sandbox, &[("a.md", untitled), ("b.md", plain)]);
+
+    let imported = sandbox.import(&folder);
+
+    assert_eq!(imported.code, Some(1), "{}", imported.stderr);
+    let expected = "a.md: refused\n  error: title: is required";
+    assert!(imported.stderr.contains(expected), "{}", imported.stderr);
+    assert!(imported.line_of("b.md").ends_with("created TSK-1"));
+}

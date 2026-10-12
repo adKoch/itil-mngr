@@ -1,6 +1,7 @@
 //! The tool, reached only by running the `itil` binary with `--json` (`wiki/pages/cli/README.md`).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
@@ -9,6 +10,9 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::plan::PlannedRecord;
+
+#[cfg(test)]
+mod tests;
 
 /// The tag that marks a record as imported from the file with the id after it, so a second run finds it.
 pub const SOURCE_TAG_PREFIX: &str = "markdown:";
@@ -50,8 +54,14 @@ impl Itil {
         Ok(marked.collect())
     }
 
+    /// A value too long for one argument is refused before the tool is run, which would fail to start.
     pub fn create(&self, record: &PlannedRecord) -> anyhow::Result<Reply> {
-        self.run(&creation_arguments(record))
+        let arguments = creation_arguments(record);
+        let oversized = oversized_arguments(&arguments);
+        if !oversized.is_empty() {
+            return Ok(Reply::Refused(oversized));
+        }
+        self.run(&arguments)
     }
 
     pub fn outgoing_links(&self, key: &str) -> anyhow::Result<BTreeSet<Link>> {
@@ -91,11 +101,44 @@ impl Itil {
             command.arg("--db").arg(database);
         }
         command.args(arguments.iter().map(AsRef::as_ref));
-        let output = command
-            .output()
-            .with_context(|| format!("cannot run {}", self.binary.display()))?;
-        reply(&output)
+        match command.output() {
+            Ok(output) => reply(&output),
+            Err(error) if error.kind() == ErrorKind::ArgumentListTooLong => {
+                Ok(Reply::Refused(vec![format!(
+                    "the values together are too long for one itil command ({error})"
+                )]))
+            }
+            Err(error) => Err(error).context(format!("cannot run {}", self.binary.display())),
+        }
     }
+}
+
+/// Linux holds one argument to 128 KiB with its closing zero byte (`MAX_ARG_STRLEN`); a longer one stops the
+/// tool from starting.
+const MAX_ARGUMENT_BYTES: usize = 128 * 1024 - 1;
+
+/// One problem per argument too long to pass, naming the option it belongs to.
+fn oversized_arguments(arguments: &[String]) -> Vec<String> {
+    arguments
+        .iter()
+        .filter(|argument| argument.len() > MAX_ARGUMENT_BYTES)
+        .map(|argument| {
+            format!(
+                "{} is {} bytes; one itil argument holds at most {MAX_ARGUMENT_BYTES}",
+                option_of(argument),
+                argument.len()
+            )
+        })
+        .collect()
+}
+
+/// `--description` of `--description=<text>`, `--set=impact` of `--set=impact=<text>`.
+fn option_of(argument: &str) -> &str {
+    let value_start = match argument.strip_prefix("--set=") {
+        Some(setting) => setting.find('=').map(|end| end + "--set=".len()),
+        None => argument.find('='),
+    };
+    &argument[..value_start.unwrap_or(argument.len())]
 }
 
 /// Every value from a file is joined to its option (`--title=<text>`) and the type follows `--`, so a text that
