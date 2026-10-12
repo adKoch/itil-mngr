@@ -1,0 +1,60 @@
+---
+id: TSK-028
+title: "Importer: lenient front-matter lines, title fallback, status to state"
+status: submitted
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-028-importer-lenient-title-status
+depends_on: []
+scope: [importers/markdown-records/**, wiki/pages/importers/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-12 — "1a 2a 3a")
+---
+## Must read
+
+## Goal
+The owner's real Markdown records import fully: front-matter lines that are not strict YAML, files without a title
+and their status all come across (REQ-001 §3 acceptance: "the owner points it at the playground's records and gets
+them as records in `itil`"; found in final testing).
+
+## Acceptance criteria
+```gherkin
+Scenario: A front-matter line that is not valid YAML is still read
+  Given a file whose front matter has `requirement: REQ-001 (rules: REQ-001-A §1–§4)`
+  When the importer runs
+  Then the value is the text after the first `: `, the file is imported, and the output names the file and line read
+    this way
+
+Scenario: A title fallback
+  Given a mapping that names a title fallback (the first `#` heading, or the id) and a file without `title`
+  When the importer runs
+  Then the record's title is taken from the fallback; without a fallback the file is still refused
+
+Scenario: Status becomes state
+  Given a mapping that translates `status: completed` to the state `done` for tasks
+  When the importer runs
+  Then the record is moved through its type's workflow to `done`, each move in its history
+  And a status with no translation, or a state the workflow cannot reach, is reported for that file and the record
+    stays in its first state
+
+Scenario: A second run still adds nothing
+  When the importer runs again on the same folder
+  Then every file is reported as already imported
+```
+
+## Constraints
+- The importer still talks to the tool only through `itil` (REQ-001 §3) and knows nothing of the playground.
+- Owner decisions 2026-10-12: 1a, 2a, 3a (release plan, "Decisions after final testing").
+
+## Out of scope
+- Updating records that were imported before (a changed file is not re-imported).
+
+## Testing notes
+- Process tests with sample files in the importer's own folder; the playground is not used in tests.
+
+## Release notes
+- The importer reads loose front-matter lines, takes a title fallback and carries status over as state.
+
+## Log
+- 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decisions 1a, 2a, 3a.

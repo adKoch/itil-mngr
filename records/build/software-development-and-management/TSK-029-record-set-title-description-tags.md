@@ -1,0 +1,58 @@
+---
+id: TSK-029
+title: "Records: change title, description and tags after create"
+status: submitted
+requirement: REQ-001
+release: 0.1
+branch: task/TSK-029-record-set-title-description-tags
+depends_on: []
+scope: [crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/records_*.rs, crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/records.md, wiki/pages/cli/records.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-12 — "4a")
+---
+## Must read
+
+## Goal
+A record's title, description and tags can be changed after it is created, checked and logged like any other change
+(REQ-001 §2.4 "update"; found in final testing).
+
+## Acceptance criteria
+```gherkin
+Scenario: Title and description change
+  When `itil record set CHG-1 --title "New" --description "Text"` runs
+  Then the record shows both, and its history has each change with old and new value
+
+Scenario: Tags are added and removed
+  When `itil record set CHG-1 --tag urgent --untag old` runs
+  Then the record's tags gain urgent and lose old, and the history shows it
+
+Scenario: A blank title is refused
+  When `--title ""` or a blank title is given
+  Then it is refused with exit code 1 naming title, and nothing changes
+
+Scenario: All or nothing with field changes
+  When one `set` changes the title and a field, and the field change is refused
+  Then nothing is saved and every problem is listed
+
+Scenario: Kept and readable
+  When the database is opened again
+  Then the changes read back, and `--json` shows them in the record and in its history
+```
+
+## Constraints
+- The kernel validates and returns the events; storage saves them with the change in one transaction (ADR-008).
+- Stored events refuse unknown keys and read back what was written (ADR-011).
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012).
+
+## Out of scope
+- Changing a record's type or key.
+
+## Testing notes
+- Kernel unit tests, storage integration tests, binary tests on temporary database files.
+
+## Release notes
+- `itil record set` changes a record's title, description and tags.
+
+## Log
+- 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decision 4a.
