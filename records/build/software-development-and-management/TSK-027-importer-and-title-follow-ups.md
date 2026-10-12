@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/cli/records.md   # how `record create` and a title change print a refusal and exit (the importer reads it)
   - wiki/pages/importers/README.md   # importer rules and how importer tests run against `itil`
   - wiki/pages/metamodel/development.md   # write/read symmetry when a new check sits on one path
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
@@ -73,3 +73,10 @@ Scenario: An empty title in a file is reported
   Wiki: updated wiki/pages/metamodel/types-and-records.md — the blank-title rule (REQ-001, Leader decision) and why it is checked in create only.
   Wiki: updated wiki/pages/importers/markdown-records.md — oversized-argument refusals (MAX_ARG_STRLEN, ArgumentListTooLong), empty title passed on to the tool, unit tests for itil.
   Wiki: updated wiki/pages/cli/records.md — one line: create refuses an empty or blank --title (kernel check).
+- 2026-10-12 Leader: review round 1 — CHANGES REQUESTED: (blocking) importers/markdown-records/src/itil.rs is 204 lines
+  with no exception marker. The Leader's title decision was confirmed with the binary. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — `itil` exit code 1 refuses one file and the run continues; any other failure stops the run, so no file's content may cause exit code 2. The pre-check and the `ArgumentListTooLong` handling keep that true.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `Schema::problems` returns every problem, and `create`/`change_fields`/`move_to` check the whole record they would leave. Putting the title check only in `create` is the deliberate exception, and the page now says so.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — a `Problem` is a field name plus a `Reason`. `Problem("title", Reason::Required)` gives the message "title: is required".
+  Wiki: also used .claude/rules/clean-code.md (rules 3 and 11); wiki/pages/cli/records.md
+  Wiki: missing nothing in the wiki states the 200-line file limit or that the lint check does not enforce it. Note for the librarian: /home/adam/projects/itil-mngr/agents/reviewer/file-length-soft-limit.md
