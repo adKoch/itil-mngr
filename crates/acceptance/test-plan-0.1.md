@@ -25,3 +25,7 @@ Gaps (point, what is missing):
 2. Part A, part B (new file `cli_final_events_json.rs`).
 3. Part C, part D (new file `cli_final_removal_importer.rs`).
 4. Scope review of existing tests (redundant ones merged or deleted, listed), final `scripts/check.sh`.
+
+## Checkpoint 2 additions (TSK-028, TSK-029)
+`cli_final_record_set_text.rs` (TSK-029, four scenarios) and `importer_lenient.rs` (TSK-028, four scenarios);
+by hand: the importer on the playground records with a title fallback and status translations.
