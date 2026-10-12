@@ -28,3 +28,8 @@
 ## Waiting on the owner (2026-10-11, librarian M2 batch @ dcf26fa)
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
+
+## Final testing checkpoint 1 (2026-10-12, tester @ 71446a6, branch test/final)
+No task defect. Owner questions sent: (1) playground import: 38 files refused for invalid YAML (plain scalars with
+": "), 10 REL files without title, 19 dangling links; (2) importer has no state mapping (all tasks land in `open`);
+(3) REQ §2.4 "update": title, description and tags cannot change after create. Tester continues to checkpoint 2.
