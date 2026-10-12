@@ -1,6 +1,6 @@
 //! Traits and types are stored as JSON definitions, one row each, in the order they were added.
 
-use kernel::{RecordType, Trait, TraitLibrary, TraitOrigin, TypeCatalog};
+use kernel::{RecordType, Trait, TraitError, TraitLibrary, TraitOrigin, TypeCatalog};
 use rusqlite::{Connection, params};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -100,15 +100,15 @@ pub(crate) fn load_library(connection: &Connection) -> Result<TraitLibrary, Stor
     Ok(library)
 }
 
+/// Adds the trait as what its `origin` says: a base or a custom one.
 pub(crate) fn add_to_library(
     library: &mut TraitLibrary,
     new_trait: Trait,
-) -> Result<(), StorageError> {
+) -> Result<(), TraitError> {
     match new_trait.origin {
-        TraitOrigin::Base => library.add_base(new_trait)?,
-        TraitOrigin::Custom => library.add_custom(new_trait)?,
+        TraitOrigin::Base => library.add_base(new_trait),
+        TraitOrigin::Custom => library.add_custom(new_trait),
     }
-    Ok(())
 }
 
 /// The library and the catalog as stored, loaded together.

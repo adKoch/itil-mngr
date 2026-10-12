@@ -18,6 +18,8 @@ event or taken number is left). Times (`at`) are given by the caller.
   nothing of the pack is kept. It runs its own transaction: `Database::write` bodies fail only with a
   `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
   (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
+- Imports: `import_pack(&Pack, at)`, all or nothing, every conflict listed, in its own transaction like
+  `load_pack`; see `../cli/packs.md`.
 - Records: `create_record(type, NewRecord, at)` takes the number from `type_counters`, generates the UUID id and lets
   the kernel derive the key (`CHG-12`); `change_fields`, `change_field`, `move_record`, `record` and `events_of`
   (oldest first) take the key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always
