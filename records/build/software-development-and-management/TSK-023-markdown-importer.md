@@ -1,7 +1,7 @@
 ---
 id: TSK-023
 title: "Markdown importer: records from a folder of Markdown files"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-023-markdown-importer
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/architecture/README.md   # importers are separate programs coupled only through the CLI
   - wiki/pages/testing/README.md   # test group and its 300 s budget (the importer's tests join it)
   - wiki/pages/glossary/project.md   # terms: records, check groups
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 3 (a))
 ---
 ## Must read
@@ -104,3 +104,12 @@ Scenario: Barely coupled
   Wiki: must-read wiki/pages/cli/README.md — exit 2 is a clap usage error, the cause of finding 1
   Wiki: must-read wiki/pages/development/rust.md — `scripts/format.sh` fixes what `cargo fmt --check` in lint finds, so it now covers the importer
   Wiki: updated wiki/pages/importers/markdown-records.md (values joined to options and `--`; comma items; repeated links), wiki/pages/importers/README.md (format.sh formats the importer)
+- 2026-10-12 Leader: review round 2 — PASS. Non-blocking → TSK-027: a body over 128 KiB (one argument's limit) stops
+  the run; `itil record create --title ""` is accepted. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `--set` splits a list at commas, which is why refusing an item that holds a comma is right.
+  Wiki: must-read wiki/pages/cli/links.md — the kernel refuses a duplicate link, which the plan now avoids by planning each link once.
+  Wiki: must-read wiki/pages/cli/README.md — exit code 2 is a usage error. The importer stops on it, and the page markdown-records.md now says no file's content may cause it.
+  Wiki: must-read wiki/pages/development/rust.md — unit tests sit in `<module>/tests.rs`; the new tests follow this.
+  Wiki: read wiki/pages/importers/README.md, wiki/pages/importers/markdown-records.md, docs/checks.md
+  Wiki: missing the per-argument size limit when a program runs `itil` with file text (added to /home/adam/projects/itil-mngr/agents/reviewer/cli-hyphen-values.md for the librarian)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.

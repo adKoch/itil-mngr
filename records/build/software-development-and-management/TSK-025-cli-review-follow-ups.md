@@ -6,7 +6,7 @@ requirement: REQ-001
 release: 0.1
 branch: task/TSK-025-cli-review-follow-ups
 depends_on: [TSK-020, TSK-021]
-scope: [crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/**, crates/cli/tests/records_set.rs, crates/cli/tests/records_list_and_history.rs, crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/types/source.rs, crates/cli/tests/types_commands.rs, crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/cli/src/toml_problem.rs, crates/cli/src/main.rs, crates/cli/tests/traits.rs, crates/cli/tests/packs*.rs, wiki/pages/cli/records.md, wiki/pages/cli/packs.md, wiki/pages/cli/traits.md]
+scope: [crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/**, crates/cli/tests/records_set.rs, crates/cli/tests/records_list_and_history.rs, crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/types/source.rs, crates/cli/tests/types_commands.rs, crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/cli/src/toml_problem.rs, crates/cli/src/main.rs, crates/cli/tests/traits.rs, crates/cli/tests/packs*.rs, wiki/pages/cli/records.md, wiki/pages/cli/packs.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md, wiki/pages/cli/README.md]
 wiki:
   - wiki/pages/cli/README.md   # error line format, exit codes, JSON output of a refusal
   - wiki/pages/cli/types.md   # `type add` reading and its refusal of an unreadable file
@@ -62,3 +62,4 @@ Scenario: Listing speed is checked without depending on a slow machine
 
 ## Log
 - 2026-10-12 Leader: created from the TSK-020 review (findings 1–3) and the TSK-021 review (finding 2).
+- 2026-10-12 Leader: scope adds cli/types.md and cli/README.md (librarian flag; the shared parser-message helper).
