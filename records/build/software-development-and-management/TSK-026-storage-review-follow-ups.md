@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/development.md   # practice from earlier storage reviews (transactions, tests)
   - wiki/pages/metamodel/fields-and-traits.md   # what trait removal and restore mean in the kernel
   - wiki/pages/testing/README.md   # storage integration tests on temporary files; timing tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
@@ -73,3 +73,9 @@ Scenario: Behaviour is otherwise unchanged
   Wiki: updated wiki/pages/storage/persisting.md (removal order and its guard test; restore reads records once per type, groups by id, is linear; shared `apply_and_log`; Imports bullet shortened to stay under 600 words)
   Wiki: updated wiki/pages/cli/packs.md (key twice refused whatever the database holds; storage test list)
   Wiki: missing timing tests in wiki/pages/testing/README.md: it describes no ratio-based timing test practice (fastest of N runs, comparing two sizes), though the task's wiki list points there for timing tests
+- 2026-10-12 Leader: review round 1 — CHANGES REQUESTED: (blocking) the restore timing test is flaky (failed 1 in ~30
+  runs at 7.2× against a 6× bound). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting.md — restore takes the run of the key's `field_cleared` events right before the newest `trait_removed` entry as the removal's own, so nothing may be logged in between; that is the order I checked in removal.rs.
+  Wiki: must-read wiki/pages/cli/packs.md — any conflict returns `ImportError::Conflicts` and nothing is written, with one `error:` line per conflict and exit code 1; I checked this through the binary.
+  Wiki: read wiki/pages/testing/README.md (loop tests that can be flaky; it says nothing about timing tests)
+  Wiki: missing timing tests: how to bound a timing or growth test so that noise does not fail the check run (note left in /home/adam/projects/itil-mngr/agents/reviewer/timing-test-flakiness.md)
