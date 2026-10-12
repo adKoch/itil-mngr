@@ -29,8 +29,6 @@
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
-## Final testing (2026-10-12)
-Passed, no defect; tests merged @ 6888a89. Owner chose 1a–4a → TSK-028 (importer: lenient lines, title fallback,
-status→state) and TSK-029 (record set --title/--description/--tag/--untag), both working @ e0310da. After they
-merge: tester re-runs the playground import (read-only) and a short checkpoint; then RC tag v0.1.0-rc.1 and the RC
-record (checklist incl. pack choices, lint soft limit question, v0.2-wiki-investigations.md).
+## RC (2026-10-12)
+v0.1.0-rc.1 tagged on release/0.1; REL-v0.1.0-rc.1.md awaits the owner (accept → merge into main, tag v0.1.0;
+also decisions: pack choices, 200-line lint, 0.2 wiki investigations).
