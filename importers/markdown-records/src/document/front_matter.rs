@@ -21,35 +21,58 @@ impl FrontMatter {
     pub fn parse(yaml: &str) -> Result<Self, String> {
         match serde_norway::from_str::<Value>(yaml) {
             Ok(value) => strict(value),
-            Err(error) => {
-                parse_by_entry(yaml).ok_or_else(|| format!("unreadable front matter: {error}"))
-            }
+            Err(error) => parse_by_entry(yaml).map_err(|problem| match problem {
+                EntryProblem::Unreadable => format!("unreadable front matter: {error}"),
+                EntryProblem::Repeated { line_number, key } => {
+                    format!("unreadable front matter: line {line_number} repeats the key `{key}`")
+                }
+            }),
         }
     }
 
-    /// `None` when the entry cannot be read even leniently, or repeats a key.
-    fn add(&mut self, entry: &Entry) -> Option<()> {
+    fn add(&mut self, entry: &Entry) -> Result<(), EntryProblem> {
         match serde_norway::from_str::<Value>(&entry.text) {
-            Ok(Value::Null) => Some(()),
+            Ok(Value::Null) => Ok(()),
             Ok(Value::Mapping(mapping)) => mapping
                 .into_iter()
-                .try_for_each(|(key, value)| self.insert(key, value)),
-            Ok(_) => None,
+                .try_for_each(|(key, value)| self.insert(entry, key, value)),
+            Ok(_) => Err(EntryProblem::Unreadable),
             Err(_) => self.add_loose(entry),
         }
     }
 
-    fn add_loose(&mut self, entry: &Entry) -> Option<()> {
-        let (key, value) = entry.loose_key_and_value()?;
+    fn add_loose(&mut self, entry: &Entry) -> Result<(), EntryProblem> {
+        let (key, value) = entry
+            .loose_key_and_value()
+            .ok_or(EntryProblem::Unreadable)?;
         self.loose_lines.push(entry.line_number);
-        self.insert(Value::String(key), Value::String(value))
+        self.insert(entry, Value::String(key), Value::String(value))
     }
 
-    fn insert(&mut self, key: Value, value: Value) -> Option<()> {
-        match self.mapping.insert(key, value) {
-            None => Some(()),
-            Some(_) => None,
+    fn insert(&mut self, entry: &Entry, key: Value, value: Value) -> Result<(), EntryProblem> {
+        if self.mapping.contains_key(&key) {
+            return Err(EntryProblem::Repeated {
+                line_number: entry.line_number,
+                key: key_text(&key),
+            });
         }
+        self.mapping.insert(key, value);
+        Ok(())
+    }
+}
+
+/// Why an entry cannot be read even leniently: a repeated key is named, anything else gets the strict error.
+enum EntryProblem {
+    Unreadable,
+    Repeated { line_number: usize, key: String },
+}
+
+fn key_text(key: &Value) -> String {
+    match key {
+        Value::String(text) => text.clone(),
+        other => serde_norway::to_string(other)
+            .map(|text| text.trim().to_owned())
+            .unwrap_or_default(),
     }
 }
 
@@ -64,12 +87,12 @@ fn strict(value: Value) -> Result<FrontMatter, String> {
     }
 }
 
-fn parse_by_entry(yaml: &str) -> Option<FrontMatter> {
+fn parse_by_entry(yaml: &str) -> Result<FrontMatter, EntryProblem> {
     let mut front_matter = FrontMatter::default();
     for entry in entries(yaml) {
         front_matter.add(&entry)?;
     }
-    Some(front_matter)
+    Ok(front_matter)
 }
 
 /// One top-level key with the indented, list or comment lines that follow it.

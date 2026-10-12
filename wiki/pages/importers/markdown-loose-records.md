@@ -14,12 +14,13 @@ The owner's decisions of 2026-10-12 (1a, 2a, 3a; TSK-028) let them import; the r
 - A one-line entry that is not YAML (`requirement: REQ-001 (rules: REQ-001-A §1)`) keeps the text after its first
   `: ` as a text value. Its file line number (the opening `---` is line 1) is printed on stdout before the file's
   outcome, on every run.
-- A broken entry over several lines, a line without `: `, or a key given twice still refuses the file with the
-  strict parser's error.
+- A broken entry over several lines, or a line without `: `, still refuses the file with the strict parser's
+  error. A key given twice is refused naming the line and the key (line 4 repeats the key `id`).
 
 ## Title fallback (2a)
-- A title left out or empty (`title:`) takes `title_fallback`: `heading` is the body's first line starting `# `,
-  `id` the file's own id. Without a fallback, or with no heading, the file is refused as before.
+- A title left out or empty (`title:`) takes `title_fallback`: `heading` is the body's first line starting `# `
+  outside a fenced code block (```` ``` ```` or `~~~`, closed by the same marker), where `# ` is a shell comment;
+  `id` is the file's own id. Without a fallback, or with no heading, the file is refused as before.
 - `title: ""` is a written title: it goes to the tool, which refuses it.
 
 ## Status to state (3a)

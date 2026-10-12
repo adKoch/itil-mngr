@@ -35,13 +35,35 @@ impl Document {
 
     /// The text of the body's first `# ` heading, when it has any.
     pub fn first_heading(&self) -> Option<String> {
-        let heading = self
-            .body
-            .lines()
+        let heading = lines_outside_fences(&self.body)
+            .into_iter()
             .find_map(|line| line.strip_prefix("# "))?
             .trim();
         (!heading.is_empty()).then(|| heading.to_owned())
     }
+}
+
+/// The lines outside fenced code blocks: there `# ` opens a shell comment, not a heading.
+fn lines_outside_fences(body: &str) -> Vec<&str> {
+    let mut open_fence = None;
+    let mut outside = Vec::new();
+    for line in body.lines() {
+        match (open_fence, fence_marker(line)) {
+            (None, Some(marker)) => open_fence = Some(marker),
+            (Some(open), Some(marker)) if marker == open => open_fence = None,
+            (None, None) => outside.push(line),
+            _ => {}
+        }
+    }
+    outside
+}
+
+/// The marker a fence line opens or closes with; a block opened by one is closed only by the same.
+fn fence_marker(line: &str) -> Option<&'static str> {
+    let text = line.trim_start();
+    ["```", "~~~"]
+        .into_iter()
+        .find(|marker| text.starts_with(marker))
 }
 
 /// The front matter and the body, when the text opens with a `---` line and a later `---` line closes it.

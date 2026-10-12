@@ -40,6 +40,24 @@ fn the_first_heading_is_the_first_line_opening_with_a_hash_and_a_space() {
 }
 
 #[test]
+fn a_comment_in_a_fenced_code_block_is_no_heading() {
+    let text = "---\nid: X-1\n---\n```sh\n# a comment\n~~~\n# still code\n```\n# Real heading\n";
+
+    let document = Document::parse(text).unwrap().unwrap();
+
+    assert_eq!(document.first_heading().as_deref(), Some("Real heading"));
+}
+
+#[test]
+fn a_heading_inside_a_tilde_fence_is_skipped_too() {
+    let text = "---\nid: X-1\n---\n~~~\n# code\n~~~\n";
+
+    let document = Document::parse(text).unwrap().unwrap();
+
+    assert_eq!(document.first_heading(), None);
+}
+
+#[test]
 fn a_body_without_a_heading_has_none() {
     let document = Document::parse("---\nid: X-1\n---\n## Only a section\n")
         .unwrap()
