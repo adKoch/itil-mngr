@@ -1,7 +1,7 @@
 ---
 id: TSK-026
 title: "Storage: review follow-ups (restore and removal, pack import)"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-026-storage-review-follow-ups
@@ -65,3 +65,4 @@ Scenario: Behaviour is otherwise unchanged
 
 ## Log
 - 2026-10-12 Leader: created from the TSK-022 review (findings 1–3) and the TSK-021 review (findings 1, 3).
+- 2026-10-12 Leader: dispatched on its branch @ be5d54b.

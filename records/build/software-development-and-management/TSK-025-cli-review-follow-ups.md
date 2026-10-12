@@ -1,7 +1,7 @@
 ---
 id: TSK-025
 title: "CLI: review follow-ups (set and clear of one field, refusal heading, parser messages)"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-025-cli-review-follow-ups
@@ -63,3 +63,4 @@ Scenario: Listing speed is checked without depending on a slow machine
 ## Log
 - 2026-10-12 Leader: created from the TSK-020 review (findings 1–3) and the TSK-021 review (finding 2).
 - 2026-10-12 Leader: scope adds cli/types.md and cli/README.md (librarian flag; the shared parser-message helper).
+- 2026-10-12 Leader: dispatched on its branch @ be5d54b.
