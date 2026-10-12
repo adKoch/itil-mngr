@@ -22,6 +22,7 @@ commands that need the database open it.
 - `itil trait list|show|add|edit|remove`: the trait library (`traits.md`).
 - `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
+- `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
 
 ## Errors and exit codes
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
@@ -39,3 +40,4 @@ commands that need the database open it.
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, listing, history output |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
+| `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |

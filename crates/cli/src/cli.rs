@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::commands::{db, links, records, traits, types};
+use crate::commands::{db, links, packs, records, traits, types};
 use crate::context::{Context, Format, GlobalOptions};
 use crate::failure::Failure;
 
@@ -34,6 +34,8 @@ pub enum Command {
     Record(records::Args),
     /// Link records
     Link(links::Args),
+    /// Export traits and types to TOML, or import them
+    Pack(packs::Args),
 }
 
 impl Cli {
@@ -58,6 +60,7 @@ impl Command {
             Command::Type(args) => types::run(args, context),
             Command::Record(args) => records::run(args, context),
             Command::Link(args) => links::run(args, context),
+            Command::Pack(args) => packs::run(args, context),
         }
     }
 }

@@ -1,0 +1,87 @@
+//! `itil pack`: export the trait library and the type catalog to TOML, and import them into another
+//! database, so a setup can be kept in a repository and shared (REQ-001 §2.7).
+
+mod file;
+mod report;
+mod toml_text;
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+use clap::{Args as ClapArgs, Subcommand};
+use storage::{ImportConflict, ImportError, Pack};
+
+use crate::context::Context;
+use crate::failure::Failure;
+
+use self::file::{STANDARD_STREAM, pack_text, read_pack_file};
+use self::report::{Exported, ImportOutcome};
+
+#[derive(ClapArgs)]
+pub struct Args {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Write every trait (with its origin) and every type to a TOML file; - writes to stdout
+    Export { file: PathBuf },
+    /// Add the traits and types of an exported file, all or nothing; - reads stdin
+    Import { file: PathBuf },
+}
+
+pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
+    match args.command {
+        Command::Export { file } if file == Path::new(STANDARD_STREAM) => export_to_stdout(context),
+        Command::Export { file } => export_to_file(context, &file),
+        Command::Import { file } => import(context, &file),
+    }
+}
+
+/// Stdout holds only the TOML, also with --json, so it can be piped into a file or another import.
+fn export_to_stdout(context: &Context) -> Result<(), Failure> {
+    let text = pack_text(&stored_pack(context)?);
+    Ok(std::io::stdout().write_all(text.as_bytes())?)
+}
+
+/// An existing file is replaced, so an export kept in a repository is refreshed in place.
+fn export_to_file(context: &Context, path: &Path) -> Result<(), Failure> {
+    let pack = stored_pack(context)?;
+    std::fs::write(path, pack_text(&pack)).map_err(|error| unwritable(path, &error))?;
+    context.print(&Exported::new(path, &pack))
+}
+
+fn stored_pack(context: &Context) -> Result<Pack, Failure> {
+    let database = context.open_database()?.database;
+    Ok(Pack {
+        traits: database.trait_library()?.traits().to_vec(),
+        types: database.type_catalog()?.types().to_vec(),
+    })
+}
+
+fn import(context: &Context, path: &Path) -> Result<(), Failure> {
+    let pack = read_pack_file(path)?;
+    let mut database = context.open_database()?.database;
+    let imported = database
+        .import_pack(&pack, &context.now())
+        .map_err(refusal)?;
+    context.print(&ImportOutcome(imported))
+}
+
+fn refusal(error: ImportError) -> Failure {
+    match error {
+        ImportError::Conflicts(conflicts) => conflicting(&conflicts),
+        ImportError::Storage(error) => Failure::Refused(error),
+    }
+}
+
+fn conflicting(conflicts: &[ImportConflict]) -> Failure {
+    let problems = conflicts.iter().map(ToString::to_string).collect();
+    Failure::rejected("the import is refused; nothing changed", problems)
+}
+
+fn unwritable(path: &Path, error: &std::io::Error) -> Failure {
+    let message = format!("cannot write {}: {error}", path.display());
+    Failure::rejected(message, Vec::new())
+}
