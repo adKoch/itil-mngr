@@ -1,7 +1,7 @@
 ---
 id: TSK-026
 title: "Storage: review follow-ups (restore and removal, pack import)"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-026-storage-review-follow-ups
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/development.md   # practice from earlier storage reviews (transactions, tests)
   - wiki/pages/metamodel/fields-and-traits.md   # what trait removal and restore mean in the kernel
   - wiki/pages/testing/README.md   # storage integration tests on temporary files; timing tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok"; follow-ups within REQ-001)
 ---
 ## Must read
@@ -84,3 +84,8 @@ Scenario: Behaviour is otherwise unchanged
   Wiki: must-read wiki/pages/storage/persisting.md — restore takes the run of `field_cleared` events right before the newest `trait_removed` entry as the removal's own (guarded by the removal-order test)
   Wiki: must-read wiki/pages/cli/packs.md — any conflict, including a key twice in the file, means nothing is written
   Wiki: updated wiki/pages/testing/README.md (new section "Timing tests": compare two sizes rather than a fixed time limit, leave twice the expected ratio, take the fastest of a few runs, let the sizes take turns; the 6-times bound failed about 1 run in 30). This fills the gap the reviewer marked [wiki: not covered].
+- 2026-10-12 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting.md — restore takes the run of the key's `field_cleared` events right before the newest `trait_removed` entry as the removal's own; that order is what the new removal test guards.
+  Wiki: must-read wiki/pages/cli/packs.md — any import conflict returns `ImportError::Conflicts` and nothing is written; the key-twice refusal follows that.
+  Wiki: read wiki/pages/testing/README.md (new Timing tests section: twice the expected ratio, fastest of a few runs, sizes taking turns)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
