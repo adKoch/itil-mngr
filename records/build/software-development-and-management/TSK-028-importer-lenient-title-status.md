@@ -71,3 +71,9 @@ Scenario: A second run still adds nothing
 ## Log
 - 2026-10-12 Leader: created from final testing checkpoint 1 and the owner's decisions 1a, 2a, 3a.
 - 2026-10-12 Leader: referenced (librarian @ 9b037e4); dispatched on its branch.
+- 2026-10-12 Leader: worker submission @ ca136ad. Wiki lines (worker):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — problems the importer finds itself are refused per file and the run goes on (exit 1); I used the same pattern for status problems.
+  Wiki: must-read wiki/pages/cli/records.md — `record move` prints the moved record and refuses with exit code 1 (a transition the workflow does not allow, `required_on`); I used it to step through the workflow.
+  Wiki: read wiki/pages/importers/README.md, wiki/pages/cli/types.md, wiki/pages/metamodel/types-and-records.md, wiki/guidelines.md
+  Wiki: created wiki/pages/importers/markdown-loose-records.md
+  Wiki: updated wiki/pages/importers/markdown-records.md, wiki/pages/importers/README.md
