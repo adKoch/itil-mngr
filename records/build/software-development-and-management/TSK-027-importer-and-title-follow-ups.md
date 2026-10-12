@@ -62,3 +62,14 @@ Scenario: An empty title in a file is reported
   within REQ-001 (the base record has a title).
 - 2026-10-12 Leader: scope adds metamodel/fields-and-traits.md and cli/records.md (librarian flag; cli/records.md is
   shared text with TSK-025). Dispatched on its branch, merged up to the references batch.
+- 2026-10-12 Leader: worker submission @ 5dcb9a5. Noted for the owner at the RC: in 0.1 no command changes a record's
+  title (title is a base field; `--set title=…` is refused as unknown), so "or its title changed" is met by that
+  refusal. Wiki lines (worker):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — itil exit code 1 refuses one file and the run goes on, but any other failure (such as the binary not starting) stops the run; so an oversized argument has to become a refusal before the spawn.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — create, change_fields and move_to check the whole record through `problems`; the title check went into create only, so existing records are not locked.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — title is in RESERVED_FIELD_NAMES, so a `title` field edit is refused as UnknownField; refusals are Problem plus Reason.
+  Wiki: also used wiki/pages/metamodel/development.md — write/read symmetry: the title check is on write only and records are not re-checked on read, so no stored database stops loading.
+  Wiki: also used wiki/pages/importers/README.md — importer tests run with ITIL_BIN from the test group.
+  Wiki: updated wiki/pages/metamodel/types-and-records.md — the blank-title rule (REQ-001, Leader decision) and why it is checked in create only.
+  Wiki: updated wiki/pages/importers/markdown-records.md — oversized-argument refusals (MAX_ARG_STRLEN, ArgumentListTooLong), empty title passed on to the tool, unit tests for itil.
+  Wiki: updated wiki/pages/cli/records.md — one line: create refuses an empty or blank --title (kernel check).
