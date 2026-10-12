@@ -21,6 +21,7 @@ the only place you may write — and the librarian moves it into the wiki.
 
 ## Workflow
 1. Read the task item and the pages of your role in its **Must read**; read its `wiki:` pages as you need them.
+   Also read `wiki/pages/development/reviewing.md`: the checks no script runs for you.
 2. Read the diff and the surrounding code it touches.
 3. Run every check group once (`scripts/check.sh`) in the change's worktree, with its output in a log file in
    `agents/reviewer/tmp-task/`; read the summary and the failing lines. Until the tester joins (ADR-007), you are the

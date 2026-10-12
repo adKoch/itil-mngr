@@ -16,8 +16,8 @@
   wiki/pages/cli/README.md — keep both sides, regenerate the lock (`cargo generate-lockfile --offline`).
 
 ## Next
-1. M2 DONE @ 22619a7. M3 planned (release plan; TSK-017…024). All M3 feature tasks 017–024 merged. Follow-ups: 025, 026 working (@ be5d54b); 027 waiting for references;
-   briefs in scratchpad TSK-0nn-brief.md = item without Log. Then: M3 milestone test, librarian batch, final testing, RC. YAML crate for TSK-023 approved (serde_norway, ADR-009).
+1. M2 DONE @ 22619a7. M3 planned (release plan; TSK-017…024). M3 tasks 017–027 all merged @ 8fcadd9; librarian M3 batch @ f96aa54; tester M3 milestone test running (branch test/M3, brief scratchpad m3-brief.md);
+   briefs in scratchpad TSK-0nn-brief.md = item without Log. For the owner at the RC: pack choices beyond the approved list (release plan TSK-024), no title change in 0.1 (TSK-027), whether lint should check the 200-line soft limit and its markers. YAML crate for TSK-023 approved (serde_norway, ADR-009).
 2. After M3: milestone test, librarian batch, final testing, RC record, owner acceptance.
 
 ## Owner preferences (see also the playground's agents/leader/client-users.md)
