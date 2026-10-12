@@ -34,6 +34,29 @@ pub enum RecordEvent {
         trait_key: String,
         at: String,
     },
+    TitleChanged {
+        id: String,
+        from: String,
+        to: String,
+        at: String,
+    },
+    /// An empty description is no description.
+    DescriptionChanged {
+        id: String,
+        from: String,
+        to: String,
+        at: String,
+    },
+    Tagged {
+        id: String,
+        tag: String,
+        at: String,
+    },
+    Untagged {
+        id: String,
+        tag: String,
+        at: String,
+    },
 }
 
 impl RecordEvent {
@@ -44,6 +67,10 @@ impl RecordEvent {
             RecordEvent::FieldChanged { .. } => "field_changed",
             RecordEvent::Moved { .. } => "moved",
             RecordEvent::FieldCleared { .. } => "field_cleared",
+            RecordEvent::TitleChanged { .. } => "title_changed",
+            RecordEvent::DescriptionChanged { .. } => "description_changed",
+            RecordEvent::Tagged { .. } => "tagged",
+            RecordEvent::Untagged { .. } => "untagged",
         }
     }
 
@@ -53,7 +80,11 @@ impl RecordEvent {
             RecordEvent::Created { record } => &record.created_at,
             RecordEvent::FieldChanged { at, .. }
             | RecordEvent::Moved { at, .. }
-            | RecordEvent::FieldCleared { at, .. } => at,
+            | RecordEvent::FieldCleared { at, .. }
+            | RecordEvent::TitleChanged { at, .. }
+            | RecordEvent::DescriptionChanged { at, .. }
+            | RecordEvent::Tagged { at, .. }
+            | RecordEvent::Untagged { at, .. } => at,
         }
     }
 }
