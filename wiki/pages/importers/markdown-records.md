@@ -27,15 +27,16 @@ its `README.md`; its inputs are only the folder and the mapping, so it knows no 
 - Problems the importer finds itself are refused the same way: an unreadable file, a missing title, a nested value,
   a list item holding a comma (the tool would split it), an id two files give, a link to an id no imported file
   has. A link a file names twice is planned once.
-- An argument longer than Linux allows (`MAX_ARG_STRLEN`, 128 KiB with its closing zero byte; a large body) is
-  refused before `itil` runs, naming its option (`--description is 204814 bytes`): the start would fail. A start
-  that fails because all arguments together are too long (`ArgumentListTooLong`) is refused the same way.
+- An argument longer than Linux allows (`MAX_ARG_STRLEN`, 128 KiB with its closing zero byte; a large body;
+  `src/itil/arguments.rs`) is refused before `itil` runs, naming its option (`--description is 204814 bytes`):
+  the start would fail. A start that fails because all arguments together are too long (`ArgumentListTooLong`)
+  is refused the same way.
 - The tool refuses an empty or blank title (`title: is required`); the importer passes `title: ""` on.
 - `itil` exit code 1 is a refusal of one file and the run goes on; any other failure (the binary missing, exit code
   2, unreadable JSON) stops the run with `error:`, so no file's content may cause exit code 2.
 - The importer prints to stdout per file and link, and refusals to stderr; exit code 1 when anything was refused.
 
 ## Tests
-- Unit tests (`src/*/tests.rs`): front matter, values, mapping, plan, oversized arguments (`itil`).
+- Unit tests (`src/*/tests.rs`): front matter, values, mapping, plan, oversized arguments (`itil/arguments`).
 - `tests/import.rs`, `tests/problems.rs`: the built importer and `itil` (`ITIL_BIN`) on a temporary database, with
   the sample records in `samples/` (`records/` imports cleanly, `refused/` holds a file the tool refuses).

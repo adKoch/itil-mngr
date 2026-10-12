@@ -60,9 +60,27 @@ impl Schema {
             tags: new.tags,
             fields: new.fields,
         };
-        let mut problems = title_problems(&record.title);
+        let mut problems = Self::title_problems(&record.title);
         problems.extend(self.problems(&record));
-        unless_any(problems).map(|()| record)
+        Self::unless_any(problems).map(|()| record)
+    }
+
+    /// The base record's title (ADR-004) is what lists and histories show, so an empty or blank one is refused.
+    fn title_problems(title: &str) -> Vec<Problem> {
+        if title.trim().is_empty() {
+            vec![Problem::new("title", Reason::Required)]
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// A change is refused with every problem it has, or accepted when it has none.
+    fn unless_any(problems: Vec<Problem>) -> Result<(), RecordError> {
+        if problems.is_empty() {
+            Ok(())
+        } else {
+            Err(RecordError::Invalid { problems })
+        }
     }
 
     /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
@@ -78,7 +96,7 @@ impl Schema {
         let mut changed = record.clone();
         let events = apply_edits(&mut changed, edits, at);
         problems.extend(self.problems(&changed));
-        unless_any(problems).map(|()| events)
+        Self::unless_any(problems).map(|()| events)
     }
 
     /// One edit, checked like `change_fields`; `None` when it leaves the value as it is.
@@ -120,7 +138,7 @@ impl Schema {
     ) -> Result<RecordEvent, RecordError> {
         let mut changed = record.clone();
         changed.apply(&event);
-        unless_any(self.problems(&changed)).map(|()| event)
+        Self::unless_any(self.problems(&changed)).map(|()| event)
     }
 
     fn unknown_field_problems(&self, record: &Record) -> Vec<Problem> {
@@ -158,23 +176,5 @@ impl Schema {
                 Problem::new(name, Reason::RequiredOnState { state })
             })
             .collect()
-    }
-}
-
-/// The base record's title (ADR-004) is what lists and histories show, so an empty or blank one is refused.
-fn title_problems(title: &str) -> Vec<Problem> {
-    if title.trim().is_empty() {
-        vec![Problem::new("title", Reason::Required)]
-    } else {
-        Vec::new()
-    }
-}
-
-/// A change is refused with every problem it has, or accepted when it has none.
-fn unless_any(problems: Vec<Problem>) -> Result<(), RecordError> {
-    if problems.is_empty() {
-        Ok(())
-    } else {
-        Err(RecordError::Invalid { problems })
     }
 }
