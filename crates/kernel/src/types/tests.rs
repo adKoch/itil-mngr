@@ -6,6 +6,7 @@ use super::*;
 mod limits;
 mod removal;
 mod reserved;
+mod restore;
 
 fn refused(record_type: RecordType) -> TypeError {
     let (library, mut catalog) = catalog_with_change();

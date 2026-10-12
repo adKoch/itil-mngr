@@ -1,12 +1,12 @@
 ---
 id: TSK-021
 title: "CLI: export and import of traits and types"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-021-export-import
 depends_on: [TSK-024]
-scope: [crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md, wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md]
+scope: [Cargo.toml, Cargo.lock, crates/storage/src/pack_import.rs, crates/cli/tests/command_groups.rs, crates/cli/src/commands/packs/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/packs*.rs, crates/storage/src/schema_changes.rs, crates/storage/src/definitions.rs, crates/storage/src/lib.rs, crates/storage/tests/import*.rs, wiki/pages/cli/README.md, wiki/pages/cli/packs.md, wiki/pages/storage/persisting.md, wiki/pages/cli/traits.md, wiki/pages/cli/types.md]
 wiki:
   - wiki/pages/cli/README.md   # global options, exit codes, command list this task extends
   - wiki/pages/cli/commands.md   # layout of a command group and its registration in cli.rs
@@ -68,3 +68,18 @@ Scenario: A conflicting import changes nothing
 - 2026-10-11 Leader: created; status proposed until TSK-024 merges (it fixes the pack's TOML form).
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: TSK-024 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 2ea9d31.
+- 2026-10-11 Leader: work interrupted by a session stop and resumed; worker merged release/0.1 (with TSK-022).
+- 2026-10-12 Leader: worker submission @ 3df6dcd. Decisions: crates/storage/src/pack_import.rs accepted (keeps
+  schema_changes.rs under 200 lines; lib.rs lines are its own, ADR-012). The hand-written TOML writer
+  (toml_text.rs) is replaced by the approved `toml` crate's serializer: scope widened to the toml line of the root
+  Cargo.toml (add the `display` feature, update its comment) and Cargo.lock; crates/cli/tests/command_groups.rs may
+  add `pack` to the groups it checks. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — trait files refuse unknown keys and an unreadable file is `Failure::rejected` with exit code 1; import follows the same pattern.
+  Wiki: must-read wiki/pages/cli/types.md — the type file is read straight into `kernel::RecordType`, so the export writes the kernel's serde form.
+  Wiki: must-read wiki/pages/storage/persisting.md — `load_pack` runs its own immediate transaction because `Database::write` bodies can only fail with a `StorageError`; `import_pack` does the same so it can list conflicts.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 write/read symmetry: import adds items through the same kernel calls `load_library` uses, so what is imported loads again.
+  Wiki: also used wiki/pages/cli/pack.md, wiki/pages/cli/commands.md, wiki/pages/cli/README.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/packs.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/storage/persisting.md (Imports line, shortened to keep the page under 600 words after the merge with TSK-022)
+  Wiki: updated wiki/pages/cli/commands.md (outside scope, ADR-012: the list of command groups now includes `packs`)

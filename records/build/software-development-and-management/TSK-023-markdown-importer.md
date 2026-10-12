@@ -1,18 +1,18 @@
 ---
 id: TSK-023
 title: "Markdown importer: records from a folder of Markdown files"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-023-markdown-importer
 depends_on: [TSK-024]
-scope: [importers/markdown-records/**, scripts/lib/groups.sh, wiki/pages/importers/**, wiki/pages/README.md, wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/**]
+scope: [importers/markdown-records/**, scripts/lib/groups.sh, scripts/format.sh, docs/checks.md, wiki/pages/importers/**, wiki/pages/README.md, wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/**]
 wiki:
   - wiki/pages/cli/types.md   # the types and fields the mapping targets
   - wiki/pages/architecture/README.md   # importers are separate programs coupled only through the CLI
   - wiki/pages/testing/README.md   # test group and its 300 s budget (the importer's tests join it)
   - wiki/pages/glossary/project.md   # terms: records, check groups
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-11 — M3 plan "ok", question 3 (a))
 ---
 ## Must read
@@ -76,3 +76,25 @@ Scenario: Barely coupled
 - 2026-10-11 Leader: scope widened to the wiki pages the librarian flagged (references batch @ 6e0c97a).
 - 2026-10-11 Leader: owner approved serde_norway for the importer ("a sounds good"); recorded in ADR-009.
 - 2026-10-11 Leader: TSK-024 merged; ready for dispatch.
+- 2026-10-11 Leader: dispatched on its branch @ 2ea9d31.
+- 2026-10-11 Leader: worker submission @ 736b094. Follow-up noted: docs/checks.md and scripts/format.sh do not cover
+  the importer (outside scope). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — create prints JSON `{"id","key","record"}` and `--set` reads lists as comma-separated items by the item kind, so the importer passes values as text and reads `key`
+  Wiki: must-read wiki/pages/cli/links.md — `link list` JSON has `outgoing: [{"kind","key","id"}]`, used to skip links that already exist; refusals exit 1
+  Wiki: must-read wiki/pages/cli/README.md — exit 1 is a refusal with `{"error","problems"}` on stderr, 2 a usage error; the importer treats only 1 as a per-file refusal
+  Wiki: must-read wiki/pages/development/rust.md — crates only from ADR-009's list; Cargo.lock committed and built `--locked`; check_file_size covers importers/ and skips `<package>/target/`
+  Wiki: read wiki/guidelines.md, wiki/pages/cli/types.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/metamodel/relations.md, wiki/pages/development/wiki.md
+  Wiki: created wiki/pages/importers/README.md, wiki/pages/importers/markdown-records.md
+  Wiki: updated wiki/pages/README.md, wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/project.md, wiki/pages/glossary/README.md
+  Wiki: missing how to format and check a Cargo project outside the workspace (docs/checks.md, scripts/format.sh are outside this task's scope)
+- 2026-10-11 Leader: review interrupted by a session stop and resumed.
+- 2026-10-12 Leader: review round 1 — CHANGES REQUESTED: (blocking) a title or body starting with `-` makes `itil`
+  exit 2 and stops the whole run. Leader decision: scripts/format.sh and docs/checks.md added to scope (finding 5),
+  so formatting and the checks page cover the importer. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record list` has no limit, so `imported_keys` sees every tagged record. `--set` reads a list as comma separated items (finding 3).
+  Wiki: must-read wiki/pages/cli/links.md — a duplicate link and a link to itself are refusals with exit 1 (finding 2). `link list` JSON is `{"outgoing": [{"kind","key","id"}]}`, which matches `LinkList`.
+  Wiki: must-read wiki/pages/cli/README.md — exit 1 means refused, with `{"error","problems"}` on stderr under --json. Exit 2 is a usage error, which is what a title or description starting with `-` causes (finding 1).
+  Wiki: must-read wiki/pages/development/rust.md — crates come from ADR-009's list only (serde_norway approved for this importer). Unit tests are in `<module>/tests.rs`, and the change follows both.
+  Wiki: read wiki/pages/architecture/README.md, wiki/pages/testing/README.md, wiki/pages/glossary/project.md, wiki/pages/importers/README.md, wiki/pages/importers/markdown-records.md, .claude/rules/clean-code.md
+  Wiki: also used scripts/lib/check_file_size.py — it does walk `importers/` and skip `<package>/target/`, as the new importers README says
+  Wiki: missing how text from files must be passed to `itil` when it may start with `-` (written up in /home/adam/projects/itil-mngr/agents/reviewer/cli-hyphen-values.md for the librarian)

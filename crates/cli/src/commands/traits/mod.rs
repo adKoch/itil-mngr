@@ -1,8 +1,9 @@
-//! `itil trait`: list, show, add, edit and remove the trait library (REQ-001 §2.2, ADR-005).
+//! `itil trait`: list, show, add, edit, remove and restore traits (REQ-001 §2.2, §2.6, ADR-005).
 
 mod file;
 mod removal;
 mod report;
+mod restore;
 mod show;
 
 use std::path::{Path, PathBuf};
@@ -39,6 +40,13 @@ enum Command {
         #[arg(long)]
         yes: bool,
     },
+    /// Show what undoing the last removal of a trait would do; with --yes, restore it with its values
+    Restore {
+        key: String,
+        /// Carry out the restore instead of only showing its impact
+        #[arg(long)]
+        yes: bool,
+    },
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
@@ -49,6 +57,8 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         Command::Edit { file } => edit_trait(context, &file),
         Command::Remove { key, yes: false } => removal::show_impact(context, &key),
         Command::Remove { key, yes: true } => removal::remove(context, &key),
+        Command::Restore { key, yes: false } => restore::show_impact(context, &key),
+        Command::Restore { key, yes: true } => restore::restore(context, &key),
     }
 }
 

@@ -17,6 +17,7 @@ mod record_changes;
 mod record_id;
 mod record_table;
 mod removal;
+mod restore;
 mod schema_changes;
 mod transaction;
 
@@ -27,3 +28,4 @@ pub use location::{Environment, resolve_database_path};
 pub use migrations::LATEST_VERSION;
 pub use pack_loading::{Pack, PackError};
 pub use removal::{RecordsHolding, RemovalImpact};
+pub use restore::RestoreImpact;

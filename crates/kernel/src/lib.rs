@@ -16,7 +16,7 @@ pub use records::{FieldEdit, NewRecord, Record, RecordError, RecordEvent, Schema
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};
 pub use traits::{
     RESERVED_FIELD_NAMES, RemovalPlan, RequiredOnRule, Trait, TraitEdit, TraitError, TraitLibrary,
-    TraitOrigin,
+    TraitOrigin, TraitRemoval,
 };
 pub use types::{RecordType, Transition, TypeCatalog, TypeError, Workflow};
 pub use validation::{FieldValues, validate};

@@ -29,6 +29,7 @@ record, where `problems` finds it). `change_field` is the one-edit form and retu
 
 `Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
 (from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;
+a restore sets the value again with a `FieldChanged` (`fields-and-traits.md`, Restoring a trait).
 `kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`, `FieldDefinition` and
 `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
 record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
