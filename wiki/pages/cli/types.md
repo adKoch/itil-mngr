@@ -11,7 +11,7 @@ reviewed: 2026-10-11
   `prefix` and `workflow`; the shape is the example in `../metamodel/types-and-records.md`. A file that is
   unreadable or fails to parse is `Failure::rejected`; everything else (unknown trait, duplicate key or prefix,
   bad workflow) is the kernel's refusal, returned by `Database::add_type` and printed with `?`. The dependency
-  is `toml` (parse features only).
+  is `toml` (parsing, and writing for `itil pack export`, `packs.md`).
 - **list** prints `key (PREFIX): name` per type; `--json` is `{"types": [...]}`.
 - **show** prints traits, own fields, states, transitions and `required_on`; `--json` is the type as stored.
   An unknown key is rejected (exit code 1).

@@ -9,7 +9,6 @@ use kernel::{RecordType, Trait};
 use serde::{Deserialize, Serialize};
 use storage::Pack;
 
-use super::toml_text;
 use crate::failure::Failure;
 
 /// The name that stands for stdin or stdout instead of a file.
@@ -25,17 +24,19 @@ struct PackFile {
 }
 
 /// The TOML text of the traits and types, traits first since the types use them.
-pub fn pack_text(pack: &Pack) -> String {
+pub fn pack_text(pack: &Pack) -> Result<String, Failure> {
     let file = PackFile {
         traits: pack.traits.clone(),
         types: pack.types.clone(),
     };
-    // The kernel's types always serialise to a JSON object, so this holds.
-    let value = serde_json::to_value(&file).expect("a pack file serialises to JSON");
-    let root = value
-        .as_object()
-        .expect("a pack file serialises to an object");
-    toml_text::document(root)
+    toml::to_string(&file).map_err(|error| unexportable(&error))
+}
+
+fn unexportable(error: &toml::ser::Error) -> Failure {
+    Failure::rejected(
+        format!("cannot write the traits and types as TOML: {error}"),
+        Vec::new(),
+    )
 }
 
 /// Reads the file, or stdin for `-`.
@@ -84,3 +85,6 @@ fn invalid(path: &Path, reason: &str) -> Failure {
     let problem = format!("{message}: {reason}");
     Failure::rejected(message, vec![problem])
 }
+
+#[cfg(test)]
+mod tests;

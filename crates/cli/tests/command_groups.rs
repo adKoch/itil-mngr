@@ -6,7 +6,7 @@ use support::Sandbox;
 fn help_lists_every_command_group() {
     let help = help_text();
 
-    for group in ["db", "trait", "type", "record", "link"] {
+    for group in ["db", "trait", "type", "record", "link", "pack"] {
         let prefix = format!("{group} ");
         let listed = help
             .lines()

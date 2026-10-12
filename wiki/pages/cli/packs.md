@@ -10,12 +10,9 @@ databases as TOML (REQ-001 §2.7), so a setup can be kept in a repository. Recor
 ## The file
 - One TOML file: `[[traits]]` then `[[types]]`, each in the kernel's serde form (`../metamodel/development.md`).
   Unlike the pack's trait files (`pack.md`), a trait carries its `origin` (`base` or `custom`) and `version`.
-- Tables go two levels deep (`[[traits.fields]]`, `[types.workflow]`, `[types.required_on]`); anything deeper is
-  inline (`kind = { list = "text" }`), and a list of tables such as `transitions` gets one line per table. Each
-  item starts with `key` and `name`; the other keys are in alphabetical order.
-- The `toml` dependency is built for parsing only (workspace `Cargo.toml`), so `toml_text.rs` writes the text from
-  the JSON value. Strings use JSON's escapes, which TOML shares, plus `\u007F` for DEL; non-bare keys are quoted;
-  nulls are left out. The unit tests parse every export back, the whole ITIL pack included.
+- `toml::to_string` writes it (the `display` feature, workspace `Cargo.toml`), keys in the order of the kernel's
+  structs: `[[traits.fields]]`, `[types.workflow]` and the like become tables. The unit tests in
+  `packs/file/tests.rs` read every export back, the whole ITIL pack included.
 - Reading refuses unknown keys (ADR-011) and an unreadable file: exit code 1, `Failure::rejected`, the parser's
   message on one line with its line number.
 

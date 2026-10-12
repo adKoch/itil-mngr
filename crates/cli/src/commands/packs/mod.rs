@@ -3,7 +3,6 @@
 
 mod file;
 mod report;
-mod toml_text;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -41,14 +40,14 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
 
 /// Stdout holds only the TOML, also with --json, so it can be piped into a file or another import.
 fn export_to_stdout(context: &Context) -> Result<(), Failure> {
-    let text = pack_text(&stored_pack(context)?);
+    let text = pack_text(&stored_pack(context)?)?;
     Ok(std::io::stdout().write_all(text.as_bytes())?)
 }
 
 /// An existing file is replaced, so an export kept in a repository is refreshed in place.
 fn export_to_file(context: &Context, path: &Path) -> Result<(), Failure> {
     let pack = stored_pack(context)?;
-    std::fs::write(path, pack_text(&pack)).map_err(|error| unwritable(path, &error))?;
+    std::fs::write(path, pack_text(&pack)?).map_err(|error| unwritable(path, &error))?;
     context.print(&Exported::new(path, &pack))
 }
 
