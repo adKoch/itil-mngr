@@ -146,6 +146,18 @@ fn an_empty_or_blank_tag_is_refused_naming_tag_on_create_and_on_set() {
 }
 
 #[test]
+fn a_repeated_tag_on_create_is_held_once() {
+    let itil = Itil::with_change_and_task_types();
+    let arguments = [
+        "record", "create", "task", "--title", "T", "--tag", "a", "--tag", "a", "--tag", "b",
+    ];
+
+    let created = itil.succeeds_with_json(&arguments);
+
+    assert_eq!(created["record"]["tags"], json!(["a", "b"]));
+}
+
+#[test]
 fn a_tag_both_added_and_removed_is_refused_naming_it() {
     let itil = tagged_change();
 

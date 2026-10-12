@@ -68,6 +68,26 @@ fn tags_are_added_and_removed_and_an_edit_that_changes_nothing_has_no_event() {
 }
 
 #[test]
+fn a_new_record_holds_a_repeated_tag_once_in_the_order_first_given() {
+    let mut new = new_change();
+    new.tags = vec!["a".into(), "a".into(), "b".into(), "a".into()];
+
+    let record = schema().create(new, T0).unwrap();
+
+    assert_eq!(record.tags, ["a", "b"]);
+}
+
+#[test]
+fn a_record_stored_with_a_repeated_tag_can_still_be_changed() {
+    let mut record = tagged(&["a", "a", "b"]);
+
+    let events = change(&mut record, vec![RecordEdit::Untag("a".into())]);
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(record.tags, ["b"]);
+}
+
+#[test]
 fn an_empty_or_blank_title_is_refused() {
     for title in ["", "  "] {
         let refusal = schema().change_record(

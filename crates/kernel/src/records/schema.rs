@@ -40,7 +40,8 @@ impl Schema {
         problems
     }
 
-    /// The new record starts in the workflow's first state; an empty or blank title or tag is refused.
+    /// The new record starts in the workflow's first state and holds a repeated tag once; an empty or blank
+    /// title or tag is refused.
     pub fn create(&self, new: NewRecord, at: &str) -> Result<Record, RecordError> {
         let mut problems = base_rules::problems_of_new(&new);
         let state = self
@@ -58,7 +59,7 @@ impl Schema {
             state: state.to_owned(),
             created_at: at.to_owned(),
             updated_at: at.to_owned(),
-            tags: new.tags,
+            tags: base_rules::each_tag_once(new.tags),
             fields: new.fields,
         };
         problems.extend(self.problems(&record));

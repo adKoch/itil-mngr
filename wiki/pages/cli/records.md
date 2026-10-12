@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # Record commands
 
 `itil record create <type> --title T [--description D] [--tag X] [--set name=value]... | show <record> |
-set <record> ([--title T] [--description D] [--tag X] [--untag X] [--set name=value] [--clear name])... |
+set <record> [--title T] [--description D] [--tag X]... [--untag X]... [--set name=value]... [--clear name]... |
 move <record> <state> | list [--type] [--state] [--trait] | history <record>`; the module is
 `crates/cli/src/commands/records/`.
 
