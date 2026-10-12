@@ -54,8 +54,4 @@ fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_
   holds an empty `itil.db` (made with `storage::Database::open`). Pack tests use a file of another name.
 - A schema-2 database is built by running `0001_initial.sql` and `0002_text_record_ids.sql` through `rusqlite` and
   setting `user_version` to 2; the binary then migrates it on first use.
-
-## M3 acceptance tests
-- `m3_support/` starts `itil` on a database the test makes itself, so pack tests see the ITIL pack.
-- `importer_markdown.rs` builds the importer (no workspace member, cold about 12 s) and runs it on generated files.
-- Lint ceiling: copy the repository, `git init && git add -A`, add a 301-line `.rs` file, run the lint group.
+- M3: `m3_support/` makes the test's own database (with the pack); `importer_markdown.rs` builds the importer, runs it.
