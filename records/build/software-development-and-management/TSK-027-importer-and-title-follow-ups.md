@@ -80,3 +80,9 @@ Scenario: An empty title in a file is reported
   Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — a `Problem` is a field name plus a `Reason`. `Problem("title", Reason::Required)` gives the message "title: is required".
   Wiki: also used .claude/rules/clean-code.md (rules 3 and 11); wiki/pages/cli/records.md
   Wiki: missing nothing in the wiki states the 200-line file limit or that the lint check does not enforce it. Note for the librarian: /home/adam/projects/itil-mngr/agents/reviewer/file-length-soft-limit.md
+- 2026-10-12 Leader: worker resubmission @ e9c17fa (on merge b209c3f of release/0.1 with TSK-025). Wiki lines (worker):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — itil exit code 1 refuses one file and the run goes on, but any other failure stops the run; so an oversized argument has to become a refusal before the spawn.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — create, change_fields and move_to check the whole record through `problems`; the title check went into create only.
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — title is in RESERVED_FIELD_NAMES, so a `title` field edit is refused as UnknownField.
+  Wiki: updated wiki/pages/importers/markdown-records.md — the argument-size check is named in `src/itil/arguments.rs`; unit tests listed as `itil/arguments`.
+  Wiki: updated wiki/pages/metamodel/types-and-records.md — the reviewer's wording for why the title check is in create only.
