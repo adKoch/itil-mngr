@@ -79,3 +79,8 @@ Scenario: Behaviour is otherwise unchanged
   Wiki: must-read wiki/pages/cli/packs.md — any conflict returns `ImportError::Conflicts` and nothing is written, with one `error:` line per conflict and exit code 1; I checked this through the binary.
   Wiki: read wiki/pages/testing/README.md (loop tests that can be flaky; it says nothing about timing tests)
   Wiki: missing timing tests: how to bound a timing or growth test so that noise does not fail the check run (note left in /home/adam/projects/itil-mngr/agents/reviewer/timing-test-flakiness.md)
+- 2026-10-12 Leader: worker resubmission @ d5700b9 (on merge a4cc9bd of release/0.1). wiki/pages/testing/README.md
+  edited outside scope (new "Timing tests" section filling the reviewer's gap): accepted. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting.md — restore takes the run of `field_cleared` events right before the newest `trait_removed` entry as the removal's own (guarded by the removal-order test)
+  Wiki: must-read wiki/pages/cli/packs.md — any conflict, including a key twice in the file, means nothing is written
+  Wiki: updated wiki/pages/testing/README.md (new section "Timing tests": compare two sizes rather than a fixed time limit, leave twice the expected ratio, take the fastest of a few runs, let the sizes take turns; the 6-times bound failed about 1 run in 30). This fills the gap the reviewer marked [wiki: not covered].
