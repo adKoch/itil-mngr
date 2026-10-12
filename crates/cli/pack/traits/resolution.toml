@@ -1,0 +1,15 @@
+key = "resolution"
+name = "Resolution"
+description = "How and when the record was resolved."
+
+[[fields]]
+name = "resolution_code"
+kind = "text"
+
+[[fields]]
+name = "resolution_notes"
+kind = "markdown"
+
+[[fields]]
+name = "resolved_at"
+kind = "datetime"

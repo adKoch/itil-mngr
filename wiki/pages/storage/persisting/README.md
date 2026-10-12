@@ -1,0 +1,31 @@
+---
+covers: [crates/storage/src/**]
+reviewed: 2026-10-12
+---
+# Persisting changes
+
+Storage never validates: each `Database` method loads the library and catalog (re-added through the kernel, so what is
+read is checked again; stored JSON with unknown keys is refused), asks the kernel to accept the change and only then
+writes the result and its events in **one immediate transaction** (`Database::write`; a refusal rolls back, so no row,
+event or taken number is left). Times (`at`) are given by the caller.
+
+- Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
+- Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `trait_library`,
+  `type_catalog`.
+- Packs: `load_pack(&Pack { traits, types }, at)` adds the traits as base traits (whatever their `origin`), then the
+  types, each with its `trait_added` / `type_added` event, in one immediate transaction. The first trait or type
+  the kernel refuses (invalid, or its key already present) is named in `PackError::Trait` / `PackError::Type` and
+  nothing of the pack is kept. It runs its own transaction: `Database::write` bodies fail only with a
+  `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
+  (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
+- Imports: `import_pack(&Pack, at)`, all or nothing, in its own transaction like `load_pack`; see `../../cli/packs.md`.
+- Links: `add_link`, `remove_link`, `links_of`, `link_events_of`; see `../../metamodel/relations.md`.
+
+A caller that opens a file and loads the pack only when `created_file()` is true never repairs a file whose creating
+process stopped before the pack was committed; the CLI avoids it by building the file whole (`../../cli/pack.md`).
+
+## Items
+| Item | What it covers |
+|---|---|
+| `records.md` | Creating, changing, moving and listing records; several edits as one change |
+| `removal.md` | Removing a trait and restoring it: the impact, the events, the order that restore relies on |

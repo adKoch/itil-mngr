@@ -1,7 +1,7 @@
 ---
 id: ADR-001
 title: Python + FastAPI + Postgres (JSONB)
-status: accepted
+status: superseded by ADR-009 (2026-10-11)
 date: 2026-10-11
 deciders: owner (chat, 2026-10-11 — "all that sounds good", on the proposed stack)
 ---

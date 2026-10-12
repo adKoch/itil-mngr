@@ -1,0 +1,14 @@
+# Maps the records in lenient/: a title from the first heading, and statuses translated to states.
+title_fallback = "heading"
+description_from_body = true
+
+[[types]]
+id_prefix = "TSK-"
+type = "task"
+fields = { team = "assignment_group" }
+states = { completed = "done", working = "in_progress", parked = "parked" }
+
+[[types]]
+id_prefix = "CHG-"
+type = "change"
+states = { closed = "closed" }

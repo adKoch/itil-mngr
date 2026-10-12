@@ -1,6 +1,6 @@
 ---
-covers: [wiki/**, .claude/agents/librarian.md, scripts/lib/check_wiki.py]
-reviewed: 2026-10-11
+covers: [wiki/**, .claude/agents/librarian.md, scripts/lib/check_wiki.py, scripts/lib/wiki_width.py]
+reviewed: 2026-10-12
 ---
 # Writing, using and keeping wiki pages
 
@@ -37,3 +37,5 @@ The librarian (`.claude/agents/librarian.md`) runs at a release's start, between
 ## The check
 `scripts/check.sh --group wiki` runs `scripts/lib/check_wiki.py`, taken from the gamedev playground. Its Must read
 check knows the roles worker, reviewer and tester.
+It also fails a line over 120 characters (`scripts/lib/wiki_width.py`), except the `covers:` line and the glossary's
+`- meaning:`, `- defined:` and `- retired:` lines. Wrap a table row as a list item: a table cannot wrap.

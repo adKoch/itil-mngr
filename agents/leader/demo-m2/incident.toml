@@ -1,0 +1,8 @@
+key = "incident"
+name = "Incident"
+prefix = "INC"
+trait_keys = []
+[workflow]
+states = ["new", "closed"]
+transitions = [{ from = "new", to = "closed" }]
+

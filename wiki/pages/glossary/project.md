@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-11
+reviewed: 2026-10-12
 ---
 # Project terms
 
@@ -27,6 +27,11 @@ reviewed: 2026-10-11
 ### Leader, worker, reviewer, librarian
 - meaning: the main session that plans and dispatches, and the subagents that build, review and keep the wiki.
 - defined: ADR-007; CLAUDE.md
+- retired: none
+
+### importer
+- meaning: a program outside the workspace (`importers/`) that brings records into `itil` only by running the binary.
+- defined: REQ-001 §3
 - retired: none
 
 ### Must read

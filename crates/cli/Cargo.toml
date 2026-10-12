@@ -1,0 +1,27 @@
+[package]
+name = "cli"
+description = "The itil command line (ADR-009)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "itil"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+jiff.workspace = true
+kernel = { path = "../kernel" }
+serde.workspace = true
+serde_json.workspace = true
+storage = { path = "../storage" }
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

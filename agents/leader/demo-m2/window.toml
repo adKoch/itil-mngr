@@ -1,0 +1,12 @@
+key = "planned_window"
+name = "Planned window"
+[[fields]]
+name = "planned_start"
+kind = "datetime"
+[[fields]]
+name = "planned_end"
+kind = "datetime"
+after = "planned_start"
+[[fields]]
+name = "backout_plan"
+kind = "markdown"

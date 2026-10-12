@@ -1,0 +1,25 @@
+# Assigning pages to tasks
+- Closest model first: the page of the finished work the task copies (storage task: storage/README.md; kernel
+  trait/type task: the matching metamodel/* page; CLI task: the domain page it presents).
+- Add architecture/README.md for any task that places code across kernel, storage and cli (dependency rules).
+- metamodel/development.md carries ADR-011 rules 2 and 3 (unknown keys, write/read symmetry): assign it to tasks
+  that read files into kernel types or add a check on one path.
+- Max 4 pages per role counts shared plus own group; keep the shared group at 4 and the [tester] group at 2.
+- guidelines.md is outside pages/, so it cannot be listed; name it in a reason instead.
+- Do not run python3 directly (not on PATH); use scripts/check.sh. perl -0pi works for record edits.
+
+## Usage after M3 (TSK-017 to TSK-027)
+- Most read: storage/persisting (now a folder: README, records, removal), metamodel/types-and-records, fields-and-traits,
+  metamodel/development, development/rust, cli/records, cli/traits, cli/packs, cli/commands.
+- Not read in these tasks: architecture/README, glossary, metamodel/relations, metamodel/itil-pack, cli/pack. Assign
+  architecture only when code is placed across crates; itil-pack only to tasks that change the pack files.
+- After a split, `wiki:` of unstarted tasks must name the new page (storage/persisting/records.md or removal.md).
+- Reviewer notes cannot be rewritten by the librarian: moving a note means deleting it, so keep process tips in
+  wiki/pages/development/reviewing.md.
+- Pages not re-checked against code in the M3 batch (only stamped by commits): cli/records, cli/traits, cli/types,
+  development/rust, development/wiki, metamodel/development, testing/README (tester edits it on test/M3).
+
+## Release review 0.1
+- "May be stale" flags after M3 came only from `crates/**` covers matching the acceptance tests; the code was unchanged.
+- Testing now has `testing/acceptance.md` (split from README); metamodel has `type-example.md` (split from
+  types-and-records). Unstarted tasks that named the old sections should name these.

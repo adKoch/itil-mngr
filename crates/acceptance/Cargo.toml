@@ -1,0 +1,15 @@
+[package]
+name = "acceptance"
+description = "Black-box acceptance tests of the kernel and storage crates (the tester's crate, tests only)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dev-dependencies]
+kernel = { path = "../kernel" }
+storage = { path = "../storage" }
+rusqlite.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+assert_cmd.workspace = true

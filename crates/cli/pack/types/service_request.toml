@@ -1,0 +1,15 @@
+key = "service_request"
+name = "Service request"
+prefix = "REQ"
+trait_keys = ["assignment", "prioritization", "categorization", "service_context"]
+
+[workflow]
+states = ["new", "in_progress", "fulfilled", "closed", "cancelled"]
+transitions = [
+  { from = "new", to = "in_progress" },
+  { from = "in_progress", to = "fulfilled" },
+  { from = "fulfilled", to = "closed" },
+  { from = "new", to = "cancelled" },
+  { from = "in_progress", to = "cancelled" },
+  { from = "fulfilled", to = "cancelled" },
+]

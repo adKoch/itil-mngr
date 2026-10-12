@@ -1,0 +1,25 @@
+key = "release"
+name = "Release"
+prefix = "REL"
+trait_keys = ["assignment", "service_context", "planned_window"]
+
+[[own_fields]]
+name = "release_date"
+kind = "datetime"
+
+[[own_fields]]
+name = "version"
+kind = "text"
+
+[workflow]
+states = ["planned", "built", "tested", "deployed", "closed", "cancelled"]
+transitions = [
+  { from = "planned", to = "built" },
+  { from = "built", to = "tested" },
+  { from = "tested", to = "deployed" },
+  { from = "deployed", to = "closed" },
+  { from = "planned", to = "cancelled" },
+  { from = "built", to = "cancelled" },
+  { from = "tested", to = "cancelled" },
+  { from = "deployed", to = "cancelled" },
+]

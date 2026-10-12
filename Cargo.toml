@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/kernel", "crates/storage", "crates/cli", "crates/acceptance"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+# Dependencies are approved in ADR-009; anything else needs the owner (ADR-002).
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+assert_cmd = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+predicates = "3"
+rusqlite = { version = "0.37", features = ["bundled", "functions"] }
+thiserror = "2"
+uuid = { version = "1", features = ["v7"] }
+# The cli reads TOML files (packs, trait and type files) and writes them (`itil pack export`).
+toml = { version = "0.8", default-features = false, features = ["parse", "display"] }
+tempfile = "3"

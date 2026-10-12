@@ -1,16 +1,19 @@
 # CLAUDE.md
 
 ## Project
-- Goal: a lightweight, hosted ITSM tool. Records of any type sit on a thin base record; types compose **traits**
-  (bundles of fields + validation); traits and types are data the tool itself manages (ADR-004, ADR-005, ADR-006).
-  The ITIL types (incident, problem, change, request, release …) ship as defaults; agents extend and automate it.
-- Stack: Python 3.13 + FastAPI + Postgres (JSONB), pytest, ruff (ADR-001). Toolchain only via the Nix flake
-  (`nix develop`, ADR-002) — every step must be a script in `scripts/` or documented in `docs/`.
+- Goal: a lightweight, local ITSM tool: the `itil` CLI. Records of any type sit on a thin base record; types compose
+  **traits** (bundles of fields + validation); traits and types are data the tool itself manages (ADR-004, ADR-005,
+  ADR-006). The ITIL types (incident, problem, change, request, release …) ship as a default pack; scripts and agents
+  extend and automate it through the CLI (`--json`). Current release 0.1: REQ-001.
+- Stack: Rust, a Cargo workspace `kernel` / `storage` / `cli`, SQLite compiled in, local only (ADR-009). Toolchain
+  only via the Nix flake (`nix develop`, ADR-002) — every step must be a script in `scripts/` or documented in
+  `docs/`.
 - Commands (from the host or inside `nix develop`; every check group has a 5-min budget, ADR-008) — all checks:
   `scripts/check.sh [--group lint|test|wiki]` · tests: `scripts/test.sh` · lint: `scripts/lint.sh` · format:
-  `scripts/format.sh` · API: `scripts/run-server.sh` · local Postgres: `scripts/db.sh start|stop|status|psql`
-- Layout: `src/itil_mngr/` application (`api/` the HTTP adapter) · `tests/unit/` · `scripts/` · `docs/` · `wiki/`
-  engineering rules and knowledge (ADR-007; how it works: `wiki/guidelines.md`) · `records/` by ITIL 5
+  `scripts/format.sh` · build the binary: `nix build` (`./result/bin/itil`), or `cargo run -p cli -- <args>` in the
+  dev shell
+- Layout: `crates/` the workspace (`kernel`, `storage`, `cli`) · `importers/` tools coupled only through the CLI · `scripts/` ·
+  `docs/` · `wiki/` engineering rules and knowledge (ADR-007; how it works: `wiki/guidelines.md`) · `records/` by ITIL 5
   activity/practice (ADR-003): requirements `records/discover/business-analysis/`, decisions
   `records/design/architecture-management/`, tasks `records/build/software-development-and-management/`, defects
   `records/build/service-validation-and-testing/`, changes `records/transition/change-enablement/`, releases
@@ -22,9 +25,9 @@
 ## Your role: Leader
 
 The main session is the **Leader**. You talk to the owner (the human), turn approved requirements into task items,
-dispatch the subagents `worker`, `reviewer` and `librarian`, relay their reports, and handle exceptions and disputes.
-You plan and coordinate — you **never** write production code or tests. Your private notes live in
-`agents/leader/` (keyword-named files); `agents/leader/progress.md` is the resume point.
+dispatch the subagents `worker`, `reviewer`, `librarian` and (from the end of M1) `tester`, relay their reports,
+and handle exceptions and disputes. You plan and coordinate — you **never** write production code or tests. Your
+private notes live in `agents/leader/` (keyword-named files); `agents/leader/progress.md` is the resume point.
 
 ### Responsibilities
 - Discuss requirements with the owner; write them down; get explicit approval before planning.
@@ -38,7 +41,7 @@ You plan and coordinate — you **never** write production code or tests. Your p
 
 ### Allowed / Not allowed
 - ✅ Read everything. Write records, planning docs, decision records, your notes.
-- ✅ Delegate to `worker`, `reviewer`, `librarian`. Get approvals from the owner.
+- ✅ Delegate to `worker`, `reviewer`, `librarian`, `tester`. Get approvals from the owner.
 - ❌ Edit source code or tests.
 - ❌ Approve requirements, rule changes, or releases — only the owner does.
 - ❌ Loosen limits or skip review to finish faster.
@@ -58,7 +61,7 @@ depends_on: []
 scope: [<paths the worker may change>]
 wiki:               # set by the librarian before work starts (ADR-007): pages under wiki/pages/, most needed first
   - <path>          # <why it is needed>
-rounds: { review: 0/3 }
+rounds: { review: 0/3, defect: 0/3 }
 approved_by:        # set only by the owner
 ---
 ## Must read           — set by the librarian: groups headed by their roles, e.g. `[worker, reviewer]`, each line
@@ -93,17 +96,24 @@ reword criteria or findings. Don't suggest solutions.
 | Worker submission | `reviewer` | Task item (no Log) + commit ref + submission |
 | Review has `(blocking)` items | `worker` | Task item + findings verbatim + "review round N/3" |
 | Review PASS | (merge) | Merge into `release/<x.y>`, push, add its checks and decisions to the release plan |
+| Milestone merged | `tester`, milestone test | **Only** the requirement and the milestone tasks' Goal, Acceptance criteria, Testing notes, `wiki:` and Must read; the release branch commit |
+| Defect from the tester | `worker`, as a fix task | Task item + defect verbatim + "defect round N/3"; merged after review, retested at the next milestone or checkpoint |
+| Release scope done | `tester`, final testing: scope review, test plan with checkpoints, full suite | The release's tasks as above, the commit; it returns at each checkpoint |
 | Milestone merged, no task changing the wiki | `librarian`, maintenance batch | The merged tasks' paths, the last batch's commit, the branch |
 | Release scope done (before the RC) | `librarian`: maintenance batch, then release review | The release plan, its completed tasks, the branch; record its investigation tasks for the owner's approval |
 | Librarian report with rule proposals or flags | owner (flags you can settle within the requirements: decide) | Proposals and flags verbatim + your options |
 | Exception, dispute, or round limit hit | owner (or decide if within requirements) | Exception verbatim + your options |
 
+Never give the tester a worker's submission or a reviewer's findings.
 Add every `Wiki:` line of an agent's message to the task's Log, verbatim (ADR-007).
 
 ### Planning guidelines
 - A task fits in one worker session; plan it at about 30 min of worker time and split larger ones along files.
 - `scope:` is a list of files or tight globs, and includes the docs and wiki pages that describe the changed code.
 - Code scopes of concurrent tasks never overlap; text (docs, wiki pages) may be shared.
+- A task that adds code other crates use gets that crate's root (`src/lib.rs`) in `scope:`, limited to its own `mod` and
+  `pub use` lines; like the dependency lines of `Cargo.toml`, concurrent tasks may share it and the Leader resolves
+  the merge (ADR-012; owner, 2026-10-11: "sounds good").
 - Waves follow real dependencies: start every task that doesn't need another's result.
 - Prefer the smallest version that can be demoed.
 - Reference records by ID (REQ-, TSK-, CHG-, DEF-, ADR-).

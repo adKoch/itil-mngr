@@ -8,18 +8,21 @@ to work on it. Requirements and decisions, with their reasons, stay in `records/
 ## Layout
 - `wiki/guidelines.md` is this page, `wiki/pages/` the wiki, and `wiki/archive.md` the list of pages taken out.
 - `pages/` follows the architecture. The cross-cutting pages sit at its root: `architecture/`, `development/` and
-  `testing/` (folders, each with a `README.md`). Each domain (`metamodel/`, later `records/`, `workflows/`, `api/` …)
-  has a folder with the same three documents for that domain: `architecture.md` (its model), `development.md` (how
-  to change it safely) and `testing.md`. A domain that is only planned has a `README.md` with its approved design
-  until a task builds it.
+  `testing/` (folders, each with a `README.md`).
+- **Rule (ADR-011):** a built domain or adapter (`metamodel/`, `storage/`, later `cli/`, `api/` …) has a folder
+  holding a `README.md` (its model or design, and an index), one page per subject, and an optional `development.md`
+  (how to change it safely). Testing knowledge stays in `pages/testing/`. A domain that is only planned has a
+  `README.md` with its approved design until a task builds it.
 - `pages/glossary/` holds the project's terms and their retired names; the `wiki` check reads its form, so keep that
   form (see its README).
 - Every folder has a `README.md`: what the folder covers, and one line per item in it, naming it in backticks.
 - Names: lowercase words joined by hyphens, `.md`.
+- **Rule (ADR-011):** wiki pages wrap at 120 characters. The front-matter `covers:` line and the one-line fields of
+  the glossary are exempt. The `wiki` check enforces it.
 
 ## Limits
 - A page has at most 600 words (`wc -w`, front matter included). A longer page becomes a folder of the same name:
-  `development/python.md` becomes `development/python/README.md` (the overview) and one page per subsection.
+  `development/rust.md` becomes `development/rust/README.md` (the overview) and one page per subsection.
 - A folder has at most 10 items, its `README.md` included. More become subfolders.
 
 ## Pages

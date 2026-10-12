@@ -1,0 +1,33 @@
+//! The storage adapter: keeps kernel traits, types and records in SQLite (ADR-009).
+//!
+//! It finds the database file, brings its schema up to date, hands out record numbers per type (ADR-004)
+//! and persists what the kernel accepted, each change with its events in one transaction (ADR-006).
+
+mod database;
+mod definitions;
+mod error;
+mod event_log;
+mod link_table;
+mod links;
+mod location;
+mod migrations;
+mod numbering;
+mod pack_import;
+mod pack_loading;
+mod record_changes;
+mod record_id;
+mod record_table;
+mod removal;
+mod restore;
+mod schema_changes;
+mod transaction;
+
+pub use database::Database;
+pub use error::StorageError;
+pub use links::{RecordLinks, RelatedRecord};
+pub use location::{Environment, resolve_database_path};
+pub use migrations::LATEST_VERSION;
+pub use pack_import::{ImportConflict, ImportError, Imported, PackKeys};
+pub use pack_loading::{Pack, PackError};
+pub use removal::{RecordsHolding, RemovalImpact};
+pub use restore::RestoreImpact;

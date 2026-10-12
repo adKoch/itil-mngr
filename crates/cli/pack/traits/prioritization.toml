@@ -1,0 +1,21 @@
+key = "prioritization"
+name = "Prioritization"
+description = "Impact and urgency decide the priority; each runs from 1 (highest) to 4 (lowest)."
+
+[[fields]]
+name = "impact"
+kind = "number"
+min = 1
+max = 4
+
+[[fields]]
+name = "urgency"
+kind = "number"
+min = 1
+max = 4
+
+[[fields]]
+name = "priority"
+kind = "number"
+min = 1
+max = 4

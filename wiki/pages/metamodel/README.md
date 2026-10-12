@@ -1,11 +1,20 @@
 ---
-covers: []
-reviewed: 2026-10-11
+covers: [crates/kernel/src/**]
+reviewed: 2026-10-12
 ---
-# Metamodel (planned)
+# Metamodel
 
-The approved design of the base record, traits and types; no code builds it yet. Decisions and their reasons:
+The design of the base record, traits and types, and the kernel code that builds it. Decisions and their reasons:
 ADR-004, ADR-005, ADR-006.
+
+| Item | What it covers |
+|---|---|
+| `fields-and-traits.md` | Built: field kinds, field validation, the trait library |
+| `relations.md` | Built: relation kinds, links, link events |
+| `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
+| `type-example.md` | The pack's change type, shortened, as a type file |
+| `development.md` | Changing the kernel safely: what reviews of the built code found |
+| `itil-pack.md` | Built: the ITIL pack's base traits and six types, their workflows and rules |
 
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
@@ -27,21 +36,8 @@ end after start.
 Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user reference, record reference, list.
 
 ## Types
-A type is a prefix, a workflow (states and transitions), the traits it uses, and `required_on` rules per state.
+A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types-and-records.md`.
 
-Example:
-```yaml
-type: change
-prefix: CHG
-traits: [assignable, planned_window, actual_window, approvable, risk_assessed, change_plans, resolvable]
-required_on:
-  assess: [implementation_plan, backout_plan]
-  scheduled: [planned_start, planned_end]
-workflow:
-  states: [new, assess, authorize, scheduled, implement, review, closed]
-```
-
-## Candidate base traits
-`assignable`, `prioritized` (derives priority from impact × urgency), `severity`, `planned_window`,
-`actual_window`, `point_in_time`, `categorized`, `requested`, `resolvable` (stamps `resolved_at`), `approvable`,
-`risk_assessed`, `change_plans`, `versioned`. The list is settled by REQ-001.
+## Base traits
+The ITIL pack's six base traits (assignment, prioritization, categorization, service_context, planned_window,
+resolution) are the ones settled for 0.1; see `itil-pack.md`. None derives a value yet.

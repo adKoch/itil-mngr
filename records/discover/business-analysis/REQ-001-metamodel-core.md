@@ -1,42 +1,52 @@
 ---
 id: REQ-001
-title: Metamodel core — records, traits and types over an API
-status: draft — for the owner to discuss and approve
+title: Metamodel core — records, traits and types through the itil CLI
+status: approved
 release: 0.1
-approved_by:
+approved_by: owner (chat, 2026-10-11 — "All sound good, proceed")
 ---
-# REQ-001 — Metamodel core (draft)
+# REQ-001 — Metamodel core
 
 ## 1. Goal
-A running API in which the owner and agents can define traits and types and create, change and query records of
-those types, with the ITIL defaults available from the first start. The decisions it builds on: ADR-004, ADR-005,
-ADR-006.
+A local `itil` command in which the owner, scripts and agents define traits and types and create, change and query
+records of those types, with the ITIL defaults available from the first start. It builds on ADR-004, ADR-005,
+ADR-006 and ADR-009.
 
-## 2. Candidate scope (the Leader's proposal)
-1. **Kernel:** base record; field kinds; traits (base and custom) with declared validation; types with prefix,
-   workflow and `required_on` rules; key derived from prefix and number.
-2. **Trait library:** list, read, add custom traits; remove a custom trait (clears its fields from every record).
-   Base traits cannot be removed or altered; field names are unique.
-3. **Types:** create a type from traits and own fields; list and read types.
-4. **Records:** create, read, update, move through the workflow (rejected when `required_on` fields are missing),
+## 2. Scope
+1. **Kernel:** the base record; field kinds; traits (base and custom) with declared validation; types with prefix,
+   workflow and `required_on` rules; the key derived from prefix and number.
+2. **Trait library:** list, show, add custom traits; safe edits only (add a field, change a label or description);
+   remove a custom trait after showing its impact (types using it, records holding values, workflow rules naming its
+   fields), clearing its fields from every record. Base traits cannot be removed or altered; field names are unique.
+3. **Types:** create a type from traits and own fields; list types; describe a type as JSON Schema.
+4. **Records:** create, show, update, move through the workflow (refused while `required_on` fields are missing),
    list with filters by type, state and trait.
 5. **Relations** between records (`caused_by`, `resolves`, `depends_on`, `affects` …).
-6. **Event log:** every change to records, traits and types appended; readable per record.
-7. **Generated schema:** JSON Schema per type, so clients and agents know the fields and rules.
-8. **ITIL seed pack:** base traits and the types incident, problem, change, service request, release and task,
-   loaded on first start.
-9. **Storage:** Postgres, one records table with JSONB fields (ADR-001).
+6. **Event log:** every change to records, traits and types appended; readable per record. Values cleared by a trait
+   removal are kept in it, so the removal can be undone.
+7. **ITIL pack:** base traits and the types incident, problem, change, service request, release and task, in TOML,
+   loaded into a new database; export and import of traits and types as TOML.
+8. **Output for scripts and agents:** every command can print JSON (`--json`).
+9. **Storage:** one SQLite file, default `~/.local/share/itil-mngr/itil.db`, `--db`/`ITIL_DB` to override.
+10. **Install:** the flake builds `itil` as a package.
 
-## 3. Open questions for the owner
-1. **UI in 0.1?** Example: a read-only list and detail page vs. API only. Recommendation: API only in 0.1; the UI
-   is 0.2.
-2. **MCP server in 0.1?** Example: `describe_type("change")`, `create_record(...)` for Claude agents.
-   Recommendation: 0.2, right after the API is stable.
-3. **Import of the gamedev playground's records** (about 250 Markdown records) as the 0.1 acceptance test?
-   Recommendation: yes, as the last milestone; it proves the trait model on real data.
-4. **Auth in 0.1?** Recommendation: a single API token from the environment; users and roles later.
-5. **The three proposals of ADR-005** (impact preview before removal, removed values kept in the event log, only
-   safe edits of custom traits). Recommendation: accept all three.
+## 3. Markdown importer (last milestone)
+The owner: "Sure but in a dedicated folder that is BARELY coupled to current project. Let's not depend on this
+project" (2026-10-11).
+- It lives in its own folder (`importers/markdown-records/`) and talks to the tool **only through the `itil`
+  CLI** — no use of the tool's crates.
+- It knows nothing of the gamedev playground: it takes a folder and a mapping file (front-matter keys to fields and
+  relations). Its tests use a few sample records kept in its own folder.
+- Acceptance: the owner points it at the playground's records and gets them as records in `itil`.
 
-## 4. Out (candidate)
-Web UI, SLA timers, automation rules and webhooks, notifications, users and permissions, hosting setup.
+## 4. Owner's answers (2026-10-11)
+1. API only, no UI in 0.1 → "Ok"; the CLI then replaced the API.
+2. "cli would be better for this case because you can use it in scripts and automation. Maybe mcp is completely
+   redundant."
+3. The importer as §3.
+4. "For now I believe it would be local only. Let's do centralisation later."
+5. ADR-005's proposals: "Those are all good".
+
+## 5. Out
+HTTP API, web UI, MCP server, central server and sync, users, auth and permissions, SLA timers, automation rules,
+webhooks and notifications.
