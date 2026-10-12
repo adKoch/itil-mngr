@@ -207,6 +207,21 @@ fn a_type_file_with_an_unknown_key_is_refused_naming_the_key() {
 }
 
 #[test]
+fn a_type_file_with_a_syntax_error_is_named_on_one_line_with_the_line_number() {
+    let sandbox = Sandbox::new();
+    let database = database_with_scheduling_trait(&sandbox);
+    let file = write_file(&sandbox, "broken.toml", "key = \"change\"\nname = \n");
+
+    let add = ["--db", &database, "type", "add", &file];
+    let refused = sandbox.itil().args(add).assert().code(1);
+
+    let stderr = String::from_utf8_lossy(&refused.get_output().stderr).into_owned();
+    assert_eq!(stderr.lines().count(), 1, "{stderr}");
+    assert!(stderr.starts_with(&format!("error: {file} ")), "{stderr}");
+    assert!(stderr.trim_end().ends_with("(line 2)"), "{stderr}");
+}
+
+#[test]
 fn a_missing_type_file_exits_with_1() {
     let sandbox = Sandbox::new();
     let database = database_with_scheduling_trait(&sandbox);

@@ -131,6 +131,27 @@ fn a_file_with_an_unknown_key_is_refused() {
 }
 
 #[test]
+fn a_file_with_a_syntax_error_is_named_on_one_line_with_the_line_number() {
+    let sandbox = Sandbox::new();
+    let file = write_file(&sandbox, "broken.toml", "key = \"vendor\"\nname = \n");
+
+    let database = database(&sandbox);
+    let refused = sandbox
+        .itil()
+        .args(["--db", &database, "trait", "add", &file])
+        .assert()
+        .code(1);
+
+    let stderr = String::from_utf8_lossy(&refused.get_output().stderr).into_owned();
+    assert_eq!(stderr.lines().count(), 1, "{stderr}");
+    assert!(
+        stderr.starts_with(&format!("error: cannot read {file}: ")),
+        "{stderr}"
+    );
+    assert!(stderr.trim_end().ends_with("(line 2)"), "{stderr}");
+}
+
+#[test]
 fn a_json_file_is_accepted() {
     let sandbox = Sandbox::new();
     let text =
