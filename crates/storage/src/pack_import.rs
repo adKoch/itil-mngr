@@ -1,5 +1,7 @@
 //! Importing a file of traits and types: all of it or nothing, every conflict named (REQ-001 §2.7).
 
+use std::collections::HashSet;
+
 use kernel::{RecordType, Trait};
 use rusqlite::{Connection, TransactionBehavior};
 
@@ -49,7 +51,7 @@ impl Database {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(StorageError::from)?;
         let mut import = Import::new(definitions::load_definitions(&transaction)?);
-        import.check(pack);
+        import.take_in(pack);
         if !import.conflicts.is_empty() {
             return Err(ImportError::Conflicts(import.conflicts));
         }
@@ -64,6 +66,8 @@ struct Import {
     loaded: Definitions,
     outcome: Imported,
     conflicts: Vec<ImportConflict>,
+    /// Every key the file named so far, whatever became of it.
+    named: HashSet<(Kind, String)>,
 }
 
 enum Found {
@@ -71,7 +75,7 @@ enum Found {
     Unchanged,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Kind {
     Trait,
     Type,
@@ -84,22 +88,25 @@ impl Import {
             loaded,
             outcome,
             conflicts: Vec::new(),
+            named: HashSet::new(),
         }
     }
 
-    fn check(&mut self, pack: &Pack) {
+    /// Takes every item of the file into the in-memory library and catalog, noting how each was found.
+    fn take_in(&mut self, pack: &Pack) {
         for new_trait in &pack.traits {
-            let found = self.check_trait(new_trait);
+            let found = self.take_in_trait(new_trait);
             self.note(Kind::Trait, &new_trait.key, found);
         }
         for record_type in &pack.types {
-            let found = self.check_type(record_type);
+            let found = self.take_in_type(record_type);
             self.note(Kind::Type, &record_type.key, found);
         }
     }
 
-    fn check_trait(&mut self, new_trait: &Trait) -> Result<Found, String> {
+    fn take_in_trait(&mut self, new_trait: &Trait) -> Result<Found, String> {
         let key = &new_trait.key;
+        self.refuse_named_before(Kind::Trait, key)?;
         let Some(stored) = self.loaded.library.get(key) else {
             self.loaded
                 .catalog
@@ -109,11 +116,12 @@ impl Import {
             definitions::add_to_library(library, new_trait.clone()).map_err(problem)?;
             return Ok(Found::Added);
         };
-        compare(stored == new_trait, self.outcome.added.traits.contains(key))
+        unchanged_if_identical(stored == new_trait)
     }
 
-    fn check_type(&mut self, record_type: &RecordType) -> Result<Found, String> {
+    fn take_in_type(&mut self, record_type: &RecordType) -> Result<Found, String> {
         let key = &record_type.key;
+        self.refuse_named_before(Kind::Type, key)?;
         let Some(stored) = self.loaded.catalog.get(key) else {
             let catalog = &mut self.loaded.catalog;
             catalog
@@ -121,13 +129,19 @@ impl Import {
                 .map_err(problem)?;
             return Ok(Found::Added);
         };
-        compare(
-            stored == record_type,
-            self.outcome.added.types.contains(key),
-        )
+        unchanged_if_identical(stored == record_type)
+    }
+
+    /// A key the file names twice is a conflict, whatever the database holds.
+    fn refuse_named_before(&self, kind: Kind, key: &str) -> Result<(), String> {
+        if self.named.contains(&(kind, key.to_owned())) {
+            return Err("the file holds it twice".to_owned());
+        }
+        Ok(())
     }
 
     fn note(&mut self, kind: Kind, key: &str, found: Result<Found, String>) {
+        self.named.insert((kind, key.to_owned()));
         let keys = match found {
             Ok(Found::Added) => &mut self.outcome.added,
             Ok(Found::Unchanged) => &mut self.outcome.unchanged,
@@ -152,13 +166,12 @@ impl Import {
     }
 }
 
-/// A key already present: identical is fine once; the same key twice in the file is a conflict.
-fn compare(identical: bool, added_by_this_file: bool) -> Result<Found, String> {
-    match (identical, added_by_this_file) {
-        (_, true) => Err("the file holds it twice".to_owned()),
-        (true, false) => Ok(Found::Unchanged),
-        (false, false) => Err("the key is in use with a different content".to_owned()),
+/// A key already stored is unchanged only with identical content.
+fn unchanged_if_identical(identical: bool) -> Result<Found, String> {
+    if !identical {
+        return Err("the key is in use with a different content".to_owned());
     }
+    Ok(Found::Unchanged)
 }
 
 fn problem(refusal: impl std::fmt::Display) -> String {

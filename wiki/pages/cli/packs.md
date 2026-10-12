@@ -30,7 +30,8 @@ databases as TOML (REQ-001 §2.7), so a setup can be kept in a repository. Recor
 - A trait or type whose key is stored with identical content (origin and version included) is `unchanged`.
 - A new one is added in memory through the kernel, a trait with its own origin (`add_to_library`): the kernel
   refuses a field name in use, a bad workflow, an unknown trait.
-- A key in use with other content, a key twice in the file, or a kernel refusal is an `ImportConflict`
+- A key in use with other content, a key twice in the file (`the file holds it twice`, whatever the database holds:
+  the second of two copies identical to a stored trait too), or a kernel refusal is an `ImportConflict`
   (`trait "x": <problem>`). Every item is checked, so all conflicts are listed; any conflict returns
   `ImportError::Conflicts` and nothing is written. The CLI prints one `error:` line per conflict, exit code 1.
   A type that uses a refused trait is listed too (unknown trait), since that trait never reached the library.
@@ -39,4 +40,4 @@ databases as TOML (REQ-001 §2.7), so a setup can be kept in a repository. Recor
 ## Testing
 Binary tests: `tests/packs.rs` (export, stdout, round trip into `db init --empty`, stdin) and
 `tests/packs_import.rs` (unchanged, conflicts, unknown key), sharing `tests/packs_support.rs`. Storage:
-`crates/storage/tests/import.rs` (origins kept, events, nothing kept on a conflict).
+`crates/storage/tests/import.rs` (origins kept, events, nothing kept on a conflict, a key twice).

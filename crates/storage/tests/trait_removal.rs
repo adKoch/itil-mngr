@@ -111,6 +111,33 @@ fn removing_a_trait_keeps_each_cleared_value_in_the_log_with_its_record() {
     assert_eq!(database.events_of("CHG-3").unwrap().len(), 1);
 }
 
+/// The kind of every logged event, oldest first.
+fn logged_kinds(folder: &TempDir) -> Vec<String> {
+    let connection = rusqlite::Connection::open(folder.path().join("itil.db")).unwrap();
+    let mut statement = connection
+        .prepare("SELECT kind FROM events ORDER BY id")
+        .unwrap();
+    let kinds = statement.query_map([], |row| row.get(0)).unwrap();
+    kinds.collect::<Result<_, _>>().unwrap()
+}
+
+/// A restore takes the run of `field_cleared` events right before the removal entry as the removal's own.
+#[test]
+fn nothing_is_logged_between_the_cleared_values_and_the_removal_entry() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_three_changes(&folder);
+    let logged_before = logged_kinds(&folder).len();
+
+    database.remove_trait("vendor", T2).unwrap();
+
+    let kinds = logged_kinds(&folder);
+    let logged_by_removal = &kinds[logged_before..];
+    assert_eq!(
+        logged_by_removal,
+        ["field_cleared", "field_cleared", "trait_removed"]
+    );
+}
+
 #[test]
 fn after_a_removal_a_record_can_move_to_the_state_whose_rule_named_the_fields() {
     let folder = TempDir::new().unwrap();

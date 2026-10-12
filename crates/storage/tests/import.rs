@@ -125,3 +125,20 @@ fn a_file_holding_a_key_twice_is_refused() {
 
     assert_eq!(conflicts, ["trait \"cost\": the file holds it twice"]);
 }
+
+#[test]
+fn a_key_twice_in_the_file_is_refused_even_when_identical_to_the_stored_trait() {
+    let folder = TempDir::new().unwrap();
+    let mut database = open(&folder);
+    database.import_pack(&exported_pack(), T0).unwrap();
+    let mut pack = exported_pack();
+    pack.traits.push(pack.traits[1].clone());
+    let task = RecordType::new("task", "Task", "TSK", Workflow::chain(&["open"]));
+    pack.types.push(task);
+
+    let conflicts = conflicts_of(&mut database, &pack);
+
+    assert_eq!(conflicts, ["trait \"cost\": the file holds it twice"]);
+    assert!(database.type_catalog().unwrap().get("task").is_none());
+    assert_eq!(event_count(&folder), 3);
+}
