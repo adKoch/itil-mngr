@@ -10,6 +10,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::plan::PlannedRecord;
+use crate::workflow::Workflow;
 
 mod arguments;
 
@@ -63,6 +64,15 @@ impl Itil {
             return Ok(Reply::Refused(oversized));
         }
         self.run(&arguments)
+    }
+
+    pub fn workflow(&self, type_key: &str) -> anyhow::Result<Workflow> {
+        let shown: ShownType = self.read(&["type", "show", "--", type_key])?;
+        Ok(shown.workflow)
+    }
+
+    pub fn move_record(&self, key: &str, state: &str) -> anyhow::Result<Reply> {
+        self.run(&["record", "move", "--", key, state])
     }
 
     pub fn outgoing_links(&self, key: &str) -> anyhow::Result<BTreeSet<Link>> {
@@ -147,6 +157,11 @@ struct Refusal {
 struct ListedRecord {
     key: String,
     tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct ShownType {
+    workflow: Workflow,
 }
 
 #[derive(Deserialize)]

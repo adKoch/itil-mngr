@@ -19,6 +19,11 @@ pub struct Mapping {
     /// The front-matter key holding the record's title.
     #[serde(default = "default_title_key")]
     pub title: String,
+    /// Where a file without a title takes one from; without it such a file is refused (owner, 2026-10-12: 2a).
+    pub title_fallback: Option<TitleFallback>,
+    /// The front-matter key holding the status, which a type rule's `states` translates (2026-10-12: 3a).
+    #[serde(default = "default_status_key")]
+    pub status: String,
     /// Whether the Markdown body after the front matter becomes the record's description.
     #[serde(default)]
     pub description_from_body: bool,
@@ -27,6 +32,14 @@ pub struct Mapping {
     /// Front-matter key to relation kind; the key's values are ids of other files.
     #[serde(default)]
     pub links: BTreeMap<String, String>,
+}
+
+/// `"heading"`: the first `# ` heading of the body; `"id"`: the file's own id.
+#[derive(Debug, Deserialize, PartialEq, Eq, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+pub enum TitleFallback {
+    Heading,
+    Id,
 }
 
 /// Files whose id starts with `id_prefix` become records of `type_key`.
@@ -39,6 +52,9 @@ pub struct TypeRule {
     /// Front-matter key to the itil field it fills.
     #[serde(default)]
     pub fields: BTreeMap<String, String>,
+    /// Status value to the itil state the record is moved to; without it the status is not carried over.
+    #[serde(default)]
+    pub states: BTreeMap<String, String>,
 }
 
 impl Mapping {
@@ -67,4 +83,8 @@ fn default_id_key() -> String {
 
 fn default_title_key() -> String {
     "title".to_owned()
+}
+
+fn default_status_key() -> String {
+    "status".to_owned()
 }

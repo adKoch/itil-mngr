@@ -41,3 +41,26 @@ fn an_unknown_key_is_refused_by_name() {
 
     assert!(format!("{error:#}").contains("titel"), "{error:#}");
 }
+
+const TRANSLATING_MAPPING: &str = r#"
+title_fallback = "heading"
+
+[[types]]
+id_prefix = "T"
+type = "task"
+states = { completed = "done" }
+"#;
+
+#[test]
+fn a_title_fallback_and_status_translations_are_read() {
+    let mapping = Mapping::parse(TRANSLATING_MAPPING).unwrap();
+
+    assert_eq!(mapping.title_fallback, Some(TitleFallback::Heading));
+    assert_eq!(mapping.status, "status");
+    assert_eq!(mapping.types[0].states["completed"], "done");
+}
+
+#[test]
+fn an_unknown_title_fallback_is_refused() {
+    assert!(Mapping::parse("title_fallback = \"filename\"").is_err());
+}
