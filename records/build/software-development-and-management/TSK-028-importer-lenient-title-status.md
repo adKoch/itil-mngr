@@ -1,7 +1,7 @@
 ---
 id: TSK-028
 title: "Importer: lenient front-matter lines, title fallback, status to state"
-status: working
+status: completed
 requirement: REQ-001
 release: 0.1
 branch: task/TSK-028-importer-lenient-title-status
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/testing/README.md   # importer process tests and the check groups
   - wiki/pages/metamodel/types-and-records.md   # workflow and the Moved events the history shows
   - wiki/pages/cli/types.md   # workflow states and transitions as the tool reports them
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-12 — "1a 2a 3a")
 ---
 ## Must read
@@ -77,3 +77,11 @@ Scenario: A second run still adds nothing
   Wiki: read wiki/pages/importers/README.md, wiki/pages/cli/types.md, wiki/pages/metamodel/types-and-records.md, wiki/guidelines.md
   Wiki: created wiki/pages/importers/markdown-loose-records.md
   Wiki: updated wiki/pages/importers/markdown-records.md, wiki/pages/importers/README.md
+- 2026-10-12 Leader: review round 1 — PASS. Finding 1 (a `# ` comment inside a code fence is taken as the heading,
+  silently giving a wrong title) → small follow-up on branch task/TSK-028b-heading-outside-fences before the RC.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/importers/markdown-records.md — positionals follow `--` and text is joined to its option, so no file content may cause exit code 2. I checked that `move_record` uses `record move -- <key> <state>` and that a loose title starting with `-` imports.
+  Wiki: must-read wiki/pages/cli/records.md — `move` prints `<key> moved to <state>` with JSON `{"id","key","record"}`, and a refused change exits 1 and saves nothing. The importer reads `record.state` from create's JSON and treats exit 1 from move as a per-file refusal.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/importers/README.md, wiki/pages/importers/markdown-loose-records.md
+  Wiki: also used crates/cli/pack/types/*.toml (workflow transitions, to check shortest paths)
+- 2026-10-12 Leader: merged into release/0.1; `scripts/check.sh` all groups pass.
