@@ -17,7 +17,9 @@ A missing file is created with the ITIL pack on first use; an existing one is on
 commands that need the database open it.
 
 ## Commands
-- `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
+- `itil db info`: the path used, the schema version and who "me" is. JSON: `{"path": ..., "schema_version": ...,
+  "me": ...}`, `me` left out when nobody is named (`setup/me.md`).
+- `itil db set me <user>`: store who runs the commands; `ITIL_USER` wins over it (`setup/me.md`).
 - `itil db init [--empty]`: create the file with the pack (assignment and due on), or without traits, types and
   built-in traits on; refused if it exists.
 - `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).

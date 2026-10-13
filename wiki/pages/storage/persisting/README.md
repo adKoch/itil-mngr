@@ -5,10 +5,10 @@ reviewed: 2026-10-12
 # Persisting changes
 
 Storage never validates: each `Database` method loads the library and catalog (re-added through the kernel, so what is
-read is checked again, except the write-only rule of plain field names: `add_stored`, `../../metamodel/`
-`fields-and-traits.md`; stored JSON with unknown keys is refused), asks the kernel to accept the change and only then
-writes the result and its events in **one immediate transaction** (`Database::write`; a refusal rolls back, so no row,
-event or taken number is left). Times (`at`) are given by the caller.
+read is checked again, except the write-only rule of plain field names: `add_stored`,
+`../../metamodel/fields-and-traits.md`; stored JSON with unknown keys is refused), asks the kernel to accept the
+change and only then writes the result and its events in **one immediate transaction** (`Database::write`; a
+refusal rolls back, so no row, event or taken number is left). Times (`at`) are given by the caller.
 
 - Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
 - Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `add_trait_to_type`

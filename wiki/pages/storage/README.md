@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Storage
 
@@ -47,10 +47,14 @@ the row is read (TSK-030, `../metamodel/types-and-records.md`), tested in `tests
 A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
 connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
 
+## Settings
+Local settings such as who "me" is: `settings.rs`, the `settings` table (`../cli/setup/me.md`).
+
 ## Items
 | Item | What it covers |
 |---|---|
 | `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
 | `builtin.md` | Schema 5: built-in modes and value columns, the tables later 0.2 tasks fill |
 | `query.md` | Record queries: the kernel's `Query` and its checks, the SQL storage runs, comparing datetimes |
+| `indexes.md` | Indexes on request: kept in SQLite's schema, named after the field, matching the query's expression |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

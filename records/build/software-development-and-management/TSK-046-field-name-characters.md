@@ -6,13 +6,13 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-046-field-name-characters
 depends_on: [TSK-031]
-scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md]
+scope: [crates/storage/src/indexes/tests.rs, crates/storage/src/query/tests.rs, crates/kernel/src/traits/library.rs, crates/kernel/src/types/catalog.rs, crates/kernel/src/types/catalog_removal.rs, crates/storage/src/definitions.rs, crates/storage/tests/field_names.rs, crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md]
 wiki:
   - wiki/pages/metamodel/types-and-records.md   # a type's own fields and where the type rules check them
   - wiki/pages/cli/errors.md   # how a refusal names the field and the rule
   - wiki/pages/storage/persisting/README.md   # stored traits and types read back when opening (no check on read)
   - wiki/pages/metamodel/builtin-traits.md   # built-in values have fixed names; not renamed here
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -58,3 +58,24 @@ Scenario: Stored names still load
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: proposed until the librarian sets its references (wave with the next batch).
 - 2026-10-13 Leader: referenced (librarian @ 0019d95); scope adds storage/query.md and storage/indexes.md; dispatched.
+- 2026-10-13 Leader: worker Exception (stored definitions load through the same kernel calls) — option 1: kernel
+  stored-read entry points that skip only the name rule; scope adds traits/library.rs, types/catalog.rs,
+  types/catalog_removal.rs, storage definitions.rs (load functions) and storage tests/field_names.rs. Restoring a
+  removed trait is allowed whatever its stored names (it brings back what existed).
+- 2026-10-13 Leader: worker submission @ a72e1bf (on fb20ac2, before TSK-037 merged). Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — `check_own_fields` is shared by traits, base traits and types' own fields (through `TypeError::OwnField`), so the new refusal follows the same shape.
+  Wiki: must-read wiki/pages/metamodel/development.md — storage rebuilds the library and catalog by adding stored definitions again through the kernel, so a check placed there runs on read too; this is why the load path got `add_stored`.
+  Wiki: must-read wiki/pages/storage/query.md — fields are read with `json_extract(fields, '$."name"')`, which a `"` breaks; the path stays a bound parameter because older databases may still hold other names.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/persisting/README.md
+  Wiki: updated wiki/pages/metamodel/fields-and-traits.md (plain-name rule, write only, add_stored), wiki/pages/storage/query.md (quote in a name, older databases)
+  Wiki: updated wiki/pages/metamodel/development.md (a rule added later goes on write only: add_stored; the storage test that edits the file), wiki/pages/metamodel/types-and-records.md (type refusal list), wiki/pages/storage/persisting/README.md (load skips the write-only rule)
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) merged with TSK-037, four of its tests build a
+  quoted field name through the write path; query.md conflicts. Decision: crates/storage/src/indexes/tests.rs and
+  crates/storage/src/query/tests.rs added to scope, only to build those names in stored rows as field_names.rs does.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — trait field rules (reserved names, duplicates) are refused in `add` with `TraitError`; the new plain-name rule sits beside them on `add_base`/`add_custom` only.
+  Wiki: must-read wiki/pages/metamodel/development.md — when a rule exists on one path, the other path must have it and the write path is tested; TSK-046 is the stated exception (write only), which I checked against `load_library`/`load_catalog`/`restore_trait`.
+  Wiki: must-read wiki/pages/storage/query.md — on release/0.2 a field is read by a literal path `'$."name"'` with quotes escaped (`indexes::field_value_sql`), not a bound parameter; this is what makes finding 2 untrue after the merge.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/indexes.md
+  Wiki: also used agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/sql-field-name-probes.md
+  Wiki: missing — a new write-only rule breaks fixtures of tests merged later that build data through the write path; written to /home/adam/projects/itil-mngr/agents/reviewer/write-only-rule-fixtures.md
