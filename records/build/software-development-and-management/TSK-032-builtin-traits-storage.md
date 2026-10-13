@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # field names are unique across traits; a built-in value is not a field
   - wiki/pages/development/rust.md   # file size limit, tests in child modules
   - wiki/pages/glossary/metamodel.md   # base record, trait and the terms the new page must use
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -77,3 +77,11 @@ Scenario: Events read back
   Wiki: created wiki/pages/metamodel/builtin-traits.md
   Wiki: updated wiki/pages/metamodel/README.md, wiki/pages/metamodel/record-edits.md, wiki/pages/metamodel/types-and-records.md
   Wiki: missing glossary term "built-in trait" (wiki/pages/glossary/metamodel.md is outside scope)
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) merging with release/0.2 conflicts in
+  types-and-records.md and the merged page is 606 words. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — change_record checks the record its edits leave once, and an edit that changes nothing gives no event; `builtin_event` follows this (no event when from == to)
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — a title is checked only where given, never in `problems`; the built-in checks use the same only-given rule, and this page is where the merge goes over 600 words
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored kernel types refuse unknown keys; BuiltinModes, BuiltinValues, BuiltinModeChanged and RecordEvent::BuiltinChanged do, and tests show it
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/glossary/metamodel.md, wiki/pages/metamodel/fields-and-traits.md
+  Wiki: also used wiki/pages/development/reviewing.md (merge-tree, then checks on the merged result in a detached worktree)
+  Wiki: missing nothing says that a page within the word limit on each of two branches can go over it after the merge; I noted this in /home/adam/projects/itil-mngr/agents/reviewer/merge-wiki-word-limit.md for the librarian
