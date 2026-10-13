@@ -1,7 +1,7 @@
 ---
 id: TSK-030
 title: "Kernel: state categories in workflows"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-030-state-categories
@@ -68,3 +68,4 @@ Scenario: Types stored by 0.1 still load
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: referenced (librarian @ 066488d); dispatched on its branch.
