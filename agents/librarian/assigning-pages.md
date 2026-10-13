@@ -42,3 +42,6 @@
   future page in the reason ("exists after TSK-nnn"). A kernel-only task gets no [tester] group.
 - Check scopes against `crates/cli/src/commands/db/mod.rs` (`db init --empty`, `db info`), `crates/cli/pack/**` and
   `crates/acceptance/tests/` (they name the pack's assignment trait and the schema version).
+
+## TSK-047 (0.2)
+- Gap from TSK-039: no page says a query has no time relative to now or a groups-of-me test; TSK-047 writes it into storage/query.md (599 words: it must split) and views.md.

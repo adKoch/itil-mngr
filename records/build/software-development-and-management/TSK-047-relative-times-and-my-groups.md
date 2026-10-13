@@ -8,10 +8,21 @@ branch: task/TSK-047-relative-times-and-my-groups
 depends_on: [TSK-038]
 scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
 wiki:
+  - wiki/pages/cli/find/views.md   # view files and `record list --view`, which run the new tests
+  - wiki/pages/cli/find/list.md   # what `record list` prints, and the JSON the tester reads
+  - wiki/pages/cli/setup/me.md   # how me is set and refused when unset; its groups come the same way
+  - wiki/pages/architecture/README.md   # the kernel gets the time and the groups from the caller (ADR-008)
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/views.md   # closest model: `me` is resolved when the view runs (`resolve_me`), checked on add with a stand-in
+- wiki/pages/storage/query.md   # the query this task extends; it has no time relative to now and no groups-of-me test yet (at 599 words: split or move text to views.md)
+- wiki/pages/metamodel/development.md   # ADR-011: a view stored before reads back and runs as before
+[tester]
+- wiki/pages/cli/find/views.md   # view files and `record list --view`
+- wiki/pages/cli/find/list.md   # what `record list` prints and its JSON
 
 ## Goal
 A saved view can compare with a time relative to when it runs and with the groups the person running it belongs
