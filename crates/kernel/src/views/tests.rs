@@ -55,6 +55,55 @@ fn a_view_comparing_with_me_is_checked_without_me() {
 }
 
 #[test]
+fn a_view_with_relative_times_and_my_groups_is_checked_without_a_clock_or_me() {
+    let coming_up = Query::new()
+        .with(
+            Operand::field("planned_start"),
+            Test::Ge(json!({ "now": "0s" })),
+        )
+        .with(
+            Operand::field("planned_start"),
+            Test::Lt(json!({ "now": "7d" })),
+        )
+        .with(Operand::Builtin(BuiltinValue::Group), Test::MyGroups);
+
+    let kept = added(&mut Views::new(), View::new("soon", "Soon", coming_up));
+
+    assert!(kept.is_ok(), "{kept:?}");
+}
+
+#[test]
+fn a_view_with_an_unreadable_relative_time_is_refused_naming_it() {
+    let query = Query::new().with(Operand::Updated, Test::Ge(json!({ "now": "yesterday" })));
+
+    let error = added(&mut Views::new(), View::new("recent", "Recent", query)).unwrap_err();
+
+    let operand = "updated_at".to_owned();
+    let given = r#"{"now":"yesterday"}"#.to_owned();
+    let error_of_query = QueryError::UnreadableRelativeTime { operand, given };
+    let key = "recent".to_owned();
+    assert_eq!(
+        error,
+        ViewError::Query {
+            key,
+            error: error_of_query
+        }
+    );
+}
+
+#[test]
+fn a_view_testing_my_groups_on_a_datetime_is_refused_naming_it() {
+    let query = Query::new().with(Operand::field("planned_start"), Test::MyGroups);
+
+    let error = added(&mut Views::new(), View::new("odd", "Odd", query)).unwrap_err();
+
+    assert_eq!(
+        error.to_string(),
+        "view \"odd\": planned_start: expected a value of kind datetime"
+    );
+}
+
+#[test]
 fn keys_in_use_with_spaces_or_blank_names_are_refused() {
     let mut views = Views::new();
     added(&mut views, active_changes()).unwrap();

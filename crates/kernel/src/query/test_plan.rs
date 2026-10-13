@@ -6,6 +6,7 @@ use crate::field::FieldKind;
 
 use super::literal::literal_of;
 use super::plan::{Comparison, PlannedTest};
+use super::relative::is_relative;
 use super::{Operand, QueryError, Test};
 
 pub(super) fn planned_test(
@@ -23,7 +24,7 @@ pub(super) fn planned_test(
         Test::Ge(value) => compare(Comparison::Ge, value),
         Test::Empty => Ok(PlannedTest::Empty),
         Test::Present => Ok(PlannedTest::Present),
-        Test::Me => Err(QueryError::MeNotSet),
+        Test::Me | Test::MyGroups => Err(QueryError::MeNotSet),
     }
 }
 
@@ -50,6 +51,10 @@ fn compared(
             operand,
             kind: kind.clone(),
         });
+    }
+    if is_relative(value) {
+        let operand = operand.name().to_owned();
+        return Err(QueryError::NowNotGiven { operand });
     }
     let expected = value_kind(kind);
     let literal = literal_of(expected, value).ok_or_else(|| QueryError::WrongKind {

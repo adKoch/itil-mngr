@@ -6,16 +6,19 @@ mod error;
 #[cfg(test)]
 mod tests;
 
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::query::Query;
+use crate::query::{Query, Running};
 use crate::traits::TraitLibrary;
 use crate::types::TypeCatalog;
 
 pub use error::ViewError;
 
-/// Stands in for me while a view is checked: only the kind of what me is compared with matters then.
+/// Stands in for me, and for me's one group, while a view is checked: only the kind of what they are compared with
+/// matters then.
 const ANY_USER: &str = "me";
+const ANY_GROUP: &str = "group";
 
 /// A saved query; the file a view is added from and the stored row hold the same keys.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -107,9 +110,19 @@ fn check_query(
         key: view.key.clone(),
         error,
     };
-    let query = view.query.resolve_me(Some(ANY_USER)).map_err(refused)?;
+    let query = view.query.resolve(&anyone_any_time()).map_err(refused)?;
     query.plan(catalog, library).map_err(refused)?;
     Ok(())
+}
+
+/// Who runs a view while it is checked: a stand-in user in one stand-in group, at the Unix epoch, so that a time
+/// relative to now is read and a `my_groups` is compared with a text.
+fn anyone_any_time() -> Running {
+    Running {
+        me: Some(ANY_USER.to_owned()),
+        groups: vec![ANY_GROUP.to_owned()],
+        now: Timestamp::UNIX_EPOCH,
+    }
 }
 
 fn check_names(view: &View) -> Result<(), ViewError> {

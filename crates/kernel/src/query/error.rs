@@ -34,8 +34,21 @@ pub enum QueryError {
     },
     /// An `any_of` group without conditions, which no record could match.
     EmptyAnyOf,
-    /// The query tests `me` and nobody is named.
+    /// The query tests `me` or `my_groups` and nobody is named.
     MeNotSet,
+    /// A time relative to now that is no `{"now": "<offset>"}` with an offset such as `-24h` or `7d`.
+    UnreadableRelativeTime {
+        operand: String,
+        given: String,
+    },
+    /// A time relative to now tested with `eq` or `ne`, which no record would meet to the microsecond.
+    RelativeEquality {
+        operand: String,
+    },
+    /// A time relative to now left in a query planned without the time it runs (`Query::resolve`).
+    NowNotGiven {
+        operand: String,
+    },
     /// The stored types do not load; storage keeps them loadable, so this means a damaged database.
     Type(TypeError),
 }
@@ -67,6 +80,18 @@ impl fmt::Display for QueryError {
                 write!(formatter, "an any_of group needs at least one condition")
             }
             QueryError::MeNotSet => write!(formatter, "the query compares with me, who is not set"),
+            QueryError::UnreadableRelativeTime { operand, given } => write!(
+                formatter,
+                "{operand}: {given} is no time relative to now; write one like {{\"now\": \"-24h\"}} or {{\"now\": \"7d\"}}"
+            ),
+            QueryError::RelativeEquality { operand } => write!(
+                formatter,
+                "{operand}: a time relative to now compares only with lt, le, gt or ge"
+            ),
+            QueryError::NowNotGiven { operand } => write!(
+                formatter,
+                "{operand}: compares with a time relative to now, but the time the query runs is not given"
+            ),
             QueryError::Type(error) => write!(formatter, "the stored types do not load: {error}"),
         }
     }

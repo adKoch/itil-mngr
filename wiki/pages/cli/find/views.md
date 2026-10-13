@@ -27,6 +27,13 @@ limit = 20
 ```
 "Mine": `query = { conditions = [{ on = { builtin = "assignee" }, test = "me" }] }`. A TOML datetime must be
 written as a quoted string; an unquoted one reaches the query as a table and is refused as the wrong kind.
+Relative to when the view runs and who runs it (TSK-047; forms in `../../storage/views.md`):
+```toml
+{ on = "updated", test = { ge = { now = "-24h" } } }               # recent
+{ on = { builtin = "due" }, test = { lt = { now = "0s" } } }       # overdue
+{ on = { field = "planned_start" }, test = { lt = { now = "7d" } } }
+{ on = { builtin = "assignment_group" }, test = "my_groups" }      # my groups' queue
+```
 
 ## Output
 | Command | Human | `--json` |
@@ -41,12 +48,15 @@ written as a quoted string; an unquoted one reaches the query as a table and is 
 ## record list --view
 - The view's query runs as stored: `--view` cannot be given with any filter, sort or limit option (clap usage
   error, exit code 2); `VIEW_REPLACES` in `records/list.rs` lists them.
-- `me` is put in from `context.me` (`ITIL_USER`, then the stored me). With nobody named it is refused, exit code 1:
+- `running.rs` gives the kernel `Running`: me from `context.me` (`ITIL_USER`, then the stored me), me's groups
+  from the stored people, and `context.now()`. Me in no group (or unknown) lists nothing for `my_groups`.
+- A view testing `me` or `my_groups` with nobody named is refused, exit code 1:
   `view "mine" compares with me, who is not set; set ITIL_USER or run `itil db set me <user>``. The text
   repeats `db/settings.rs`'s, which this task could not change.
 - An unknown view is `there is no view "x"`; a query the types refuse since it was added is the kernel's refusal
   (`no type queried has a field "x"`), exit code 1.
 
 ## Tests
-`crates/cli/tests/views.rs`, on the four-record database of `records_filters_support.rs`; the view files are
-written in their own temporary folder.
+`crates/cli/tests/views.rs` and `views_relative.rs`, on the four-record database of `records_filters_support.rs`;
+the view files are written in their own temporary folder. The binary reads the clock, so `views_relative.rs`
+writes record times relative to when it runs; the kernel tests give the time.
