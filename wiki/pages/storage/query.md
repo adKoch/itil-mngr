@@ -1,0 +1,50 @@
+---
+covers: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/storage/src/query.rs, crates/storage/src/query/**]
+reviewed: 2026-10-13
+---
+# Record queries
+
+REQ-002 §2.2: records are filtered, sorted and limited in the database, never fetched whole and filtered by the
+caller (TSK-031). The CLI options (TSK-036), indexes on request (TSK-037) and saved views (TSK-038) build on it.
+
+## The query (kernel)
+`kernel::Query` is serde, refuses unknown keys, and leaves out what it does not use:
+```json
+{ "types": ["incident"], "categories": ["active"], "tags": ["prod"], "title_contains": "checkout",
+  "conditions": [ { "on": { "field": "priority" }, "test": { "le": 2 } },
+                  { "on": { "builtin": "assignee" }, "test": "empty" } ],
+  "sort": [ { "by": "updated", "descending": true } ], "limit": 10 }
+```
+- `types`, `states` and `categories` each match any of their items; every condition and every tag must hold.
+  States and categories become the (type, state) pairs of the types reached (all types when `types` is empty).
+- An operand is a `field` of the types reached, a `builtin` value (`scope`, `assignee`, `assignment_group`,
+  `due`), or `created` / `updated`. Tests: `eq`, `ne`, `lt`, `le`, `gt`, `ge` with a value, `empty`, `present`.
+- `ne` also matches a record without the value. On a list field `eq` means "holds the item", `ne` "does not".
+- `title_contains` ignores case for ASCII letters only (SQLite `LIKE`); `%` and `_` match themselves.
+- Records come in key order; `sort` goes first, key order breaks ties, and records without the value come last
+  in either direction.
+
+`Query::plan(&catalog, &library)` checks the query and gives a `QueryPlan`; it refuses (`QueryError`), naming the
+part: an unknown type, a state no reached type has, a field no reached type has (a field of a type outside
+`types` is unknown), a value not of the operand's kind, `lt`/`le`/`gt`/`ge` on anything but a number or a datetime,
+and sorting by a list. Field names are unique across traits and types, so a field has one kind everywhere.
+
+## Answering it (storage)
+`Database::query_records(&Query)` loads the definitions, plans the query, and runs one `SELECT` built from the plan
+(`query/selection.rs`); every value from the query, field paths included, is a bound parameter. Its error is
+`RecordQueryError`: `Refused` (the kernel's `QueryError`) or `Storage`, like `BuiltinModeError`.
+
+- Fields are read with `json_extract(fields, '$."name"')`; built-in values from their columns, so a test on one
+  of them uses its index (`records_by_assignee` …, `builtin.md`), and a `types` filter the `(type, number)` index.
+- Numbers compare as numbers: JSON numbers come out of `json_extract` as SQLite numbers and the value is bound as
+  one. JSON `true`/`false` come out as 1/0, so a bool is bound as an integer.
+- Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch
+  (`kernel::microseconds_since_epoch`, jiff), and storage registers the SQL function `itil_instant` that does the
+  same to the stored text, so `+02:00` and `Z` times compare correctly. A stored text that is no time reads as no
+  value. Wrapping a column in the function stops SQLite from using an index on it.
+
+## Tests
+`crates/kernel/src/query/tests.rs` (refusals, the JSON form, categories, instants), `crates/storage/tests/`
+`query_filters.rs`, `query_values.rs` (built-ins, lists) and `query_sort_and_scale.rs`: 20,000 records, a query
+matching 10 is timed against `all_records` (about 15 times faster in a debug build; the test asks for 4).
+`src/query/tests.rs` reads SQLite's `EXPLAIN QUERY PLAN` to see that an assignee or type filter searches an index.

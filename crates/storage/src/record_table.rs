@@ -81,11 +81,21 @@ pub(crate) fn of_type(
 
 /// Key order: the prefix (the key before its `-`, capital letters only), then the number, so `CHG-2` comes
 /// before `CHG-10`.
+pub(crate) const KEY_ORDER: &str = "substr(key, 1, instr(key, '-') - 1), number";
+
 pub(crate) fn all(connection: &Connection) -> Result<Vec<Record>, StorageError> {
-    let sql = format!(
-        "SELECT {COLUMNS} FROM records ORDER BY substr(key, 1, instr(key, '-') - 1), number"
-    );
+    let sql = format!("SELECT {COLUMNS} FROM records ORDER BY {KEY_ORDER}");
     select(connection, &sql, [])
+}
+
+/// The records a query selects; `selection` is what follows `FROM records`, its values bound in `parameters`.
+pub(crate) fn selected(
+    connection: &Connection,
+    selection: &str,
+    parameters: impl Params,
+) -> Result<Vec<Record>, StorageError> {
+    let sql = format!("SELECT {COLUMNS} FROM records {selection}");
+    select(connection, &sql, parameters)
 }
 
 fn select(

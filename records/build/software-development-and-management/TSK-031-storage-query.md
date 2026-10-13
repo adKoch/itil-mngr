@@ -1,7 +1,7 @@
 ---
 id: TSK-031
 title: "Storage: record queries in the database"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-031-storage-query
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/persisting/README.md   # each Database method, one immediate transaction
   - wiki/pages/storage/development.md   # SQLite practice found in earlier reviews
   - wiki/pages/development/rust.md   # tests in child modules, file size limit
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -85,3 +85,13 @@ Scenario: The database does the work
   Wiki: created wiki/pages/storage/query.md
   Wiki: updated wiki/pages/storage/README.md (intro and Items table), wiki/pages/storage/persisting/records.md (listing line points to query_records)
   Wiki: missing — field names are unique across types' own fields too (TypeCatalog "keeps own field names unique across types"); fields-and-traits.md states it only for traits. Now noted in query.md.
+- 2026-10-13 Leader: review round 1 — PASS (SQL all bound; timing ratio ~15x vs 4x asked). Follow-ups: field names
+  with `"` break the JSON path → field-name character rule, new task before the RC; query size unbounded → TSK-036
+  bounds the CLI options. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — `all_records()` returns key order by prefix then number; the new `KEY_ORDER` const keeps it and is the tiebreak for queries.
+  Wiki: must-read wiki/pages/storage/README.md — schema and columns; the built-in columns (`scope`, `assignee`, `assignment_group`, `due`) that `builtin_column` maps to.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: `Query` refuses unknown keys and reads back what it wrote; the kernel tests `a_query_reads_back_what_was_written` and `a_stored_query_with_an_unknown_key_is_refused` cover this.
+  Wiki: must-read wiki/pages/testing/README.md — Timing tests: twice the expected ratio and the fastest of a few runs in turns; the test asks for 4x where about 15x is measured.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md (width rule and the `covers:` exemption)
+  Wiki: missing — field-name character rules: no page says which characters a field name may contain, which matters wherever a name goes into a JSON path.
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.

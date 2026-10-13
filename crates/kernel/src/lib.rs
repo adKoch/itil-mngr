@@ -6,6 +6,7 @@ mod field;
 mod fixtures;
 mod people;
 mod problem;
+mod query;
 mod records;
 mod relations;
 mod scopes;
@@ -20,6 +21,10 @@ pub use builtin::{
 pub use field::{FieldDefinition, FieldKind};
 pub use people::{Group, MemberAdded, People, PeopleError, User};
 pub use problem::{Problem, Reason};
+pub use query::{
+    Comparison, Condition, Literal, Operand, PlannedCondition, PlannedSort, PlannedTest, Query,
+    QueryError, QueryPlan, Sort, Test, TypeState, microseconds_since_epoch,
+};
 pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};
 pub use scopes::{Scope, ScopeError, Scopes};
