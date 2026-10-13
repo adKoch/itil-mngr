@@ -18,7 +18,7 @@ use crate::traits::{Trait, TraitLibrary};
 
 pub use catalog::TypeCatalog;
 pub use error::TypeError;
-pub use workflow::{Transition, Workflow};
+pub use workflow::{StateCategory, Transition, Workflow};
 
 /// A kind of record. The fields a record may carry are the fields of `trait_keys` plus `own_fields`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

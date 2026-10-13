@@ -122,6 +122,19 @@ fn a_type_with_an_unknown_key_is_refused_when_read() {
 }
 
 #[test]
+fn a_type_whose_state_has_no_category_is_refused_when_added() {
+    let mut record_type = simple_type("x", "X");
+    record_type.workflow.categories.remove("closed");
+
+    assert_eq!(
+        refused(record_type),
+        TypeError::StateWithoutCategory {
+            state: "closed".into()
+        }
+    );
+}
+
+#[test]
 fn a_transition_with_an_unknown_key_is_refused() {
     let stored = r#"{"from":"new","to":"closed","guard":"x"}"#;
 

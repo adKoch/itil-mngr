@@ -18,5 +18,5 @@ pub use traits::{
     RESERVED_FIELD_NAMES, RemovalPlan, RequiredOnRule, Trait, TraitEdit, TraitError, TraitLibrary,
     TraitOrigin, TraitRemoval,
 };
-pub use types::{RecordType, Transition, TypeCatalog, TypeError, Workflow};
+pub use types::{RecordType, StateCategory, Transition, TypeCatalog, TypeError, Workflow};
 pub use validation::{FieldValues, validate};

@@ -38,6 +38,13 @@ pub enum TypeError {
         state: String,
         field: String,
     },
+    StateWithoutCategory {
+        state: String,
+    },
+    UnknownCategory {
+        state: String,
+        category: String,
+    },
 }
 
 impl fmt::Display for TypeError {
@@ -61,6 +68,8 @@ impl TypeError {
             TypeError::StateRepeated { state } => format!("state \"{state}\" is declared twice"),
             TypeError::UnknownState { state } => format!("no state \"{state}\" in the workflow"),
             TypeError::UnknownRequiredField { state, field } => unknown_required(state, field),
+            TypeError::StateWithoutCategory { state } => without_category(state),
+            TypeError::UnknownCategory { state, category } => unknown_category(state, category),
         }
     }
 }
@@ -79,6 +88,16 @@ fn field_taken(field: &str, owner: &str) -> String {
 
 fn unknown_required(state: &str, field: &str) -> String {
     format!("required on \"{state}\": the type has no field \"{field}\"")
+}
+
+fn without_category(state: &str) -> String {
+    format!("state \"{state}\" has no category (new, active, waiting, done or cancelled)")
+}
+
+fn unknown_category(state: &str, category: &str) -> String {
+    format!(
+        "state \"{state}\": no category \"{category}\" (new, active, waiting, done or cancelled)"
+    )
 }
 
 impl std::error::Error for TypeError {}
