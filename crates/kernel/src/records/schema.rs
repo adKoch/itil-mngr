@@ -5,6 +5,7 @@ use serde_json::Value;
 use super::base_rules;
 use super::edit::apply_edits;
 use super::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent};
+use crate::builtin::BuiltinRules;
 use crate::field::FieldDefinition;
 use crate::problem::{Problem, Reason};
 use crate::traits::TraitLibrary;
@@ -17,6 +18,7 @@ use crate::validation::validate;
 pub struct Schema {
     record_type: RecordType,
     fields: Vec<FieldDefinition>,
+    builtin_rules: BuiltinRules,
 }
 
 impl Schema {
@@ -25,7 +27,15 @@ impl Schema {
         Ok(Schema {
             record_type: record_type.clone(),
             fields: record_type.fields(library)?,
+            builtin_rules: BuiltinRules::default(),
         })
+    }
+
+    /// The modes and known names the built-in values given to records are checked against; without them every
+    /// built-in trait is off.
+    pub fn with_builtin_rules(mut self, rules: BuiltinRules) -> Self {
+        self.builtin_rules = rules;
+        self
     }
 
     pub fn fields(&self) -> &[FieldDefinition] {
@@ -41,9 +51,9 @@ impl Schema {
     }
 
     /// The new record starts in the workflow's first state and holds a repeated tag once; an empty or blank
-    /// title or tag is refused.
+    /// title or tag, and a built-in value the rules refuse, are refused.
     pub fn create(&self, new: NewRecord, at: &str) -> Result<Record, RecordError> {
-        let mut problems = base_rules::problems_of_new(&new);
+        let mut problems = base_rules::problems_of_new(&new, &self.builtin_rules);
         let state = self
             .record_type
             .workflow
@@ -61,6 +71,7 @@ impl Schema {
             updated_at: at.to_owned(),
             tags: base_rules::each_tag_once(new.tags),
             fields: new.fields,
+            builtin: Box::new(new.builtin),
         };
         problems.extend(self.problems(&record));
         Self::unless_any(problems).map(|()| record)
@@ -76,15 +87,15 @@ impl Schema {
     }
 
     /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
-    /// are accepted together and a refusal lists every problem. A blank title or tag and clearing a field the
-    /// type does not have are refused; an edit that leaves the record as it is gives no event.
+    /// are accepted together and a refusal lists every problem. A blank title or tag, a built-in value the rules
+    /// refuse and clearing a field the type does not have are refused; an edit that leaves the record as it is gives no event.
     pub fn change_record(
         &self,
         record: &Record,
         edits: Vec<RecordEdit>,
         at: &str,
     ) -> Result<Vec<RecordEvent>, RecordError> {
-        let mut problems = base_rules::problems_of_edits(&edits);
+        let mut problems = base_rules::problems_of_edits(&edits, &self.builtin_rules);
         problems.extend(self.unknown_clearing_problems(&edits));
         let mut changed = record.clone();
         let events = apply_edits(&mut changed, edits, at);

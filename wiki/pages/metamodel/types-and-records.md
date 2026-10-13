@@ -14,6 +14,7 @@ unknown ones, and a `required_on` naming an unknown state or field. `RecordType:
 trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `Record` has an opaque `id`
 (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the times; the kernel has no `uuid`
 dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
+A record also holds the values of the built-in traits in `builtin`; they are no fields (`builtin-traits.md`).
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
 the record's state (`RequiredOnState`). `create` and a title edit refuse an empty or blank title (`title: is
