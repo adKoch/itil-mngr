@@ -120,3 +120,10 @@ Scenario: Empty and unknown
   Wiki: must-read wiki/pages/cli/find/list.md — the `key  state  title` line and record JSON of `record list`; compared the dashboard rows with `record list --view urgent` by hand
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/views.md, wiki/pages/cli/README.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/find/status.md, wiki/pages/cli/setup/me.md, wiki/pages/cli/find/views.md
   Wiki: also used .claude/rules/clean-code.md (rules 11, 17)
+- 2026-10-13 Leader: worker resubmission @ 6b7446a (on 08cd834; findings 1–3 fixed). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — views copy the library's file form; unknown keys are refused (ADR-011), so the pack's view files parse straight into `kernel::View`
+  Wiki: must-read wiki/pages/cli/pack.md — the pack is compiled in and built in a draft file published whole; `tests/pack.rs` adds each pack file with the add command, which now covers every file in `pack/views/`
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — the pack types, states and categories the views name; "open" is new, active and waiting
+  Wiki: must-read wiki/pages/cli/find/list.md — each dashboard view repeats the `key  state  title` line and the record JSON of `record list`
+  Wiki: also used wiki/pages/development/reviewing.md ("What the checks miss": the 200-line soft limit is not linted)
+  Wiki: updated wiki/pages/cli/README.md (outside scope, ADR-012: `db init` brings the default views, `itil status [set <view>...]` added to Commands, `find/` covers status)
