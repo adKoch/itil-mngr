@@ -29,23 +29,8 @@ racing second process finds the file there and opens it (`../cli/pack.md`).
 - **Rule (ADR-004):** record numbers are counted per type. `take_next_number(type)` bumps `type_counters` in one
   `INSERT ... ON CONFLICT ... RETURNING` statement, so concurrent processes never share a number.
 
-## Schema (version 5)
-`types` and `traits` (`name`, `definition` as JSON, in the order added), `records` (text `id` = an opaque UUID
-version 7, unique text `key` = `CHG-12`, trait fields as JSON in `fields`), `events` (append-only: `record_id` = the
-record's id, `kind`, `payload` = the serialised event, `happened_at`) and `type_counters`. Version 2 re-created
-`records` and `events` with text ids; version 3 gave every record a UUID id beside its key and rewrote
-`events.record_id` and the ids inside the event payloads (`created` carries the record, with `id` and `key`) to it.
-Version 4 added `links` (record ids, unique per triple). Version 5 (0.2) added the built-in columns and the
-managed-data tables (`builtin.md`); `scopes`, `users` and `groups` hold each item's JSON, a group's members in
-its own JSON (`../cli/setup/directory.md`). A type
-`definition` written by 0.1 has no workflow `categories`; no migration adds them: the kernel derives them each time
-the row is read (TSK-030, `../metamodel/types-and-records.md`), tested in `tests/state_categories.rs`.
-`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `type_edited`,
-`trait_removed`, `trait_restored`, `builtin_mode_changed`, `scope_added`, `user_added`, `group_added`,
-`group_member_added`, `view_added`, `view_removed`).
-
-A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
-connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
+## Schema
+Schema version 5; its tables and what each version changed: `schema.md`.
 
 ## Settings
 Local settings such as who "me" is: `settings.rs`, the `settings` table (`../cli/setup/me.md`).
@@ -54,8 +39,11 @@ Local settings such as who "me" is: `settings.rs`, the `settings` table (`../cli
 | Item | What it covers |
 |---|---|
 | `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
+| `schema.md` | The tables of schema 5, what each version changed, the events that name no record |
 | `builtin.md` | Schema 5: built-in modes and value columns, the tables later 0.2 tasks fill |
-| `query.md` | Record queries: the kernel's `Query` and its checks, the SQL storage runs, comparing datetimes |
-| `views.md` | Saved views: checks, me, groups, now, the `views` table, its events |
+| `query.md` | Record queries: the kernel's `Query` and its checks |
+| `query-sql.md` | The SQL storage runs for a query: field paths, numbers, comparing datetimes |
+| `views.md` | Saved views: checks, the `views` table, its events |
+| `view-running.md` | Running a view: me, groups, now, the bounds counted after resolving |
 | `indexes.md` | Indexes on request: kept in SQLite's schema, named after the field, matching the query's expression |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/lib.rs, crates/kernel/src/records.rs, crates/kernel/src/types.rs, crates/kernel/src/traits.rs, crates/kernel/src/field.rs]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Metamodel
 
@@ -14,7 +14,7 @@ ADR-004, ADR-005, ADR-006.
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
 | `record-edits.md` | Built: `change_record`, its edits and events, tags |
 | `builtin-traits.md` | Built in the kernel: scope, assignment and due, their modes, values and checks |
-| `type-example.md` | The pack's change type, shortened, as a type file |
+| `type-example.md` | The pack's change type as a type file; the state categories |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
 | `itil-pack.md` | Built: the ITIL pack's base traits and six types, their workflows and rules |

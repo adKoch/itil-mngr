@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/types/**, crates/kernel/src/records/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Types and records (built)
 
@@ -13,17 +13,7 @@ or that any trait, another type's own field or the base record (`RESERVED_FIELD_
 workflow without states or with unknown ones, a state without a category (`StateWithoutCategory`), and a
 `required_on` naming an unknown state or field. `add_trait_to_type`: `../cli/setup/types.md`.
 `RecordType::fields(&library)` gives trait fields, then own fields; `key_of(number)` gives the key (`CHG-12`).
-
-## State categories
-Every workflow state has a `StateCategory` (REQ-002 §2.4): `new`, `active`, `waiting`, `done` or `cancelled`, kept
-in `Workflow::categories` (state name to category; `category_of(state)`), so filters can ask across types whose
-state names differ. Code: `types/workflow/category.rs`. A workflow read with `categories` must give a known one
-for every state: an unknown name is refused when read (`UnknownCategory`, naming the state), a missing state when
-added. A workflow read without the key (a type 0.1 stored, or a 0.1 type file) gets them derived from its shape
-(Leader, TSK-030): the first state is new, a state named `cancelled` (or `canceled`) is cancelled, a state with no
-transition out is done, every other one is active. Storage keeps a 0.1 type's row as it is and derives again on
-each load (an edit writes them); a type added now is stored with its categories. `Workflow::chain` derives them
-the same way; `with_category` sets one.
+State categories (`new` … `cancelled`, REQ-002 §2.4): `type-example.md`.
 
 ## Records
 A `Record` has an opaque `id` (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the
@@ -48,4 +38,4 @@ a restore sets the value again with a `FieldChanged` (`fields-and-traits.md`, Re
 and `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
 record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
 
-An example type, in the form of `kernel::RecordType`: `type-example.md`.
+An example type file: `type-example.md`.

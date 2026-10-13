@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Persisting changes
 
@@ -26,6 +26,11 @@ refusal rolls back, so no row, event or taken number is left). Times (`at`) are 
   (`../builtin.md`).
 - Scopes: `scopes`, `add_scope` (`ScopesError`, its own type like `BuiltinModeError`); see
   `../../cli/setup/directory.md`.
+- Users and groups: `people`, `add_user`, `add_group`, `add_group_member` (`PeopleChangeError`; `people.rs`).
+- Views: `views`, `add_view`, `remove_view` (`ViewsError`; `../views.md`). Indexes: `indexes`, `add_index`,
+  `remove_index` (`IndexError`; `../indexes.md`). Settings and the dashboard: `settings`, `set_setting`,
+  `set_dashboard` (no event). Queries: `query_records` (`../query.md`), `related_records`
+  (`../../cli/find/related.md`).
 
 A caller that opens a file and loads the pack only when `created_file()` is true never repairs a file whose creating
 process stopped before the pack was committed; the CLI avoids it by building the file whole (`../../cli/pack.md`).

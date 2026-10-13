@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Persisting records
 

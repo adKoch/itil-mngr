@@ -45,3 +45,13 @@
 
 ## TSK-047 (0.2)
 - Gap from TSK-039: no page says a query has no time relative to now or a groups-of-me test; TSK-047 writes it into storage/query.md (599 words: it must split) and views.md.
+
+## Maintenance + release review 0.2
+- Page paths now: types are `cli/setup/types.md`; find commands `cli/find/{list,history,related,views,view-files,status,refusals}.md`;
+  storage `schema.md`, `query-sql.md`, `view-running.md`; state categories live in `metamodel/type-example.md`;
+  process probes in `development/reviewing-probes.md`. `cli/records.md`, `traits.md`, `pack.md`, `packs.md` stay at `cli/`.
+- Full folders: `metamodel/` (10), `storage/` (10). New pages there need a subfolder first.
+- Pages still 570+ words: builtin-traits, fields-and-traits, packs, records, itil-pack, directory, errors, README(cli).
+- Not re-checked against code this batch (stale list): importers/markdown-records, metamodel/fields-and-traits,
+  testing/README.
+- Reviewer notes were all removed; lasting parts are in `development/reviewing-probes.md`.

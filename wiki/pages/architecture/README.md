@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, crates/*/Cargo.toml, crates/*/src/lib.rs, scripts/lib/check_kernel_dependencies.py]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Architecture
 

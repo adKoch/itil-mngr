@@ -42,7 +42,7 @@ gives it.
   `itil db set me <user>`` (`failure.rs`'s `HOW_TO_SET_ME`, the text `db info` and `record list --view` give).
   JSON: `"skipped"` instead of `"records"`.
 - A view refused when it runs (a type changed since it was added; over 100 conditions once me's many groups are put
-  in, `../../storage/views.md`) shows `refused: <reason>`, JSON `"refused"`; the other views still show.
+  in, `../../storage/view-running.md`) shows `refused: <reason>`, JSON `"refused"`; the other views still show.
 - Only a storage failure fails the command (exit code 1).
 
 ## Tests

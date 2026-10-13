@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/problem.rs, crates/kernel/src/validation/**, crates/kernel/src/records/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Changing the kernel
 
@@ -27,7 +27,7 @@ test edits the database file with `rusqlite` to hold an older name (`crates/stor
 ## Serialised kernel types
 - `RecordType`, `Workflow`, `Transition`, `Record`, `Trait` and `FieldDefinition` refuse unknown keys when read
   (the first rule above); a type left permissive drops a typo (`requird: true`) without a sound.
-- The serde form is what packs and storage write; keep the example in `types-and-records.md` equal to it.
+- The serde form is what packs and storage write; keep the example in `type-example.md` equal to it.
 - The base record's field names are reserved (`RESERVED_FIELD_NAMES`, checked in `check_own_fields`, so traits, base
   traits and a type's own fields all refuse them). Record JSON nests trait fields under `fields`, so serde would not
   clash, but ADR-005 asks for unique field names.

@@ -17,20 +17,21 @@ A missing file is created with the ITIL pack on first use; an existing one is on
 commands that need the database open it.
 
 ## Commands
-- `itil db info`: the path used, the schema version and who "me" is. JSON: `{"path": ..., "schema_version": ...,
-  "me": ...}`, `me` left out when nobody is named (`setup/me.md`).
+- `itil db info`: the path, the schema version and who "me" is (`setup/me.md`; JSON: `path`,
+  `schema_version`, `me`).
 - `itil db set me <user>`: store who runs the commands; `ITIL_USER` wins over it (`setup/me.md`).
 - `itil db init [--empty]`: create the file with the pack (assignment and due on, the default views), or without
   traits, types, views and built-in traits on; refused if it exists.
 - `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).
-- `itil type list|show|add|describe|edit` (`setup/types.md`); `itil record create|show|set|move|list|history`
-  (`records.md`, `find/list.md`).
-- `itil builtin list|set`: the modes of the built-in traits scope, assignment and due (`setup/builtin.md`).
+- `itil type list|show|add|describe|edit` (`setup/types.md`); `itil record create|show|set|move|list|history|related`
+  (`records.md`, `find/list.md`, `find/history.md`, `find/related.md`).
+- `itil index list|add|remove`: indexes on fields, to keep a query fast (`setup/indexes.md`).
+- `itil builtin list|set`: the modes of the built-in traits (`setup/builtin.md`).
 - `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil view list|show|add|remove`: saved queries, run with `record list --view` (`find/views.md`).
-- `itil status [set <view>...]`: the dashboard, each view with its records; `set` picks its views (`find/status.md`).
-- `itil pack export|import <file>`: the traits, types and views as TOML, to keep or share a setup (`packs.md`).
+- `itil status [set <view>...]`: the dashboard of views with their records (`find/status.md`).
+- `itil pack export|import <file>`: the traits, types and views as TOML, (`packs.md`).
 - `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
   (`setup/directory.md`).
 
@@ -52,7 +53,7 @@ commands that need the database open it.
 | `setup/` | Setting up what records may hold: types, built-in trait modes, the directory (scopes, users, groups) |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
-| `find/` | Finding and focusing: `record list` and its filters, related records, views, status |
+| `find/` | Finding and focusing: `record list`, related records, views, status, their refusals |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |

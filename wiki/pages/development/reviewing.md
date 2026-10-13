@@ -37,4 +37,5 @@ other pages.
 - A timing test passed alone is not evidence: loop it inside the full `scripts/check.sh` and, for a load test, beside
   a looping `cargo test --workspace` (stop the loop and its children by PID). Rules for such tests:
   `../testing/README.md`.
+- More probes: `reviewing-probes.md`.
 - `python3` is not on the host path: run `scripts/lib/*.py` with `nix develop -c python3 ...`.

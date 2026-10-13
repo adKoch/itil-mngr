@@ -1,0 +1,36 @@
+---
+covers: [crates/cli/src/commands/views/file.rs, crates/cli/pack/views/*.toml]
+reviewed: 2026-10-13
+---
+# View files
+
+Split from `views.md` (the commands, their output and `record list --view`). What a view file may hold, with
+examples; the kernel's checks are in `../../storage/views.md` and `../../storage/view-running.md`.
+
+TOML, or JSON when the file name ends in `.json`; the keys are the stored view's: `key`, `name`, optional
+`description`, and `query` in the form of `kernel::Query` (`../../storage/query.md`). Unknown keys are refused at
+any depth (ADR-011), and so is an unknown category (serde names the ones there are). A query too large to run
+(over 100 conditions …) is refused when added, naming the view and the bound (`../../storage/view-running.md`).
+```toml
+key = "urgent"
+name = "Urgent"
+
+[query]
+categories = ["active", "new"]
+any_of = [[
+    { on = { field = "priority" }, test = { le = 2 } },
+    { on = { field = "impact" }, test = { eq = 1 } },
+]]
+sort = [{ by = { field = "priority" } }]
+limit = 20
+```
+"Mine": `query = { conditions = [{ on = { builtin = "assignee" }, test = "me" }] }`. A TOML datetime must be
+written as a quoted string; an unquoted one reaches the query as a table and is refused as the wrong kind.
+Relative to when the view runs and who runs it (TSK-047; forms in `../../storage/view-running.md`):
+```toml
+{ on = "updated", test = { ge = { now = "-24h" } } }               # recent
+{ on = { builtin = "due" }, test = { lt = { now = "0s" } } }       # overdue
+{ on = { field = "planned_start" }, test = { lt = { now = "7d" } } }
+{ on = { builtin = "assignment_group" }, test = "my_groups" }      # my groups' queue
+```
+

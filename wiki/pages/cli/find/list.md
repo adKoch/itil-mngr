@@ -1,10 +1,10 @@
 ---
-covers: [crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**]
+covers: [crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**]
 reviewed: 2026-10-13
 ---
-# Listing records and their history
+# Listing records
 
-Split from `../records.md` (the other `itil record` commands).
+Split from `../records.md` (the other `itil record` commands); the history is `history.md`.
 
 ## record list
 `itil record list [--type T] [--state S] [--trait K] [--where FILTER]... [--category C]... [--tag X]...
@@ -36,18 +36,8 @@ Split from `../records.md` (the other `itil record` commands).
   `QueryError` is passed on as one line (`no type queried has a field "colour"`, `due: expected a value of kind
   datetime`, `configuration_item: a text has no order; …`, `no type queried has a state "x"`).
 
-## record history
-- Prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
-  `title: "old" -> "new"`, `description: (none) -> "text"`, `tagged <tag>`, `untagged <tag>`, `moved a -> b`,
-  a trait removal's `field: value -> (none), the trait <key> was removed`, and the links the record starts:
-  `linked <kind> <key>`, `unlinked <kind> <key>` (`../../metamodel/relations.md`). JSON is an array of
-  `{"at", "kind", "event"}`: `kind` is the event's serde tag (`title_changed`, `tagged` …) and `event` the stored
-  event; a link event adds `target_key`.
-- History merges `events_of` and `link_events_of` (storage keeps them apart) and sorts by time, read as a
-  timestamp: as text `…:00Z` sorts after `…:00.5Z`. On equal times the record's own events come first.
-  A record's incoming links are in the source record's history only.
-
 ## Tests
-`crates/cli/tests/records_list_and_history.rs`, `records_filters.rs` and `records_filters_refusals.rs` (a pack
-database from `records_filters_support.rs`: four records that differ in every filtered value); unit tests in
-`list/filters/tests.rs` (bounds, built-in options, categories) and `list/reading/tests.rs` (operators, names).
+`crates/cli/tests/records_list_and_history.rs` (also history), `records_filters.rs` and
+`records_filters_refusals.rs` (a pack database from `records_filters_support.rs`: four records that differ in every
+filtered value); unit tests in `list/filters/tests.rs` (bounds, built-in options, categories) and
+`list/reading/tests.rs` (operators, names).

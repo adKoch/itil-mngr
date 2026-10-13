@@ -43,6 +43,9 @@ fields, each with its `builtin_changed` event in the record's history (`persisti
 change (`create_record`, `change_record` and the calls built on it, `move_record`) gets a `Schema` with
 `with_builtin_rules`: the stored modes and the names in `scopes`, `users` and `groups` (`builtin::rules`). The kernel
 then refuses a value its trait does not allow or a name not among them; storage itself never checks a value.
+Leader decision (TSK-040, not an owner rule): a stored built-in value counts in every search whatever the trait's
+mode: queries, filters, views and `record related` read the columns. Turning a trait off stops setting and checking
+the value, not reading it; the value stays on the record.
 
 Tests in `crates/storage/tests/`: `builtin_modes.rs`, `builtin.rs` (values, known names, indexes, tables) and
 `builtin_migration.rs` (a file at schema 4, written with the shipped migrations 1 to 4, is opened).

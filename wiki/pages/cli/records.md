@@ -39,7 +39,8 @@ the module is `crates/cli/src/commands/records/`.
   naming it: one would silently undo the other.
   Clearing a field the type does not have is refused by the kernel. A set that changes no value prints
   `CHG-1 unchanged` and logs no event.
-- **list** (its filters, sort and limit) and **history** are in `find/list.md`, **related** in `find/related.md`.
+- **list** (its filters, sort and limit) in `find/list.md`, **history** in `find/history.md`,
+  **related** in `find/related.md`.
 
 Tests: `crates/cli/tests/records*.rs`; `records_support.rs` seeds traits and types through the storage crate.
 The 1,000-record listing test takes the fastest of three runs and allows a second, or twenty times a listing of

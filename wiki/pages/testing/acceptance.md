@@ -1,6 +1,6 @@
 ---
 covers: [crates/acceptance/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Acceptance tests
 
@@ -24,3 +24,5 @@ see `README.md` for the layers.
   old `assignment` trait; INC-1 adam/dba, CHG-1 bob, INC-2); copy it, never edit it. Rows are inserted or backdated
   through `rusqlite` (20,000 records in one transaction; `updated_at` for stale and recent views), since the
   binary reads the clock.
+- Final (0.2): `cli_v02_final.rs`: TSK-048 shared-helper checks across commands (plan:
+  `agents/tester/test-plan-0.2.md`).

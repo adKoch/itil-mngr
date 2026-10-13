@@ -64,4 +64,4 @@ Each pack type gives every state a category (`[workflow.categories]`, REQ-002 §
 Resolved, fulfilled and deployed count as done: the work is finished and only the closure is left, so an "open"
 filter leaves them out. This and the waiting states are the worker's reading of the states' meaning (TSK-030), not
 owner decisions. A database made by 0.1 keeps its stored types, whose categories are derived instead
-(`types-and-records.md`): there on_hold, resolved, authorize and the like are active.
+(`type-example.md`): there on_hold, resolved, authorize and the like are active.
