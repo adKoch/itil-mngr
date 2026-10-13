@@ -11,4 +11,4 @@ moved here from `cli/` to keep that folder at 10 (TSK-034).
 | Item | What it covers |
 |---|---|
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
-| `directory.md` | `itil scope add\|list`: scopes as data, output, refusals |
+| `directory.md` | `itil scope`, `itil user` and `itil group`: scopes, users, groups and members as data |

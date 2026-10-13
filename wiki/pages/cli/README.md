@@ -25,6 +25,8 @@ commands that need the database open it.
 - `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
+- `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
+  (`setup/directory.md`).
 
 ## Errors and exit codes
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
