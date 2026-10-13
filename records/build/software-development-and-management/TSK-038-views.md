@@ -1,7 +1,7 @@
 ---
 id: TSK-038
 title: "Saved views"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-038-views
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to check a view's comparisons
   - wiki/pages/metamodel/writing-a-pack.md   # the TOML form and its refusals, the model for a view file
   - wiki/pages/cli/README.md   # `db info` and me, from TSK-044
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -107,3 +107,13 @@ Scenario: Removed
   Wiki: must-read wiki/pages/cli/traits.md — refusals of a managed library's input are exit code 1 with one `error:` line, as the oversized view now is
   Wiki: updated wiki/pages/storage/views.md (Bounds section), wiki/pages/storage/query.md (refusal list), wiki/pages/cli/find/views.md (oversized view refused on add), wiki/pages/cli/find/README.md (merge, plus views no longer described as future work), wiki/pages/cli/README.md (same wording fix, outside scope, ADR-012)
   Wiki: missing wiki/pages/cli/errors.md has no lines for the view refusals (outside scope, follow-up for the librarian)
+- 2026-10-13 Leader: review round 2 — PASS (findings 1–3 fixed; 4, errors.md lacks view refusals → librarian).
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a refusal of a managed library's input is one `error:` line with exit code 1; the oversized view is refused that way
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` limits `--where`, `--category` and `--tag` to 50 each, `--sort` to 10 and `--text` to 1,000; the kernel's bounds sit at or above these, so the CLI does not change
+  Wiki: must-read wiki/pages/storage/query.md — `Query::plan` is where a query is refused, naming the part; the bound refusal is added there
+  Wiki: must-read wiki/pages/metamodel/development.md — `add_stored` leaves out rules added later; the bounds run in `plan`, so stored views still load
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree and worktree procedure)
+  Wiki: also used wiki/pages/storage/views.md, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md
+  Wiki: missing wiki/pages/cli/errors.md — the view refusals (outside this task's scope)
+- 2026-10-13 Leader: merged into release/0.2 (d4a73ad); `scripts/check.sh` all groups pass.
