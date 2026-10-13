@@ -1,0 +1,10 @@
+key = "known_errors"
+name = "Known errors"
+description = "Open problems that are known errors."
+
+[query]
+types = ["problem"]
+categories = ["new", "active", "waiting"]
+conditions = [{ on = { field = "known_error" }, test = { eq = true } }]
+sort = [{ by = { field = "priority" } }]
+limit = 20

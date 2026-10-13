@@ -13,6 +13,9 @@ What the pack holds is in `../metamodel/itil-pack.md`. This page is how the bina
 - A bad pack file is a bug, so parsing panics naming the file. `src/pack/tests.rs` checks that the kernel accepts
   the whole pack; `tests/pack.rs` adds each file with `itil trait add` / `itil type add`, so the form stays the same.
 - Storage loads it with `Database::load_pack` in one transaction and makes the traits base traits.
+- The default views (`pack/views/*.toml`, the `itil view add` form) are not part of `storage::Pack` (views in packs
+  are TSK-045): `itil_views()` parses them and `create_database` adds each with `add_view` after the modes, in the
+  draft file, so they appear with the file or not at all. `tests/pack.rs` adds each file with `itil view add`.
 - The pack also turns the built-in traits assignment and due on (`BUILTINS_ON` in `pack.rs`; Leader, 2026-10-13);
   scope stays off. The modes are not part of `storage::Pack`, so `itil pack export|import` does not carry them
   (`setup/builtin.md`).

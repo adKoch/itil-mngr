@@ -1,0 +1,9 @@
+key = "mine"
+name = "Mine"
+description = "Open records assigned to me, most urgent first."
+
+[query]
+categories = ["new", "active", "waiting"]
+conditions = [{ on = { builtin = "assignee" }, test = "me" }]
+sort = [{ by = { field = "priority" } }, { by = { builtin = "due" } }]
+limit = 20

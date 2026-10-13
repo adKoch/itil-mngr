@@ -16,6 +16,18 @@ const BASE_TRAITS: [&str; 5] = [
     "resolution",
 ];
 
+const DEFAULT_VIEWS: [&str; 9] = [
+    "mine",
+    "group_queue",
+    "urgent",
+    "in_flight",
+    "coming_up",
+    "stale",
+    "overdue",
+    "recent",
+    "known_errors",
+];
+
 /// A sandbox and a database path the binary has not created yet.
 struct Fresh {
     sandbox: Sandbox,
@@ -163,7 +175,7 @@ fn a_change_moved_to_authorize_without_a_backout_plan_is_refused_naming_it() {
 }
 
 #[test]
-fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
+fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     let sandbox = Sandbox::new();
     let empty_database = sandbox.path("itil.db").display().to_string();
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
@@ -177,8 +189,9 @@ fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
     ];
     let traits = BASE_TRAITS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
     let types = type_keys.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
+    let views = DEFAULT_VIEWS.map(|key| ("view", pack.join(format!("views/{key}.toml"))));
 
-    for (group, file) in traits.iter().chain(&types) {
+    for (group, file) in traits.iter().chain(&types).chain(&views) {
         sandbox
             .itil()
             .args(["--db", &empty_database, group, "add"])

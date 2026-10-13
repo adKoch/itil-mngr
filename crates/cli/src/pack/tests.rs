@@ -1,9 +1,9 @@
-use kernel::{TraitLibrary, TypeCatalog};
+use kernel::{TraitLibrary, TypeCatalog, Views};
 
-use super::itil_pack;
+use super::{itil_pack, itil_views};
 
-#[test]
-fn the_kernel_accepts_every_trait_and_type_of_the_pack() {
+/// The pack's traits and types as the kernel accepts them; panics naming the first one refused.
+fn accepted_pack() -> (TraitLibrary, TypeCatalog) {
     let pack = itil_pack();
     let mut library = TraitLibrary::default();
     for base_trait in pack.traits {
@@ -17,6 +17,38 @@ fn the_kernel_accepts_every_trait_and_type_of_the_pack() {
             .add(record_type, &library)
             .expect("a pack type is accepted");
     }
+    (library, catalog)
+}
+
+#[test]
+fn the_kernel_accepts_every_trait_and_type_of_the_pack() {
+    accepted_pack();
+}
+
+#[test]
+fn the_kernel_accepts_the_nine_default_views_against_the_pack_types() {
+    let (library, catalog) = accepted_pack();
+    let mut views = Views::new();
+
+    for view in itil_views() {
+        let key = view.key.clone();
+        let added = views.add(view, &catalog, &library);
+        added.unwrap_or_else(|error| panic!("{key}: {error}"));
+    }
+
+    let keys: Vec<&str> = views.views().iter().map(|view| view.key.as_str()).collect();
+    let expected = [
+        "mine",
+        "group_queue",
+        "urgent",
+        "in_flight",
+        "coming_up",
+        "stale",
+        "overdue",
+        "recent",
+        "known_errors",
+    ];
+    assert_eq!(keys, expected);
 }
 
 #[test]

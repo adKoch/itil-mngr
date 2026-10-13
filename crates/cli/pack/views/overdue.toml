@@ -1,0 +1,9 @@
+key = "overdue"
+name = "Overdue"
+description = "Open records whose due time has passed, longest overdue first."
+
+[query]
+categories = ["new", "active", "waiting"]
+conditions = [{ on = { builtin = "due" }, test = { lt = { now = "0s" } } }]
+sort = [{ by = { builtin = "due" } }]
+limit = 20
