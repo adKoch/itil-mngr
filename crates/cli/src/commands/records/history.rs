@@ -147,6 +147,14 @@ fn describe_change(event: &RecordEvent) -> String {
         }
         RecordEvent::Tagged { tag, .. } => format!("tagged {tag}"),
         RecordEvent::Untagged { tag, .. } => format!("untagged {tag}"),
+        RecordEvent::BuiltinChanged {
+            value, from, to, ..
+        } => format!(
+            "{}: {} -> {}",
+            value.name(),
+            shown_text(from.as_deref().unwrap_or_default()),
+            shown_text(to.as_deref().unwrap_or_default())
+        ),
     }
 }
 

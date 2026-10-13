@@ -28,7 +28,7 @@ each load; a type added now is stored with its categories. `Workflow::chain` der
 ## Records
 A `Record` has an opaque `id` (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the
 times; the kernel has no `uuid` dependency) and a `key` (`Schema::create` derives it from the type and the
-number); events refer to the id (ADR-010).
+number); events refer to the id (ADR-010). Built-in values: `builtin-traits.md`.
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
 the record's state (`RequiredOnState`). `create` and a title edit refuse an empty or blank title (`title: is

@@ -123,6 +123,7 @@ fn read_row(row: &Row) -> rusqlite::Result<StoredRecord> {
             updated_at: row.get(8)?,
             tags: Vec::new(),
             fields: Default::default(),
+            builtin: Default::default(),
         },
         tags: row.get(9)?,
         fields: row.get(10)?,

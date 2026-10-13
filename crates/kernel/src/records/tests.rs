@@ -6,6 +6,8 @@ use crate::problem::{Problem, Reason};
 use super::*;
 
 mod base_edits;
+mod builtin_read_back;
+mod builtin_values;
 mod edits;
 
 const T0: &str = "2026-10-11T09:00:00Z";

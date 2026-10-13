@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::builtin::BuiltinTrait;
 use crate::field::FieldKind;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -34,6 +35,15 @@ pub enum Reason {
     RequiredOnState {
         state: String,
     },
+    /// A value of a built-in trait the database has turned off.
+    BuiltinOff {
+        builtin: BuiltinTrait,
+    },
+    /// Not one of the known scopes, users or groups; `known_as` says which.
+    NotKnown {
+        value: String,
+        known_as: String,
+    },
 }
 
 impl Problem {
@@ -65,6 +75,15 @@ impl fmt::Display for Reason {
             Reason::UnknownField => formatter.write_str("is not a field of the record's type"),
             Reason::RequiredOnState { state } => {
                 write!(formatter, "is required in state \"{state}\"")
+            }
+            Reason::BuiltinOff { builtin } => {
+                write!(
+                    formatter,
+                    "cannot be set while the built-in trait {builtin} is off"
+                )
+            }
+            Reason::NotKnown { value, known_as } => {
+                write!(formatter, "\"{value}\" is not a known {known_as}")
             }
         }
     }

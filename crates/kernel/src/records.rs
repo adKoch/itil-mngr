@@ -12,6 +12,7 @@ mod tests;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::builtin::{BuiltinValue, BuiltinValues};
 use crate::validation::FieldValues;
 
 pub use edit::{FieldEdit, RecordEdit};
@@ -37,6 +38,10 @@ pub struct Record {
     pub updated_at: String,
     pub tags: Vec<String>,
     pub fields: FieldValues,
+    /// Base values, not fields of the type; records written before 0.2 have none. Boxed, as most records hold
+    /// none and every creation event carries a whole record.
+    #[serde(default, skip_serializing_if = "BuiltinValues::is_empty")]
+    pub builtin: Box<BuiltinValues>,
 }
 
 impl Record {
@@ -51,6 +56,7 @@ impl Record {
             RecordEvent::DescriptionChanged { to, .. } => self.description.clone_from(to),
             RecordEvent::Tagged { tag, .. } => self.add_tag(tag),
             RecordEvent::Untagged { tag, .. } => self.tags.retain(|held| held != tag),
+            RecordEvent::BuiltinChanged { value, to, .. } => self.builtin.set(*value, to.clone()),
         }
         self.updated_at = event.at().to_owned();
     }
@@ -105,6 +111,7 @@ pub struct NewRecord {
     pub description: String,
     pub tags: Vec<String>,
     pub fields: FieldValues,
+    pub builtin: BuiltinValues,
 }
 
 impl NewRecord {
@@ -116,11 +123,17 @@ impl NewRecord {
             description: String::new(),
             tags: Vec::new(),
             fields: FieldValues::new(),
+            builtin: BuiltinValues::default(),
         }
     }
 
     pub fn with_field(mut self, name: &str, value: Value) -> Self {
         self.fields.insert(name.to_owned(), value);
+        self
+    }
+
+    pub fn with_builtin(mut self, value: BuiltinValue, text: &str) -> Self {
+        self.builtin.set(value, Some(text.to_owned()));
         self
     }
 }
