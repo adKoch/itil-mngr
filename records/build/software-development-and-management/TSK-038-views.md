@@ -1,7 +1,7 @@
 ---
 id: TSK-038
 title: "Saved views"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-038-views
@@ -72,3 +72,4 @@ Scenario: Removed
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: scope adds the kernel and storage query modules; OR between conditions added to Constraints (gap found in TSK-031).
 - 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
+- 2026-10-13 Leader: dispatched (wave 5) after TSK-036 merged; concurrent with TSK-040 (scopes do not overlap).

@@ -1,12 +1,12 @@
 ---
 id: TSK-040
 title: "Records related by service, item or scope"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-040-related-records
 depends_on: [TSK-031, TSK-036]
-scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/tests/related*.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/mod.rs, crates/cli/tests/records_related*.rs, wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/storage/query.md]
+scope: [crates/storage/src/related.rs, crates/storage/src/related/**, crates/storage/src/lib.rs, crates/storage/tests/related*.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/mod.rs, crates/cli/tests/records_related*.rs, wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/storage/query.md]
 wiki:
   - wiki/pages/cli/errors.md   # the messages of an unknown record
   - wiki/pages/storage/README.md   # the schema and the columns the query reads
@@ -64,3 +64,6 @@ Scenario: JSON
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
+- 2026-10-13 Leader: scope changed before dispatch so it does not overlap TSK-038 (which extends the storage query
+  with OR): the related search lives in its own storage module (`related.rs`, `related/**`) and lib.rs (own lines,
+  ADR-012) instead of `query.rs`/`query/**`. Dispatched with TSK-038 after TSK-036 merged.
