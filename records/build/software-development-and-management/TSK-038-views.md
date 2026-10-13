@@ -98,3 +98,12 @@ Scenario: Removed
   Wiki: read wiki/pages/development/reviewing.md (merge-tree/worktree procedure, TOML probe, wc -l on touched files), wiki/guidelines.md (120-character wrap)
   Wiki: also used wiki/pages/cli/README.md, wiki/pages/storage/README.md, wiki/pages/cli/find/views.md, wiki/pages/storage/views.md
   Wiki: missing wiki/pages/cli/errors.md — the view refusals (outside this task's scope)
+- 2026-10-13 Leader: worker resubmission @ 8759a62 (on merge 8777250 of release/0.2 @ 7d0d6bf; kernel-wide query
+  bounds in `Query::plan`: 100 conditions incl. any_of alternatives, 100 per list, 10 sort keys, 1,000 title
+  characters). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` limits `--where`, `--category` and `--tag` to 50 each, `--sort` to 10 and `--text` to 1,000 characters before the database is opened; the kernel's bounds for every query sit at or above these
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule checked on write but left out of reading back; the bounds run in `plan` (on add and on every run), not in `Views::add_stored`, so stored views still load
+  Wiki: must-read wiki/pages/storage/query.md — `Query::plan` is where the kernel refuses a query and names the part; the bound refusal joins that list
+  Wiki: must-read wiki/pages/cli/traits.md — refusals of a managed library's input are exit code 1 with one `error:` line, as the oversized view now is
+  Wiki: updated wiki/pages/storage/views.md (Bounds section), wiki/pages/storage/query.md (refusal list), wiki/pages/cli/find/views.md (oversized view refused on add), wiki/pages/cli/find/README.md (merge, plus views no longer described as future work), wiki/pages/cli/README.md (same wording fix, outside scope, ADR-012)
+  Wiki: missing wiki/pages/cli/errors.md has no lines for the view refusals (outside scope, follow-up for the librarian)
