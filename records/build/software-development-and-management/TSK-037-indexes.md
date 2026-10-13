@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-037-indexes
 depends_on: [TSK-031]
-scope: [crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/src/lib.rs, crates/storage/tests/indexes*.rs, crates/cli/src/commands/indexes/**, crates/cli/tests/indexes*.rs, wiki/pages/storage/indexes.md, wiki/pages/storage/README.md, wiki/pages/cli/setup/indexes.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/development.md, crates/cli/src/cli.rs, crates/cli/src/commands.rs]
+scope: [crates/storage/src/query/selection/condition.rs, crates/storage/src/query/tests.rs, wiki/pages/storage/query.md, crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/src/lib.rs, crates/storage/tests/indexes*.rs, crates/cli/src/commands/indexes/**, crates/cli/tests/indexes*.rs, wiki/pages/storage/indexes.md, wiki/pages/storage/README.md, wiki/pages/cli/setup/indexes.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/development.md, crates/cli/src/cli.rs, crates/cli/src/commands.rs]
 wiki:
   - wiki/pages/storage/persisting/records.md   # the query that should use an index (TSK-031)
   - wiki/pages/cli/traits.md   # list/add/remove output for a managed library
@@ -68,3 +68,7 @@ Scenario: Built-ins are indexed
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: dispatched after TSK-031.
 - 2026-10-13 Leader: dispatched after TSK-031.
+- 2026-10-13 Leader: worker Exception @ c40e083 (an expression index cannot match a bound JSON path) — option 1:
+  storage query/selection/condition.rs, query/tests.rs and wiki storage/query.md added to scope. The field name may
+  appear as a literal path only after the kernel's plan accepted it, with quotes escaped; TSK-046 will also restrict
+  field-name characters. No running task touches these files.
