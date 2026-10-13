@@ -85,3 +85,5 @@ Scenario: Logged
   Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `Args` and `run`, registered as a `Command` variant in `cli.rs`; the scopes group matches.
   Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/storage/builtin.md, wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/types.md
   Wiki: missing — guidance that moving a page to a subfolder changes the meaning of its bare `README.md`-style references (note written: /home/adam/projects/itil-mngr/agents/reviewer/wiki-page-move.md)
+- 2026-10-13 Leader: worker resubmission @ 0fac550. Wiki lines (worker):
+  Wiki: updated wiki/pages/cli/setup/types.md (its reference to cli/README.md), wiki/pages/storage/README.md (rewrap only)
