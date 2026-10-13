@@ -88,7 +88,8 @@ impl Schema {
 
     /// Applies the edits in order and checks the record they leave behind once, so edits valid only together
     /// are accepted together and a refusal lists every problem. A blank title or tag, a built-in value the rules
-    /// refuse and clearing a field the type does not have are refused; an edit that leaves the record as it is gives no event.
+    /// refuse and clearing a field the type does not have are refused; an edit that leaves the record as it is
+    /// gives no event.
     pub fn change_record(
         &self,
         record: &Record,

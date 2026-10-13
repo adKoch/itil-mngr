@@ -15,7 +15,7 @@ trait library and no type lists them: when one is on, it applies to every record
 to scopes, which come with the server in 0.3 (`BuiltinError::ModeNotAvailable`). For due, enforced is the same as on.
 
 ## Values
-A record's `builtin: BuiltinValues` holds `scope`, `assignee`, `assignment_group` and `due` (RFC 3339), each a text
+A record's `builtin: BuiltinValues` holds `scope`, `assignee`, `assignment_group` and `due` (a time), each a text
 or none. They are base values, not fields: `Schema::problems` and the field checks never see them, a move keeps
 them, and their names are not in `RESERVED_FIELD_NAMES`, so a 0.1 database whose `assignment` trait has an `assignee`
 field still loads. Record JSON leaves `builtin` out when it holds none, and a record without it reads as holding none.
@@ -31,6 +31,6 @@ reads; a schema without them has every trait off. Only values given in `create` 
 ones a record holds, so a record that got a value while its trait was on can still be changed, and clearing is never
 refused. A given value is refused, named by its value name:
 - its trait is off: `Reason::BuiltinOff` (`scope: cannot be set while the built-in trait scope is off`);
-- it is blank: `Reason::Required`; a due that is no RFC 3339 time: `Reason::WrongKind`;
+- it is blank: `Reason::Required`; a due that is no time as datetime fields take it: `Reason::WrongKind`;
 - a scope not among the known scopes, whenever scope is on: `Reason::NotKnown` (`"x" is not a known scope`);
 - with assignment enforced only, an assignee or group not among the known users or groups (`Reason::NotKnown`).

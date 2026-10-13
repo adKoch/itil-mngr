@@ -47,8 +47,8 @@ impl BuiltinValue {
     }
 }
 
-/// A record's built-in values; `due` is an RFC 3339 time. A missing key reads as no value, so records written
-/// before 0.2 read as having none.
+/// A record's built-in values; `due` is a time as datetime fields take it (jiff parses both). A missing key reads
+/// as no value, so records written before 0.2 read as having none.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BuiltinValues {
