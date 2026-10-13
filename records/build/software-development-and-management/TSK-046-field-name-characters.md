@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-046-field-name-characters
 depends_on: [TSK-031]
-scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md]
+scope: [crates/kernel/src/traits/library.rs, crates/kernel/src/types/catalog.rs, crates/kernel/src/types/catalog_removal.rs, crates/storage/src/definitions.rs, crates/storage/tests/field_names.rs, crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md]
 wiki:
   - wiki/pages/metamodel/types-and-records.md   # a type's own fields and where the type rules check them
   - wiki/pages/cli/errors.md   # how a refusal names the field and the rule
@@ -58,3 +58,7 @@ Scenario: Stored names still load
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: proposed until the librarian sets its references (wave with the next batch).
 - 2026-10-13 Leader: referenced (librarian @ 0019d95); scope adds storage/query.md and storage/indexes.md; dispatched.
+- 2026-10-13 Leader: worker Exception (stored definitions load through the same kernel calls) — option 1: kernel
+  stored-read entry points that skip only the name rule; scope adds traits/library.rs, types/catalog.rs,
+  types/catalog_removal.rs, storage definitions.rs (load functions) and storage tests/field_names.rs. Restoring a
+  removed trait is allowed whatever its stored names (it brings back what existed).
