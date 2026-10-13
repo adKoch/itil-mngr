@@ -3,6 +3,8 @@
 use kernel::Record;
 use serde_json::{Value, json};
 
+use crate::commands::records::record_rows;
+use crate::failure::HOW_TO_SET_ME;
 use crate::report::Report;
 
 /// What running one view of the dashboard gave.
@@ -37,8 +39,6 @@ impl Dashboard {
 }
 
 const SKIPPED: &str = "skipped: it compares with me, who is not set";
-/// The text of `db/settings.rs`, which this command cannot reach.
-const HOW_TO_SET_ME: &str = "to see them, set ITIL_USER or run `itil db set me <user>`";
 
 impl Report for Dashboard {
     /// The views apart by a blank line; when one was skipped, a last line says how to name me.
@@ -48,7 +48,7 @@ impl Report for Dashboard {
         }
         let mut blocks: Vec<String> = self.sections.iter().map(section_text).collect();
         if self.skips_a_view() {
-            blocks.push(HOW_TO_SET_ME.to_owned());
+            blocks.push(format!("to see them, {HOW_TO_SET_ME}"));
         }
         blocks.join("\n\n")
     }
@@ -64,7 +64,7 @@ fn section_text(section: &Section) -> String {
     let heading = format!("{} ({})", section.name, section.key);
     let body = match &section.outcome {
         Outcome::Records(records) if records.is_empty() => vec!["  no records".to_owned()],
-        Outcome::Records(records) => record_rows(records),
+        Outcome::Records(records) => indented_rows(records),
         Outcome::SkippedWithoutMe => vec![format!("  {SKIPPED}")],
         Outcome::Refused(reason) => vec![format!("  refused: {reason}")],
     };
@@ -74,21 +74,11 @@ fn section_text(section: &Section) -> String {
         .join("\n")
 }
 
-/// The line `record list` prints, indented under the view's name.
-fn record_rows(records: &[Record]) -> Vec<String> {
-    let width = records
-        .iter()
-        .map(|record| record.key.len())
-        .max()
-        .unwrap_or(0);
-    records
-        .iter()
-        .map(|record| {
-            format!(
-                "  {:width$}  {:<12}  {}",
-                record.key, record.state, record.title
-            )
-        })
+/// The lines `record list` prints, indented under the view's name.
+fn indented_rows(records: &[Record]) -> Vec<String> {
+    record_rows(records)
+        .into_iter()
+        .map(|row| format!("  {row}"))
         .collect()
 }
 

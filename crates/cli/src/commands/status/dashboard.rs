@@ -8,12 +8,11 @@ use crate::context::Context;
 use crate::failure::Failure;
 
 use super::report::{Outcome, Section};
-use super::stored_views;
 
 /// The views set by `itil status set`, in that order, or every view in the order added while none is set. A view
 /// removed since it was set is noted in its place.
 pub fn dashboard_sections(database: &Database, context: &Context) -> Result<Vec<Section>, Failure> {
-    let views = stored_views(database)?;
+    let views = database.views()?;
     let runner = Runner::new(database, context)?;
     let keys = match database.settings()?.dashboard {
         Some(keys) => keys,

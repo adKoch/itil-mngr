@@ -68,19 +68,22 @@ impl Report for RecordList {
         if self.0.is_empty() {
             return "no records".to_owned();
         }
-        let width = self
-            .0
-            .iter()
-            .map(|record| record.key.len())
-            .max()
-            .unwrap_or(0);
-        let rows: Vec<String> = self.0.iter().map(|record| row(record, width)).collect();
-        rows.join("\n")
+        record_rows(&self.0).join("\n")
     }
 
     fn json(&self) -> Value {
         Value::Array(self.0.iter().map(record_json).collect())
     }
+}
+
+/// One `key  state  title` line per record, the keys padded to the longest; `itil status` prints the same lines.
+pub fn record_rows(records: &[Record]) -> Vec<String> {
+    let width = records
+        .iter()
+        .map(|record| record.key.len())
+        .max()
+        .unwrap_or(0);
+    records.iter().map(|record| row(record, width)).collect()
 }
 
 fn row(record: &Record, key_width: usize) -> String {

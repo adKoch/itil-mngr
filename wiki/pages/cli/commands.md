@@ -18,7 +18,10 @@ concurrent tasks off the shared one (ADR-012).
    `context.me(&database)` gives who runs the command, or `None` (`setup/me.md`).
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.
-3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
+3. Return storage's errors with `?`; `Failure` converts them, `ViewsError` too (a kernel refusal of a view is
+   `Rejected` with its text, a storage failure stays `Refused`; one mapping for `view`, `status`, `pack` and a new
+   pack database, TSK-048). `failure.rs` also holds `HOW_TO_SET_ME`, the hint every command gives when me is
+   needed and not set (`setup/me.md`). Input a command refuses before storage (a bad value,
    an unreadable file) is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem, and
    in JSON the message and the list. Add a `Failure` case only for a new exit code; it is shared by all groups.
 4. A word from a fixed list the kernel owns (a built-in trait, a mode) is read by a clap `value_parser` function

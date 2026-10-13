@@ -117,3 +117,21 @@ fn a_view_named_twice_in_the_file_is_refused() {
 
     assert_eq!(conflicts, ["view \"acme\": the file holds it twice"]);
 }
+
+#[test]
+fn a_view_with_a_bad_key_or_no_name_is_refused_naming_the_key_once() {
+    let folder = TempDir::new().unwrap();
+    let mut database = open(&folder);
+    let spaced = View::new("two words", "Two words", Query::new());
+    let unnamed = View::new("unnamed", " ", Query::new());
+
+    let conflicts = conflicts_of(&mut database, &[spaced, unnamed]);
+
+    assert_eq!(
+        conflicts,
+        [
+            "view \"two words\": the key cannot hold spaces",
+            "view \"unnamed\": it needs a name",
+        ]
+    );
+}

@@ -6,7 +6,6 @@ mod report;
 
 use clap::{Args as ClapArgs, Subcommand};
 use kernel::{ViewError, Views};
-use storage::{Database, ViewsError};
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -45,14 +44,10 @@ fn show_dashboard(context: &Context) -> Result<(), Failure> {
 /// Refused, changing nothing, when a key names no view or is given twice.
 fn set_dashboard(context: &Context, keys: Vec<String>) -> Result<(), Failure> {
     let mut database = context.open_database()?.database;
-    let views = stored_views(&database)?;
+    let views = database.views()?;
     check_dashboard(&views, &keys)?;
     database.set_dashboard(&keys)?;
     context.print(&DashboardSet::new(keys))
-}
-
-fn stored_views(database: &Database) -> Result<Views, Failure> {
-    database.views().map_err(views_failure)
 }
 
 fn check_dashboard(views: &Views, keys: &[String]) -> Result<(), Failure> {
@@ -75,11 +70,4 @@ fn key_problem(views: &Views, earlier: &[String], key: &str) -> Option<String> {
     }
     let twice = earlier.iter().any(|given| given == key);
     twice.then(|| format!("view \"{key}\" is given twice"))
-}
-
-fn views_failure(error: ViewsError) -> Failure {
-    match error {
-        ViewsError::Storage(error) => Failure::Refused(error),
-        refused => Failure::rejected(refused.to_string(), Vec::new()),
-    }
 }

@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs]
+covers: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_import/**]
 reviewed: 2026-10-13
 ---
 # Export and import
@@ -39,7 +39,7 @@ at)` is the same without views) runs in one immediate transaction:
 - A new one is added in memory through the kernel, a trait with its own origin (`add_to_library`): the kernel
   refuses a field name in use, a bad workflow, an unknown trait. A view goes through `Views::add` against the types
   as they will be with the file's own, so a view on a field no type has is refused (`view "x": no type queried has
-  a field "colour"`, without the kernel's own `view "x": ` before it).
+  a field "colour"`); the key is named once, so a bad key is `view "a b": the key cannot hold spaces` (TSK-048).
 - A key in use with other content, a key twice in the file (`the file holds it twice`, whatever the database holds:
   the second of two copies identical to a stored trait too), or a kernel refusal is an `ImportConflict`
   (`trait "x": <problem>`). Every item is checked, so all conflicts are listed; any conflict returns

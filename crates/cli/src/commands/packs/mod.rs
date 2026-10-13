@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use clap::{Args as ClapArgs, Subcommand};
-use storage::{ImportConflict, ImportError, Pack, ViewsError};
+use storage::{ImportConflict, ImportError, Pack};
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -57,7 +57,7 @@ fn stored_setup(context: &Context) -> Result<Setup, Failure> {
         traits: database.trait_library()?.traits().to_vec(),
         types: database.type_catalog()?.types().to_vec(),
     };
-    let views = database.views().map_err(views_failure)?.views().to_vec();
+    let views = database.views()?.views().to_vec();
     Ok(Setup { pack, views })
 }
 
@@ -73,7 +73,7 @@ fn import(context: &Context, path: &Path) -> Result<(), Failure> {
 fn refusal(error: ImportError) -> Failure {
     match error {
         ImportError::Conflicts(conflicts) => conflicting(&conflicts),
-        ImportError::StoredViews(error) => views_failure(error),
+        ImportError::StoredViews(error) => error.into(),
         ImportError::Storage(error) => Failure::Refused(error),
     }
 }
@@ -81,13 +81,6 @@ fn refusal(error: ImportError) -> Failure {
 fn conflicting(conflicts: &[ImportConflict]) -> Failure {
     let problems = conflicts.iter().map(ToString::to_string).collect();
     Failure::rejected("the import is refused; nothing changed", problems)
-}
-
-fn views_failure(error: ViewsError) -> Failure {
-    match error {
-        ViewsError::Refused(refusal) => Failure::rejected(refusal.to_string(), Vec::new()),
-        ViewsError::Storage(error) => Failure::Refused(error),
-    }
 }
 
 fn unwritable(path: &Path, error: &std::io::Error) -> Failure {

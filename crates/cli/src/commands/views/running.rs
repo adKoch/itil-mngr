@@ -2,15 +2,10 @@
 
 use jiff::Timestamp;
 use kernel::{Query, QueryError, Running, View, ViewError};
-use storage::Database;
+use storage::{Database, ViewsError};
 
 use crate::context::Context;
-use crate::failure::Failure;
-
-use super::failure_of;
-
-/// How to name me, shown when a view compares with me and nobody is named (`db/settings.rs` says the same).
-const HOW_TO_SET_ME: &str = "set ITIL_USER or run `itil db set me <user>`";
+use crate::failure::{Failure, HOW_TO_SET_ME};
 
 /// The view's query, ready for `query_records`; refused when the view is unknown, compares with me or me's groups
 /// and nobody is named, or holds a time relative to now that cannot be read.
@@ -23,10 +18,10 @@ pub fn saved_query(database: &Database, key: &str, context: &Context) -> Result<
 }
 
 pub(super) fn stored_view(database: &Database, key: &str) -> Result<View, Failure> {
-    let views = database.views().map_err(failure_of)?;
+    let views = database.views()?;
     let unknown = || {
         let key = key.to_owned();
-        failure_of(ViewError::Unknown { key }.into())
+        Failure::from(ViewsError::from(ViewError::Unknown { key }))
     };
     views.get(key).cloned().ok_or_else(unknown)
 }
