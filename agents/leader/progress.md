@@ -31,8 +31,8 @@ Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refus
 
 ## 0.2 (2026-10-13) — RESUME HERE
 REQ-002 approved; release/0.2; plan v0.2-plan.md (18 tasks; TSK-047 added from a TSK-039 Exception).
-Merged 18/18 feature tasks: 030–047 (last: TSK-045 @ 8a7e522). Working: TSK-048 cleanup (worker); milestone test (tester) @ 631b23d, brief scratchpad v02-milestone-brief.md.
-Next: merge TSK-048 after review (refactor; plus pack_import split and doubled view key);
+All 19 tasks merged (030–048, last TSK-048 @ ad9973d); milestone test PASS (tests merged 14ce48a). Working @ d102e77: final testing (tester, test/v0.2-final, brief scratchpad v02-final-brief.md) + librarian maintenance batch and release review.
+Next: merge final-testing branch; relay librarian proposals/flags; then RC v0.2.0-rc.1 record with checklist (below) + trade-off: enforcing does not re-check stored values.
 glossary `pack` entry (views travel too) → librarian;
 M2 milestone test (tester; nit: cli_record_set_m3.rs:164 message says catalog order); librarian maintenance batch
 (reviewer notes in agents/reviewer/, glossary "built-in trait", split metamodel/types-and-records.md and
