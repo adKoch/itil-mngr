@@ -31,14 +31,16 @@ No "watching" view: events record no actor in 0.2 (Leader, 2026-10-13).
 
 ## Output
 Human: per view a heading `Name (key)`, then its records indented, in the line `record list` prints
-(`key  state  title`), or `no records`; views apart by a blank line.
+(`key  state  title`, from `records::record_rows` in `records/output.rs`, so the two cannot drift), or
+`no records`; views apart by a blank line.
 `--json`: `{"views": [{"key", "name", "records": [record]}]}`, one object per view; a record as `record list`
 gives it.
 
 ## Nothing to show is not a failure
 - A view that compares with me (`me` or `my_groups`) while nobody is named is skipped:
   `skipped: it compares with me, who is not set`, and a last line `to see them, set ITIL_USER or run
-  `itil db set me <user>``. JSON: `"skipped"` instead of `"records"`.
+  `itil db set me <user>`` (`failure.rs`'s `HOW_TO_SET_ME`, the text `db info` and `record list --view` give).
+  JSON: `"skipped"` instead of `"records"`.
 - A view refused when it runs (a type changed since it was added; over 100 conditions once me's many groups are put
   in, `../../storage/views.md`) shows `refused: <reason>`, JSON `"refused"`; the other views still show.
 - Only a storage failure fails the command (exit code 1).

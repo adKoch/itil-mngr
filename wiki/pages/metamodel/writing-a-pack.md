@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/storage/src/pack_import.rs]
+covers: [crates/cli/src/commands/packs/file.rs, crates/cli/src/commands/packs/file/**, crates/storage/src/pack_import.rs, crates/storage/src/pack_import/**]
 reviewed: 2026-10-13
 ---
 # Writing a pack file

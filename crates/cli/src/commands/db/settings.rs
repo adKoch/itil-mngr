@@ -4,11 +4,8 @@ use serde_json::{Value, json};
 use storage::Setting;
 
 use crate::context::{Context, Me, MeSource};
-use crate::failure::Failure;
+use crate::failure::{Failure, HOW_TO_SET_ME};
 use crate::report::Report;
-
-/// How to name me, shown when nobody is named.
-const HOW_TO_SET_ME: &str = "set ITIL_USER or run `itil db set me <user>`";
 
 /// Stores the value; a blank one is refused, since it could never match a record's value.
 pub fn set(setting: Setting, value: String, context: &Context) -> Result<(), Failure> {

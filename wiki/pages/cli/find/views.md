@@ -52,7 +52,7 @@ Relative to when the view runs and who runs it (TSK-047; forms in `../../storage
   from the stored people, and `context.now()`. Me in no group (or unknown) lists nothing for `my_groups`.
 - A view testing `me` or `my_groups` with nobody named is refused, exit code 1:
   `view "mine" compares with me, who is not set; set ITIL_USER or run `itil db set me <user>``. The text
-  repeats `db/settings.rs`'s, which this task could not change.
+  is `failure.rs`'s `HOW_TO_SET_ME` (`../commands.md`).
 - An unknown view is `there is no view "x"`; a query the types refuse since it was added is the kernel's refusal
   (`no type queried has a field "x"`), exit code 1.
 

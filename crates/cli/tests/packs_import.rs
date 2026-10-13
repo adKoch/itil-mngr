@@ -123,3 +123,18 @@ fn a_file_with_a_syntax_error_is_named_on_one_line_with_the_line_number() {
     );
     assert!(stderr.trim_end().ends_with("(line 2)"), "{stderr}");
 }
+
+#[test]
+fn a_view_with_a_bad_key_is_refused_naming_the_key_once() {
+    let itil = Itil::in_sandbox();
+    let spaced = "[[views]]\nkey = \"two words\"\nname = \"Two words\"\nquery = {}\n";
+    let file = itil.write("spaced.toml", spaced);
+    let target = itil.empty_database("target.db");
+
+    let output = itil.run(&target, &["pack", "import", text(&file)]);
+
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let refusal = "error: view \"two words\": the key cannot hold spaces";
+    assert_eq!(stderr.trim_end(), refusal);
+}

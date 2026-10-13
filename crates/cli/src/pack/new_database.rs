@@ -7,7 +7,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use kernel::BuiltinMode;
-use storage::{Database, PackError, ViewsError};
+use storage::{Database, PackError};
 
 use super::{BUILTINS_ON, itil_pack, itil_views};
 use crate::commands::builtin::mode_failure;
@@ -54,7 +54,7 @@ fn fill(draft: &Path, contents: Contents, at: &str) -> Result<(), Failure> {
                 .map_err(mode_failure)?;
         }
         for view in itil_views() {
-            database.add_view(view, at).map_err(view_failure)?;
+            database.add_view(view, at)?;
         }
     }
     drop(database);
@@ -64,13 +64,6 @@ fn fill(draft: &Path, contents: Contents, at: &str) -> Result<(), Failure> {
 fn pack_failure(error: PackError) -> Failure {
     match error {
         PackError::Storage(cause) => Failure::Refused(cause),
-        refused => Failure::rejected(refused.to_string(), Vec::new()),
-    }
-}
-
-fn view_failure(error: ViewsError) -> Failure {
-    match error {
-        ViewsError::Storage(cause) => Failure::Refused(cause),
         refused => Failure::rejected(refused.to_string(), Vec::new()),
     }
 }

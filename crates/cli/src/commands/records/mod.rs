@@ -17,6 +17,8 @@ use clap::{Args as ClapArgs, Subcommand};
 use crate::context::Context;
 use crate::failure::Failure;
 
+pub use self::output::record_rows;
+
 #[derive(ClapArgs)]
 pub struct Args {
     #[command(subcommand)]

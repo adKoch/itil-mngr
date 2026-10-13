@@ -7,7 +7,6 @@ mod running;
 use std::path::PathBuf;
 
 use clap::{Args as ClapArgs, Subcommand};
-use storage::ViewsError;
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -46,7 +45,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
 
 fn list_views(context: &Context) -> Result<(), Failure> {
     let database = context.open_database()?.database;
-    let views = database.views().map_err(failure_of)?;
+    let views = database.views()?;
     context.print(&ViewList::new(views.views()))
 }
 
@@ -59,24 +58,12 @@ fn show_view(context: &Context, key: &str) -> Result<(), Failure> {
 fn add_view(context: &Context, file: PathBuf) -> Result<(), Failure> {
     let view = read_view_file(&file)?;
     let mut database = context.open_database()?.database;
-    let added = database
-        .add_view(view, &context.now())
-        .map_err(failure_of)?;
+    let added = database.add_view(view, &context.now())?;
     context.print(&ViewShown::added(added))
 }
 
 fn remove_view(context: &Context, key: &str) -> Result<(), Failure> {
     let mut database = context.open_database()?.database;
-    let removed = database
-        .remove_view(key, &context.now())
-        .map_err(failure_of)?;
+    let removed = database.remove_view(key, &context.now())?;
     context.print(&ViewRemoved::new(removed))
-}
-
-/// A view the kernel refuses is a refusal of the owner's input (exit code 1) like a storage error.
-fn failure_of(error: ViewsError) -> Failure {
-    match error {
-        ViewsError::Refused(refusal) => Failure::rejected(refusal.to_string(), Vec::new()),
-        ViewsError::Storage(storage) => Failure::Refused(storage),
-    }
 }
