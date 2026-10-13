@@ -27,6 +27,11 @@ pub enum QueryError {
         operand: String,
         kind: FieldKind,
     },
+    /// A part holds more than its bound (`bounds.rs`); conditions count each `any_of` alternative.
+    TooLarge {
+        part: &'static str,
+        most: usize,
+    },
     /// An `any_of` group without conditions, which no record could match.
     EmptyAnyOf,
     /// The query tests `me` and nobody is named.
@@ -54,6 +59,9 @@ impl fmt::Display for QueryError {
             ),
             QueryError::NotSortable { operand, kind } => {
                 write!(formatter, "{operand}: a {kind} cannot be sorted by")
+            }
+            QueryError::TooLarge { part, most } => {
+                write!(formatter, "a query holds at most {most} {part}")
             }
             QueryError::EmptyAnyOf => {
                 write!(formatter, "an any_of group needs at least one condition")

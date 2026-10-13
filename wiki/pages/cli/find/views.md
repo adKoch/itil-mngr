@@ -10,7 +10,8 @@ TSK-038). The kernel checks a view (`../../storage/views.md`); the commands read
 ## View files
 TOML, or JSON when the file name ends in `.json`; the keys are the stored view's: `key`, `name`, optional
 `description`, and `query` in the form of `kernel::Query` (`../../storage/query.md`). Unknown keys are refused at
-any depth (ADR-011), and so is an unknown category (serde names the ones there are).
+any depth (ADR-011), and so is an unknown category (serde names the ones there are). A query too large to run
+(over 100 conditions …) is refused when added, naming the view and the bound (`../../storage/views.md`).
 ```toml
 key = "urgent"
 name = "Urgent"

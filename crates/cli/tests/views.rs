@@ -126,3 +126,20 @@ fn a_removed_view_is_gone() {
     assert_eq!(code, Some(1));
     assert!(stderr.contains("there is no view \"urgent\""), "{stderr}");
 }
+
+#[test]
+fn a_view_too_large_to_run_is_refused_when_added() {
+    let itil = Itil::with_four_records();
+    let alternative = r#"{ on = { field = "priority" }, test = "present" }"#;
+    let group = vec![alternative; 1100].join(", ");
+    let text = format!("key = \"big\"\nname = \"Big\"\nquery = {{ any_of = [[{group}]] }}\n");
+
+    let (code, stderr) = itil.refusal(&["view", "add", &ViewFiles::new().write("big.toml", &text)]);
+
+    assert_eq!(code, Some(1));
+    assert!(
+        stderr.contains("view \"big\": a query holds at most 100 conditions"),
+        "{stderr}"
+    );
+    assert_eq!(itil.succeeds(&["view", "list"]), "no views\n");
+}

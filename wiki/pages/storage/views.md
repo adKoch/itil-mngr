@@ -35,6 +35,13 @@ The query is `kernel::Query` (`query.md`); TSK-038 added `any_of` and the test `
   with the user; with `None` a query that tests me is refused (`QueryError::MeNotSet`).
 - Me is compared as stored: a me with spaces inside matches no record (TSK-044 stores me as given).
 
+## Bounds
+A view file is read whole, without the option bounds of `record list` (`../cli/find/list.md`), and SQLite fails on
+an expression over 1,000 terms deep. So `Query::plan` refuses, for every query, a part over its bound
+(`query/bounds.rs`, TSK-038 review): at most 100 conditions, each `any_of` alternative counted; 100 each of
+types, states, categories and tags; 10 sort keys; 1,000 title characters. The refusal names the part and the view:
+`view "big": a query holds at most 100 conditions`. The file's size has no bound (ADR-012).
+
 ## Storage
 - The `views` table (migration 0005, `builtin.md`): the key in `name`, the `View` as JSON in `definition`.
 - `views()`, `add_view(view, at)`, `remove_view(key, at)`; the error is `ViewsError` (`Refused` or `Storage`, like
@@ -44,5 +51,5 @@ The query is `kernel::Query` (`query.md`); TSK-038 added `any_of` and the test `
   (`query/selection/condition.rs`).
 
 ## Tests
-`crates/kernel/src/views/tests.rs`, `crates/kernel/src/query/me/tests.rs`, and `crates/storage/tests/views.rs`
+`crates/kernel/src/views/tests.rs`, `query/me/tests.rs`, `query/bounds/tests.rs`, and `crates/storage/tests/views.rs`
 (read back after reopening, events, refusals, `any_of` answered by the database).

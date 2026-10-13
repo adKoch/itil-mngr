@@ -1,6 +1,7 @@
 //! Record queries (REQ-002 §2.2): which records to find, in which order, how many. The kernel checks a query
 //! against the types and turns it into a `QueryPlan`; storage answers the plan in the database.
 
+mod bounds;
 mod error;
 mod literal;
 mod me;
@@ -23,7 +24,8 @@ pub use literal::{Literal, microseconds_since_epoch};
 pub use plan::{Comparison, PlannedCondition, PlannedSort, PlannedTest, QueryPlan, TypeState};
 
 /// Every part narrows the records: a list of types, states or categories matches any of them, every condition and
-/// every tag must hold, and so must one condition of each `any_of` group. Records come in key order unless `sort` says otherwise; key order breaks ties.
+/// every tag must hold, and so must one condition of each `any_of` group. Records come in key order unless `sort`
+/// says otherwise; key order breaks ties. `Query::plan` bounds the number of each part (`bounds.rs`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Query {
@@ -104,6 +106,7 @@ impl Query {
         catalog: &TypeCatalog,
         library: &TraitLibrary,
     ) -> Result<QueryPlan, QueryError> {
+        bounds::check_bounds(self)?;
         reach::plan(self, catalog, library)
     }
 

@@ -29,8 +29,8 @@ options (TSK-036), indexes (TSK-037) and views (TSK-038, `views.md`) build on it
 `Query::plan(&catalog, &library)` checks the query and gives a `QueryPlan`; it refuses (`QueryError`), naming the
 part: an unknown type, a state no reached type has, a field no reached type has (a field of a type outside
 `types` is unknown), a value not of the operand's kind, `lt`/`le`/`gt`/`ge` on anything but a number or a datetime,
-sorting by a list, an empty `any_of` group, and a `me` left in. Field names are unique across traits and types,
-so a field has one kind everywhere.
+sorting by a list, an empty `any_of` group, a `me` left in, a part over its bound (`views.md`). Field names are
+unique across traits and types: a field has one kind.
 
 ## Answering it (storage)
 `Database::query_records(&Query)` loads the definitions, plans the query, and runs one `SELECT` built from the plan
@@ -53,6 +53,6 @@ so a field has one kind everywhere.
 ## Tests
 `crates/kernel/src/query/tests.rs` (refusals, the JSON form, categories, instants), `crates/storage/tests/`
 `query_filters.rs`, `query_values.rs` (built-ins, lists) and `query_sort_and_scale.rs`: 20,000 records, a query
-matching 10 is timed against `all_records` (about 15 times faster in a debug build; the test asks for 4).
+matching 10 is timed against `all_records` (15 times faster in debug; the test asks 4).
 `src/query/tests.rs` reads SQLite's `EXPLAIN QUERY PLAN`: an assignee, type or indexed field filter searches an
 index.

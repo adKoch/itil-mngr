@@ -51,7 +51,7 @@ commands that need the database open it.
 | `setup/` | Setting up what records may hold: types, built-in trait modes, the directory (scopes, users, groups) |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
-| `find/` | Finding and focusing: `record list` and its filters, later views and status |
+| `find/` | Finding and focusing: `record list` and its filters, related records, views, later status |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |
