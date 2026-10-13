@@ -37,7 +37,9 @@ tried with the built binary.
   `assignee: give either its option or --set, not both`.
 - `builtin set`: `the built-in trait scope cannot be enforced yet`; another trait or mode word is a usage error.
 - `record move`, no such transition: `the workflow does not allow moving from "a" to "b"`.
-- `record list`, an unknown trait: `there is no trait "x"`.
+- `record list`, an unknown trait: `there is no trait "x"`; a filter (`find/list.md`): `no type queried has a
+  field "x"`, `there is no category "x"; the categories are ...`, `priority: "x" is not a number`,
+  `--tag can be given at most 50 times`.
 - `link add|remove`: `unknown relation kind "k"; the known kinds are ...`, `a record cannot be linked to
   itself`, `the records are already linked that way`, `the records are not linked that way`.
 - `pack import`, any conflict: `the import is refused; nothing changed`, then one line per item, for example
