@@ -76,6 +76,15 @@ fn a_trait_keyed_assignment_with_other_fields_is_not_the_old_one() {
 }
 
 #[test]
+fn a_custom_trait_with_the_old_fields_is_not_the_old_one() {
+    let (_, catalog) = library_and_catalog(old_trait(&["assignee"]));
+    let mut library = TraitLibrary::new();
+    library.add_custom(old_trait(&["assignee"])).unwrap();
+
+    assert_eq!(old_assignment_removal(&library, &catalog), None);
+}
+
+#[test]
 fn held_values_move_and_blank_ones_do_not() {
     let records = [
         incident(1, json!({"assignee": "adam", "assignment_group": "dba"})),

@@ -11,10 +11,10 @@ use crate::traits::{Trait, TraitLibrary, TraitRemoval};
 use crate::types::TypeCatalog;
 
 /// The key of the old trait in a database made by 0.1.
-pub const OLD_ASSIGNMENT_KEY: &str = "assignment";
+const OLD_ASSIGNMENT_KEY: &str = "assignment";
 
 /// The removal that takes the old trait off its types, or `None` when the library has no such trait: a trait
-/// keyed `assignment` whose fields are all names of the built-in assignment's values.
+/// keyed `assignment`, base as 0.1 loaded it, whose fields are all names of the built-in assignment's values.
 pub fn old_assignment_removal(
     library: &TraitLibrary,
     catalog: &TypeCatalog,
@@ -32,12 +32,14 @@ pub fn old_assignment_removal(
     })
 }
 
+/// 0.1's pack loaded it as a base trait; a custom one, added by a user or brought back by a restore, is left alone.
 fn is_old_assignment(candidate: &Trait) -> bool {
     let assignment_value = |name: &str| {
         BuiltinValue::named(name)
             .is_some_and(|value| value.builtin_trait() == BuiltinTrait::Assignment)
     };
-    !candidate.fields.is_empty()
+    candidate.is_base()
+        && !candidate.fields.is_empty()
         && candidate
             .fields
             .iter()
@@ -72,18 +74,27 @@ fn moving_events(
         .into_iter()
         .filter_map(|value| Some((value, old_text(record, value)?)))
         .collect();
-    let given = moving.iter().map(|(value, text)| (*value, text.as_str()));
-    let problems = problems_of_given(rules, given);
-    if !problems.is_empty() {
-        return Err(RecordRefusal {
-            record: record.key.clone(),
-            problems,
-        });
-    }
+    check_moving(record, &moving, rules)?;
     Ok(moving
         .into_iter()
         .filter_map(|(value, text)| builtin_changed(record, value, text, at))
         .collect())
+}
+
+fn check_moving(
+    record: &Record,
+    moving: &[(BuiltinValue, String)],
+    rules: &BuiltinRules,
+) -> Result<(), RecordRefusal> {
+    let given = moving.iter().map(|(value, text)| (*value, text.as_str()));
+    let problems = problems_of_given(rules, given);
+    if problems.is_empty() {
+        return Ok(());
+    }
+    Err(RecordRefusal {
+        record: record.key.clone(),
+        problems,
+    })
 }
 
 /// The text the record holds in the old field of that name; a value that is not text moves as its JSON.

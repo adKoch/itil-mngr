@@ -31,9 +31,11 @@ same transaction, after the mode event, moves its values (`builtin/assignment_mo
 `builtin_changed` event per moved value, then the trait leaves its types and the library like `remove_trait`
 (`persisting/removal.md`): `field_cleared` per old value, then `trait_removed`. The cleared run stays right before
 `trait_removed`, so `itil trait restore assignment` still gives the old fields their values back (the built-in
-values stay too). A value the kernel refuses (assignment enforced, an unknown user) is a
-`BuiltinModeError::MoveRefused` naming every record and value, and nothing is kept, not even the mode.
-Tests: `tests/builtin_upgrade.rs` (a 0.1-shaped database: the trait loaded as a base trait by `load_pack`).
+values stay too); the restored trait is custom and later mode changes leave it alone. A value the kernel refuses
+(assignment enforced, an unknown user) is a `BuiltinModeError::MoveRefused` naming every record and value, and
+nothing is kept, not even the mode. `clear_then_log_removal` there copies the order `removal.rs` keeps.
+Tests: `tests/builtin_upgrade.rs` (the move) and `builtin_upgrade_left_alone.rs` (no old trait, a custom one, a
+restored one); `builtin_upgrade_support.rs` makes the 0.1-shaped database (the trait loaded as base by `load_pack`).
 
 ## Values and checks
 `record_table` writes the four values on insert and on every update, so `RecordEdit::Builtin` edits are saved like

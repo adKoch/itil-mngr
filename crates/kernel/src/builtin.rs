@@ -15,10 +15,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 pub use modes::{BuiltinError, BuiltinModeChanged, BuiltinModes};
-pub use old_assignment::{
-    AssignmentMoveRefused, OLD_ASSIGNMENT_KEY, RecordRefusal, moving_events_of,
-    old_assignment_removal,
-};
+pub use old_assignment::{AssignmentMoveRefused, moving_events_of, old_assignment_removal};
 pub(crate) use rules::problems_of_given;
 pub use rules::{BuiltinRules, KnownNames};
 pub use values::{BuiltinEdit, BuiltinValue, BuiltinValues};

@@ -42,8 +42,10 @@ refused. A given value is refused, named by its value name:
 built-in assignment on or enforced moves its values to the built-in values and removes the trait (TSK-035;
 `builtin/old_assignment.rs`):
 - `old_assignment_removal(library, catalog)` gives the `TraitRemoval` (the trait as stored, the types using it, their
-  `required_on` rules), or `None` without a trait keyed `assignment` whose fields are all assignment value names.
-  The library plans removals of custom traits only, so it plans with a custom copy; the trait stays base in the log.
+  `required_on` rules), or `None` without a base trait keyed `assignment` whose fields are all assignment value
+  names. A custom trait of that key, a user's or the old one brought back by `trait restore` (which restores as
+  custom), is left alone (Leader, 2026-10-13, TSK-035 review). The library plans removals of custom traits only, so
+  it plans with a custom copy; the trait stays base in the log.
 - `moving_events_of(records, rules, at)` gives each record's `BuiltinChanged` events, checked as given values
   against the rules with the new mode. A blank old value is no value and does not move. Any refusal refuses the
   whole move: `AssignmentMoveRefused` lists every record's problems, one line, `INC-1 assignee: "bob" is not a known
