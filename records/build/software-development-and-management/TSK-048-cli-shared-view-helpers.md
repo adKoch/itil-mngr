@@ -8,10 +8,19 @@ branch: task/TSK-048-cli-shared-view-helpers
 depends_on: [TSK-039, TSK-045]
 scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/commands/views/**, crates/cli/src/commands/status/**, crates/cli/src/commands/packs/mod.rs, crates/cli/src/pack/new_database.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/mod.rs, crates/cli/src/commands/db/settings.rs, wiki/pages/cli/commands.md, wiki/pages/cli/find/status.md]
 wiki:
+  - wiki/pages/cli/setup/me.md   # the "how to set me" text and where me is read
+  - wiki/pages/cli/errors.md   # the texts and exit codes that must stay as they are
+  - wiki/pages/storage/views.md   # the views errors that are mapped
+  - wiki/pages/development/rust.md   # lint and size rules for the moved code
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer, tester]
+- wiki/pages/cli/find/status.md   # the dashboard whose rows and me hint are shared (closest model)
+- wiki/pages/cli/find/views.md   # `itil view` and `record list --view`: the other users of the failure mapping
+- wiki/pages/cli/find/list.md   # the list row format the dashboard must reuse
+- wiki/pages/cli/commands.md   # where shared CLI helpers live (failure.rs); the task changes what it covers
 
 ## Goal
 Each piece of CLI behaviour that TSK-039 and TSK-045 had to copy because of their scopes exists once, so the
