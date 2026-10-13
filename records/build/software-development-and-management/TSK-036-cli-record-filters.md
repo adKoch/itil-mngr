@@ -1,7 +1,7 @@
 ---
 id: TSK-036
 title: "CLI: record list filters, sort and limit"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-036-cli-record-filters
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/persisting/records.md   # the storage query of TSK-031, once its page exists
   - wiki/pages/metamodel/itil-pack.md   # pack field names such as priority and configuration_item the tests use
   - wiki/pages/testing/acceptance.md   # the acceptance tests of 0.1 that run `record list`
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -93,3 +93,12 @@ Scenario: Bad filters are refused
   Wiki: also used wiki/pages/storage/query.md — `RecordQueryError::Refused`/`Storage`; key order when no sort is given
   Wiki: also used wiki/pages/development/reviewing.md, wiki/pages/metamodel/itil-pack.md (priority, configuration_item)
   Wiki: updated wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/cli/records.md, wiki/pages/cli/errors.md, wiki/pages/storage/persisting/records.md
+- 2026-10-13 Leader: review round 1 — PASS. Non-blocking: (1) the assertion message at cli_record_set_m3.rs:164
+  still says "types in catalog order" → tester at the milestone test; (2) `--trait` naming an unused trait lists
+  nothing before a bad --where/--sort is refused (documented in find/list.md). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/find/list.md — list prints `key  state  title` and JSON is an array of records; I checked the new filter and refusal lines against the binary's output
+  Wiki: must-read wiki/pages/cli/records.md — `--set` values are read by the field's kind in `values.rs`; `--where` reuses `read_value`, now `pub(super)`
+  Wiki: must-read wiki/pages/cli/commands.md — input refused before storage is `Failure::rejected` with exit code 1; the bound refusals and `QueryError` follow this
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree and worktree check procedure, wc -l on touched files, grep for lines made untrue by dropping a storage call)
+  Wiki: also used wiki/pages/storage/query.md (field names are unique, so one kind per name; default key order; `RecordQueryError` variants)
+- 2026-10-13 Leader: merged into release/0.2 (50ab5a8); `scripts/check.sh` all groups pass.
