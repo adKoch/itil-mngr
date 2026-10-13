@@ -117,17 +117,13 @@ fn describe_link(event: &LinkEvent, target_key: &str) -> String {
     }
 }
 
-// One arm per event kind reads better than splitting the match (clean-code exception, under 30 lines).
+// One arm per event kind reads better than splitting the match (clean-code exception).
 fn describe_change(event: &RecordEvent) -> String {
     match event {
         RecordEvent::Created { record } => describe_creation(record),
         RecordEvent::FieldChanged {
             field, from, to, ..
-        } => format!(
-            "{field}: {} -> {}",
-            shown(from.as_ref()),
-            shown(to.as_ref())
-        ),
+        } => describe_field_change(field, from.as_ref(), to.as_ref()),
         RecordEvent::Moved { from, to, .. } => format!("moved {from} -> {to}"),
         RecordEvent::FieldCleared {
             field,
@@ -135,11 +131,9 @@ fn describe_change(event: &RecordEvent) -> String {
             trait_key,
             ..
         } => format!("{field}: {from} -> (none), the trait {trait_key} was removed"),
-        RecordEvent::TitleChanged { from, to, .. } => {
-            format!("title: {} -> {}", shown_text(from), shown_text(to))
-        }
+        RecordEvent::TitleChanged { from, to, .. } => describe_text_change("title", from, to),
         RecordEvent::DescriptionChanged { from, to, .. } => {
-            format!("description: {} -> {}", shown_text(from), shown_text(to))
+            describe_text_change("description", from, to)
         }
         RecordEvent::Tagged { tag, .. } => format!("tagged {tag}"),
         RecordEvent::Untagged { tag, .. } => format!("untagged {tag}"),
@@ -147,6 +141,14 @@ fn describe_change(event: &RecordEvent) -> String {
             value, from, to, ..
         } => describe_builtin_change(value.name(), from.as_deref(), to.as_deref()),
     }
+}
+
+fn describe_field_change(field: &str, from: Option<&Value>, to: Option<&Value>) -> String {
+    format!("{field}: {} -> {}", shown(from), shown(to))
+}
+
+fn describe_text_change(name: &str, from: &str, to: &str) -> String {
+    format!("{name}: {} -> {}", shown_text(from), shown_text(to))
 }
 
 fn describe_creation(record: &Record) -> String {

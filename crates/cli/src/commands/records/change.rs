@@ -4,7 +4,7 @@
 mod input;
 
 use clap::Args as ClapArgs;
-use kernel::{BuiltinRules, Record, RecordEdit, RecordError, RecordEvent, Schema};
+use kernel::{BuiltinRules, FieldDefinition, Record, RecordEdit, RecordError, RecordEvent, Schema};
 use storage::{Database, StorageError};
 
 use input::SET_REFUSED;
@@ -13,7 +13,7 @@ pub use input::SetArgs;
 use super::builtin_options::given_as_known;
 use super::lookup::record_type;
 use super::output::RecordSaved;
-use super::values::{clear_edit, read_each_assignment};
+use super::values::{Assignment, clear_edit, read_each_assignment};
 use crate::context::Context;
 use crate::failure::Failure;
 
@@ -76,16 +76,7 @@ fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<Recor
     let record = database.record(&args.record)?;
     let schema = schema_of(database, &record)?;
     let read = read_each_assignment(&args.assignments, schema.fields());
-    let sets = read
-        .readable
-        .into_iter()
-        .map(|assignment| assignment.into_edit());
-    let clears = args
-        .cleared
-        .iter()
-        .map(|name| clear_edit(name, schema.fields()));
-    let mut edits = args.base_edits();
-    edits.extend(sets.chain(clears));
+    let edits = edits_in_order(args, read.readable, schema.fields());
     if read.unreadable.is_empty() {
         return Ok(edits);
     }
@@ -93,6 +84,18 @@ fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<Recor
     let schema = with_builtin_rules(schema, database, &edits)?;
     problems.extend(problems_of(schema.change_record(&record, edits, at)));
     Err(Failure::rejected(SET_REFUSED, problems))
+}
+
+fn edits_in_order(
+    args: &SetArgs,
+    readable: Vec<Assignment>,
+    fields: &[FieldDefinition],
+) -> Vec<RecordEdit> {
+    let sets = readable.into_iter().map(Assignment::into_edit);
+    let clears = args.cleared.iter().map(|name| clear_edit(name, fields));
+    let mut edits = args.base_edits();
+    edits.extend(sets.chain(clears));
+    edits
 }
 
 fn schema_of(database: &Database, record: &Record) -> Result<Schema, Failure> {
