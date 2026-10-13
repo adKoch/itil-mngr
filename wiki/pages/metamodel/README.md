@@ -14,6 +14,7 @@ ADR-004, ADR-005, ADR-006.
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
 | `type-example.md` | The pack's change type, shortened, as a type file |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
+| `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
 | `itil-pack.md` | Built: the ITIL pack's base traits and six types, their workflows and rules |
 
 ## Base record

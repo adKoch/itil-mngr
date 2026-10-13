@@ -44,3 +44,4 @@ commands that need the database open it.
 | `records.md` | `itil record`: naming a record, reading `--set` values, listing, history output |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
+| `errors.md` | The refusals of each command, their messages and exit codes |
