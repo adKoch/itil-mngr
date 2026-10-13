@@ -1,7 +1,7 @@
 key = "release"
 name = "Release"
 prefix = "REL"
-trait_keys = ["assignment", "service_context", "planned_window"]
+trait_keys = ["service_context", "planned_window"]
 
 [[own_fields]]
 name = "release_date"

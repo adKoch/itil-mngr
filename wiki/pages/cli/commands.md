@@ -1,15 +1,16 @@
 ---
 covers: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/context.rs, crates/cli/src/report.rs, crates/cli/src/failure.rs, crates/cli/tests/support/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Adding commands
 
 ## Layout
 Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`,
-`packs`, `scopes`) with an `Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`.
-`src/cli.rs` registers the group as a variant of `Command` with its one-line `--help` text; a task builds its group
-by changing only its own module and, for the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line
-in `cli.rs` (`use crate::commands::scopes;`) keeps concurrent tasks off the shared one (ADR-012).
+`packs`, `scopes`, `users`, `groups`, `builtin`) with an `Args` type (a clap `Args` struct) and
+`run(args, &Context) -> Result<(), Failure>`. `src/cli.rs` registers the group as a variant of `Command` with its
+one-line `--help` text; a task builds its group by changing only its own module and, for the binary tests,
+`crates/cli/tests/<group>*.rs`. A group's own `use` line in `cli.rs` (`use crate::commands::scopes;`) keeps
+concurrent tasks off the shared one (ADR-012).
 
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
@@ -19,6 +20,10 @@ in `cli.rs` (`use crate::commands::scopes;`) keeps concurrent tasks off the shar
 3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
    an unreadable file) is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem, and
    in JSON the message and the list. Add a `Failure` case only for a new exit code; it is shared by all groups.
+4. A word from a fixed list the kernel owns (a built-in trait, a mode) is read by a clap `value_parser` function
+   over the kernel's `named`, so an unknown word is a usage error (exit code 2) listing the allowed ones
+   (`commands/builtin/`). Options several commands share are one `Args` struct put in with `#[command(flatten)]`
+   (`records/builtin_options.rs`).
 
 ## Testing
 - Binary tests use `tests/support/mod.rs`: `Sandbox::new().itil()` runs the binary with `HOME` in a temporary folder

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/main.rs, crates/cli/src/cli.rs, crates/cli/src/context.rs, crates/cli/src/failure.rs, crates/cli/src/toml_problem.rs, crates/cli/Cargo.toml]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Command line
 
@@ -18,10 +18,12 @@ commands that need the database open it.
 
 ## Commands
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
-- `itil db init [--empty]`: create the file with the pack, or without traits and types; refused if it exists.
+- `itil db init [--empty]`: create the file with the pack (assignment and due on), or without traits, types and
+  built-in traits on; refused if it exists.
 - `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).
 - `itil type list|show|add|describe|edit` (`setup/types.md`); `itil record create|show|set|move|list|history`
   (`records.md`, `find/list.md`).
+- `itil builtin list|set`: the modes of the built-in traits scope, assignment and due (`setup/builtin.md`).
 - `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
@@ -43,7 +45,7 @@ commands that need the database open it.
 |---|---|
 | `commands.md` | How a command group is laid out, and how to add a command and its tests |
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
-| `setup/` | Setting up what records may hold: types, the directory (scopes), later built-ins and indexes |
+| `setup/` | Setting up what records may hold: types, built-in trait modes, the directory (scopes, users, groups) |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
 | `find/` | Finding and focusing: `record list` and its filters, later views and status |

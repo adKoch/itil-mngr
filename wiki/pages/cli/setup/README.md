@@ -4,11 +4,12 @@ reviewed: 2026-10-13
 ---
 # Setting up a database
 
-The commands that set up what records may hold (REQ-002): the built-in traits, the directory of scopes, users and
-groups, and indexes. Created so that these pages have room in `cli/` (the limit is 10 items per folder); `types.md`
-moved here from `cli/` to keep that folder at 10 (TSK-034).
+The commands that set up what records may hold (REQ-002): the types, the modes of the built-in traits, the
+directory of scopes, users and groups, and indexes. Created so that these pages have room in `cli/` (the limit is
+10 items per folder); `types.md` moved here from `cli/` to keep that folder at 10 (TSK-033, TSK-034).
 
 | Item | What it covers |
 |---|---|
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
+| `builtin.md` | `itil builtin list\|set`: the modes of scope, assignment and due, and what a new database has |
 | `directory.md` | `itil scope`, `itil user` and `itil group`: scopes, users, groups and members as data |

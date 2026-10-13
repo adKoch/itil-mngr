@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+use crate::commands::builtin;
 use crate::commands::scopes;
 use crate::commands::{db, links, packs, records, traits, types};
 use crate::commands::{groups, users};
@@ -40,6 +41,8 @@ pub enum Command {
     Pack(packs::Args),
     /// Manage the scopes records may be given
     Scope(scopes::Args),
+    /// Turn the built-in traits scope, assignment and due off, on or enforced
+    Builtin(builtin::Args),
     /// Manage the users records can be assigned to
     User(users::Args),
     /// Manage groups and their members
@@ -70,6 +73,7 @@ impl Command {
             Command::Link(args) => links::run(args, context),
             Command::Pack(args) => packs::run(args, context),
             Command::Scope(args) => scopes::run(args, context),
+            Command::Builtin(args) => builtin::run(args, context),
             Command::User(args) => users::run(args, context),
             Command::Group(args) => groups::run(args, context),
         }

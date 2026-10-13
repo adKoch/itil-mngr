@@ -9,7 +9,7 @@ A pack file is TOML: `[[traits]]` first, then `[[types]]`. `itil pack import <fi
 kernel's serde types, which refuse an unknown key (ADR-011).
 
 ## Example
-A trait with two fields and a type that uses it and the pack's `assignment` (tried against a fresh database):
+A trait with two fields and a type that uses it and the pack's `categorization` (tried against a fresh database):
 ```toml
 [[traits]]
 key = "vendor"
@@ -30,7 +30,7 @@ kind = "datetime"
 key = "contract"
 name = "Contract"
 prefix = "CON"
-trait_keys = ["vendor", "assignment"]
+trait_keys = ["vendor", "categorization"]
 
 [types.workflow]
 states = ["draft", "active", "expired"]

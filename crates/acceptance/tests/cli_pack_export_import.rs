@@ -19,9 +19,9 @@ fn an_export_holds_every_trait_with_origin_and_every_type_to_a_file_or_stdout() 
     let path = itil.folder.path().join("setup.toml");
     itil.ok(&["pack", "export", path.to_str().unwrap()]);
     let text = std::fs::read_to_string(&path).unwrap();
-    assert_eq!(text.matches("[[traits]]").count(), 7, "{text}");
+    assert_eq!(text.matches("[[traits]]").count(), 6, "{text}");
     assert_eq!(text.matches("[[types]]").count(), 6);
-    assert_eq!(text.matches("origin = \"base\"").count(), 6);
+    assert_eq!(text.matches("origin = \"base\"").count(), 5);
     assert_eq!(text.matches("origin = \"custom\"").count(), 1);
     assert_eq!(itil.ok(&["pack", "export", "-"]).stdout, text);
 }

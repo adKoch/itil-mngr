@@ -48,5 +48,6 @@ A refusal exits with code 1 and one line, for example `error: scope "checkout" a
 ## Testing
 Kernel unit tests (`scopes/tests.rs`, `people/tests.rs`), storage tests (`tests/scopes.rs`, `tests/people.rs`:
 reopening, the events, a refusal keeps nothing, enforced assignment) and binary tests (`crates/cli/tests/`
-`scopes.rs`, `users.rs`, `groups.rs`). Until `record set` sets built-in values (TSK-033), a record change is checked
-against the directory through the storage crate (`scopes.rs` and `tests/people.rs`).
+`scopes.rs`, `users.rs`, `groups.rs`). `scopes.rs` and `tests/people.rs` check a record change against the
+directory through the storage crate; `record create|set --scope` with an added scope and `--assignee` with
+assignment enforced are tested through the binary in `builtin_values.rs` and `builtin_refusals.rs` (TSK-033).

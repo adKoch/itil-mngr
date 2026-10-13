@@ -1,7 +1,7 @@
 key = "change"
 name = "Change"
 prefix = "CHG"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context", "planned_window"]
+trait_keys = ["prioritization", "categorization", "service_context", "planned_window"]
 
 [[own_fields]]
 name = "change_type"

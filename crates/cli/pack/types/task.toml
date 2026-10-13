@@ -1,7 +1,7 @@
 key = "task"
 name = "Task"
 prefix = "TSK"
-trait_keys = ["assignment", "prioritization"]
+trait_keys = ["prioritization"]
 
 [workflow]
 states = ["open", "in_progress", "done", "cancelled"]

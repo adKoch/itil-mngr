@@ -94,12 +94,12 @@ fn an_unknown_or_repeated_trait_and_an_unknown_type_are_refused_naming_them() {
     let before = itil.json(&["type", "show", "change"]);
 
     let unknown = itil.refusal(&["type", "edit", "change", "--add-trait", "ghost"]);
-    let repeated = itil.refusal(&["type", "edit", "change", "--add-trait", "assignment"]);
+    let repeated = itil.refusal(&["type", "edit", "change", "--add-trait", "prioritization"]);
     let no_type = itil.refusal(&["type", "edit", "ghost", "--add-trait", "cab_approval"]);
 
     assert!(unknown.contains("no trait \"ghost\""), "{unknown}");
     assert!(
-        repeated.contains("type \"change\" already uses trait \"assignment\""),
+        repeated.contains("type \"change\" already uses trait \"prioritization\""),
         "{repeated}"
     );
     assert!(no_type.contains("no type \"ghost\""), "{no_type}");

@@ -43,5 +43,6 @@ Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user
 A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types-and-records.md`.
 
 ## Base traits
-The ITIL pack's six base traits (assignment, prioritization, categorization, service_context, planned_window,
-resolution) are the ones settled for 0.1; see `itil-pack.md`. None derives a value yet.
+The ITIL pack's five base traits (prioritization, categorization, service_context, planned_window, resolution) are
+the ones settled for 0.1, less `assignment`, which the built-in trait replaces from 0.2; see `itil-pack.md`. None
+derives a value yet.

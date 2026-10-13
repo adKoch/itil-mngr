@@ -3,18 +3,18 @@
 
 mod new_database;
 
-use kernel::{FieldDefinition, RecordType, Trait};
+use kernel::{BuiltinTrait, FieldDefinition, RecordType, Trait};
 use serde::Deserialize;
 use storage::Pack;
 
 pub use self::new_database::{Contents, Creation, create_database};
 
+/// The built-in traits a new database with the pack turns on (Leader, 2026-10-13); scope stays off, and an empty
+/// database has all of them off.
+const BUILTINS_ON: [BuiltinTrait; 2] = [BuiltinTrait::Assignment, BuiltinTrait::Due];
+
 /// Traits first: the types use them. Each entry is the file name and its text.
-const TRAIT_FILES: [(&str, &str); 6] = [
-    (
-        "assignment.toml",
-        include_str!("../pack/traits/assignment.toml"),
-    ),
+const TRAIT_FILES: [(&str, &str); 5] = [
     (
         "prioritization.toml",
         include_str!("../pack/traits/prioritization.toml"),

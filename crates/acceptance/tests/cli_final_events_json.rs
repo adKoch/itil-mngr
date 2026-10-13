@@ -80,7 +80,7 @@ fn every_command_prints_json_and_every_refusal_prints_a_json_error() {
     let ok: Vec<Vec<&str>> = vec![
         vec!["db", "info"],
         vec!["trait", "list"],
-        vec!["trait", "show", "assignment"],
+        vec!["trait", "show", "prioritization"],
         vec!["trait", "add", &vendor],
         vec!["trait", "edit", &vendor],
         vec!["trait", "remove", "vendor"],
@@ -105,7 +105,7 @@ fn every_command_prints_json_and_every_refusal_prints_a_json_error() {
             "--state",
             "open",
             "--trait",
-            "assignment",
+            "prioritization",
         ],
         vec!["record", "history", "TSK-1"],
         vec!["link", "add", "TSK-1", "depends_on", "TSK-2"],
@@ -128,8 +128,8 @@ fn every_command_prints_json_and_every_refusal_prints_a_json_error() {
 
     let refused: Vec<Vec<&str>> = vec![
         vec!["trait", "show", "nope"],
-        vec!["trait", "remove", "assignment", "--yes"],
-        vec!["trait", "restore", "assignment"],
+        vec!["trait", "remove", "prioritization", "--yes"],
+        vec!["trait", "restore", "prioritization"],
         vec!["type", "show", "nope"],
         vec!["type", "describe", "nope"],
         vec!["record", "create", "nope", "--title", "x"],

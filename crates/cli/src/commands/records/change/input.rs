@@ -3,6 +3,8 @@
 use clap::Args as ClapArgs;
 use kernel::RecordEdit;
 
+use super::super::builtin_options::BuiltinOptions;
+use super::super::given_twice::{assigned_names, given_to_both};
 use crate::failure::Failure;
 
 /// The most changes one command takes, so the input stays bounded.
@@ -27,6 +29,8 @@ pub struct SetArgs {
     /// A tag to remove; may be given several times
     #[arg(long = "untag", value_name = "TAG")]
     untags: Vec<String>,
+    #[command(flatten)]
+    builtin: BuiltinOptions,
     /// A field value as name=value (lists are comma separated); may be given several times
     #[arg(long = "set", value_name = "NAME=VALUE")]
     pub(super) assignments: Vec<String>,
@@ -42,7 +46,7 @@ impl SetArgs {
         self.check_given_twice()
     }
 
-    /// The title, description and tag edits, in that order: added tags, then removed ones.
+    /// The title, description, tag and built-in edits, in that order: added tags, then removed ones.
     pub(super) fn base_edits(&self) -> Vec<RecordEdit> {
         let title = self.title.clone().map(RecordEdit::Title);
         let description = self.description.clone().map(RecordEdit::Description);
@@ -53,19 +57,16 @@ impl SetArgs {
             .chain(description)
             .chain(tagged)
             .chain(untagged)
+            .chain(self.builtin.edits())
             .collect()
     }
 
     fn check_change_count(&self) -> Result<(), Failure> {
-        let base = usize::from(self.title.is_some()) + usize::from(self.description.is_some());
-        let count = base
-            + self.tags.len()
-            + self.untags.len()
-            + self.assignments.len()
-            + self.cleared.len();
+        let count = self.change_count();
         if count == 0 {
             return Err(Failure::rejected(
-                "give at least one --title, --description, --tag, --untag, --set or --clear",
+                "give at least one --title, --description, --tag, --untag, --scope, --assignee, \
+                 --group, --due, --set or --clear",
                 Vec::new(),
             ));
         }
@@ -78,28 +79,37 @@ impl SetArgs {
         Ok(())
     }
 
-    /// The clears come after the sets and the removed tags after the added ones, so a name given to both would
-    /// silently lose the first.
+    fn change_count(&self) -> usize {
+        let base = usize::from(self.title.is_some()) + usize::from(self.description.is_some());
+        base + self.tags.len()
+            + self.untags.len()
+            + self.builtin.given().count()
+            + self.assignments.len()
+            + self.cleared.len()
+    }
+
     fn check_given_twice(&self) -> Result<(), Failure> {
-        let set_names: Vec<&str> = self
-            .assignments
-            .iter()
-            .filter_map(|assignment| assignment.split_once('=').map(|(name, _)| name))
-            .collect();
-        let mut problems = given_to_both(&set_names, &self.cleared, "--set or --clear");
-        let tags: Vec<&str> = self.tags.iter().map(String::as_str).collect();
-        problems.extend(given_to_both(&tags, &self.untags, "--tag or --untag"));
+        let problems = self.names_given_twice();
         if problems.is_empty() {
             return Ok(());
         }
         Err(Failure::rejected(SET_REFUSED, problems))
     }
+
+    /// The clears come after the sets, `--set` after the built-in options and the removed tags after the added ones,
+    /// so a name given to both would silently lose the first.
+    fn names_given_twice(&self) -> Vec<String> {
+        let cleared = texts(&self.cleared);
+        let set_names = assigned_names(&self.assignments);
+        let mut problems = given_to_both(&set_names, &cleared, "--set or --clear");
+        problems.extend(self.builtin.also_assigned(&self.assignments));
+        problems.extend(self.builtin.also_cleared(&cleared));
+        let (tags, untags) = (texts(&self.tags), texts(&self.untags));
+        problems.extend(given_to_both(&tags, &untags, "--tag or --untag"));
+        problems
+    }
 }
 
-fn given_to_both(first: &[&str], second: &[String], options: &str) -> Vec<String> {
-    second
-        .iter()
-        .filter(|name| first.contains(&name.as_str()))
-        .map(|name| format!("{name}: give either {options}, not both"))
-        .collect()
+fn texts(owned: &[String]) -> Vec<&str> {
+    owned.iter().map(String::as_str).collect()
 }
