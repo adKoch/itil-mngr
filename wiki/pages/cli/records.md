@@ -7,8 +7,8 @@ reviewed: 2026-10-13
 `itil record create <type> --title T [--description D] [--tag X] [BUILT-IN] [--set name=value]... |
 show <record> | set <record> [--title T] [--description D] [--tag X]... [--untag X]... [BUILT-IN]
 [--set name=value]... [--clear name]... | move <record> <state> | list [--type] [--state] [--trait] [FILTER]... |
-history <record>`, where BUILT-IN is `[--scope S] [--assignee U] [--group G] [--due TIME]`; the module is
-`crates/cli/src/commands/records/`.
+history <record> | related <record>`, where BUILT-IN is `[--scope S] [--assignee U] [--group G] [--due TIME]`;
+the module is `crates/cli/src/commands/records/`.
 
 - A record is named by its key (`CHG-1`) or its id (ADR-010); an unknown one is refused by name.
 - `--set` reads the value by the field's kind (`values.rs`): number (whole numbers stay whole), bool (`true` or
@@ -39,7 +39,7 @@ history <record>`, where BUILT-IN is `[--scope S] [--assignee U] [--group G] [--
   naming it: one would silently undo the other.
   Clearing a field the type does not have is refused by the kernel. A set that changes no value prints
   `CHG-1 unchanged` and logs no event.
-- **list** (its filters, sort and limit) and **history** are in `find/list.md`.
+- **list** (its filters, sort and limit) and **history** are in `find/list.md`, **related** in `find/related.md`.
 
 Tests: `crates/cli/tests/records*.rs`; `records_support.rs` seeds traits and types through the storage crate.
 The 1,000-record listing test takes the fastest of three runs and allows a second, or twenty times a listing of
