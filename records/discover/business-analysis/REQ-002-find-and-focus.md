@@ -32,7 +32,7 @@ database with indexes, records can carry a scope, an assignee from known users a
    are data in the database, managed like traits (`itil view add|list|show|remove`) and exported in packs.
    `itil status` prints the dashboard (and `--json`); `record list --view <name>` runs one view. The pack ships
    default views: mine, my group's queue, urgent (priority ≤ 2 or impact 1, open), in flight, coming up (window in
-   7 days), stale, overdue, recent (24 h), watching, known errors.
+   7 days), stale, overdue, recent (24 h), known errors.
 7. **Related records.** `itil record related <record>` lists open records that share its service, configuration
    item or scope.
 8. **Type editing.** A trait can be added to an existing type, including a pack type (e.g. a CAB trait on
@@ -58,3 +58,4 @@ database with indexes, records can carry a scope, an assignee from known users a
 ## 5. Out
 HTTP server, tokens, sync, scope enforcement (0.3), notifications, automation rules, SLA timers, full-text search,
 removing types, re-importing changed Markdown files, export of records.
+- 2026-10-13 Leader: the "watching" default view dropped (events record no actor in 0.2); see v0.2-plan.md.

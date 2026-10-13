@@ -42,7 +42,7 @@ Scenario: A key in use
 Scenario: Only known scopes on records
   Given scope on
   When a record is given scope "chekout"
-  Then it is refused naming the unknown scope
+  Then it is refused naming the unknown scope (the check is the kernel's, TSK-032, fed by storage, TSK-042)
 
 Scenario: Logged
   Then each added scope is a schema event in the log
