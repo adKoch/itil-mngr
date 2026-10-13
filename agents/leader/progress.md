@@ -31,8 +31,8 @@ Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refus
 
 ## 0.2 (2026-10-13) — RESUME HERE
 REQ-002 approved; release/0.2; plan v0.2-plan.md (18 tasks; TSK-047 added from a TSK-039 Exception).
-All 19 tasks merged (030–048, last TSK-048 @ ad9973d); milestone test PASS (tests merged 14ce48a). Working @ d102e77: final testing (tester, test/v0.2-final, brief scratchpad v02-final-brief.md) + librarian maintenance batch and release review.
-Next: merge final-testing branch; relay librarian proposals/flags; then RC v0.2.0-rc.1 record with checklist (below) + trade-off: enforcing does not re-check stored values.
+All 19 tasks merged; milestone + final testing PASS; librarian batch @ 39241d9, 0.3 investigations proposed @ 0e6ddb9. RC v0.2.0-rc.1 written and tagged; WAITING ON OWNER acceptance (REL-v0.2.0-rc.1.md, 6 decisions).
+Next: on "accept": merge release/0.2 into main (--no-ff), tag v0.2.0, push; record owner answers verbatim in the RC record; then plan 0.3.
 glossary `pack` entry (views travel too) → librarian;
 M2 milestone test (tester; nit: cli_record_set_m3.rs:164 message says catalog order); librarian maintenance batch
 (reviewer notes in agents/reviewer/, glossary "built-in trait", split metamodel/types-and-records.md and
