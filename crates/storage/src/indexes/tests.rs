@@ -3,37 +3,31 @@ use tempfile::TempDir;
 
 use super::*;
 
-fn database_with_odd_field(folder: &TempDir, field: &str) -> Database {
+/// Both quote characters: one is doubled in the index name, the other in the expression's path.
+const QUOTED_FIELD: &str = "it's \"odd\"";
+
+fn database_with_quoted_field(folder: &TempDir) -> Database {
     let mut database = Database::open(&folder.path().join("itil.db")).unwrap();
     let incident = RecordType::new("incident", "Incident", "INC", Workflow::chain(&["new"]))
-        .with_field(FieldDefinition::new(field, FieldKind::Number));
+        .with_field(FieldDefinition::new(QUOTED_FIELD, FieldKind::Number));
     database.add_type(incident, "2026-10-13T09:00:00Z").unwrap();
     database
 }
 
-/// SQLite's plan for a test on the field's value, read the way `field_value_sql` gives it.
-fn plan_of_test_on(database: &Database, field: &str) -> String {
-    let sql = format!(
-        "EXPLAIN QUERY PLAN SELECT id FROM records WHERE {} = 2",
-        field_value_sql(field)
-    );
-    let mut statement = database.connection.prepare(&sql).unwrap();
-    let steps = statement.query_map([], |row| row.get::<_, String>(3));
-    let steps: Vec<String> = steps.unwrap().map(Result::unwrap).collect();
-    steps.join("\n")
-}
-
 #[test]
-fn a_field_name_with_quotes_gives_a_working_index_that_a_test_on_the_field_searches() {
+fn a_field_name_with_quotes_is_indexed_listed_whole_and_removed() {
     let folder = TempDir::new().unwrap();
-    let field = "it's \"odd\"";
-    let mut database = database_with_odd_field(&folder, field);
+    let mut database = database_with_quoted_field(&folder);
 
-    database.add_index(field).unwrap();
+    database.add_index(QUOTED_FIELD).unwrap();
+    let listed = database.indexes().unwrap();
+    database.remove_index(QUOTED_FIELD).unwrap();
 
-    let plan = plan_of_test_on(&database, field);
-    assert!(plan.contains("SEARCH records USING INDEX"), "{plan}");
-    assert!(database.indexes().unwrap().contains(&field_of(field)));
-    database.remove_index(field).unwrap();
-    assert!(plan_of_test_on(&database, field).contains("SCAN records"));
+    assert!(listed.contains(&field_of(QUOTED_FIELD)), "{listed:?}");
+    assert!(
+        !database
+            .indexes()
+            .unwrap()
+            .contains(&field_of(QUOTED_FIELD))
+    );
 }

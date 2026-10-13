@@ -28,9 +28,9 @@ names on `records` from `sqlite_schema`: the built-in columns' `records_by_<colu
 ## Matching the query
 SQLite uses an expression index only when the query holds the same expression, with the path written in the SQL:
 `json_extract(fields, ?)` with the path bound does not match (EXPLAIN QUERY PLAN shows `SCAN records`).
-`indexes::field_value_sql(field)` gives the expression; the query must read fields through it for the index to be
-used.
+`indexes::field_value_sql(field)` gives the expression, and both the index and the query (`query.md`) use it.
 
 ## Tests
-`src/indexes/tests.rs` (a field name with quotes, and EXPLAIN QUERY PLAN on `field_value_sql`) and
-`tests/indexes.rs` (built-ins listed, kept after reopening, refusals, queries after removal).
+`src/indexes/tests.rs` (a field name with both quote characters, listed whole), `tests/indexes.rs` (built-ins
+listed, kept after reopening, refusals, queries after removal) and `src/query/tests.rs` (a query on an indexed
+field searches the index, and scans once it is removed).
