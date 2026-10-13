@@ -5,8 +5,8 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-035-assignment-from-01
-depends_on: [TSK-033, TSK-034]
-scope: [crates/storage/src/builtin*.rs, crates/storage/src/builtin/**, crates/kernel/src/builtin/**, crates/storage/tests/builtin_upgrade*.rs, crates/cli/tests/builtin_upgrade*.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/builtin.md]
+depends_on: [TSK-033, TSK-043]
+scope: [crates/storage/src/builtin*.rs, crates/storage/src/builtin/**, crates/kernel/src/builtin/**, crates/storage/tests/builtin_upgrade*.rs, crates/cli/tests/builtin_upgrade*.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/setup/builtin.md]
 wiki:
   - wiki/pages/cli/records.md   # `record show` and `history`, where the moved values appear
   - wiki/pages/storage/README.md   # opening a file made by 0.1; the schema

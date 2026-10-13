@@ -1,0 +1,55 @@
+---
+id: TSK-038
+title: "Saved views"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-038-views
+depends_on: [TSK-036, TSK-044]
+scope: [crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+A view is a saved query kept in the database and managed like traits, so `itil record list --view urgent` runs the same query for everyone (REQ-002 §2.6).
+
+## Acceptance criteria
+```gherkin
+Scenario: A view is added and run
+  Given a view file "urgent" (category active or new, priority <= 2, sort priority, limit 20)
+  When `itil view add urgent.toml` and `itil record list --view urgent` run
+  Then the records match the view; `itil view list|show` show it
+
+Scenario: Me in a view
+  Given me is adam
+  When a view filters on assignee = me
+  Then it lists adam's records; without me set it is refused saying how to set it
+
+Scenario: Checked and kept
+  When a view names an unknown field or category, or has an unknown key
+  Then it is refused naming it; views are logged and read back after reopening
+
+Scenario: Removed
+  When `itil view remove urgent` runs
+  Then it is gone
+```
+
+## Constraints
+- View files are TOML (JSON by extension). `cli.rs`/`commands.rs`: only this group's lines (ADR-012).
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- The dashboard and default views (TSK-039); views in packs (TSK-045).
+
+## Testing notes
+- Kernel, storage and binary tests.
+
+## Release notes
+- Saved views: `itil view` and `record list --view`.
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).

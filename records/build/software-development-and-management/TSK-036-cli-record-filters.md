@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-036-cli-record-filters
 depends_on: [TSK-031, TSK-033]
-scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
+scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md]
 wiki:
   - wiki/pages/cli/errors.md   # the messages of an unknown field, category or value
   - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to say which comparisons a filter allows

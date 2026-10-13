@@ -6,30 +6,15 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
 depends_on: [TSK-038, TSK-035]
-scope: [crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/commands/packs/**, crates/cli/tests/status*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/status.md, wiki/pages/cli/README.md, wiki/pages/metamodel/itil-pack.md]
+scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
-  - wiki/pages/cli/commands.md   # laying out the new `status` group; `cli.rs` and `commands.rs`
-  - wiki/pages/cli/traits.md   # list/show output shape of a managed library
-  - wiki/pages/cli/errors.md   # the messages for a bad dashboard setting
-  - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack may break
-  - wiki/pages/metamodel/relations.md   # the 'watching' view may use links
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
 
-[worker, reviewer]
-- wiki/pages/cli/packs.md   # closest model: the export file and the all-or-nothing import, which gain views
-- wiki/pages/cli/pack.md   # how a new file gets the compiled-in pack; the default views are loaded the same way
-- wiki/pages/metamodel/itil-pack.md   # the pack types, their states and priority and impact fields behind the default views
-- wiki/pages/cli/find/list.md   # `record list --view` that each dashboard view runs
-
-[tester]
-- wiki/pages/cli/pack.md   # what a new pack database holds
-- wiki/pages/cli/packs.md   # export and import output, `--json`
-
 ## Goal
-`itil status` shows each person a configurable dashboard — their work, urgent and ongoing records — and the pack ships useful default views (REQ-002 §2.6).
+`itil status` shows each person a configurable dashboard — their work, urgent and ongoing records — and new pack databases ship useful default views (REQ-002 §2.6).
 
 ## Acceptance criteria
 ```gherkin
@@ -43,20 +28,22 @@ Scenario: Default views
     recent, watching and known errors, and the dashboard lists them
 
 Scenario: Configurable
-  When the dashboard is changed to show only mine and urgent (`itil status --set mine,urgent` or a setting)
-  Then `itil status` shows only those
+  When the dashboard is set to mine and urgent
+  Then `itil status` shows only those; the setting is kept
 
-Scenario: Views travel in packs
-  Then `itil pack export` includes views and `pack import` adds them
+Scenario: Empty and unknown
+  When a view in the dashboard has no records, or me is not set
+  Then it says so instead of failing; views that need me are skipped with a note
 ```
 
 ## Constraints
-- "Urgent" means priority <= 2 or impact 1 (owner: priority 1 is highest). `cli.rs`/`commands.rs`: own lines.
+- "Urgent" = priority <= 2 or impact 1, open by category (owner: priority 1 is highest). `cli.rs`/`commands.rs`:
+  only this group's lines.
 - Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
   what was written (ADR-011). Tests use temporary database files, never the default one.
 
 ## Out of scope
-- Notifications, a feed of changes.
+- Views in pack export and import (TSK-045); notifications, a feed.
 
 ## Testing notes
 - Binary tests on pack databases.

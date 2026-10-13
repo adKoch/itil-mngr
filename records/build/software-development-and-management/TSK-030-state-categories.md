@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-030-state-categories
 depends_on: []
-scope: [crates/kernel/src/types.rs, crates/kernel/src/types/workflow.rs, crates/kernel/src/types/workflow/**, crates/kernel/src/types/error.rs, crates/kernel/src/types/rules.rs, crates/kernel/src/types/tests.rs, crates/kernel/src/types/tests/**, crates/kernel/src/lib.rs, crates/cli/pack/types/*.toml, crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, crates/storage/tests/state_categories*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/cli/types.md]
+scope: [crates/kernel/src/types.rs, crates/kernel/src/types/workflow.rs, crates/kernel/src/types/workflow/**, crates/kernel/src/types/error.rs, crates/kernel/src/types/rules.rs, crates/kernel/src/types/tests.rs, crates/kernel/src/types/tests/**, crates/kernel/src/lib.rs, crates/cli/pack/types/*.toml, crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, crates/storage/tests/state_categories*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/cli/types.md, wiki/pages/storage/README.md]
 wiki:
   - wiki/pages/metamodel/type-example.md   # the type file form, which gains a category per state
   - wiki/pages/storage/README.md   # how stored types are loaded and the schema, for 0.1 types without categories

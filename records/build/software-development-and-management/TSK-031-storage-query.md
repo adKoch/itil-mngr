@@ -5,7 +5,7 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-031-storage-query
-depends_on: [TSK-030, TSK-032]
+depends_on: [TSK-030, TSK-042]
 scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/src/record_table.rs, crates/storage/src/lib.rs, crates/storage/tests/query*.rs, crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, wiki/pages/storage/persisting/records.md, wiki/pages/storage/query.md, wiki/pages/storage/README.md]
 wiki:
   - wiki/pages/architecture/README.md   # the query type is kernel code with no IO; storage turns it into SQL

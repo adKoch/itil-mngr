@@ -1,0 +1,49 @@
+---
+id: TSK-045
+title: "Views in pack export and import"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-045-views-in-packs
+depends_on: [TSK-038]
+scope: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_loading.rs, crates/storage/tests/import*.rs, wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+Views travel with traits and types, so a team shares its dashboard setup through a pack file (REQ-002 §2.6).
+
+## Acceptance criteria
+```gherkin
+Scenario: Export includes views
+  When `itil pack export setup.toml` runs on a database with views
+  Then the file holds every view in the pack's TOML form
+
+Scenario: Import adds views
+  When the file is imported into an empty database
+  Then `itil view list --json` gives the same in both; an identical view is unchanged
+
+Scenario: Conflicts
+  When a view key is in use with other content, or a view names a field the database lacks
+  Then the import is refused naming it and nothing is written
+```
+
+## Constraints
+- One transaction, as for traits and types.
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- Default views in the pack (TSK-039).
+
+## Testing notes
+- Binary and storage tests.
+
+## Release notes
+- Pack files carry views.
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).

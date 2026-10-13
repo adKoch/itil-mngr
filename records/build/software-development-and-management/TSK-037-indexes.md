@@ -5,8 +5,8 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-037-indexes
-depends_on: [TSK-032]
-scope: [crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/src/lib.rs, crates/storage/tests/indexes*.rs, crates/cli/src/commands/indexes/**, crates/cli/tests/indexes*.rs, wiki/pages/storage/indexes.md, wiki/pages/storage/README.md, wiki/pages/cli/indexes.md, wiki/pages/cli/README.md]
+depends_on: [TSK-031]
+scope: [crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/src/lib.rs, crates/storage/tests/indexes*.rs, crates/cli/src/commands/indexes/**, crates/cli/tests/indexes*.rs, wiki/pages/storage/indexes.md, wiki/pages/storage/README.md, wiki/pages/cli/setup/indexes.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/development.md, crates/cli/src/cli.rs, crates/cli/src/commands.rs]
 wiki:
   - wiki/pages/storage/persisting/records.md   # the query that should use an index (TSK-031)
   - wiki/pages/cli/traits.md   # list/add/remove output for a managed library

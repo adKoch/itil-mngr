@@ -5,8 +5,8 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-033-builtin-traits-cli
-depends_on: [TSK-032]
-scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/builtin/**, crates/cli/src/commands/records/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/builtin*.rs, crates/cli/tests/records*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/README.md, wiki/pages/cli/builtin.md, wiki/pages/cli/records.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
+depends_on: [TSK-042]
+scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/builtin/**, crates/cli/src/commands/records/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/builtin*.rs, crates/cli/tests/records*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/setup/README.md, wiki/pages/cli/records.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
   - wiki/pages/cli/README.md   # global options, db init, errors and exit codes
   - wiki/pages/cli/errors.md   # the messages to refuse a value while a trait is off
@@ -52,7 +52,8 @@ Scenario: New databases
 ```
 
 ## Constraints
-- Leader decision within REQ-002: new pack databases turn assignment and due on, so pack types keep an assignee.
+- Leader decision within REQ-002: new pack databases turn assignment and due on, and the pack types no longer use the
+  old `assignment` trait (the built-in replaces it; field names stay unique, ADR-005); scope starts off.
 - `cli.rs` and `commands.rs`: only this group's lines.
 - Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
   what was written (ADR-011). Tests use temporary database files, never the default one.
