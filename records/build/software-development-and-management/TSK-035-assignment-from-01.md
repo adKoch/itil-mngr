@@ -87,3 +87,11 @@ Scenario: Nothing to move
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/cli/setup/builtin.md
   Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/builtin-values-probes.md, agents/reviewer/merge-wiki-word-limit.md
   Wiki: missing — removal.md names only `removal.rs` as the code that keeps the restore order. `builtin/assignment_move.rs` now keeps it too.
+- 2026-10-13 Leader: worker resubmission @ f40e1d1 (on merge e93dcbc with TSK-037). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/removal.md — the restore order relies on the unbroken field_cleared run before trait_removed; the pointer to the copy in builtin/assignment_move.rs is now on that page
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — a restore adds the trait back as custom (add_custom), so base origin tells the 0.1 trait apart from a restored one
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — 0.1's pack loaded `assignment` as a base trait
+  Wiki: must-read wiki/pages/storage/persisting/records.md — events are applied and saved with the record in one transaction
+  Wiki: updated wiki/pages/metamodel/builtin-traits.md (only a base trait is the old one; a custom one, a user's or a restored one, is left alone; Leader decision)
+  Wiki: updated wiki/pages/storage/builtin.md (restored trait left alone; the copy of the removal order; new test files)
+  Wiki: updated wiki/pages/storage/persisting/removal.md (pointer to the copy in builtin/assignment_move.rs, now in scope)
