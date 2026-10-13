@@ -1,7 +1,7 @@
 ---
 id: TSK-042
 title: "Storage: built-in modes, values and the 0.2 migration"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-042-builtin-traits-persisted
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/record-edits.md   # the events TSK-032 adds to the record change
   - wiki/pages/testing/README.md   # temporary database files; a 0.1-shaped database in storage tests
   - wiki/pages/architecture/README.md   # storage never validates; the kernel decides
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -80,3 +80,13 @@ Scenario: All the 0.2 tables exist
   Wiki: also used wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/persisting/README.md, wiki/pages/testing/README.md, wiki/pages/development/reviewing.md
   Wiki: created wiki/pages/storage/builtin.md
   Wiki: updated wiki/pages/storage/README.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/persisting/records.md, wiki/pages/storage/development.md
+- 2026-10-13 Leader: review round 1 — PASS (real v0.1.0 database upgraded to schema 5). Note for TSK-033: cli
+  records/change.rs builds `Schema::new` without built-in rules on the unreadable-values path. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — `record_table::update` writes every column an event can change. I checked it now also writes the four built-in columns, and that trait removal's update keeps them.
+  Wiki: must-read wiki/pages/storage/README.md — the schema version the tests name. The CLI `database_options.rs` test was moved 4 → 5 and `db info` on a real 0.1 file prints 5.
+  Wiki: must-read wiki/pages/storage/development.md — a migration that re-creates a table drops its indexes first. 0005 only adds columns and tables, so the rule does not apply. The worker added the matching line for SQL that does not name its columns.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — built-in values point to `builtin-traits.md`. That page's line "Storage keeps the modes and values (TSK-042)" is now true, so nothing there became untrue.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md
+  Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/merge-wiki-word-limit.md
+  Wiki: missing — how to look inside a database file: sqlite3 is not in the dev shell. I added a line on using python3's sqlite3 module to /home/adam/projects/itil-mngr/agents/reviewer/old-release-database.md for the librarian.
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.

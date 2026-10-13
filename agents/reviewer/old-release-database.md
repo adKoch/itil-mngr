@@ -11,3 +11,6 @@ Learned in TSK-030 review (2026-10-13).
 - `type add` probes for a workflow `[workflow.categories]` table: unknown name (parse error with line), missing
   state, empty table, a category for a state that does not exist, no table at all (derived, accepted).
 - Remove both worktrees with `git worktree remove --force` afterwards.
+- `sqlite3` is in neither the host path nor the dev shell. To look inside a database file (tables, indexes, column
+  values after a migration): `nix develop <repo> -c python3 -c "import sqlite3; c = sqlite3.connect('<file>'); ..."`
+  (`pragma index_list(records)` lists the indexes). Learned in TSK-042 review (2026-10-13).

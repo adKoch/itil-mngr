@@ -1,7 +1,7 @@
 ---
 id: TSK-033
 title: "CLI: built-in traits and their values on records"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-033-builtin-traits-cli
@@ -73,3 +73,4 @@ Scenario: New databases
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
+- 2026-10-13 Leader: dispatched (wave 3) after TSK-042.

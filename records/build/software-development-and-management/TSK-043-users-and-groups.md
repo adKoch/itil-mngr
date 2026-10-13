@@ -1,7 +1,7 @@
 ---
 id: TSK-043
 title: "Users and groups, and enforced assignment"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-043-users-and-groups
@@ -64,3 +64,4 @@ Scenario: Logged
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
