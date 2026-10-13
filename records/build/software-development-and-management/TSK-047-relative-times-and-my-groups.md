@@ -76,3 +76,14 @@ Scenario: Checked on add
   Wiki: must-read wiki/pages/storage/query.md — `plan` refuses a `me` left in the query; storage answers only a `QueryPlan`, so new forms have to be filled in before planning
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule checked on read must also be checked on write; `add_stored` does not plan, so a view stored before reads back unchanged
   Wiki: read crates (no further pages); missing: none yet
+- 2026-10-13 Leader: worker submission @ 8c44fcc (on release/0.2 @ d7aa960). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/views.md — Views::add checks a view by filling in me with a stand-in before planning; I extended it to fill in stand-ins for groups and now too
+  Wiki: must-read wiki/pages/storage/query.md — plan refuses a `me` that was not filled in; storage answers only a planned query, so relative times and my_groups are filled in before plan
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: add_stored does not plan, so views stored before TSK-047 still read back; the new checks run only in Views::add
+  Wiki: also used wiki/pages/cli/find/views.md — view files in TOML, the refusal text for an unset me
+  Wiki: also used wiki/guidelines.md — 600-word limit, 120-character lines; open tasks' wiki paths are checked (why query.md was not moved)
+  Wiki: updated wiki/pages/storage/views.md — new section "Running a view": Running/resolve, me, my_groups, relative times, stand-ins on add, limit 0 for me in no group; Me section folded into it
+  Wiki: updated wiki/pages/storage/query.md — the tests `my_groups` and `{"now": …}`, and what plan refuses if not filled in
+  Wiki: updated wiki/pages/storage/README.md — the views.md row
+  Wiki: updated wiki/pages/cli/find/views.md — TOML examples (recent, overdue, coming up, my groups), what running.rs gives the kernel, views_relative.rs and its clock
+  Wiki: missing — fixed: "a query has no time relative to now" / "cannot test groups of me" (TSK-039 worker) is now in storage/views.md
