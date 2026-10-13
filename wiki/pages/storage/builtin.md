@@ -1,5 +1,5 @@
 ---
-covers: [crates/storage/src/builtin.rs, crates/storage/src/migrations/0005_builtin_traits.sql, crates/storage/src/record_table.rs]
+covers: [crates/storage/src/builtin.rs, crates/storage/src/builtin/**, crates/storage/src/migrations/0005_builtin_traits.sql, crates/storage/src/record_table.rs]
 reviewed: 2026-10-13
 ---
 # Built-in traits and the 0.2 schema
@@ -24,6 +24,18 @@ the row and logs a `builtin_mode_changed` schema event (no record id), in one im
 again returns `None` and logs nothing. A mode the kernel refuses (scope enforced) is a
 `BuiltinModeError::Refused`; like `PackError`, the error is its own type because `Database::write` bodies fail only
 with a `StorageError`.
+
+## Moving the old assignment trait of 0.1
+When `set_builtin_mode` turns assignment on or enforced and the database still has 0.1's `assignment` trait, the
+same transaction, after the mode event, moves its values (`builtin/assignment_move.rs`, TSK-035): one
+`builtin_changed` event per moved value, then the trait leaves its types and the library like `remove_trait`
+(`persisting/removal.md`): `field_cleared` per old value, then `trait_removed`. The cleared run stays right before
+`trait_removed`, so `itil trait restore assignment` still gives the old fields their values back (the built-in
+values stay too); the restored trait is custom and later mode changes leave it alone. A value the kernel refuses
+(assignment enforced, an unknown user) is a `BuiltinModeError::MoveRefused` naming every record and value, and
+nothing is kept, not even the mode. `clear_then_log_removal` there copies the order `removal.rs` keeps.
+Tests: `tests/builtin_upgrade.rs` (the move) and `builtin_upgrade_left_alone.rs` (no old trait, a custom one, a
+restored one); `builtin_upgrade_support.rs` makes the 0.1-shaped database (the trait loaded as base by `load_pack`).
 
 ## Values and checks
 `record_table` writes the four values on insert and on every update, so `RecordEdit::Builtin` edits are saved like

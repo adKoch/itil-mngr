@@ -36,3 +36,17 @@ refused. A given value is refused, named by its value name:
 - it is blank: `Reason::Required`; a due that is no time as datetime fields take it: `Reason::WrongKind`;
 - a scope not among the known scopes, whenever scope is on: `Reason::NotKnown` (`"x" is not a known scope`);
 - with assignment enforced only, an assignee or group not among the known users or groups (`Reason::NotKnown`).
+
+## The old assignment trait of 0.1
+0.1's pack gave every type a base trait `assignment` (`assignee`, `assignment_group`; `itil-pack.md`). Turning the
+built-in assignment on or enforced moves its values to the built-in values and removes the trait (TSK-035;
+`builtin/old_assignment.rs`):
+- `old_assignment_removal(library, catalog)` gives the `TraitRemoval` (the trait as stored, the types using it, their
+  `required_on` rules), or `None` without a base trait keyed `assignment` whose fields are all assignment value
+  names. A custom trait of that key, a user's or the old one brought back by `trait restore` (which restores as
+  custom), is left alone (Leader, 2026-10-13, TSK-035 review). The library plans removals of custom traits only, so
+  it plans with a custom copy; the trait stays base in the log.
+- `moving_events_of(records, rules, at)` gives each record's `BuiltinChanged` events, checked as given values
+  against the rules with the new mode. A blank old value is no value and does not move. Any refusal refuses the
+  whole move: `AssignmentMoveRefused` lists every record's problems, one line, `INC-1 assignee: "bob" is not a known
+  user; …`.

@@ -14,6 +14,7 @@ mod traits;
 mod types;
 mod validation;
 
+pub use builtin::{AssignmentMoveRefused, moving_events_of, old_assignment_removal};
 pub use builtin::{
     BuiltinEdit, BuiltinError, BuiltinMode, BuiltinModeChanged, BuiltinModes, BuiltinRules,
     BuiltinTrait, BuiltinValue, BuiltinValues, KnownNames,

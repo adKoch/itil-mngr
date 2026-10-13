@@ -18,6 +18,14 @@ keeps it and logs each change (`../../storage/builtin.md`). The values on record
   `error: the built-in trait scope cannot be enforced yet`. `mode_failure` maps `BuiltinModeError` to a `Failure`;
   `pack::create_database` uses it too.
 
+## A database made by 0.1
+Its types have the old `assignment` trait. `builtin set assignment on` (or `enforced`) moves each record's
+`assignee` and `assignment_group` to its built-in values and removes the trait (`../../storage/builtin.md`).
+`record history` shows `assignee: (none) -> "adam"`, then `assignee: "adam" -> (none), the trait assignment was
+removed`. A refused move is exit code 1 and changes nothing: `error: the values of the old assignment trait cannot
+move to the built-in values: CHG-1 assignee: "bob" is not a known user`. Test: `crates/cli/tests/builtin_upgrade.rs`
+(the 0.1 database is written through `storage`).
+
 ## What a new database has
 - With the pack (`db init`, or a first command on a missing file): assignment and due on, scope off (Leader,
   2026-10-13). `pack.rs` lists them (`BUILTINS_ON`) and `create_database` sets them after loading the pack, in the
