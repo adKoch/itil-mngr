@@ -72,3 +72,11 @@ Scenario: All the 0.2 tables exist
 - 2026-10-13 Leader: dispatched on its branch @ c768e70 (after TSK-032).
 - 2026-10-13 Leader: worker Exception @ ab195e9 — option 1: crates/storage/tests/trait_restore.rs added to scope (name
   the columns in its INSERT … SELECT). The `views` table in 0005 is accepted (TSK-038 keeps views in the database).
+- 2026-10-13 Leader: worker submission @ 7c31b5c (on ab195e9 and merge 7b0a024 with TSK-041). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — `record_table::update` writes every column an event can change, so it now also writes the four built-in columns.
+  Wiki: must-read wiki/pages/storage/README.md — to add a migration, create `000N_name.sql` and append it to `MIGRATIONS`; the tests take the version from `LATEST_VERSION`.
+  Wiki: must-read wiki/pages/storage/development.md — a migration that re-creates a table must drop its indexes first; 0005 only adds columns (ALTER TABLE ADD COLUMN), so it re-creates nothing.
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the base record; its built-in values are described in builtin-traits.md (from TSK-032), which I used for `Record.builtin` and `with_builtin_rules`.
+  Wiki: also used wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/persisting/README.md, wiki/pages/testing/README.md, wiki/pages/development/reviewing.md
+  Wiki: created wiki/pages/storage/builtin.md
+  Wiki: updated wiki/pages/storage/README.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/persisting/records.md, wiki/pages/storage/development.md
