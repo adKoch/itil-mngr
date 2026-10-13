@@ -5,8 +5,8 @@ reviewed: 2026-10-12
 # Storage
 
 The SQLite adapter (`crates/storage`, ADR-009): finding the file, migrating it, numbering per type, and persisting
-traits, types, records, links and their event log. Persisting calls: `persisting/`. Changing it safely:
-`development.md`.
+traits, types, records, links and their event log, and answering record queries. Persisting calls: `persisting/`.
+Queries: `query.md`. Changing it safely: `development.md`.
 
 ## Finding the file
 `resolve_database_path(explicit, &Environment)` picks, in order: the explicit path, `ITIL_DB`, then
@@ -52,4 +52,5 @@ connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never 
 |---|---|
 | `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
 | `builtin.md` | Schema 5: built-in modes and value columns, the tables later 0.2 tasks fill |
+| `query.md` | Record queries: the kernel's `Query` and its checks, the SQL storage runs, comparing datetimes |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

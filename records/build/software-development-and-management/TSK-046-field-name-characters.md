@@ -1,0 +1,51 @@
+---
+id: TSK-046
+title: "Kernel: field names use plain characters"
+status: proposed
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-046-field-name-characters
+depends_on: [TSK-031]
+scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+A field name is lowercase letters, digits and underscores, starting with a letter, so every name works in queries, indexes, `--set name=value` and JSON paths (TSK-031 review: a name holding `"` breaks the query's JSON path).
+
+## Acceptance criteria
+```gherkin
+Scenario: A plain name is accepted
+  When a trait or a type's own field is named `planned_start` or `cab2_decision`
+  Then it is accepted as before
+
+Scenario: Other names are refused
+  When a field is named `Planned`, `plan-start`, `a b`, `2fa` or holds a quote
+  Then it is refused naming the field and the rule
+
+Scenario: Stored names still load
+  Given a database whose stored traits already use another name
+  Then it still opens and its records read; only new or edited definitions are checked
+```
+
+## Constraints
+- The kernel holds the rule; the check is on write only, so no stored database stops loading (ADR-011 is about what is
+  written now).
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- Renaming existing fields.
+
+## Testing notes
+- Kernel unit tests; one storage or binary test for a stored name.
+
+## Release notes
+- Field names are lowercase letters, digits and underscores.
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: proposed until the librarian sets its references (wave with the next batch).

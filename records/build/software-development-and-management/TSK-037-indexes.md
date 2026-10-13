@@ -1,7 +1,7 @@
 ---
 id: TSK-037
 title: "Indexes on request"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-037-indexes
@@ -66,3 +66,5 @@ Scenario: Built-ins are indexed
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: dispatched after TSK-031.
+- 2026-10-13 Leader: dispatched after TSK-031.
