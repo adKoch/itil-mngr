@@ -53,4 +53,5 @@ connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never 
 | `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
 | `builtin.md` | Schema 5: built-in modes and value columns, the tables later 0.2 tasks fill |
 | `query.md` | Record queries: the kernel's `Query` and its checks, the SQL storage runs, comparing datetimes |
+| `indexes.md` | Indexes on request: kept in SQLite's schema, named after the field, matching the query's expression |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

@@ -12,3 +12,4 @@ moved here from `cli/` to keep that folder at 10 (TSK-034).
 |---|---|
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
 | `directory.md` | `itil scope`, `itil user` and `itil group`: scopes, users, groups and members as data |
+| `indexes.md` | `itil index`: list, add and remove indexes on fields; the built-in values' indexes |
