@@ -8,10 +8,23 @@ branch: task/TSK-038-views
 depends_on: [TSK-036, TSK-044]
 scope: [crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md]
 wiki:
+  - wiki/pages/storage/persisting/records.md   # the query of TSK-031, which a view holds (its page storage/query.md exists after it)
+  - wiki/pages/cli/errors.md   # the messages of an unknown field, category or key
+  - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to check a view's comparisons
+  - wiki/pages/metamodel/writing-a-pack.md   # the TOML form and its refusals, the model for a view file
+  - wiki/pages/cli/README.md   # `db info` and me, from TSK-044
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # closest model: a library managed from files (`add <file>`, list, show, remove) and its output
+- wiki/pages/cli/find/list.md   # `record list`, which gains `--view` and the filters of TSK-036
+- wiki/pages/storage/persisting/README.md   # one immediate transaction per change, with its schema event
+- wiki/pages/metamodel/development.md   # ADR-011: view files refuse unknown keys; stored views read back what was written
+[tester]
+- wiki/pages/cli/find/list.md   # what `record list` prints and its JSON
+- wiki/pages/cli/traits.md   # output and exit codes of a managed library
 
 ## Goal
 A view is a saved query kept in the database and managed like traits, so `itil record list --view urgent` runs the same query for everyone (REQ-002 §2.6).

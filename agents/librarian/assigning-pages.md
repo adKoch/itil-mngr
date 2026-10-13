@@ -36,3 +36,9 @@
 - Process pages: `development/records.md` (IDs, task item, Log), `development/defects.md` (defects, checkpoints).
   Errors: `cli/errors.md`; pack authoring: `metamodel/writing-a-pack.md`.
 - A task whose page does not exist yet: name the closest page in Must read and the future page in `scope`.
+
+## References for TSK-032..045 (0.2, second batch)
+- The wiki check refuses a path that does not exist, also in Must read: name the closest existing page and put the
+  future page in the reason ("exists after TSK-nnn"). A kernel-only task gets no [tester] group.
+- Check scopes against `crates/cli/src/commands/db/mod.rs` (`db init --empty`, `db info`), `crates/cli/pack/**` and
+  `crates/acceptance/tests/` (they name the pack's assignment trait and the schema version).

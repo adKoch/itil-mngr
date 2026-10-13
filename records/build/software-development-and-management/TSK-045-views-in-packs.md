@@ -8,10 +8,22 @@ branch: task/TSK-045-views-in-packs
 depends_on: [TSK-038]
 scope: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_loading.rs, crates/storage/tests/import*.rs, wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md]
 wiki:
+  - wiki/pages/metamodel/development.md   # ADR-011: views read from a file refuse unknown keys
+  - wiki/pages/cli/errors.md   # how an import refusal names the item
+  - wiki/pages/storage/README.md   # the views table made by TSK-042
+  - wiki/pages/testing/acceptance.md   # acceptance tests of pack export and import
+  - wiki/pages/cli/pack.md   # the pack's compiled-in files, which TSK-039 gives views
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/packs.md   # closest model: export and import, the file form, conflicts and the one transaction
+- wiki/pages/metamodel/writing-a-pack.md   # the pack file parts and what makes the import refuse it
+- wiki/pages/storage/persisting/README.md   # `load_pack`, `PackError` and the one-transaction rule
+[tester]
+- wiki/pages/cli/packs.md   # what export and import print, exit codes
+- wiki/pages/cli/find/list.md   # list output and JSON, to compare both databases
 
 ## Goal
 Views travel with traits and types, so a team shares its dashboard setup through a pack file (REQ-002 §2.6).

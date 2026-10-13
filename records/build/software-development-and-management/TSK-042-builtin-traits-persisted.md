@@ -8,10 +8,23 @@ branch: task/TSK-042-builtin-traits-persisted
 depends_on: [TSK-032]
 scope: [crates/storage/src/migrations.rs, crates/storage/src/migrations/0005_*.sql, crates/storage/src/builtin.rs, crates/storage/src/builtin/**, crates/storage/src/record_table.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/builtin*.rs, crates/cli/tests/database_options.rs, wiki/pages/storage/**]
 wiki:
+  - wiki/pages/storage/persisting/removal.md   # one transaction that changes columns and logs, as the value moves will
+  - wiki/pages/storage/persisting/README.md   # each Database method, one immediate transaction
+  - wiki/pages/metamodel/record-edits.md   # the events TSK-032 adds to the record change
+  - wiki/pages/testing/README.md   # temporary database files; a 0.1-shaped database in storage tests
+  - wiki/pages/architecture/README.md   # storage never validates; the kernel decides
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/persisting/records.md   # closest model: how records and their events are saved and read back
+- wiki/pages/storage/README.md   # migrations and the schema; the version the tests name
+- wiki/pages/storage/development.md   # a migration that re-creates a table must drop its indexes first
+- wiki/pages/metamodel/types-and-records.md   # the base record that TSK-032 gives the built-in values (its new page builtin-traits.md exists after TSK-032)
+[tester]
+- wiki/pages/storage/README.md   # opening a file made by 0.1; the schema version
+- wiki/pages/cli/README.md   # `db info` shows the schema version
 
 ## Goal
 Storage keeps the built-in modes and every record's built-in values in their own indexed columns, so they are kept, logged and fast to filter (REQ-002 §2.1).

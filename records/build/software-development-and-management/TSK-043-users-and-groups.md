@@ -8,10 +8,23 @@ branch: task/TSK-043-users-and-groups
 depends_on: [TSK-042]
 scope: [crates/kernel/src/people.rs, crates/kernel/src/people/**, crates/kernel/src/lib.rs, crates/storage/src/people.rs, crates/storage/src/people/**, crates/storage/src/lib.rs, crates/storage/tests/people*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/users/**, crates/cli/src/commands/groups/**, crates/cli/tests/users*.rs, crates/cli/tests/groups*.rs, wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/builtin-traits.md]
 wiki:
+  - wiki/pages/storage/README.md   # the 0005 tables made by TSK-042; the schema
+  - wiki/pages/cli/errors.md   # the messages for a name in use or unknown
+  - wiki/pages/metamodel/development.md   # ADR-011: the new events refuse unknown keys and read back
+  - wiki/pages/architecture/README.md   # kernel, storage and cli placement
+  - wiki/pages/testing/README.md   # temporary database files
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # closest model: add/list/show of a managed library, its output, JSON and refusals
+- wiki/pages/storage/persisting/README.md   # one immediate transaction per change, with its schema event
+- wiki/pages/metamodel/record-edits.md   # how a record change is checked; TSK-032 adds the modes and the known-names input (its page builtin-traits.md exists after it)
+- wiki/pages/cli/commands.md   # laying out a command group and its binary tests; `cli.rs` and `commands.rs` lines
+[tester]
+- wiki/pages/cli/traits.md   # output and exit codes of a managed library
+- wiki/pages/cli/records.md   # what `record set` prints when a name is refused
 
 ## Goal
 Users and groups are data the tool manages, and with assignment enforced a record's assignee and group must name known ones (REQ-002 §2.1).

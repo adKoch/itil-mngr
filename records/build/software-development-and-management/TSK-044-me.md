@@ -8,10 +8,21 @@ branch: task/TSK-044-me
 depends_on: [TSK-042]
 scope: [crates/storage/src/settings.rs, crates/storage/src/settings/**, crates/storage/src/lib.rs, crates/storage/tests/settings*.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/db*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md]
 wiki:
+  - wiki/pages/cli/errors.md   # how a note or refusal is printed
+  - wiki/pages/storage/persisting/README.md   # one immediate transaction per change
+  - wiki/pages/testing/README.md   # tests set ITIL_USER on the child process, never on the test's own environment
+  - wiki/pages/architecture/README.md   # settings are storage; reading the environment is the CLI's
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/README.md   # closest model: `db info`, its text and JSON, global options and the Context
+- wiki/pages/storage/README.md   # opening, the schema and the settings table made by TSK-042
+- wiki/pages/cli/commands.md   # the Context, Report and Failure a command uses
+[tester]
+- wiki/pages/cli/README.md   # what `db info` prints and its JSON
+- wiki/pages/cli/errors.md   # exit codes and the refusal texts
 
 ## Goal
 The tool knows who runs a command — from `ITIL_USER` or a database setting — so views like "mine" work for whoever runs them (REQ-002 §2.5).

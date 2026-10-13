@@ -8,10 +8,23 @@ branch: task/TSK-039-status-and-default-views
 depends_on: [TSK-038, TSK-035]
 scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
+  - wiki/pages/cli/find/README.md   # where the status page sits
+  - wiki/pages/cli/errors.md   # how a refusal and a note are printed
+  - wiki/pages/metamodel/writing-a-pack.md   # the TOML form of a view file
+  - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack may break
+  - wiki/pages/cli/README.md   # `db info` and me
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # a library managed from files, which views copy (TSK-038 adds cli/find/views.md)
+- wiki/pages/cli/pack.md   # how the pack's files are compiled in and loaded into a new database
+- wiki/pages/metamodel/itil-pack.md   # the pack types, states and categories the default views name
+- wiki/pages/cli/find/list.md   # the list output and JSON that each dashboard view repeats
+[tester]
+- wiki/pages/cli/find/list.md   # what a list prints and its JSON
+- wiki/pages/cli/pack.md   # what `db init` creates
 
 ## Goal
 `itil status` shows each person a configurable dashboard — their work, urgent and ongoing records — and new pack databases ship useful default views (REQ-002 §2.6).

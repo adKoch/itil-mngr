@@ -8,10 +8,18 @@ branch: task/TSK-032-builtin-traits-storage
 depends_on: []
 scope: [crates/kernel/src/builtin.rs, crates/kernel/src/builtin/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/metamodel/README.md, wiki/pages/metamodel/record-edits.md, wiki/pages/metamodel/types-and-records.md]
 wiki:
+  - wiki/pages/architecture/README.md   # the kernel has no IO; the modes and values are plain kernel types
+  - wiki/pages/metamodel/fields-and-traits.md   # field names are unique across traits; a built-in value is not a field
+  - wiki/pages/development/rust.md   # file size limit, tests in child modules
+  - wiki/pages/glossary/metamodel.md   # base record, trait and the terms the new page must use
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/record-edits.md   # closest model: `change_record`, its edits and events, which gain the built-in values
+- wiki/pages/metamodel/types-and-records.md   # the base record, the record keys and what a move keeps
+- wiki/pages/metamodel/development.md   # ADR-011: the new events refuse unknown keys and read back what was written
 
 ## Goal
 The kernel knows the built-in traits scope, assignment and due, their modes off, on and enforced, and checks and logs their values on any record (REQ-002 §2.1). Storage persists them in TSK-042.
