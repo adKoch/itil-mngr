@@ -24,6 +24,7 @@ commands that need the database open it.
 - `itil type list|show|add|describe|edit` (`setup/types.md`); `itil record create|show|set|move|list|history`
   (`records.md`, `find/list.md`).
 - `itil builtin list|set`: the modes of the built-in traits scope, assignment and due (`setup/builtin.md`).
+- `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
 
@@ -42,10 +43,10 @@ commands that need the database open it.
 |---|---|
 | `commands.md` | How a command group is laid out, and how to add a command and its tests |
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
+| `setup/` | Setting up what records may hold: types, the built-in trait modes, the directory (scopes), later indexes |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
 | `find/` | Finding and focusing: `record list` and its filters, later views and status |
-| `setup/` | Setting up a database: `itil type`, the built-in trait modes, later the directory and indexes |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |

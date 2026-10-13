@@ -41,6 +41,8 @@ tried with the built binary.
   itself`, `the records are already linked that way`, `the records are not linked that way`.
 - `pack import`, any conflict: `the import is refused; nothing changed`, then one line per item, for example
   `trait "k": the key is in use with a different content`.
+- `scope add`: `scope "x" already exists`, `scope key "x y" cannot hold spaces`, `a scope key cannot be blank`,
+  `scope "x" needs a name`.
 
 Kernel and storage refusals that are not a list of problems carry a heading, for example
 `the kernel refused the record change: ...`.

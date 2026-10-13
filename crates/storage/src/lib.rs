@@ -21,6 +21,7 @@ mod record_table;
 mod removal;
 mod restore;
 mod schema_changes;
+mod scopes;
 mod transaction;
 
 pub use builtin::BuiltinModeError;
@@ -33,3 +34,4 @@ pub use pack_import::{ImportConflict, ImportError, Imported, PackKeys};
 pub use pack_loading::{Pack, PackError};
 pub use removal::{RecordsHolding, RemovalImpact};
 pub use restore::RestoreImpact;
+pub use scopes::ScopesError;

@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # where the modes and columns of TSK-032 live
   - wiki/pages/architecture/README.md   # the CLI never validates; the kernel decides
   - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack default may break
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -74,3 +74,27 @@ Scenario: New databases
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
+- 2026-10-13 Leader: worker submission @ ebcb6d9. Accepted outside scope: crates/cli/tests/types_edit.rs and
+  importers/markdown-records/tests/lenient.rs (only where the pack lost `assignment`); wiki moves and fixes under
+  ADR-012. TSK-034 made the same cli/types.md → cli/setup/types.md move and its own cli/setup/README.md; whichever
+  merges second resolves. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` checks every edit once; when a value can't be read, the kernel still checks the readable edits (the TSK-042 note fixed in change.rs)
+  Wiki: must-read wiki/pages/cli/commands.md — a group is `commands/<group>/mod.rs` with `Args` and `run`, registered as one `Command` variant in cli.rs (only my lines added)
+  Wiki: must-read wiki/pages/cli/pack.md — `create_database` fills a draft file and publishes it with a hard link, so the modes are set in the draft
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — every pack type listed `assignment`; all six were changed and the page rewritten
+  Wiki: read wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/cli/errors.md, wiki/pages/development/reviewing.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/builtin.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors.md, wiki/pages/cli/pack.md, wiki/pages/cli/records.md, wiki/pages/metamodel/itil-pack.md
+  Wiki: updated (outside scope, ADR-012) wiki/pages/metamodel/README.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/metamodel/types-and-records.md; moved wiki/pages/cli/types.md → wiki/pages/cli/setup/types.md
+  Wiki: missing a public storage call for the built-in rules (known scopes, users, groups), so the CLI's trial check can name unknown names
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) a 37-line test function. Leader decisions: finding
+  2 — a built-in value given both by its option and by `--set` is refused, like `--set` with `--clear`; the merge
+  with TSK-034 is resolved in this round as the reviewer laid out; the scope binary test is added after the merge.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` refuses a name given to both `--set` and `--clear` before opening the database, because the second would silently undo the first; this is the basis for suggestion 2
+  Wiki: must-read wiki/pages/cli/commands.md — a group is `commands/<group>/mod.rs` with `Args` and `run`, registered as one `Command` variant in `cli.rs`; after TSK-034, with its own `use` line (ADR-012)
+  Wiki: must-read wiki/pages/cli/pack.md — `create_database` builds a draft file and publishes it with a hard link, so modes set in the draft appear whole or not at all
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — every pack type listed the `assignment` trait (`assignee`, `assignment_group`); checked that all six types and the page dropped it
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md (TSK-034)
+  Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/wiki-page-move.md
+  Wiki: missing the rule that a test function also has a 30-line hard ceiling is not on any wiki page (reviewing.md mentions only the file-size gap of the lint group)

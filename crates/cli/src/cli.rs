@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::commands::{builtin, db, links, packs, records, traits, types};
+use crate::commands::builtin;
+use crate::commands::scopes;
+use crate::commands::{db, links, packs, records, traits, types};
 use crate::context::{Context, Format, GlobalOptions};
 use crate::failure::Failure;
 
@@ -36,6 +38,8 @@ pub enum Command {
     Link(links::Args),
     /// Export traits and types to TOML, or import them
     Pack(packs::Args),
+    /// Manage the scopes records may be given
+    Scope(scopes::Args),
     /// Turn the built-in traits scope, assignment and due off, on or enforced
     Builtin(builtin::Args),
 }
@@ -63,6 +67,7 @@ impl Command {
             Command::Record(args) => records::run(args, context),
             Command::Link(args) => links::run(args, context),
             Command::Pack(args) => packs::run(args, context),
+            Command::Scope(args) => scopes::run(args, context),
             Command::Builtin(args) => builtin::run(args, context),
         }
     }

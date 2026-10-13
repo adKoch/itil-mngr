@@ -1,7 +1,7 @@
 ---
 id: TSK-034
 title: "Scopes as data"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-034-scopes
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: the new events refuse unknown keys and read back
   - wiki/pages/architecture/README.md   # kernel, storage and cli placement
   - wiki/pages/testing/README.md   # temporary database files
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -67,3 +67,31 @@ Scenario: Logged
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
+- 2026-10-13 Leader: worker submission @ 66c6eb1. The move of wiki/pages/cli/types.md to cli/setup/types.md (cli/
+  folder limit) is accepted: no open task references it. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — a managed library prints the stored item as JSON for add and `{"<items>": [...]}` for list, and a refusal is exit code 1 naming the key; scope add/list follow that.
+  Wiki: must-read wiki/pages/storage/persisting/README.md — every change appends its event in the same immediate transaction; a refusal rolls back so no row or event is left (tested for a duplicate key).
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — a `RecordEdit::Builtin(BuiltinEdit)` is checked by the kernel when the record changes; used it to test a scope that is not known.
+  Wiki: must-read wiki/pages/cli/commands.md — a group is `commands/<group>/mod.rs` with `Args` and `run`, registered as a `Command` variant in cli.rs; binary tests use the Sandbox (via records_support) with a temporary database.
+  Wiki: read wiki/pages/storage/builtin.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/README.md, wiki/pages/cli/errors.md, wiki/pages/metamodel/development.md, wiki/pages/development/reviewing.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/directory.md
+  Wiki: updated wiki/pages/storage/README.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/storage/persisting/README.md, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors.md, wiki/pages/metamodel/writing-a-pack.md
+  Wiki: updated wiki/pages/cli/types.md moved to wiki/pages/cli/setup/types.md (cli/ folder limit of 10 items)
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) moved cli/setup/types.md still says `README.md`
+  for the cli README. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a refused input is `Failure::rejected`, exit code 1, one `error:` line; scope add follows that.
+  Wiki: must-read wiki/pages/storage/persisting/README.md — a change and its event go in one immediate transaction and what is read is re-added through the kernel; `add_scope`/`read_scopes` do both.
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — `change_record` applies `RecordEdit::Builtin(BuiltinEdit)` and checks the record once; the scope tests use exactly that edit.
+  Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `Args` and `run`, registered as a `Command` variant in `cli.rs`; the scopes group matches.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/storage/builtin.md, wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/types.md
+  Wiki: missing — guidance that moving a page to a subfolder changes the meaning of its bare `README.md`-style references (note written: /home/adam/projects/itil-mngr/agents/reviewer/wiki-page-move.md)
+- 2026-10-13 Leader: worker resubmission @ 0fac550. Wiki lines (worker):
+  Wiki: updated wiki/pages/cli/setup/types.md (its reference to cli/README.md), wiki/pages/storage/README.md (rewrap only)
+- 2026-10-13 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a refused input is `Failure::rejected`, exit code 1, one `error:` line; scope add follows that.
+  Wiki: must-read wiki/pages/storage/persisting/README.md — a change and its event go in one immediate transaction and what is read is re-added through the kernel; `add_scope` and `read_scopes` do both.
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — `change_record` applies `RecordEdit::Builtin(BuiltinEdit)` and checks the record once; the scope tests use that edit.
+  Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `Args` and `run`, registered as a `Command` variant in `cli.rs`; the scopes group matches.
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree and the merged-worktree check run), wiki/guidelines.md
+  Wiki: missing — moving a page into a subfolder changes what its bare `README.md`-style references name (note: /home/adam/projects/itil-mngr/agents/reviewer/wiki-page-move.md)
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
