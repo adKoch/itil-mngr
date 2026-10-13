@@ -85,3 +85,11 @@ Scenario: Bad filters are refused
 - 2026-10-13 Leader: Exception decided as option 1, the recommended one (owner said "continue" without choosing; it
   is on the RC checklist to confirm): from 0.2 `record list` without --sort is in key order. Scope adds
   crates/acceptance/tests/cli_record_set_m3.rs for that one expectation only.
+- 2026-10-13 Leader: worker submission @ 76ed63c (on 78f6e7a, 7738fb0, merge 0a8bcae of release/0.2; outside scope
+  under ADR-012: wiki/pages/cli/errors.md, wiki/pages/storage/persisting/records.md). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/list.md — list prints `key  state  title` and JSON is an array of records; the filters were added here
+  Wiki: must-read wiki/pages/cli/records.md — `--set` reads a value by its field's kind (`values.rs`); --where reuses `read_value`
+  Wiki: must-read wiki/pages/cli/commands.md — input refused before storage is `Failure::rejected` (exit code 1)
+  Wiki: also used wiki/pages/storage/query.md — `RecordQueryError::Refused`/`Storage`; key order when no sort is given
+  Wiki: also used wiki/pages/development/reviewing.md, wiki/pages/metamodel/itil-pack.md (priority, configuration_item)
+  Wiki: updated wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/cli/records.md, wiki/pages/cli/errors.md, wiki/pages/storage/persisting/records.md
