@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: write/read symmetry for the schema-change event
   - wiki/pages/cli/commands.md   # laying out a command in the types group
   - wiki/pages/metamodel/itil-pack.md   # the pack types a trait may be added to
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -73,3 +73,12 @@ Scenario: Logged and kept
   Wiki: read wiki/pages/storage/persisting/removal.md, wiki/pages/metamodel/development.md, wiki/pages/development/reviewing.md
   Wiki: updated wiki/pages/cli/types.md, wiki/pages/metamodel/types-and-records.md
   Wiki: updated (outside scope, ADR-012) wiki/pages/storage/README.md, wiki/pages/storage/persisting/README.md
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) cli/README.md command index lacks `type edit`.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/types.md — type commands print the type like `show`, and `describe` prints JSON Schema; I checked that edit prints like show and that describe includes `cab_decision`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `TypeCatalog::add` refuses a trait missing from the library or used twice, and field names held elsewhere; the edit repeats these (UnknownTrait, TraitAlreadyUsed, FieldNameTaken)
+  Wiki: must-read wiki/pages/cli/traits.md — `trait edit` lets only safe edits pass and prints like `show`; the type edit follows that pattern
+  Wiki: must-read wiki/pages/storage/persisting/README.md — every accepted change appends its event in the same immediate transaction; `add_trait_to_type` writes the type and `type_edited` inside one `self.write`
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/packs.md, wiki/pages/cli/commands.md
+  Wiki: also used wiki/pages/cli/README.md (command index, finding 1), agents/reviewer/merge-wiki-word-limit.md
+  Wiki: missing wiki/pages/cli/commands.md does not say that a new subcommand must be added to the index in cli/README.md
