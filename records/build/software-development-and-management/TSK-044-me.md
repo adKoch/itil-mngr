@@ -6,13 +6,13 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-044-me
 depends_on: [TSK-033]
-scope: [crates/cli/tests/support/mod.rs, crates/storage/src/settings.rs, crates/storage/src/settings/**, crates/storage/src/lib.rs, crates/storage/tests/settings*.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/db*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md]
+scope: [wiki/pages/cli/setup/me.md, wiki/pages/cli/setup/README.md, crates/cli/tests/support/mod.rs, crates/storage/src/settings.rs, crates/storage/src/settings/**, crates/storage/src/lib.rs, crates/storage/tests/settings*.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/db*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md]
 wiki:
   - wiki/pages/cli/errors.md   # how a note or refusal is printed
   - wiki/pages/storage/persisting/README.md   # one immediate transaction per change
   - wiki/pages/testing/README.md   # tests set ITIL_USER on the child process, never on the test's own environment
   - wiki/pages/architecture/README.md   # settings are storage; reading the environment is the CLI's
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -71,3 +71,14 @@ Scenario: Unknown me
   Wiki: created wiki/pages/cli/setup/me.md (`cli/` already holds 10 items, and cli/README.md and storage/README.md would have gone over 600 words)
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md, wiki/pages/cli/setup/README.md (index line for the new page, outside scope)
   Wiki: missing the `me cannot be blank` refusal in wiki/pages/cli/errors.md (outside scope)
+- 2026-10-13 Leader: worker resubmission @ 191ab30 (df0958f: Sandbox clears ITIL_USER; errors.md line; merge of
+  release/0.2 with TSK-033, TSK-037). Wiki lines as in the first submission, plus: updated wiki/pages/cli/errors.md
+  (ADR-012, the `me cannot be blank` refusal).
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) commands.md points to a "Me" section that does
+  not exist. Finding 2 settled by the Leader: wiki/pages/cli/setup/me.md and setup/README.md added to scope.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/README.md — `db info` text and JSON (`{"path", "schema_version"}`); the change extends both and keeps the 0.1 object when nobody is named
+  Wiki: must-read wiki/pages/storage/README.md — storage sections and Items list; the new Settings section points to setup/me.md and the settings table from TSK-042 (storage/builtin.md)
+  Wiki: must-read wiki/pages/cli/commands.md — a command takes what it needs from the Context and prints one Report via context.print; the added line in step 1 has the broken pointer (item 1)
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/errors.md, wiki/pages/testing/README.md, wiki/pages/architecture/README.md, wiki/pages/storage/builtin.md, wiki/guidelines.md, records/design/architecture-management/ADR-012-rules-from-m2.md
+  Wiki: missing — guidance on whether ADR-012 covers adding a new wiki page (and its index line) outside scope; noted in /home/adam/projects/itil-mngr/agents/reviewer/new-wiki-page-scope.md

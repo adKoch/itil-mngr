@@ -62,3 +62,10 @@ Scenario: Stored names still load
   stored-read entry points that skip only the name rule; scope adds traits/library.rs, types/catalog.rs,
   types/catalog_removal.rs, storage definitions.rs (load functions) and storage tests/field_names.rs. Restoring a
   removed trait is allowed whatever its stored names (it brings back what existed).
+- 2026-10-13 Leader: worker submission @ a72e1bf (on fb20ac2, before TSK-037 merged). Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — `check_own_fields` is shared by traits, base traits and types' own fields (through `TypeError::OwnField`), so the new refusal follows the same shape.
+  Wiki: must-read wiki/pages/metamodel/development.md — storage rebuilds the library and catalog by adding stored definitions again through the kernel, so a check placed there runs on read too; this is why the load path got `add_stored`.
+  Wiki: must-read wiki/pages/storage/query.md — fields are read with `json_extract(fields, '$."name"')`, which a `"` breaks; the path stays a bound parameter because older databases may still hold other names.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/persisting/README.md
+  Wiki: updated wiki/pages/metamodel/fields-and-traits.md (plain-name rule, write only, add_stored), wiki/pages/storage/query.md (quote in a name, older databases)
+  Wiki: updated wiki/pages/metamodel/development.md (a rule added later goes on write only: add_stored; the storage test that edits the file), wiki/pages/metamodel/types-and-records.md (type refusal list), wiki/pages/storage/persisting/README.md (load skips the write-only rule)

@@ -73,3 +73,12 @@ Scenario: Bad filters are refused
 - 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
 - 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
 - 2026-10-13 Leader: dispatched (wave 4) after TSK-033.
+- 2026-10-13 Leader: worker Exception @ 78f6e7a — the 0.1 default order of `record list` (catalog order of types)
+  cannot come from one database query; an M3 acceptance test pins it. Asked the owner (options: key order from 0.2,
+  or a catalog-order sort in storage). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/list.md — list prints `key  state  title` and JSON is an array of records; the filters were added here
+  Wiki: must-read wiki/pages/cli/records.md — `--set` reads a value by its field's kind (`values.rs`); --where reuses `read_value`
+  Wiki: must-read wiki/pages/cli/commands.md — input refused before storage is `Failure::rejected` (exit code 1)
+  Wiki: also used wiki/pages/storage/query.md — `RecordQueryError::Refused` / `Storage`; records come in key order when no sort is given (the cause of this exception)
+  Wiki: also used wiki/pages/development/reviewing.md, wiki/pages/metamodel/itil-pack.md (priority, configuration_item)
+  Wiki: updated wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/cli/records.md, wiki/pages/cli/errors.md, wiki/pages/storage/persisting/records.md
