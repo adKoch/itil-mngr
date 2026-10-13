@@ -1,7 +1,7 @@
 ---
 id: TSK-039
 title: "itil status and the default views"
-status: input-required
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
@@ -82,3 +82,4 @@ Scenario: Empty and unknown
   Wiki: must-read wiki/pages/cli/find/list.md — a view runs as stored via `record list --view`; `me` comes from context.me
   Wiki: read wiki/pages/cli/find/views.md, wiki/pages/storage/views.md, wiki/pages/storage/query.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/errors.md, wiki/pages/cli/find/README.md
   Wiki: missing — no page says that a query has no time relative to now, or that it cannot test "groups of me"
+- 2026-10-13 Leader: TSK-047 merged (2ddb55c); work resumes.

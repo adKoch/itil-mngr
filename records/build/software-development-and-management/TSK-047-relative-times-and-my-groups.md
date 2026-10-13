@@ -1,7 +1,7 @@
 ---
 id: TSK-047
 title: "Query: times relative to now and the groups of me"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-047-relative-times-and-my-groups
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/find/list.md   # what `record list` prints, and the JSON the tester reads
   - wiki/pages/cli/setup/me.md   # how me is set and refused when unset; its groups come the same way
   - wiki/pages/architecture/README.md   # the kernel gets the time and the groups from the caller (ADR-008)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -87,3 +87,13 @@ Scenario: Checked on add
   Wiki: updated wiki/pages/storage/README.md — the views.md row
   Wiki: updated wiki/pages/cli/find/views.md — TOML examples (recent, overdue, coming up, my groups), what running.rs gives the kernel, views_relative.rs and its clock
   Wiki: missing — fixed: "a query has no time relative to now" / "cannot test groups of me" (TSK-039 worker) is now in storage/views.md
+- 2026-10-13 Leader: review round 1 — PASS. Non-blocking: (1) bounds are checked after resolving, so a view with
+  `my_groups` can pass on add and be refused at run time when me is in many groups → passed to TSK-039;
+  (2) binary tests read the real clock (`context.rs` out of scope); margins of an hour or more, kernel tests give
+  the time. Leader: no clock task for now. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/views.md — Views::add checks a view by resolving it with stand-ins and then planning it; storage answers only a planned query. I used this to check that the stand-ins (me, group, Unix epoch) give a kinds-only check and that `add_stored` still does not plan.
+  Wiki: must-read wiki/pages/storage/query.md — `Query::plan` checks the bounds (`bounds.rs`, at most 100 conditions with each any_of alternative counted). That is how I found that bounds are checked after `my_groups` spreads (finding 1).
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a view stored before reads back and runs as before. I checked that `resolve` returns a query without me, my_groups or relative times unchanged, and that the serde shapes only gain the `my_groups` word.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/find/views.md
+  Wiki: missing — that bounds are checked after a query is resolved, so a view can pass on add and be refused at run time (I wrote it in agents/reviewer/view-resolve-probes.md for the librarian)
+- 2026-10-13 Leader: merged into release/0.2 (2ddb55c); `scripts/check.sh` all groups pass.
