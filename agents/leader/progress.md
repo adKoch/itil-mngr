@@ -30,8 +30,8 @@ Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
 ## 0.2 (2026-10-13) — RESUME HERE
-REQ-002 approved; release/0.2 open; plan v0.2-plan.md (17 tasks, 7 waves). Merged (14/17): 030–037, 041–044,
-046 (@ d991804). Working: 038 views, 040 related (040 scope moved to storage related.rs, no overlap).
+REQ-002 approved; release/0.2 open; plan v0.2-plan.md (17 tasks, 7 waves). Merged (15/17 incl. 040): 030–037, 040–044,
+046 (@ d991804). Working: 038 views. Librarian batch also: cli/README.md index misses `related`; document "built-in values count in searches when off".
 Next: then 039 status (needs 038, 035), 045 views in packs (038, 039); TSK-036 nits: m3 assertion msg → tester;
 then M2 milestone test (tester), librarian maintenance batch (reviewer notes in agents/reviewer/,
 glossary "built-in trait", split metamodel/types-and-records.md at 600 words, cli_record_set_m3.rs assertion
