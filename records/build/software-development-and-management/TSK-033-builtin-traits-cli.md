@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # where the modes and columns of TSK-032 live
   - wiki/pages/architecture/README.md   # the CLI never validates; the kernel decides
   - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack default may break
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -87,3 +87,14 @@ Scenario: New databases
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors.md, wiki/pages/cli/pack.md, wiki/pages/cli/records.md, wiki/pages/metamodel/itil-pack.md
   Wiki: updated (outside scope, ADR-012) wiki/pages/metamodel/README.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/metamodel/types-and-records.md; moved wiki/pages/cli/types.md → wiki/pages/cli/setup/types.md
   Wiki: missing a public storage call for the built-in rules (known scopes, users, groups), so the CLI's trial check can name unknown names
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) a 37-line test function. Leader decisions: finding
+  2 — a built-in value given both by its option and by `--set` is refused, like `--set` with `--clear`; the merge
+  with TSK-034 is resolved in this round as the reviewer laid out; the scope binary test is added after the merge.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` refuses a name given to both `--set` and `--clear` before opening the database, because the second would silently undo the first; this is the basis for suggestion 2
+  Wiki: must-read wiki/pages/cli/commands.md — a group is `commands/<group>/mod.rs` with `Args` and `run`, registered as one `Command` variant in `cli.rs`; after TSK-034, with its own `use` line (ADR-012)
+  Wiki: must-read wiki/pages/cli/pack.md — `create_database` builds a draft file and publishes it with a hard link, so modes set in the draft appear whole or not at all
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — every pack type listed the `assignment` trait (`assignee`, `assignment_group`); checked that all six types and the page dropped it
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md (TSK-034)
+  Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/wiki-page-move.md
+  Wiki: missing the rule that a test function also has a 30-line hard ceiling is not on any wiki page (reviewing.md mentions only the file-size gap of the lint group)
