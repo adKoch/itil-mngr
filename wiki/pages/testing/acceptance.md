@@ -19,3 +19,8 @@ see `README.md` for the layers.
   the pack); `importer_markdown.rs` builds the importer and runs it.
 - Final (0.1): `cli_final_*.rs`; trait and type events are read from the `events` table
   (plan: `crates/acceptance/test-plan-0.1.md`).
+- 0.2 (`cli_v02_*.rs`, helper `v02_support/`): a pack database by default, `ITIL_USER` removed from each child and set
+  per call (`run_as`). `tests/fixtures/v01.db` is a real database made by the released 0.1.0 binary (schema 4, the
+  old `assignment` trait; INC-1 adam/dba, CHG-1 bob, INC-2); copy it, never edit it. Rows are inserted or backdated
+  through `rusqlite` (20,000 records in one transaction; `updated_at` for stale and recent views), since the
+  binary reads the clock.
