@@ -1,7 +1,7 @@
 //! The rules a type must keep before the catalog accepts it (ADR-004, ADR-005).
 
 use crate::field::FieldDefinition;
-use crate::traits::{RequiredOnRule, Trait, TraitLibrary, check_own_fields};
+use crate::traits::{RequiredOnRule, Trait, TraitError, TraitLibrary, check_own_fields};
 
 use super::{RecordType, TypeError};
 
@@ -30,6 +30,20 @@ pub fn trait_fields(
         fields.extend(used.fields.iter().cloned());
     }
     Ok(fields)
+}
+
+/// Own field names are plain (`FieldDefinition::has_plain_name`); checked only for a type being written.
+pub fn check_plain_own_field_names(record_type: &RecordType) -> Result<(), TypeError> {
+    match record_type
+        .own_fields
+        .iter()
+        .find(|field| !field.has_plain_name())
+    {
+        Some(field) => Err(TypeError::OwnField(TraitError::FieldNameNotPlain {
+            field: field.name.clone(),
+        })),
+        None => Ok(()),
+    }
 }
 
 /// Own fields are valid, and their names are free in every trait and in the other types' own fields.

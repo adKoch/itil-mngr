@@ -33,4 +33,5 @@ SQLite uses an expression index only when the query holds the same expression, w
 ## Tests
 `src/indexes/tests.rs` (a field name with both quote characters, listed whole), `tests/indexes.rs` (built-ins
 listed, kept after reopening, refusals, queries after removal) and `src/query/tests.rs` (a query on an indexed
-field searches the index, and scans once it is removed).
+field searches the index, and scans once it is removed). TSK-046 refuses such names on write, so those fixtures
+add a plain name and rename it in the stored rows, as a database written before holds it.

@@ -96,4 +96,16 @@ impl FieldDefinition {
         self.values = values.iter().map(|value| (*value).to_owned()).collect();
         self
     }
+
+    /// Lowercase ASCII letters, digits and underscores, starting with a letter, so the name works unquoted in
+    /// JSON paths, index names and `--set name=value`. Checked when a definition is written, not when read back.
+    pub(crate) fn has_plain_name(&self) -> bool {
+        let mut letters = self.name.chars();
+        let plain =
+            |letter: char| letter.is_ascii_lowercase() || letter.is_ascii_digit() || letter == '_';
+        letters
+            .next()
+            .is_some_and(|first| first.is_ascii_lowercase())
+            && letters.all(plain)
+    }
 }

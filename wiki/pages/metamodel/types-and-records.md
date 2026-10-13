@@ -6,13 +6,13 @@ reviewed: 2026-10-12
 
 A type is a prefix, a workflow (states and transitions), the traits it uses, own fields and `required_on` rules per
 state. `kernel::RecordType` is serde (de)serialisable and holds `trait_keys`, `own_fields`, a `Workflow` (`chain`
-allows each state to move to the next only; `with_transition` adds more; the first state is the initial one) and
+lets each state move to the next only; `with_transition` adds more; the first state is initial) and
 `required_on`. `TypeCatalog::add(type, &library)` refuses: a repeated key or prefix, a prefix that is not capital
-letters, a trait missing from the library or used twice, an own field whose name any trait, another type's own
-field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a workflow without states or with
-unknown ones, a state without a category (`StateWithoutCategory`), and a `required_on` naming an unknown state or
-field. `add_trait_to_type`: `../cli/setup/types.md`. `RecordType::fields(&library)` returns the trait fields then the
-own fields; `key_of(number)` gives the key (`CHG-12`).
+letters, a trait missing from the library or used twice, an own field name that is not plain (write only)
+or that any trait, another type's own field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a
+workflow without states or with unknown ones, a state without a category (`StateWithoutCategory`), and a
+`required_on` naming an unknown state or field. `add_trait_to_type`: `../cli/setup/types.md`.
+`RecordType::fields(&library)` gives trait fields, then own fields; `key_of(number)` gives the key (`CHG-12`).
 
 ## State categories
 Every workflow state has a `StateCategory` (REQ-002 §2.4): `new`, `active`, `waiting`, `done` or `cancelled`, kept

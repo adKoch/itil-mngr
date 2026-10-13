@@ -35,9 +35,11 @@ and sorting by a list. Field names are unique across traits and types, so a fiel
 `RecordQueryError`: `Refused` (the kernel's `QueryError`) or `Storage`, like `BuiltinModeError`.
 
 - Fields are read with `json_extract(fields, '$."name"')`, the path written in the SQL once the plan accepted the
-  name, quotes escaped (`indexes::field_value_sql`): a bound path matches no index (`indexes.md`). A name holding
-  `"` reads no value (TSK-046). Built-in values come from their columns, so a test on one uses its index
-  (`records_by_assignee` …, `builtin.md`), and a `types` filter the `(type, number)` index.
+  name, quotes escaped (`indexes::field_value_sql`): a bound path matches no index (`indexes.md`). Names written
+  since TSK-046 are plain (`../metamodel/fields-and-traits.md`); an older stored name may hold `"`, which ends the
+  path's label: it reads no value, without error, and escaped quotes keep the SQL valid.
+  Built-in values come from their columns, so a test on one uses its index (`records_by_assignee` …,
+  `builtin.md`), and a `types` filter the `(type, number)` index.
 - Numbers compare as numbers: JSON numbers come out of `json_extract` as SQLite numbers and the value is bound as
   one. JSON `true`/`false` come out as 1/0, so a bool is bound as an integer.
 - Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch

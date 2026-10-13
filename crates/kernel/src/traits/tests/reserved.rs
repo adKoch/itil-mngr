@@ -51,3 +51,88 @@ fn a_base_trait_given_to_the_library_is_checked_too() {
 
     assert!(matches!(refusal, TraitError::FieldNameReserved { .. }));
 }
+
+const NOT_PLAIN: [&str; 7] = [
+    "Planned",
+    "plan-start",
+    "a b",
+    "2fa",
+    "say\"hi\"",
+    "_start",
+    "",
+];
+
+fn with_text_field(key: &str, name: &str) -> Trait {
+    Trait::new(key, key).with_field(FieldDefinition::new(name, FieldKind::Text))
+}
+
+#[test]
+fn lowercase_letters_digits_and_underscores_are_accepted() {
+    let mut library = TraitLibrary::new();
+
+    library
+        .add_custom(with_text_field("cab", "cab2_decision"))
+        .unwrap();
+    library
+        .add_base(with_text_field("plan", "planned_start"))
+        .unwrap();
+
+    assert_eq!(library.traits().len(), 2);
+}
+
+#[test]
+fn a_name_that_is_not_plain_is_refused_naming_the_field_and_the_rule() {
+    for name in NOT_PLAIN {
+        for add in [TraitLibrary::add_custom, TraitLibrary::add_base] {
+            let refusal = add(&mut TraitLibrary::new(), with_text_field("odd", name)).unwrap_err();
+
+            assert_eq!(
+                refusal,
+                TraitError::FieldNameNotPlain { field: name.into() }
+            );
+            let message = refusal.to_string();
+            assert!(
+                message.contains(&format!("\"{name}\"")) && message.contains("lowercase letters")
+            );
+        }
+    }
+}
+
+#[test]
+fn a_stored_trait_reads_back_whatever_its_names() {
+    let mut library = TraitLibrary::new();
+
+    for (position, name) in NOT_PLAIN.into_iter().enumerate() {
+        library
+            .add_stored(with_text_field(&format!("odd{position}"), name))
+            .unwrap();
+    }
+
+    assert_eq!(library.traits().len(), NOT_PLAIN.len());
+}
+
+#[test]
+fn a_stored_trait_with_another_name_is_edited_but_only_gains_plain_names() {
+    let mut library = TraitLibrary::new();
+    library
+        .add_stored(with_text_field("odd", "Planned"))
+        .unwrap();
+    let mut fields = library.get("odd").unwrap().fields.clone();
+    fields.push(FieldDefinition::new("plan-end", FieldKind::Text));
+
+    let refusal = library
+        .edit("odd", TraitEdit::new().with_fields(fields.clone()))
+        .unwrap_err();
+    fields[1].name = "planned_end".into();
+    library
+        .edit("odd", TraitEdit::new().with_fields(fields))
+        .unwrap();
+
+    assert_eq!(
+        refusal,
+        TraitError::FieldNameNotPlain {
+            field: "plan-end".into()
+        }
+    );
+    assert_eq!(library.get("odd").unwrap().version, 2);
+}

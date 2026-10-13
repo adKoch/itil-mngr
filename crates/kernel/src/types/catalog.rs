@@ -2,7 +2,9 @@
 
 use crate::traits::{Trait, TraitLibrary};
 
-use super::rules::{check_own_field_names, check_prefix, check_required_on};
+use super::rules::{
+    check_own_field_names, check_plain_own_field_names, check_prefix, check_required_on,
+};
 use super::{RecordType, TypeError};
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -28,6 +30,17 @@ impl TypeCatalog {
     }
 
     pub fn add(
+        &mut self,
+        record_type: RecordType,
+        library: &TraitLibrary,
+    ) -> Result<(), TypeError> {
+        check_plain_own_field_names(&record_type)?;
+        self.add_stored(record_type, library)
+    }
+
+    /// Adds a type read back from storage. It keeps every rule of `add` except plain own field names, which
+    /// apply to what is written now (ADR-011): a database written before that rule still opens.
+    pub fn add_stored(
         &mut self,
         record_type: RecordType,
         library: &TraitLibrary,

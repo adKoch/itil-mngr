@@ -74,6 +74,18 @@ fn database_with_number_field(folder: &TempDir, field: &str) -> Database {
     database
 }
 
+/// The same with a name TSK-046 refuses on write: written plain, then renamed in the stored rows, the way a
+/// database written before that rule holds it.
+fn database_with_stored_number_field(folder: &TempDir, stored_name: &str) -> Database {
+    let database = database_with_number_field(folder, "plain_name");
+    let renamed = serde_json::to_string(stored_name).unwrap();
+    for (table, column) in [("types", "definition"), ("records", "fields")] {
+        let sql = format!("UPDATE {table} SET {column} = replace({column}, '\"plain_name\"', ?1)");
+        database.connection.execute(&sql, [&renamed]).unwrap();
+    }
+    database
+}
+
 fn equal_to_two(field: &str) -> Query {
     Query::new().with(Operand::field(field), Test::Eq(json!(2)))
 }
@@ -86,7 +98,7 @@ fn keys_found(database: &Database, query: &Query) -> Vec<String> {
 #[test]
 fn a_query_on_an_indexed_field_searches_its_index_and_without_it_reads_every_record() {
     let folder = TempDir::new().unwrap();
-    let mut database = database_with_number_field(&folder, QUOTED_FIELD);
+    let mut database = database_with_stored_number_field(&folder, QUOTED_FIELD);
     database.add_index(QUOTED_FIELD).unwrap();
 
     let indexed = query_plan(&database, &equal_to_two(QUOTED_FIELD));
@@ -100,7 +112,7 @@ fn a_query_on_an_indexed_field_searches_its_index_and_without_it_reads_every_rec
 #[test]
 fn a_field_name_with_an_apostrophe_is_queried_by_its_value() {
     let folder = TempDir::new().unwrap();
-    let database = database_with_number_field(&folder, "it's");
+    let database = database_with_stored_number_field(&folder, "it's");
 
     assert_eq!(keys_found(&database, &equal_to_two("it's")), ["INC-1"]);
 }
@@ -109,7 +121,7 @@ fn a_field_name_with_an_apostrophe_is_queried_by_its_value() {
 #[test]
 fn a_field_name_with_a_double_quote_is_queried_without_error_but_reads_no_value() {
     let folder = TempDir::new().unwrap();
-    let database = database_with_number_field(&folder, QUOTED_FIELD);
+    let database = database_with_stored_number_field(&folder, QUOTED_FIELD);
 
     assert!(keys_found(&database, &equal_to_two(QUOTED_FIELD)).is_empty());
 }

@@ -26,6 +26,8 @@ are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator a
   `TraitError::FieldNameReserved`), a field name already in any trait (the error names field and owner), an enum field
   without values, a `min` or `max` that is not finite (NaN or infinity: `TraitError::LimitNotFinite`, names the
   field and the check; storage would write it as JSON null and lose it).
+- A field name is plain (TSK-046): lowercase letters, digits, `_`, a letter first (`TraitError::FieldNameNotPlain`).
+  Write only: `add_stored` (traits, types) skips it to load and restore; `edit` checks added names (`development.md`).
 - `TypeCatalog::check_trait_fields(&fields)` refuses a field name that a type's own field already holds
   (`TraitError::FieldNameTakenByType`); the library alone cannot see types, so the caller (storage) asks both.
 - `edit(key, TraitEdit)` takes the complete new field list. Safe edits (ADR-005) are exactly: change name or
