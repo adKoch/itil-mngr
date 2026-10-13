@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to check a view's comparisons
   - wiki/pages/metamodel/writing-a-pack.md   # the TOML form and its refusals, the model for a view file
   - wiki/pages/cli/README.md   # `db info` and me, from TSK-044
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -86,3 +86,15 @@ Scenario: Removed
   Wiki: updated wiki/pages/storage/query.md (`any_of`, `me`, the new refusals; tightened to stay at 600 words), wiki/pages/storage/README.md (view events, item line), wiki/pages/cli/find/README.md (item line)
   Wiki: updated outside scope (ADR-012) wiki/pages/cli/README.md (the `itil view` command line), wiki/pages/cli/find/list.md (the `--view` line); both no longer listed every command or option
   Wiki: missing wiki/pages/cli/errors.md has no lines for the view refusals (outside scope, not changed). storage/query.md and storage/README.md are now exactly at the 600-word limit, so TSK-040's edits to query.md will need to split it into a folder.
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) a view's query has no bound on conditions or
+  any_of alternatives; a 1,100-alternative view is accepted and then fails on every run with a database error.
+  Non-blocking: wiki pages still call views future work; a 160-character doc line; errors.md lacks view refusals
+  (→ librarian). Leader note to the worker: ADR-012 rule 3 (no size bound on owner files) stands; the finding
+  applies to the count of query parts. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a managed library takes `add <file>` in TOML or JSON by extension and refuses an unreadable file as one `cannot read <file>: …` line with exit code 1; I checked view files against that (x2–x5 probes)
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` limits `--where`, `--category` and `--tag` to 50 before the database is opened; the view path to the same query has no such limit (finding 1)
+  Wiki: must-read wiki/pages/storage/query.md — every value from the query is a bound parameter except field paths; checked that `Expression::any_of` binds the group's parameters
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule added later goes in the add path and is left out of `add_stored`; checked that `Views::add_stored` checks names only
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree/worktree procedure, TOML probe, wc -l on touched files), wiki/guidelines.md (120-character wrap)
+  Wiki: also used wiki/pages/cli/README.md, wiki/pages/storage/README.md, wiki/pages/cli/find/views.md, wiki/pages/storage/views.md
+  Wiki: missing wiki/pages/cli/errors.md — the view refusals (outside this task's scope)
