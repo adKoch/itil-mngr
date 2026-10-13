@@ -71,3 +71,6 @@ Scenario: Unknown me
   Wiki: created wiki/pages/cli/setup/me.md (`cli/` already holds 10 items, and cli/README.md and storage/README.md would have gone over 600 words)
   Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md, wiki/pages/cli/setup/README.md (index line for the new page, outside scope)
   Wiki: missing the `me cannot be blank` refusal in wiki/pages/cli/errors.md (outside scope)
+- 2026-10-13 Leader: worker resubmission @ 191ab30 (df0958f: Sandbox clears ITIL_USER; errors.md line; merge of
+  release/0.2 with TSK-033, TSK-037). Wiki lines as in the first submission, plus: updated wiki/pages/cli/errors.md
+  (ADR-012, the `me cannot be blank` refusal).
