@@ -1,4 +1,4 @@
-//! TSK-021: `itil pack export`, and a round trip into an empty database.
+//! TSK-021 and TSK-045: `itil pack export`, and a round trip into an empty database.
 
 mod packs_support;
 
@@ -6,7 +6,7 @@ use packs_support::{Itil, SOURCE, text};
 use serde_json::Value;
 
 #[test]
-fn export_writes_every_trait_with_its_origin_and_every_type() {
+fn export_writes_every_trait_with_its_origin_every_type_and_every_view() {
     let itil = Itil::in_sandbox();
     let database = itil.source_database();
     let file = itil.path("setup.toml");
@@ -25,6 +25,8 @@ fn export_writes_every_trait_with_its_origin_and_every_type() {
     expected.push("custom");
     assert_eq!(origins, expected);
     assert_eq!(parsed["types"].as_array().unwrap().len(), 6);
+    assert_eq!(parsed["views"].as_array().unwrap().len(), 9);
+    assert_eq!(report["views"].as_array().unwrap().len(), 9);
     assert_eq!(report["traits"].as_array().unwrap().len(), 6);
 }
 
@@ -40,7 +42,7 @@ fn export_to_a_dash_prints_the_same_text_on_stdout() {
 }
 
 #[test]
-fn an_import_into_an_empty_database_gives_the_same_traits_and_types() {
+fn an_import_into_an_empty_database_gives_the_same_traits_types_and_views() {
     let itil = Itil::in_sandbox();
     let file = itil.exported_file();
     let target = itil.empty_database("target.db");
@@ -49,6 +51,12 @@ fn an_import_into_an_empty_database_gives_the_same_traits_and_types() {
 
     assert_eq!(imported["added"]["traits"].as_array().unwrap().len(), 6);
     assert_eq!(imported["added"]["types"].as_array().unwrap().len(), 6);
+    assert_eq!(imported["added"]["views"].as_array().unwrap().len(), 9);
+    let views = &["view", "list"];
+    assert_eq!(
+        itil.json(&target, views),
+        itil.json(&itil.path(SOURCE), views)
+    );
     assert_eq!(
         itil.definitions(&target),
         itil.definitions(&itil.path(SOURCE))
