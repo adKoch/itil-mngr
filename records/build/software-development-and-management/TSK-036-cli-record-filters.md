@@ -1,0 +1,54 @@
+---
+id: TSK-036
+title: "CLI: record list filters, sort and limit"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-036-cli-record-filters
+depends_on: [TSK-031, TSK-033]
+scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+`itil record list` filters, sorts and limits in the database, so people and scripts find records without `jq` (REQ-002 §2.2).
+
+## Acceptance criteria
+```gherkin
+Scenario: Field filters
+  When `itil record list --type incident --where configuration_item=pg-main-01 --where priority<=2` runs
+  Then only the matching records are listed; `--json` gives the same
+
+Scenario: Category, tag, built-ins, text
+  When `--category active`, `--tag prod`, `--assignee adam`, `--unassigned`, `--scope checkout`,
+    `--due-before <time>` and `--text checkout` are used, alone or together
+  Then the listed records match all of them
+
+Scenario: Sort and limit
+  When `--sort priority --sort -updated --limit 5` is used
+  Then at most 5 records, in that order
+
+Scenario: Bad filters are refused
+  When a filter names an unknown field, an unknown category, or a value of the wrong kind
+  Then exit code 1 naming it
+```
+
+## Constraints
+- No filtering in the CLI itself; the query goes to storage (TSK-031).
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- Saved views (TSK-038).
+
+## Testing notes
+- Binary tests.
+
+## Release notes
+- `itil record list` gains --where, --category, --tag, --assignee, --scope, --due-before, --text, --sort, --limit.
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).

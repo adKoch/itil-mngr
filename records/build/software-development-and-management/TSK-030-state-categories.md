@@ -1,0 +1,55 @@
+---
+id: TSK-030
+title: "Kernel: state categories in workflows"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-030-state-categories
+depends_on: []
+scope: [crates/kernel/src/types.rs, crates/kernel/src/types/workflow.rs, crates/kernel/src/types/workflow/**, crates/kernel/src/types/error.rs, crates/kernel/src/types/rules.rs, crates/kernel/src/types/tests.rs, crates/kernel/src/types/tests/**, crates/kernel/src/lib.rs, crates/cli/pack/types/*.toml, crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, crates/storage/tests/state_categories*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/cli/types.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+Every workflow state has a category — new, active, waiting, done or cancelled — so filters and views can ask for "open" or "ongoing" records across types whose state names differ (REQ-002 §2.4).
+
+## Acceptance criteria
+```gherkin
+Scenario: A type declares categories
+  Given a type file whose workflow gives each state a category
+  When it is added
+  Then `itil type show` and `itil --json type describe` show each state's category
+
+Scenario: Every state needs one category
+  When a type file leaves a state without a category, or names an unknown one
+  Then it is refused naming the state
+
+Scenario: The pack has categories
+  Then every state of the six pack types has the category its meaning gives (e.g. change implement → active,
+    incident on_hold → waiting, closed → done, cancelled → cancelled)
+
+Scenario: Types stored by 0.1 still load
+  Given a database made by 0.1
+  When it is opened
+  Then its types load, each state with a category derived from the workflow, and nothing is refused
+```
+
+## Constraints
+- The kernel holds the rule; no new crate.
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- Filtering by category (TSK-031, TSK-036).
+
+## Testing notes
+- Kernel unit tests; a storage test opening a 0.1-shaped type; binary tests for show and describe.
+
+## Release notes
+- Workflow states have categories (new, active, waiting, done, cancelled).
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).

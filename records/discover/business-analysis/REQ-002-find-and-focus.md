@@ -1,9 +1,9 @@
 ---
 id: REQ-002
 title: Find and focus — built-in traits, indexed filters, state categories, views and `itil status`
-status: proposed   # approved by the owner in chat
+status: approved
 release: 0.2
-approved_by:
+approved_by: owner (chat, 2026-10-13 — "approved")
 ---
 # REQ-002 — Find and focus
 

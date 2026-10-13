@@ -1,0 +1,61 @@
+---
+id: TSK-031
+title: "Storage: record queries in the database"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-031-storage-query
+depends_on: [TSK-030, TSK-032]
+scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/src/record_table.rs, crates/storage/src/lib.rs, crates/storage/tests/query*.rs, crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, wiki/pages/storage/persisting/records.md, wiki/pages/storage/query.md, wiki/pages/storage/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+Storage answers a record query in the database — by type, state, state category, any field with comparisons, tag, built-in values, title text, with sort and limit — so nothing fetches every record to filter it (REQ-002 §2.2; owner: "fetching everything … will be outscaled very fast").
+
+## Acceptance criteria
+```gherkin
+Scenario: Filters combine
+  Given records of several types
+  When a query asks for incidents in category active with impact = 1, tag prod and title containing "checkout"
+  Then exactly the matching records come back, in key order
+
+Scenario: Comparisons on numbers and dates
+  When a query asks for priority <= 2 and planned_start before a given time
+  Then numbers and datetimes compare as numbers and instants, not as text
+
+Scenario: Built-in values
+  Given assignment and due on
+  When a query asks for assignee adam, or due before a time, or no assignee
+  Then the matching records come back
+
+Scenario: Sort and limit
+  When a query sorts by a field or by updated time, descending, with a limit of 10
+  Then at most 10 records come back in that order
+
+Scenario: The database does the work
+  Given 20,000 records
+  When a query matches 10 of them
+  Then it reads only what it needs (verified with the query plan or by timing against fetching all)
+```
+
+## Constraints
+- The query is a kernel type (no IO); storage turns it into SQL with bound parameters only — no text from input in
+  the SQL. Unknown fields or a wrong value kind are refused naming them.
+- Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
+  what was written (ADR-011). Tests use temporary database files, never the default one.
+
+## Out of scope
+- CLI options (TSK-036), indexes (TSK-037), saved views (TSK-038).
+
+## Testing notes
+- Storage integration tests on temporary files; a timing test follows wiki/pages/testing/README.md "Timing tests".
+
+## Release notes
+- Records are filtered in the database.
+
+## Log
+- 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
