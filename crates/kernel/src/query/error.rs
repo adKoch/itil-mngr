@@ -27,6 +27,10 @@ pub enum QueryError {
         operand: String,
         kind: FieldKind,
     },
+    /// An `any_of` group without conditions, which no record could match.
+    EmptyAnyOf,
+    /// The query tests `me` and nobody is named.
+    MeNotSet,
     /// The stored types do not load; storage keeps them loadable, so this means a damaged database.
     Type(TypeError),
 }
@@ -51,6 +55,10 @@ impl fmt::Display for QueryError {
             QueryError::NotSortable { operand, kind } => {
                 write!(formatter, "{operand}: a {kind} cannot be sorted by")
             }
+            QueryError::EmptyAnyOf => {
+                write!(formatter, "an any_of group needs at least one condition")
+            }
+            QueryError::MeNotSet => write!(formatter, "the query compares with me, who is not set"),
             QueryError::Type(error) => write!(formatter, "the stored types do not load: {error}"),
         }
     }

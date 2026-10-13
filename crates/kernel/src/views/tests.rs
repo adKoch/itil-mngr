@@ -1,0 +1,98 @@
+use serde_json::json;
+
+use crate::builtin::BuiltinValue;
+use crate::fixtures::catalog_with_change;
+use crate::query::{Operand, Query, QueryError, Test};
+use crate::types::StateCategory;
+
+use super::*;
+
+fn added(views: &mut Views, view: View) -> Result<View, ViewError> {
+    let (library, catalog) = catalog_with_change();
+    views.add(view, &catalog, &library).cloned()
+}
+
+fn active_changes() -> View {
+    View::new(
+        "active",
+        "Active changes",
+        Query::new().in_category(StateCategory::Active),
+    )
+}
+
+#[test]
+fn a_view_is_kept_and_found_by_its_key() {
+    let mut views = Views::new();
+
+    added(&mut views, active_changes()).unwrap();
+
+    assert_eq!(views.get("active"), Some(&active_changes()));
+}
+
+#[test]
+fn a_view_naming_an_unknown_field_is_refused_naming_view_and_field() {
+    let query = Query::new().with(Operand::field("colour"), Test::Present);
+
+    let error = added(&mut Views::new(), View::new("odd", "Odd", query)).unwrap_err();
+
+    let expected = QueryError::UnknownField("colour".into());
+    assert_eq!(
+        error,
+        ViewError::Query {
+            key: "odd".into(),
+            error: expected
+        }
+    );
+}
+
+#[test]
+fn a_view_comparing_with_me_is_checked_without_me() {
+    let query = Query::new().with(Operand::Builtin(BuiltinValue::Assignee), Test::Me);
+
+    let kept = added(&mut Views::new(), View::new("mine", "Mine", query));
+
+    assert!(kept.is_ok(), "{kept:?}");
+}
+
+#[test]
+fn keys_in_use_with_spaces_or_blank_names_are_refused() {
+    let mut views = Views::new();
+    added(&mut views, active_changes()).unwrap();
+    let spaced = View::new("my view", "Mine", Query::new());
+    let unnamed = View::new("unnamed", " ", Query::new());
+
+    assert!(matches!(
+        added(&mut views, active_changes()),
+        Err(ViewError::KeyInUse { .. })
+    ));
+    assert!(matches!(
+        added(&mut views, spaced),
+        Err(ViewError::KeyWithSpace { .. })
+    ));
+    assert!(matches!(
+        added(&mut views, unnamed),
+        Err(ViewError::BlankName { .. })
+    ));
+}
+
+#[test]
+fn a_removed_view_is_gone_and_an_unknown_one_refused() {
+    let mut views = Views::new();
+    added(&mut views, active_changes()).unwrap();
+
+    assert_eq!(views.remove("active"), Ok(active_changes()));
+    assert_eq!(views.get("active"), None);
+    assert!(matches!(
+        views.remove("active"),
+        Err(ViewError::Unknown { .. })
+    ));
+}
+
+#[test]
+fn a_stored_view_with_an_unknown_key_is_refused() {
+    let stored = json!({ "key": "a", "name": "A", "query": {}, "colour": "red" });
+
+    let error = serde_json::from_value::<View>(stored).unwrap_err();
+
+    assert!(error.to_string().contains("colour"), "{error}");
+}

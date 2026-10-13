@@ -42,7 +42,7 @@ its own JSON (`../cli/setup/directory.md`). A type
 the row is read (TSK-030, `../metamodel/types-and-records.md`), tested in `tests/state_categories.rs`.
 `events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `type_edited`,
 `trait_removed`, `trait_restored`, `builtin_mode_changed`, `scope_added`, `user_added`, `group_added`,
-`group_member_added`).
+`group_member_added`, `view_added`, `view_removed`).
 
 A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
 connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
@@ -56,5 +56,6 @@ Local settings such as who "me" is: `settings.rs`, the `settings` table (`../cli
 | `persisting/` | Persisting changes: the calls, one transaction per change; records; trait removal and restore |
 | `builtin.md` | Schema 5: built-in modes and value columns, the tables later 0.2 tasks fill |
 | `query.md` | Record queries: the kernel's `Query` and its checks, the SQL storage runs, comparing datetimes |
+| `views.md` | Saved views: the kernel's checks, me, the `views` table and its events |
 | `indexes.md` | Indexes on request: kept in SQLite's schema, named after the field, matching the query's expression |
 | `development.md` | Opening a new file from several processes, checks on write, testing concurrency |

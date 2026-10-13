@@ -13,10 +13,17 @@ pub(super) fn planned_test(
     kind: &FieldKind,
     test: &Test,
 ) -> Result<PlannedTest, QueryError> {
-    match comparison_of(test) {
-        Some((comparison, value)) => compared(operand, kind, comparison, value),
-        None if *test == Test::Empty => Ok(PlannedTest::Empty),
-        None => Ok(PlannedTest::Present),
+    let compare = |comparison, value| compared(operand, kind, comparison, value);
+    match test {
+        Test::Eq(value) => compare(Comparison::Eq, value),
+        Test::Ne(value) => compare(Comparison::Ne, value),
+        Test::Lt(value) => compare(Comparison::Lt, value),
+        Test::Le(value) => compare(Comparison::Le, value),
+        Test::Gt(value) => compare(Comparison::Gt, value),
+        Test::Ge(value) => compare(Comparison::Ge, value),
+        Test::Empty => Ok(PlannedTest::Empty),
+        Test::Present => Ok(PlannedTest::Present),
+        Test::Me => Err(QueryError::MeNotSet),
     }
 }
 
@@ -25,18 +32,6 @@ pub(super) fn value_kind(kind: &FieldKind) -> &FieldKind {
     match kind {
         FieldKind::List(item) => item,
         scalar => scalar,
-    }
-}
-
-fn comparison_of(test: &Test) -> Option<(Comparison, &Value)> {
-    match test {
-        Test::Eq(value) => Some((Comparison::Eq, value)),
-        Test::Ne(value) => Some((Comparison::Ne, value)),
-        Test::Lt(value) => Some((Comparison::Lt, value)),
-        Test::Le(value) => Some((Comparison::Le, value)),
-        Test::Gt(value) => Some((Comparison::Gt, value)),
-        Test::Ge(value) => Some((Comparison::Ge, value)),
-        Test::Empty | Test::Present => None,
     }
 }
 

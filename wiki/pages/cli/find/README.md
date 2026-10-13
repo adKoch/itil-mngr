@@ -11,3 +11,4 @@ directory, indexes, views and `itil status`. Created when `cli/` reached 9 items
 | Item | What it covers |
 |---|---|
 | `list.md` | `itil record list` (filters, sort, limit) and `record history`: output, JSON, order, refusals |
+| `views.md` | `itil view` and `record list --view`: view files, output, me, refusals |

@@ -31,6 +31,15 @@ impl Expression {
         value
     }
 
+    /// The group's conditions joined with `OR`, in brackets so the `AND` around it keeps them together.
+    pub(super) fn any_of(group: &[PlannedCondition]) -> Self {
+        let tests: Vec<Expression> = group.iter().map(Expression::of_condition).collect();
+        let pieces: Vec<String> = tests.iter().map(|test| format!("({})", test.sql)).collect();
+        let sql = format!("({})", pieces.join(" OR "));
+        let parameters = tests.into_iter().flat_map(|test| test.parameters).collect();
+        Expression { sql, parameters }
+    }
+
     pub(super) fn of_condition(condition: &PlannedCondition) -> Self {
         let value = Expression::of_operand(&condition.operand);
         if condition.in_list {

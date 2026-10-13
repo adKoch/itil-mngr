@@ -13,6 +13,7 @@ mod scopes;
 mod traits;
 mod types;
 mod validation;
+mod views;
 
 pub use builtin::{AssignmentMoveRefused, moving_events_of, old_assignment_removal};
 pub use builtin::{
@@ -35,3 +36,4 @@ pub use traits::{
 };
 pub use types::{RecordType, StateCategory, Transition, TypeCatalog, TypeError, Workflow};
 pub use validation::{FieldValues, validate};
+pub use views::{View, ViewError, Views};

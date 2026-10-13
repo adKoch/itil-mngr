@@ -175,3 +175,20 @@ fn equal_on_a_list_compares_its_items() {
         }
     );
 }
+
+#[test]
+fn an_any_of_group_is_planned_and_an_empty_one_refused() {
+    let priority = Condition {
+        on: Operand::field("priority"),
+        test: Test::Le(json!(2)),
+    };
+    let grouped = incidents_with_any(vec![priority.clone(), priority]);
+    let empty = incidents_with_any(Vec::new());
+
+    assert_eq!(grouped.unwrap().any_of[0].len(), 2);
+    assert_eq!(empty, Err(QueryError::EmptyAnyOf));
+}
+
+fn incidents_with_any(group: Vec<Condition>) -> Result<QueryPlan, QueryError> {
+    planned(Query::new().of_type("incident").with_any(group))
+}

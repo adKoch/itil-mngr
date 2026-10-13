@@ -4,8 +4,8 @@ reviewed: 2026-10-13
 ---
 # Record queries
 
-REQ-002 §2.2: records are filtered, sorted and limited in the database, never fetched whole and filtered by the
-caller (TSK-031). The CLI options (TSK-036), indexes on request (TSK-037) and saved views (TSK-038) build on it.
+Records are filtered, sorted and limited in the database, not by the caller (REQ-002 §2.2, TSK-031). The CLI
+options (TSK-036), indexes (TSK-037) and views (TSK-038, `views.md`) build on it.
 
 ## The query (kernel)
 `kernel::Query` is serde, refuses unknown keys, and leaves out what it does not use:
@@ -15,10 +15,12 @@ caller (TSK-031). The CLI options (TSK-036), indexes on request (TSK-037) and sa
                   { "on": { "builtin": "assignee" }, "test": "empty" } ],
   "sort": [ { "by": "updated", "descending": true } ], "limit": 10 }
 ```
-- `types`, `states` and `categories` each match any of their items; every condition and every tag must hold.
-  States and categories become the (type, state) pairs of the types reached (all types when `types` is empty).
+- `types`, `states` and `categories` each match any of their items; every condition and every tag must hold,
+  and one condition of each `any_of` group. States and categories become the (type, state) pairs of the types
+  reached (all types when `types` is empty).
 - An operand is a `field` of the types reached, a `builtin` value (`scope`, `assignee`, `assignment_group`,
-  `due`), or `created` / `updated`. Tests: `eq`, `ne`, `lt`, `le`, `gt`, `ge` with a value, `empty`, `present`.
+  `due`), or `created` / `updated`. Tests: `eq`, `ne`, `lt`, `le`, `gt`, `ge` with a value, `empty`, `present`,
+  `me` (`views.md`).
 - `ne` also matches a record without the value. On a list field `eq` means "holds the item", `ne` "does not".
 - `title_contains` ignores case for ASCII letters only (SQLite `LIKE`); `%` and `_` match themselves.
 - Records come in key order; `sort` goes first, key order breaks ties, and records without the value come last
@@ -27,7 +29,8 @@ caller (TSK-031). The CLI options (TSK-036), indexes on request (TSK-037) and sa
 `Query::plan(&catalog, &library)` checks the query and gives a `QueryPlan`; it refuses (`QueryError`), naming the
 part: an unknown type, a state no reached type has, a field no reached type has (a field of a type outside
 `types` is unknown), a value not of the operand's kind, `lt`/`le`/`gt`/`ge` on anything but a number or a datetime,
-and sorting by a list. Field names are unique across traits and types, so a field has one kind everywhere.
+sorting by a list, an empty `any_of` group, and a `me` left in. Field names are unique across traits and types,
+so a field has one kind everywhere.
 
 ## Answering it (storage)
 `Database::query_records(&Query)` loads the definitions, plans the query, and runs one `SELECT` built from the plan
@@ -40,11 +43,11 @@ and sorting by a list. Field names are unique across traits and types, so a fiel
   path's label: it reads no value, without error, and escaped quotes keep the SQL valid.
   Built-in values come from their columns, so a test on one uses its index (`records_by_assignee` …,
   `builtin.md`), and a `types` filter the `(type, number)` index.
-- Numbers compare as numbers: JSON numbers come out of `json_extract` as SQLite numbers and the value is bound as
-  one. JSON `true`/`false` come out as 1/0, so a bool is bound as an integer.
+- Numbers compare as numbers (`json_extract` gives SQLite numbers; the value is bound as one); JSON
+  `true`/`false` read as 1/0, so a bool binds as an integer.
 - Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch
-  (`kernel::microseconds_since_epoch`, jiff), and storage registers the SQL function `itil_instant` that does the
-  same to the stored text, so `+02:00` and `Z` times compare correctly. A stored text that is no time reads as no
+  (`kernel::microseconds_since_epoch`, jiff), and storage's SQL function `itil_instant` does the same to the
+  stored text, so `+02:00` and `Z` times compare correctly. A stored text that is no time reads as no
   value. Wrapping a column in the function stops SQLite from using an index on it.
 
 ## Tests

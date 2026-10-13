@@ -28,6 +28,7 @@ commands that need the database open it.
 - `itil builtin list|set`: the modes of the built-in traits scope, assignment and due (`setup/builtin.md`).
 - `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
+- `itil view list|show|add|remove`: saved queries, run with `record list --view` (`find/views.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
 - `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
   (`setup/directory.md`).
