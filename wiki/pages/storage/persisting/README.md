@@ -10,8 +10,8 @@ writes the result and its events in **one immediate transaction** (`Database::wr
 event or taken number is left). Times (`at`) are given by the caller.
 
 - Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
-- Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `trait_library`,
-  `type_catalog`.
+- Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `add_trait_to_type`
+  (logs the edited type as `type_edited`; records are not touched), `trait_library`, `type_catalog`.
 - Packs: `load_pack(&Pack { traits, types }, at)` adds the traits as base traits (whatever their `origin`), then the
   types, each with its `trait_added` / `type_added` event, in one immediate transaction. The first trait or type
   the kernel refuses (invalid, or its key already present) is named in `PackError::Trait` / `PackError::Type` and

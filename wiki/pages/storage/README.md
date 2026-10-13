@@ -39,8 +39,8 @@ Version 4 added `links` (record ids, unique per triple). Version 5 (0.2) added t
 managed-data tables (`builtin.md`). A type `definition` written by 0.1 has no workflow
 `categories`; no migration adds them: the kernel derives them each time the row is read (TSK-030,
 `../metamodel/types-and-records.md`), tested in `tests/state_categories.rs`.
-`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `trait_removed`,
-`trait_restored`, `builtin_mode_changed`).
+`events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `type_edited`,
+`trait_removed`, `trait_restored`, `builtin_mode_changed`).
 
 A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
 connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).

@@ -53,6 +53,24 @@ impl Database {
             log_schema_change(connection, "type_added", &record_type, at)
         })
     }
+
+    /// Adds a library trait to a stored type, pack types included, and logs the edited type as a
+    /// `type_edited` schema change. Records are left as they are (REQ-002 §2.8).
+    pub fn add_trait_to_type(
+        &mut self,
+        type_key: &str,
+        trait_key: &str,
+        at: &str,
+    ) -> Result<RecordType, StorageError> {
+        self.write(|connection| {
+            let library = definitions::load_library(connection)?;
+            let mut catalog = definitions::load_catalog(connection, &library)?;
+            let edited = catalog.add_trait_to_type(type_key, trait_key, &library)?;
+            definitions::replace(connection, Table::Types, edited)?;
+            log_schema_change(connection, "type_edited", edited, at)?;
+            Ok(edited.clone())
+        })
+    }
 }
 
 pub(crate) fn accepted_trait<'a>(

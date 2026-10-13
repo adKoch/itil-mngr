@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-042-builtin-traits-persisted
 depends_on: [TSK-032]
-scope: [crates/storage/src/migrations.rs, crates/storage/src/migrations/0005_*.sql, crates/storage/src/builtin.rs, crates/storage/src/builtin/**, crates/storage/src/record_table.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/builtin*.rs, crates/cli/tests/database_options.rs, wiki/pages/storage/**]
+scope: [crates/storage/tests/trait_restore.rs, crates/storage/src/migrations.rs, crates/storage/src/migrations/0005_*.sql, crates/storage/src/builtin.rs, crates/storage/src/builtin/**, crates/storage/src/record_table.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/builtin*.rs, crates/cli/tests/database_options.rs, wiki/pages/storage/**]
 wiki:
   - wiki/pages/storage/persisting/removal.md   # one transaction that changes columns and logs, as the value moves will
   - wiki/pages/storage/persisting/README.md   # each Database method, one immediate transaction
@@ -70,3 +70,5 @@ Scenario: All the 0.2 tables exist
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: dispatched on its branch @ c768e70 (after TSK-032).
+- 2026-10-13 Leader: worker Exception @ ab195e9 — option 1: crates/storage/tests/trait_restore.rs added to scope (name
+  the columns in its INSERT … SELECT). The `views` table in 0005 is accepted (TSK-038 keeps views in the database).
