@@ -1,12 +1,12 @@
 ---
 id: TSK-046
 title: "Kernel: field names use plain characters"
-status: proposed
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-046-field-name-characters
 depends_on: [TSK-031]
-scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md]
+scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md]
 wiki:
   - wiki/pages/metamodel/types-and-records.md   # a type's own fields and where the type rules check them
   - wiki/pages/cli/errors.md   # how a refusal names the field and the rule
@@ -57,3 +57,4 @@ Scenario: Stored names still load
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: proposed until the librarian sets its references (wave with the next batch).
+- 2026-10-13 Leader: referenced (librarian @ 0019d95); scope adds storage/query.md and storage/indexes.md; dispatched.

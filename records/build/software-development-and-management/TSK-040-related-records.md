@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-040-related-records
 depends_on: [TSK-031, TSK-036]
-scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/tests/related*.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/mod.rs, crates/cli/tests/records_related*.rs, wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md]
+scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/tests/related*.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/mod.rs, crates/cli/tests/records_related*.rs, wiki/pages/cli/find/list.md, wiki/pages/cli/find/README.md, wiki/pages/storage/query.md]
 wiki:
   - wiki/pages/cli/errors.md   # the messages of an unknown record
   - wiki/pages/storage/README.md   # the schema and the columns the query reads
@@ -63,3 +63,4 @@ Scenario: JSON
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).

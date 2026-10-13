@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-038-views
 depends_on: [TSK-036, TSK-044]
-scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/storage/src/query.rs, crates/storage/src/query/**, crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md]
+scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/storage/src/query.rs, crates/storage/src/query/**, crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md, wiki/pages/storage/query.md]
 wiki:
   - wiki/pages/storage/persisting/README.md   # one immediate transaction per change, with its schema event
   - wiki/pages/storage/builtin.md   # the `views` table that migration 0005 made, and the built-in columns a view may test
@@ -71,3 +71,4 @@ Scenario: Removed
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: scope adds the kernel and storage query modules; OR between conditions added to Constraints (gap found in TSK-031).
+- 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
