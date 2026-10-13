@@ -1,7 +1,7 @@
 ---
 id: TSK-030
 title: "Kernel: state categories in workflows"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-030-state-categories
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/pack.md   # the pack files are compiled in and parsed at once; a bad one panics
   - wiki/pages/testing/README.md   # temporary database files, never the default one
   - wiki/pages/development/rust.md   # file size limit and tests in child modules
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -80,3 +80,14 @@ Scenario: Types stored by 0.1 still load
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/development/rust.md, wiki/pages/storage/README.md, wiki/pages/cli/pack.md, wiki/pages/testing/README.md
   Wiki: updated wiki/pages/metamodel/types-and-records.md (new "State categories" section, and a "Records" heading for the existing record text), wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md (new "State categories" section), wiki/pages/cli/types.md, wiki/pages/storage/README.md
   Wiki: missing glossary term "state category" in wiki/pages/glossary/metamodel.md (outside scope; nothing there became untrue)
+- 2026-10-13 Leader: review round 1 — PASS (checked against a real v0.1.0 database). For the owner at the RC: a 0.1
+  database cannot take the new pack's categories through `pack import` (key in use, different content); incident and
+  problem `resolved = done` could be read as `waiting`. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — TypeCatalog::add refuses a workflow with unknown states; the change adds StateWithoutCategory to that list and checks it in Workflow::check
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — the six pack types and their state order; I compared each pack category against it and the new State categories section
+  Wiki: must-read wiki/pages/cli/types.md — show prints the states, and describe puts the workflow under x-itil; both now carry the categories, which I checked by hand
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 (unknown keys refused, stored data reads back as written); I checked that WorkflowForm keeps deny_unknown_fields and that explicit categories read back equal (pack export/import says unchanged)
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/README.md, wiki/pages/metamodel/type-example.md
+  Wiki: also used .claude/rules/clean-code.md (file and function limits)
+  Wiki: missing how to make a real older-release database to review a compatibility claim — I put a note at /home/adam/projects/itil-mngr/agents/reviewer/old-release-database.md for the librarian
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
