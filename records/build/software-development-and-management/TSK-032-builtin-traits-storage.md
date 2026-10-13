@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-032-builtin-traits-storage
 depends_on: []
-scope: [crates/kernel/src/builtin.rs, crates/kernel/src/builtin/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/metamodel/README.md, wiki/pages/metamodel/record-edits.md, wiki/pages/metamodel/types-and-records.md]
+scope: [crates/kernel/src/problem.rs, crates/kernel/src/traits/restore/tests.rs, crates/storage/src/record_table.rs, crates/cli/src/commands/records/history.rs, crates/kernel/src/builtin.rs, crates/kernel/src/builtin/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/metamodel/README.md, wiki/pages/metamodel/record-edits.md, wiki/pages/metamodel/types-and-records.md]
 wiki:
   - wiki/pages/architecture/README.md   # the kernel has no IO; the modes and values are plain kernel types
   - wiki/pages/metamodel/fields-and-traits.md   # field names are unique across traits; a built-in value is not a field
@@ -66,3 +66,14 @@ Scenario: Events read back
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: referenced (librarian @ 095c2c4); dispatched on its branch.
+- 2026-10-13 Leader: worker Exception @ c0ccf23 — option A: problem.rs (two Reasons), traits/restore/tests.rs,
+  storage record_table.rs and cli records/history.rs (one line or arm each) added to scope; none overlaps TSK-041.
+  Worker choices accepted for review: scope cannot be enforced in 0.2; due enforced = on; due is RFC 3339; blank
+  refused; built-in names not reserved (0.1 `assignee` fields keep loading). Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — change_record applies the edits in order and checks the record they leave once; an edit that changes nothing has no event (BuiltinChanged follows this)
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — a title is checked only where given, never in problems, so old records are not locked (the built-in checks follow the same rule)
+  Wiki: must-read wiki/pages/metamodel/development.md — stored kernel types refuse unknown keys (ADR-011): BuiltinModes, BuiltinValues, BuiltinModeChanged and the event do, with tests
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/development/rust.md, wiki/pages/glossary/metamodel.md, wiki/guidelines.md
+  Wiki: created wiki/pages/metamodel/builtin-traits.md
+  Wiki: updated wiki/pages/metamodel/README.md, wiki/pages/metamodel/record-edits.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: missing glossary term "built-in trait" (wiki/pages/glossary/metamodel.md is outside scope)
