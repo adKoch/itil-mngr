@@ -20,8 +20,8 @@ commands that need the database open it.
 - `itil db info`: the path used, the schema version and who "me" is. JSON: `{"path": ..., "schema_version": ...,
   "me": ...}`, `me` left out when nobody is named (`setup/me.md`).
 - `itil db set me <user>`: store who runs the commands; `ITIL_USER` wins over it (`setup/me.md`).
-- `itil db init [--empty]`: create the file with the pack (assignment and due on), or without traits, types and
-  built-in traits on; refused if it exists.
+- `itil db init [--empty]`: create the file with the pack (assignment and due on, the default views), or without
+  traits, types, views and built-in traits on; refused if it exists.
 - `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).
 - `itil type list|show|add|describe|edit` (`setup/types.md`); `itil record create|show|set|move|list|history`
   (`records.md`, `find/list.md`).
@@ -29,6 +29,7 @@ commands that need the database open it.
 - `itil scope add|list`: the scopes records may be given (`setup/directory.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil view list|show|add|remove`: saved queries, run with `record list --view` (`find/views.md`).
+- `itil status [set <view>...]`: the dashboard, each view with its records; `set` picks its views (`find/status.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
 - `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
   (`setup/directory.md`).
@@ -51,7 +52,7 @@ commands that need the database open it.
 | `setup/` | Setting up what records may hold: types, built-in trait modes, the directory (scopes, users, groups) |
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
-| `find/` | Finding and focusing: `record list` and its filters, related records, views, later status |
+| `find/` | Finding and focusing: `record list` and its filters, related records, views, status |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |

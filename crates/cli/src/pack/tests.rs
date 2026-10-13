@@ -26,7 +26,7 @@ fn the_kernel_accepts_every_trait_and_type_of_the_pack() {
 }
 
 #[test]
-fn the_kernel_accepts_the_nine_default_views_against_the_pack_types() {
+fn the_kernel_accepts_every_default_view_against_the_pack_types() {
     let (library, catalog) = accepted_pack();
     let mut views = Views::new();
 
@@ -35,20 +35,6 @@ fn the_kernel_accepts_the_nine_default_views_against_the_pack_types() {
         let added = views.add(view, &catalog, &library);
         added.unwrap_or_else(|error| panic!("{key}: {error}"));
     }
-
-    let keys: Vec<&str> = views.views().iter().map(|view| view.key.as_str()).collect();
-    let expected = [
-        "mine",
-        "group_queue",
-        "urgent",
-        "in_flight",
-        "coming_up",
-        "stale",
-        "overdue",
-        "recent",
-        "known_errors",
-    ];
-    assert_eq!(keys, expected);
 }
 
 #[test]

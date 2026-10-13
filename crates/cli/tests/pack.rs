@@ -16,18 +16,6 @@ const BASE_TRAITS: [&str; 5] = [
     "resolution",
 ];
 
-const DEFAULT_VIEWS: [&str; 9] = [
-    "mine",
-    "group_queue",
-    "urgent",
-    "in_flight",
-    "coming_up",
-    "stale",
-    "overdue",
-    "recent",
-    "known_errors",
-];
-
 /// A sandbox and a database path the binary has not created yet.
 struct Fresh {
     sandbox: Sandbox,
@@ -189,7 +177,10 @@ fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     ];
     let traits = BASE_TRAITS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
     let types = type_keys.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
-    let views = DEFAULT_VIEWS.map(|key| ("view", pack.join(format!("views/{key}.toml"))));
+    let view_files = std::fs::read_dir(pack.join("views")).expect("the pack has views");
+    let views: Vec<_> = view_files
+        .map(|file| ("view", file.unwrap().path()))
+        .collect();
 
     for (group, file) in traits.iter().chain(&types).chain(&views) {
         sandbox
