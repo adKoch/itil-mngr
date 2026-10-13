@@ -29,7 +29,6 @@
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
-## Released (2026-10-12)
-v0.1.0 accepted by the owner, merged into main and tagged. Next: plan 0.2 with the owner (approved wiki
-investigations in records/transition/release-management/v0.2-wiki-investigations.md; ideas raised: central server
-and sync, re-import of changed files, removing types, export of records).
+## Released (2026-10-12); 0.2 in discussion
+v0.1.0 on main. REQ-002 (find and focus) drafted from the owner's answers 2026-10-12/13, awaiting approval;
+then create release/0.2, librarian investigations + references batch, plan tasks.
