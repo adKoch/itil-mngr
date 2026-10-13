@@ -1,9 +1,12 @@
+mod settings;
+
 use std::path::Path;
 
 use clap::{Args as ClapArgs, Subcommand};
 use serde_json::{Value, json};
+use storage::Setting;
 
-use crate::context::Context;
+use crate::context::{Context, Me};
 use crate::failure::Failure;
 use crate::pack::{Contents, Creation, create_database};
 use crate::report::Report;
@@ -24,6 +27,13 @@ enum Command {
         #[arg(long)]
         empty: bool,
     },
+    /// Store a local setting of the database; `me` names who runs the commands
+    Set {
+        /// The setting: me
+        #[arg(value_parser = settings::setting_named)]
+        setting: Setting,
+        value: String,
+    },
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
@@ -31,6 +41,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         Command::Info => show_info(context),
         Command::Init { empty: false } => initialize(Contents::ItilPack, context),
         Command::Init { empty: true } => initialize(Contents::Empty, context),
+        Command::Set { setting, value } => settings::set(setting, value, context),
     }
 }
 
@@ -39,6 +50,7 @@ fn show_info(context: &Context) -> Result<(), Failure> {
     let info = DatabaseSummary {
         path: opened.path.display().to_string(),
         schema_version: opened.database.schema_version()?,
+        me: context.me(&opened.database)?,
     };
     context.print(&info)
 }
@@ -59,18 +71,26 @@ fn already_there(path: &Path) -> Failure {
 struct DatabaseSummary {
     path: String,
     schema_version: usize,
+    me: Option<Me>,
 }
 
 impl Report for DatabaseSummary {
     fn human(&self) -> String {
         format!(
-            "database: {}\nschema version: {}",
-            self.path, self.schema_version
+            "database: {}\nschema version: {}\n{}",
+            self.path,
+            self.schema_version,
+            settings::me_line(self.me.as_ref())
         )
     }
 
+    /// `me` is left out when nobody is named, so the object of 0.1 is unchanged then.
     fn json(&self) -> Value {
-        json!({ "path": self.path, "schema_version": self.schema_version })
+        let mut summary = json!({ "path": self.path, "schema_version": self.schema_version });
+        if let Some(me) = &self.me {
+            summary["me"] = json!(me.user);
+        }
+        summary
     }
 }
 
