@@ -66,3 +66,13 @@ Scenario: Nothing to move
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: dispatched (wave 4) after TSK-033.
+- 2026-10-13 Leader: worker submission @ e9b319e (tried on a real v0.1.0 database). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/removal.md — nothing may be logged between the field_cleared run and trait_removed, or restore gives back fewer values; the moved builtin_changed events are logged before the run
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — base traits are fixed (library refuses their removal) and restore re-adds a trait as custom from its TraitRemoval
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — 0.1's pack gave all six types the assignment trait (assignee, assignment_group)
+  Wiki: must-read wiki/pages/storage/persisting/records.md — events are applied and saved with the record in the same transaction (apply_and_log, record_table::update)
+  Wiki: read wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/cli/setup/builtin.md, wiki/pages/development/reviewing.md, agents/reviewer/old-release-database.md
+  Wiki: updated wiki/pages/metamodel/builtin-traits.md (new section "The old assignment trait of 0.1")
+  Wiki: updated wiki/pages/cli/setup/builtin.md (new section "A database made by 0.1": output, history lines, refusal)
+  Wiki: updated wiki/pages/storage/builtin.md (outside scope, ADR-012: set_builtin_mode now also moves the old trait; new section and covers crates/storage/src/builtin/**)
+  Wiki: updated wiki/pages/metamodel/itil-pack.md (outside scope, ADR-012: "A 0.1 database keeps its trait" is now true only until assignment is turned on)
