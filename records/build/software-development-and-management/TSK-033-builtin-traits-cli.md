@@ -98,3 +98,11 @@ Scenario: New databases
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md (TSK-034)
   Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/wiki-page-move.md
   Wiki: missing the rule that a test function also has a 30-line hard ceiling is not on any wiki page (reviewing.md mentions only the file-size gap of the lint group)
+- 2026-10-13 Leader: worker resubmission @ b94431f (merged release/0.2 with TSK-034, TSK-043, TSK-031). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `--set` with `--clear` is refused because "the second would silently undo the first"; I applied the same rule to an option with `--set`
+  Wiki: must-read wiki/pages/cli/commands.md — each group has its own `use` line in cli.rs (TSK-034's convention), which I used to resolve the cli.rs merge
+  Wiki: must-read wiki/pages/cli/pack.md — not used this round
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — not used this round
+  Wiki: read wiki/pages/cli/setup/directory.md (the `scope add` and `user add` forms used in the new tests)
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/records.md, wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/builtin.md
+  Wiki: updated (outside scope, ADR-012) wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md
