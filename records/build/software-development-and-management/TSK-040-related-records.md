@@ -67,3 +67,12 @@ Scenario: JSON
 - 2026-10-13 Leader: scope changed before dispatch so it does not overlap TSK-038 (which extends the storage query
   with OR): the related search lives in its own storage module (`related.rs`, `related/**`) and lib.rs (own lines,
   ADR-012) instead of `query.rs`/`query/**`. Dispatched with TSK-038 after TSK-036 merged.
+- 2026-10-13 Leader: worker submission @ 23f6335 (new page wiki/pages/cli/find/related.md; outside scope under
+  ADR-012: wiki/pages/cli/records.md). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/list.md — record list prints `key  state  title` with the key column padded and JSON as an array of records; the related output uses the same row and record JSON
+  Wiki: must-read wiki/pages/cli/links.md — links have a direction (outgoing and incoming), so "already linked" checks both directions
+  Wiki: must-read wiki/pages/storage/query.md — fields are read with `json_extract` using a path written into the SQL through `indexes::field_value_sql` so an index matches, and every value from the caller is bound
+  Wiki: must-read wiki/pages/metamodel/relations.md — a Link joins record ids, not keys, so the linked mark compares ids
+  Wiki: also used wiki/pages/metamodel/itil-pack.md (service_context: service, configuration_item text; pack state categories, cancelled in every type), wiki/pages/storage/builtin.md (scope column), wiki/pages/cli/errors.md (`there is no record "X"`), wiki/pages/cli/records.md
+  Wiki: created wiki/pages/cli/find/related.md
+  Wiki: updated wiki/pages/cli/find/README.md, wiki/pages/cli/records.md (outside scope, ADR-012: command list and pointer)
