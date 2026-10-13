@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
 depends_on: [TSK-038, TSK-035, TSK-047]
-scope: [crates/storage/src/pack_loading.rs, crates/storage/tests/pack_loading*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
+scope: [crates/storage/src/pack_loading.rs, crates/storage/src/settings.rs, crates/storage/tests/settings.rs, crates/cli/src/commands/db/settings.rs, crates/cli/tests/views.rs, crates/cli/tests/views_relative.rs, crates/storage/tests/pack_loading*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
   - wiki/pages/cli/find/README.md   # where the status page sits
   - wiki/pages/cli/errors.md   # how a refusal and a note are printed
@@ -83,3 +83,17 @@ Scenario: Empty and unknown
   Wiki: read wiki/pages/cli/find/views.md, wiki/pages/storage/views.md, wiki/pages/storage/query.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/errors.md, wiki/pages/cli/find/README.md
   Wiki: missing — no page says that a query has no time relative to now, or that it cannot test "groups of me"
 - 2026-10-13 Leader: TSK-047 merged (2ddb55c); work resumes.
+- 2026-10-13 Leader: worker Exception @ 85fa981 (scenarios 1, 2, 4 built): the dashboard setting cannot be stored
+  within scope, and the default views in pack databases break 10 views tests. Decision: option 1, the recommended
+  one: scope adds crates/storage/src/settings.rs, crates/storage/tests/settings.rs, crates/cli/src/commands/db/settings.rs
+  (its match lines only), crates/cli/tests/views.rs and crates/cli/tests/views_relative.rs (non-colliding test view
+  keys and the list assertions; what each test checks stays). The dashboard is set with `itil status set <view>...`
+  only. On the RC checklist: "my group's queue" = open, of a group of me, assigned to nobody. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — views copy the library's file form; unknown keys are refused (ADR-011), so the pack's view files parse straight into `kernel::View`
+  Wiki: must-read wiki/pages/cli/pack.md — the pack is compiled in with include_str! and built in a draft file published whole, so the default views go into the draft too
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — only change and release have planned_window (planned_start), problem has known_error, and resolved/fulfilled/deployed are done, so "open" is new, active and waiting
+  Wiki: must-read wiki/pages/cli/find/list.md — each dashboard view repeats the `key  state  title` line and the record JSON of `record list`
+  Wiki: also used wiki/pages/cli/find/views.md, wiki/pages/storage/views.md (relative times, my_groups, bounds after resolving), wiki/pages/storage/query.md, wiki/pages/cli/setup/builtin.md, wiki/pages/testing/acceptance.md
+  Wiki: created wiki/pages/cli/find/status.md
+  Wiki: updated wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md (default views moved to status.md to keep the page under 600 words)
+  Wiki: missing — no page says that the `settings` table is read whole into a struct that refuses unknown names, so a new setting needs storage's `Settings`

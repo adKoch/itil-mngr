@@ -31,7 +31,7 @@ Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refus
 
 ## 0.2 (2026-10-13) — RESUME HERE
 REQ-002 approved; release/0.2 open; plan v0.2-plan.md (17 tasks, 7 waves). Merged (16/18): 030–038, 040–044, 047,
-046 (@ d4a73ad). Working: 039 status (resumed after 047). Then 045. RC list adds: stale 14 days, coming up = planned window. Librarian batch also: cli/README.md index misses `related`; document "built-in values count in searches when off".
+046 (@ d4a73ad). Working: 039 status (resumed after 047). Then 045. RC list adds: stale 14 days, coming up = planned window, group queue = unassigned. Librarian batch also: cli/README.md index misses `related`; document "built-in values count in searches when off".
 Next: then 039 status (needs 038, 035), 045 views in packs (038, 039); TSK-036 nits: m3 assertion msg → tester;
 then M2 milestone test (tester), librarian maintenance batch (reviewer notes in agents/reviewer/,
 glossary "built-in trait", split metamodel/types-and-records.md at 600 words, cli_record_set_m3.rs assertion
