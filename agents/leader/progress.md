@@ -31,9 +31,9 @@ Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refus
 
 ## 0.2 (2026-10-13) — RESUME HERE
 REQ-002 approved; release/0.2; plan v0.2-plan.md (18 tasks; TSK-047 added from a TSK-039 Exception).
-Merged 17/18: 030–044, 046, 047 (last: TSK-039 @ b27a4e0). Working: TSK-045 views in packs (scope widened at dispatch).
-Next: cleanup task TSK-048 (TSK-039 repeats: ViewsError→Failure mapping in 3 places, `record list` row format in
-status/report.rs, "how to set me" text ×4; scope commands/views/**, records/output.rs, db/settings.rs, status/**);
+Merged 18/18 feature tasks: 030–047 (last: TSK-045 @ 8a7e522). Working: TSK-048 cleanup (worker); milestone test (tester) @ 631b23d, brief scratchpad v02-milestone-brief.md.
+Next: merge TSK-048 after review (refactor; plus pack_import split and doubled view key);
+glossary `pack` entry (views travel too) → librarian;
 M2 milestone test (tester; nit: cli_record_set_m3.rs:164 message says catalog order); librarian maintenance batch
 (reviewer notes in agents/reviewer/, glossary "built-in trait", split metamodel/types-and-records.md and
 storage/query.md (~600 words), cli/README.md index misses `related`, errors.md lacks view refusals, document
