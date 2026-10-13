@@ -16,6 +16,7 @@ tried with the built binary.
 
 ## By command
 - `db init`, the file exists: `<path> already exists; nothing changed`.
+- `db set me`, a blank value: `me cannot be blank`; another setting name is a usage error (`expected one of me`).
 - `trait add|edit`, `type add`, `pack import`, a file that cannot be read or parsed: `cannot read <file>: ...`, or
   `<file> is not a valid ... file: ... (line N)`.
 - `trait show`, unknown key: `there is no trait "x"`.

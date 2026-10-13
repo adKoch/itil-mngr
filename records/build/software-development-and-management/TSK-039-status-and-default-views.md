@@ -13,6 +13,9 @@ wiki:
   - wiki/pages/metamodel/writing-a-pack.md   # the TOML form of a view file
   - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack may break
   - wiki/pages/cli/README.md   # `db info` and me
+  - wiki/pages/storage/query.md   # the query each default view is written in
+  - wiki/pages/metamodel/builtin-traits.md   # assignee, group and due, which "mine", "my group's queue" and "overdue" use
+  - wiki/pages/cli/setup/builtin.md   # the modes: with a built-in off its views have nothing to test
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---

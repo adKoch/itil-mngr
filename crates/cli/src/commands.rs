@@ -3,6 +3,7 @@
 pub mod builtin;
 pub mod db;
 pub mod groups;
+pub mod indexes;
 pub mod links;
 pub mod packs;
 pub mod records;

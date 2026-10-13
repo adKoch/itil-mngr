@@ -20,7 +20,8 @@ v0.1 release plan ("M3 decisions", item 2). The files are `crates/cli/pack/trait
 Who works on a record and when it is due are not a trait of the pack: a new database with the pack turns the
 built-in traits assignment and due on, and scope stays off (`builtin-traits.md`, `../cli/setup/builtin.md`). Until
 0.2 the pack had an `assignment` trait (`assignee`, `assignment_group`) used by every type; the built-in replaces
-it, so no type lists it and field names stay unique (ADR-005; Leader, 2026-10-13). A 0.1 database keeps its trait.
+it, so no type lists it and field names stay unique (ADR-005; Leader, 2026-10-13). A 0.1 database keeps its trait
+until assignment is turned on, which moves its values to the built-in ones (`builtin-traits.md`).
 
 ## Types
 Each entry: prefix; traits; own fields; workflow states in order.
