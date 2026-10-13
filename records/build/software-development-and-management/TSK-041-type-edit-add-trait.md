@@ -64,3 +64,12 @@ Scenario: Logged and kept
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: dispatched on its branch @ 5823316 (after TSK-030).
+- 2026-10-13 Leader: worker submission @ 48ef788 (storage README and persisting/README corrected outside scope,
+  ADR-012). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/types.md — `show --json` is the type as stored, so `edit` prints the edited type through the same `TypeDetail` report
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `TypeCatalog::add` refuses an unknown trait, a trait used twice and a taken field name; the edit gives the same refusals for one added trait
+  Wiki: must-read wiki/pages/cli/traits.md — `trait edit` prints the same as `show` and refusals exit with code 1 naming the key; `type edit` follows this
+  Wiki: must-read wiki/pages/storage/persisting/README.md — load the library and catalog, let the kernel accept, then write the row and its event in one `Database::write` transaction
+  Wiki: read wiki/pages/storage/persisting/removal.md, wiki/pages/metamodel/development.md, wiki/pages/development/reviewing.md
+  Wiki: updated wiki/pages/cli/types.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: updated (outside scope, ADR-012) wiki/pages/storage/README.md, wiki/pages/storage/persisting/README.md
