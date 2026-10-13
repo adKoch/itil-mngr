@@ -3,6 +3,7 @@
 use serde_json::Value;
 
 use super::{Record, RecordEvent};
+use crate::builtin::BuiltinEdit;
 
 /// Change a field to a value; `None` clears it.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,7 +32,8 @@ impl FieldEdit {
     }
 }
 
-/// One edit of a record: of its base record (ADR-004: title, description, tags) or of a field of its type.
+/// One edit of a record: of its base record (ADR-004: title, description, tags, built-in values) or of a field of
+/// its type.
 #[derive(Debug, Clone, PartialEq)]
 pub enum RecordEdit {
     Title(String),
@@ -41,6 +43,14 @@ pub enum RecordEdit {
     /// Removes the tag; a tag the record does not have is left as it is.
     Untag(String),
     Field(FieldEdit),
+    /// Scope, assignee, group or due: base values of every record (REQ-002 §2.1).
+    Builtin(BuiltinEdit),
+}
+
+impl From<BuiltinEdit> for RecordEdit {
+    fn from(edit: BuiltinEdit) -> Self {
+        RecordEdit::Builtin(edit)
+    }
 }
 
 impl From<FieldEdit> for RecordEdit {
@@ -94,6 +104,7 @@ fn event_of(record: &Record, edit: RecordEdit, at: &str) -> Option<RecordEvent> 
                 .then_some(RecordEvent::Untagged { id, tag, at })
         }
         RecordEdit::Field(edit) => field_event(record, edit, id, at),
+        RecordEdit::Builtin(edit) => builtin_event(record, edit, id, at),
     }
 }
 
@@ -104,6 +115,22 @@ fn field_event(record: &Record, edit: FieldEdit, id: String, at: String) -> Opti
         field: edit.field,
         from,
         to: edit.value,
+        at,
+    })
+}
+
+fn builtin_event(
+    record: &Record,
+    edit: BuiltinEdit,
+    id: String,
+    at: String,
+) -> Option<RecordEvent> {
+    let from = record.builtin.get(edit.value).map(str::to_owned);
+    (from != edit.text).then_some(RecordEvent::BuiltinChanged {
+        id,
+        value: edit.value,
+        from,
+        to: edit.text,
         at,
     })
 }

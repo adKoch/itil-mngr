@@ -1,5 +1,6 @@
 //! The kernel: the metamodel's rules, free of IO (ADR-009).
 
+mod builtin;
 mod field;
 #[cfg(test)]
 mod fixtures;
@@ -10,6 +11,10 @@ mod traits;
 mod types;
 mod validation;
 
+pub use builtin::{
+    BuiltinEdit, BuiltinError, BuiltinMode, BuiltinModeChanged, BuiltinModes, BuiltinRules,
+    BuiltinTrait, BuiltinValue, BuiltinValues, KnownNames,
+};
 pub use field::{FieldDefinition, FieldKind};
 pub use problem::{Problem, Reason};
 pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};

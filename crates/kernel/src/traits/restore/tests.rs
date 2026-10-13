@@ -34,6 +34,7 @@ fn change(id: &str) -> Record {
         updated_at: T0.into(),
         tags: Vec::new(),
         fields: FieldValues::new(),
+        builtin: Default::default(),
     }
 }
 

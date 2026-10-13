@@ -13,6 +13,7 @@ ADR-004, ADR-005, ADR-006.
 | `relations.md` | Built: relation kinds, links, link events |
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
 | `record-edits.md` | Built: `change_record`, its edits and events, tags |
+| `builtin-traits.md` | Built in the kernel: scope, assignment and due, their modes, values and checks |
 | `type-example.md` | The pack's change type, shortened, as a type file |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
@@ -21,6 +22,7 @@ ADR-004, ADR-005, ADR-006.
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
 relations to other records, comments, and its events in the event log.
+The built-in traits add base values to every record when a database turns them on: `builtin-traits.md`.
 
 - **Rule (ADR-004):** the prefix belongs to the type; a record stores its type and a number counted per type, and its
   key (`CHG-12`) is derived from them.

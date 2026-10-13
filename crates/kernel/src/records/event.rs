@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::Record;
+use crate::builtin::BuiltinValue;
 
 /// `None` as a field's old or new value means the field had no value, or has none now.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -57,6 +58,14 @@ pub enum RecordEvent {
         tag: String,
         at: String,
     },
+    /// A value of a built-in trait (scope, assignee, group, due) changed; `None` is no value.
+    BuiltinChanged {
+        id: String,
+        value: BuiltinValue,
+        from: Option<String>,
+        to: Option<String>,
+        at: String,
+    },
 }
 
 impl RecordEvent {
@@ -71,6 +80,7 @@ impl RecordEvent {
             RecordEvent::DescriptionChanged { .. } => "description_changed",
             RecordEvent::Tagged { .. } => "tagged",
             RecordEvent::Untagged { .. } => "untagged",
+            RecordEvent::BuiltinChanged { .. } => "builtin_changed",
         }
     }
 
@@ -84,7 +94,8 @@ impl RecordEvent {
             | RecordEvent::TitleChanged { at, .. }
             | RecordEvent::DescriptionChanged { at, .. }
             | RecordEvent::Tagged { at, .. }
-            | RecordEvent::Untagged { at, .. } => at,
+            | RecordEvent::Untagged { at, .. }
+            | RecordEvent::BuiltinChanged { at, .. } => at,
         }
     }
 }
