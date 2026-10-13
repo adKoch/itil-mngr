@@ -1,7 +1,7 @@
 ---
 id: TSK-035
 title: "Turning assignment on in a 0.1 database"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-035-assignment-from-01
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: write/read symmetry for the events of the move
   - wiki/pages/cli/pack.md   # the pack that made the 0.1 database
   - wiki/pages/testing/README.md   # a 0.1-shaped database in storage tests
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -95,3 +95,4 @@ Scenario: Nothing to move
   Wiki: updated wiki/pages/metamodel/builtin-traits.md (only a base trait is the old one; a custom one, a user's or a restored one, is left alone; Leader decision)
   Wiki: updated wiki/pages/storage/builtin.md (restored trait left alone; the copy of the removal order; new test files)
   Wiki: updated wiki/pages/storage/persisting/removal.md (pointer to the copy in builtin/assignment_move.rs, now in scope)
+- 2026-10-13 Leader: review round 2 — PASS (real v0.1.0 file re-tried). Merged into release/0.2; checks pass.

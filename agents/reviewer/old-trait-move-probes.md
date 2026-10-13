@@ -13,3 +13,5 @@ Learned in TSK-035 review (2026-10-13).
 - A new file under `crates/kernel/src/builtin/` needs a `mod` line in `crates/kernel/src/builtin.rs`, which a scope
   glob `builtin/**` does not cover.
 - Function length: count from the `fn` line to the closing brace (as for `read_edits` in TSK-033).
+- A real v0.1.0 file stores the pack trait as base (`trait list` shows `(base)`); a restore brings it back custom.
+  Re-run the real-file trial whenever the matching rule changes, even if the worker says the move path did not.
