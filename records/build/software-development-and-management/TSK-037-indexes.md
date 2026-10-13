@@ -72,3 +72,12 @@ Scenario: Built-ins are indexed
   storage query/selection/condition.rs, query/tests.rs and wiki storage/query.md added to scope. The field name may
   appear as a literal path only after the kernel's plan accepted it, with quotes escaped; TSK-046 will also restrict
   field-name characters. No running task touches these files.
+- 2026-10-13 Leader: worker submission @ d2213e1 (on c40e083 and merge 770c846). Decision: adding or removing an
+  index logs no event (it changes no record or definition). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/README.md — 0005 is the one migration of 0.2 and indexes the built-in columns, so requested indexes live in SQLite's schema, not a new migration
+  Wiki: must-read wiki/pages/storage/development.md — a migration re-creating a table must drop its indexes first; extended: the owner's indexes must be re-created from sqlite_schema
+  Wiki: must-read wiki/pages/cli/commands.md — a group in commands/<group>/mod.rs with its own `use` line in cli.rs; refusals via Failure::rejected (exit code 1)
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — field names are unique across traits and types, so one index per field name
+  Wiki: also used wiki/pages/storage/query.md, wiki/pages/storage/builtin.md, wiki/pages/cli/traits.md, wiki/pages/cli/setup/directory.md, wiki/pages/development/reviewing.md
+  Wiki: created wiki/pages/storage/indexes.md, wiki/pages/cli/setup/indexes.md
+  Wiki: updated wiki/pages/storage/README.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/development.md, wiki/pages/storage/query.md (in scope by the Leader's decision)
