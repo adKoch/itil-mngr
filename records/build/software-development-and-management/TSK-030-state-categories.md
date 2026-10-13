@@ -69,3 +69,14 @@ Scenario: Types stored by 0.1 still load
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: referenced (librarian @ 066488d); dispatched on its branch.
+- 2026-10-13 Leader: worker submission @ 2ab0745. Leader decision: a type file with no `categories` at all is accepted
+  with derived categories (the same path reads 0.1 rows, and 0.1 files keep working); a file that gives categories
+  must give one per state. Pack categories are the worker's reading, recorded in itil-pack.md, for the owner at the RC.
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `TypeCatalog::add` lists what a type is refused for; the category check joins that list via `Workflow::check`
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — the six types and their states in order, which got categories (every type ends in `cancelled`)
+  Wiki: must-read wiki/pages/cli/types.md — `show --json` is the type as stored, and parse errors are one `not a valid type file ... (line N)` line, so an unknown category is reported there
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: Workflow must keep refusing unknown keys, and stored types must read back what was written (tested in storage/tests/state_categories.rs)
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/development/rust.md, wiki/pages/storage/README.md, wiki/pages/cli/pack.md, wiki/pages/testing/README.md
+  Wiki: updated wiki/pages/metamodel/types-and-records.md (new "State categories" section, and a "Records" heading for the existing record text), wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md (new "State categories" section), wiki/pages/cli/types.md, wiki/pages/storage/README.md
+  Wiki: missing glossary term "state category" in wiki/pages/glossary/metamodel.md (outside scope; nothing there became untrue)
