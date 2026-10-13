@@ -82,3 +82,5 @@ Scenario: Logged and kept
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/packs.md, wiki/pages/cli/commands.md
   Wiki: also used wiki/pages/cli/README.md (command index, finding 1), agents/reviewer/merge-wiki-word-limit.md
   Wiki: missing wiki/pages/cli/commands.md does not say that a new subcommand must be added to the index in cli/README.md
+- 2026-10-13 Leader: worker resubmission @ 58bc4c1 (on merge 055e9f9 with TSK-032). Wiki lines (worker):
+  Wiki: updated (outside scope, ADR-012) wiki/pages/cli/README.md
