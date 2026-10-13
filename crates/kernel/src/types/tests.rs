@@ -3,6 +3,7 @@ use crate::fixtures::{catalog_with_change, change_type, library};
 
 use super::*;
 
+mod edit;
 mod limits;
 mod removal;
 mod reserved;

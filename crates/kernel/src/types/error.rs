@@ -45,6 +45,13 @@ pub enum TypeError {
         state: String,
         category: String,
     },
+    UnknownType {
+        key: String,
+    },
+    TraitAlreadyUsed {
+        type_key: String,
+        trait_key: String,
+    },
 }
 
 impl fmt::Display for TypeError {
@@ -70,6 +77,11 @@ impl TypeError {
             TypeError::UnknownRequiredField { state, field } => unknown_required(state, field),
             TypeError::StateWithoutCategory { state } => without_category(state),
             TypeError::UnknownCategory { state, category } => unknown_category(state, category),
+            TypeError::UnknownType { key } => format!("no type \"{key}\""),
+            TypeError::TraitAlreadyUsed {
+                type_key,
+                trait_key,
+            } => format!("type \"{type_key}\" already uses trait \"{trait_key}\""),
         }
     }
 }
