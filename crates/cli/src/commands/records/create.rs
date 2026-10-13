@@ -8,6 +8,9 @@ use super::values::{Assignment, read_assignments};
 use crate::context::Context;
 use crate::failure::Failure;
 
+/// The heading of a create refused before the database is opened.
+const CREATE_REFUSED: &str = "the record cannot be created";
+
 #[derive(ClapArgs)]
 pub struct Args {
     /// The key of the record type, for example change
@@ -27,6 +30,7 @@ pub struct Args {
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
+    check_given_twice(&args)?;
     let mut opened = context.open_database()?;
     let fields = fields_of(&opened.database, &args.type_key)?;
     let assignments = read_assignments(&args.assignments, &fields)?;
@@ -42,7 +46,16 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     })
 }
 
-/// The title, description, tags and built-in options; the `--set` values come after them, so they win.
+/// A value given both by its option and by `--set` is refused before the database is opened.
+fn check_given_twice(args: &Args) -> Result<(), Failure> {
+    let problems = args.builtin.also_assigned(&args.assignments);
+    if problems.is_empty() {
+        return Ok(());
+    }
+    Err(Failure::rejected(CREATE_REFUSED, problems))
+}
+
+/// The title, description, tags and built-in options, then the `--set` values.
 fn new_record(args: &Args) -> NewRecord {
     let mut draft = NewRecord::new("", 0, &args.title);
     draft.description.clone_from(&args.description);

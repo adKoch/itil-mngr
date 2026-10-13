@@ -39,24 +39,26 @@ impl Report for RecordDetails {
         if !record.description.is_empty() {
             lines.push(format!("description: {}", record.description));
         }
-        lines.extend(
-            record
-                .builtin
-                .held()
-                .map(|(value, text)| format!("{}: {text}", value.name())),
-        );
-        lines.extend(
-            record
-                .fields
-                .iter()
-                .map(|(name, value)| format!("{name}: {value}")),
-        );
+        lines.extend(value_lines(record));
         lines.join("\n")
     }
 
     fn json(&self) -> Value {
         record_object(&self.0)
     }
+}
+
+/// The built-in values held, then the fields, one `name: value` line each.
+fn value_lines(record: &Record) -> impl Iterator<Item = String> + '_ {
+    let builtin = record
+        .builtin
+        .held()
+        .map(|(value, text)| format!("{}: {text}", value.name()));
+    let fields = record
+        .fields
+        .iter()
+        .map(|(name, value)| format!("{name}: {value}"));
+    builtin.chain(fields)
 }
 
 pub struct RecordList(pub Vec<Record>);

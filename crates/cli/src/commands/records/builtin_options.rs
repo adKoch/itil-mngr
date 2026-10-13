@@ -4,6 +4,8 @@
 use clap::Args as ClapArgs;
 use kernel::{BuiltinEdit, BuiltinValue, KnownNames, RecordEdit};
 
+use super::given_twice::{assigned_names, given_to_both};
+
 #[derive(ClapArgs)]
 pub struct BuiltinOptions {
     /// The record's scope; the built-in trait scope must be on
@@ -31,6 +33,26 @@ impl BuiltinOptions {
         ]
         .into_iter()
         .filter_map(|(value, text)| Some((value, text.as_deref()?)))
+    }
+
+    /// The names of the values given, as `--set` and `--clear` write them (`assignment_group` for `--group`).
+    pub fn names(&self) -> Vec<&'static str> {
+        self.given().map(|(value, _)| value.name()).collect()
+    }
+
+    /// A value given both by its option and by `--set`: one would silently win, so each is refused by name. A 0.1
+    /// type with an `assignee` field is refused too, since the database is not open yet to tell them apart.
+    pub fn also_assigned(&self, assignments: &[String]) -> Vec<String> {
+        given_to_both(
+            &self.names(),
+            &assigned_names(assignments),
+            "its option or --set",
+        )
+    }
+
+    /// A value given both by its option and by `--clear`: the clear would silently undo the option.
+    pub fn also_cleared(&self, cleared: &[&str]) -> Vec<String> {
+        given_to_both(&self.names(), cleared, "its option or --clear")
     }
 
     pub fn edits(&self) -> impl Iterator<Item = RecordEdit> {

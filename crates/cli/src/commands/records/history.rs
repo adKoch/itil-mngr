@@ -1,5 +1,5 @@
 use clap::Args as ClapArgs;
-use kernel::{LinkEvent, RecordEvent};
+use kernel::{LinkEvent, Record, RecordEvent};
 use serde::Serialize;
 use serde_json::{Value, json};
 use storage::{Database, StorageError};
@@ -117,14 +117,10 @@ fn describe_link(event: &LinkEvent, target_key: &str) -> String {
     }
 }
 
+// One arm per event kind reads better than splitting the match (clean-code exception, under 30 lines).
 fn describe_change(event: &RecordEvent) -> String {
     match event {
-        RecordEvent::Created { record } => {
-            format!(
-                "created {} \"{}\" in {}",
-                record.key, record.title, record.state
-            )
-        }
+        RecordEvent::Created { record } => describe_creation(record),
         RecordEvent::FieldChanged {
             field, from, to, ..
         } => format!(
@@ -149,13 +145,23 @@ fn describe_change(event: &RecordEvent) -> String {
         RecordEvent::Untagged { tag, .. } => format!("untagged {tag}"),
         RecordEvent::BuiltinChanged {
             value, from, to, ..
-        } => format!(
-            "{}: {} -> {}",
-            value.name(),
-            shown_text(from.as_deref().unwrap_or_default()),
-            shown_text(to.as_deref().unwrap_or_default())
-        ),
+        } => describe_builtin_change(value.name(), from.as_deref(), to.as_deref()),
     }
+}
+
+fn describe_creation(record: &Record) -> String {
+    format!(
+        "created {} \"{}\" in {}",
+        record.key, record.title, record.state
+    )
+}
+
+fn describe_builtin_change(name: &str, from: Option<&str>, to: Option<&str>) -> String {
+    format!(
+        "{name}: {} -> {}",
+        shown_text(from.unwrap_or_default()),
+        shown_text(to.unwrap_or_default())
+    )
 }
 
 fn shown(value: Option<&Value>) -> String {

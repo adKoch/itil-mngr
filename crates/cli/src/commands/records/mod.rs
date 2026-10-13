@@ -3,6 +3,7 @@
 mod builtin_options;
 mod change;
 mod create;
+mod given_twice;
 mod history;
 mod list;
 mod lookup;

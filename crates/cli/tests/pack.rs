@@ -91,7 +91,7 @@ fn the_first_command_on_a_new_file_finds_the_six_types_with_their_prefixes() {
 }
 
 #[test]
-fn a_new_file_has_the_six_base_traits() {
+fn a_new_file_has_the_five_base_traits() {
     let fresh = Fresh::new();
 
     let traits = listed(&fresh.json(&["trait", "list"])["traits"], "origin");

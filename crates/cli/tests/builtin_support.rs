@@ -50,8 +50,49 @@ impl Itil {
         text(&output.stdout)
     }
 
+    /// A pack database with an incident, INC-1, assigned to adam in dba and due on 2026-11-01 at noon.
+    pub fn with_assigned_incident() -> Self {
+        let itil = Itil::initialized(&[]);
+        let values = [
+            "--assignee",
+            "adam",
+            "--group",
+            "dba",
+            "--due",
+            "2026-11-01T12:00Z",
+        ];
+        itil.succeeds(
+            &[
+                &["record", "create", "incident", "--title", "X"],
+                &values[..],
+            ]
+            .concat(),
+        );
+        itil
+    }
+
     pub fn modes(&self) -> Value {
         self.json(&["builtin", "list"])["builtin"].clone()
+    }
+
+    /// The built-in values of a record as `record show --json` prints them.
+    pub fn builtin_of(&self, record: &str) -> Value {
+        self.json(&["record", "show", record])["record"]["builtin"].clone()
+    }
+
+    /// The changes of a record's history after its creation, without their times.
+    pub fn changes_of(&self, record: &str) -> Vec<String> {
+        let history = self.succeeds(&["record", "history", record]);
+        history
+            .lines()
+            .skip(1)
+            .map(|line| {
+                line.split_once("  ")
+                    .expect("a time, then the change")
+                    .1
+                    .to_owned()
+            })
+            .collect()
     }
 }
 
