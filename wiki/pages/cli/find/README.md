@@ -10,4 +10,4 @@ directory, indexes, views and `itil status`. Created when `cli/` reached 9 items
 
 | Item | What it covers |
 |---|---|
-| `list.md` | `itil record list` and `record history`: output, JSON and how the output is ordered |
+| `list.md` | `itil record list` (filters, sort, limit) and `record history`: output, JSON, order, refusals |

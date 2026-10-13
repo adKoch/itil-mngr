@@ -98,7 +98,8 @@ fn read_assignment(text: &str, fields: &[FieldDefinition]) -> Result<Assignment,
     })
 }
 
-fn read_value(kind: &FieldKind, text: &str) -> Result<Value, String> {
+/// The text read by the kind, as `--set` and `record list --where` take it.
+pub(super) fn read_value(kind: &FieldKind, text: &str) -> Result<Value, String> {
     match kind {
         FieldKind::Number => read_number(text),
         FieldKind::Bool => read_bool(text),

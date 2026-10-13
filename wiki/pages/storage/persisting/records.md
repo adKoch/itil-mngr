@@ -31,4 +31,4 @@ The method shape (one immediate transaction, events in it) is in `README.md`.
 A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is
 refused, and a pair valid only together (moving a planned window earlier: the new end is before the old start) is
 refused by its order. Use `change_record` (or `change_fields`) for several edits; `itil record set` uses
-`change_record` and `itil record list` the listing calls (`../../cli/records.md`).
+`change_record` and `itil record list` uses `query_records` (`../../cli/find/list.md`).
