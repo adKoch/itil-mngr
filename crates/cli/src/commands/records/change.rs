@@ -4,15 +4,16 @@
 mod input;
 
 use clap::Args as ClapArgs;
-use kernel::{FieldEdit, Record, RecordEdit, RecordError, RecordEvent, Schema};
+use kernel::{BuiltinRules, Record, RecordEdit, RecordError, RecordEvent, Schema};
 use storage::{Database, StorageError};
 
 use input::SET_REFUSED;
 pub use input::SetArgs;
 
+use super::builtin_options::given_as_known;
 use super::lookup::record_type;
 use super::output::RecordSaved;
-use super::values::read_each_assignment;
+use super::values::{clear_edit, read_each_assignment};
 use crate::context::Context;
 use crate::failure::Failure;
 
@@ -68,9 +69,9 @@ fn set_refused(error: StorageError) -> Failure {
     }
 }
 
-/// The title, description and tag edits, then the `--set` edits in their order, then the `--clear` ones. When a
-/// value cannot be read nothing is saved, but the kernel still checks the readable edits, so the refusal lists
-/// every problem at once.
+/// The title, description, tag and built-in edits, then the `--set` edits in their order, then the `--clear` ones.
+/// When a value cannot be read nothing is saved, but the kernel still checks the readable edits, so the refusal
+/// lists every problem at once.
 fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<RecordEdit>, Failure> {
     let record = database.record(&args.record)?;
     let schema = schema_of(database, &record)?;
@@ -78,14 +79,18 @@ fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<Recor
     let sets = read
         .readable
         .into_iter()
-        .map(|assignment| FieldEdit::set(&assignment.field, assignment.value));
-    let clears = args.cleared.iter().map(|name| FieldEdit::clear(name));
+        .map(|assignment| assignment.into_edit());
+    let clears = args
+        .cleared
+        .iter()
+        .map(|name| clear_edit(name, schema.fields()));
     let mut edits = args.base_edits();
-    edits.extend(sets.chain(clears).map(RecordEdit::Field));
+    edits.extend(sets.chain(clears));
     if read.unreadable.is_empty() {
         return Ok(edits);
     }
     let mut problems = read.unreadable;
+    let schema = with_builtin_rules(schema, database, &edits)?;
     problems.extend(problems_of(schema.change_record(&record, edits, at)));
     Err(Failure::rejected(SET_REFUSED, problems))
 }
@@ -94,6 +99,20 @@ fn schema_of(database: &Database, record: &Record) -> Result<Schema, Failure> {
     let record_type = record_type(database, &record.type_key)?;
     let library = database.trait_library()?;
     Schema::new(&record_type, &library).map_err(|error| StorageError::from(error).into())
+}
+
+/// The database's modes, so a value whose trait is off is named with the unreadable ones. Storage keeps the known
+/// names to itself; the given ones count as known here, and storage checks them once the values can be read.
+fn with_builtin_rules(
+    schema: Schema,
+    database: &Database,
+    edits: &[RecordEdit],
+) -> Result<Schema, Failure> {
+    let rules = BuiltinRules {
+        modes: database.builtin_modes()?,
+        known: given_as_known(edits),
+    };
+    Ok(schema.with_builtin_rules(rules))
 }
 
 /// What the kernel refused when it only checked the edits; nothing was saved.

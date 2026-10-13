@@ -1,9 +1,10 @@
 use clap::Args as ClapArgs;
 use kernel::NewRecord;
 
+use super::builtin_options::BuiltinOptions;
 use super::lookup::fields_of;
 use super::output::RecordSaved;
-use super::values::read_assignments;
+use super::values::{Assignment, read_assignments};
 use crate::context::Context;
 use crate::failure::Failure;
 
@@ -18,6 +19,8 @@ pub struct Args {
     /// A tag; repeat the option for several
     #[arg(long = "tag")]
     tags: Vec<String>,
+    #[command(flatten)]
+    builtin: BuiltinOptions,
     /// A field value as name=value (lists are comma separated); repeat the option for several
     #[arg(long = "set", value_name = "NAME=VALUE")]
     assignments: Vec<String>,
@@ -27,12 +30,9 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     let mut opened = context.open_database()?;
     let fields = fields_of(&opened.database, &args.type_key)?;
     let assignments = read_assignments(&args.assignments, &fields)?;
-    let mut draft = NewRecord::new("", 0, &args.title);
-    draft.description = args.description;
-    draft.tags = args.tags;
-    for assignment in assignments {
-        draft = draft.with_field(&assignment.field, assignment.value);
-    }
+    let draft = assignments
+        .into_iter()
+        .fold(new_record(&args), with_assignment);
     let record = opened
         .database
         .create_record(&args.type_key, draft, &context.now())?;
@@ -40,4 +40,21 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         line: record.key.clone(),
         record,
     })
+}
+
+/// The title, description, tags and built-in options; the `--set` values come after them, so they win.
+fn new_record(args: &Args) -> NewRecord {
+    let mut draft = NewRecord::new("", 0, &args.title);
+    draft.description.clone_from(&args.description);
+    draft.tags.clone_from(&args.tags);
+    args.builtin.given().fold(draft, |draft, (value, text)| {
+        draft.with_builtin(value, text)
+    })
+}
+
+fn with_assignment(draft: NewRecord, assignment: Assignment) -> NewRecord {
+    match assignment {
+        Assignment::Field { field, value } => draft.with_field(&field, value),
+        Assignment::Builtin { value, text } => draft.with_builtin(value, &text),
+    }
 }

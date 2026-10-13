@@ -21,11 +21,11 @@ fn export_writes_every_trait_with_its_origin_and_every_type() {
         .iter()
         .map(|exported| exported["origin"].as_str().unwrap())
         .collect();
-    let mut expected = vec!["base"; 6];
+    let mut expected = vec!["base"; 5];
     expected.push("custom");
     assert_eq!(origins, expected);
     assert_eq!(parsed["types"].as_array().unwrap().len(), 6);
-    assert_eq!(report["traits"].as_array().unwrap().len(), 7);
+    assert_eq!(report["traits"].as_array().unwrap().len(), 6);
 }
 
 #[test]
@@ -47,7 +47,7 @@ fn an_import_into_an_empty_database_gives_the_same_traits_and_types() {
 
     let imported = itil.json(&target, &["pack", "import", text(&file)]);
 
-    assert_eq!(imported["added"]["traits"].as_array().unwrap().len(), 7);
+    assert_eq!(imported["added"]["traits"].as_array().unwrap().len(), 6);
     assert_eq!(imported["added"]["types"].as_array().unwrap().len(), 6);
     assert_eq!(
         itil.definitions(&target),

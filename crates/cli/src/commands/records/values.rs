@@ -1,15 +1,44 @@
-//! Reads `--set name=value` by the kind of the named field; the kernel then checks the values (ADR-008).
+//! Reads `--set name=value` by the kind of the named field; the kernel then checks the values (ADR-008). A name no
+//! field has but a built-in value has (`assignee`, `assignment_group`, `due`, `scope`) sets the built-in value, so 0.1
+//! scripts keep working (Leader, 2026-10-13).
 
-use kernel::{FieldDefinition, FieldKind};
+use kernel::{BuiltinEdit, BuiltinValue, FieldDefinition, FieldEdit, FieldKind, RecordEdit};
 use serde_json::Value;
 
 use crate::failure::Failure;
 
-/// One `--set name=value`, with the value read by the kind of the field.
+/// One `--set name=value`: a field with the value read by its kind, or a built-in value as text.
 #[derive(Debug, PartialEq)]
-pub struct Assignment {
-    pub field: String,
-    pub value: Value,
+pub enum Assignment {
+    Field { field: String, value: Value },
+    Builtin { value: BuiltinValue, text: String },
+}
+
+impl Assignment {
+    pub fn into_edit(self) -> RecordEdit {
+        match self {
+            Assignment::Field { field, value } => RecordEdit::Field(FieldEdit::set(&field, value)),
+            Assignment::Builtin { value, text } => {
+                RecordEdit::Builtin(BuiltinEdit::set(value, &text))
+            }
+        }
+    }
+}
+
+/// `--clear name`: a field, or a built-in value when no field has the name. A name neither has is passed on as a
+/// field, so the kernel refuses it as unknown.
+pub fn clear_edit(name: &str, fields: &[FieldDefinition]) -> RecordEdit {
+    match builtin_alias(name, fields) {
+        Some(value) => RecordEdit::Builtin(BuiltinEdit::clear(value)),
+        None => RecordEdit::Field(FieldEdit::clear(name)),
+    }
+}
+
+/// The built-in value a name stands for when no field of the type has it; a 0.1 database whose types still have
+/// the `assignment` trait keeps its fields.
+fn builtin_alias(name: &str, fields: &[FieldDefinition]) -> Option<BuiltinValue> {
+    let is_field = fields.iter().any(|field| field.name == name);
+    BuiltinValue::named(name).filter(|_| !is_field)
 }
 
 /// Reads every assignment and refuses with all the unreadable ones at once. A name no field has is
@@ -52,12 +81,18 @@ fn read_assignment(text: &str, fields: &[FieldDefinition]) -> Result<Assignment,
     let (name, value) = text
         .split_once('=')
         .ok_or_else(|| format!("\"{text}\" is not written name=value"))?;
+    if let Some(builtin) = builtin_alias(name, fields) {
+        return Ok(Assignment::Builtin {
+            value: builtin,
+            text: value.to_owned(),
+        });
+    }
     let kind = fields
         .iter()
         .find(|field| field.name == name)
         .map_or(&FieldKind::Text, |field| &field.kind);
     let value = read_value(kind, value).map_err(|reason| format!("{name}: {reason}"))?;
-    Ok(Assignment {
+    Ok(Assignment::Field {
         field: name.to_owned(),
         value,
     })

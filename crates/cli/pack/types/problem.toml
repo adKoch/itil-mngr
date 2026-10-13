@@ -1,7 +1,7 @@
 key = "problem"
 name = "Problem"
 prefix = "PRB"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context", "resolution"]
+trait_keys = ["prioritization", "categorization", "service_context", "resolution"]
 
 [[own_fields]]
 name = "known_error"

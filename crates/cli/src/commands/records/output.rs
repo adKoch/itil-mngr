@@ -41,6 +41,12 @@ impl Report for RecordDetails {
         }
         lines.extend(
             record
+                .builtin
+                .held()
+                .map(|(value, text)| format!("{}: {text}", value.name())),
+        );
+        lines.extend(
+            record
                 .fields
                 .iter()
                 .map(|(name, value)| format!("{name}: {value}")),

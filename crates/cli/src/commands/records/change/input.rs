@@ -3,6 +3,7 @@
 use clap::Args as ClapArgs;
 use kernel::RecordEdit;
 
+use super::super::builtin_options::BuiltinOptions;
 use crate::failure::Failure;
 
 /// The most changes one command takes, so the input stays bounded.
@@ -27,6 +28,8 @@ pub struct SetArgs {
     /// A tag to remove; may be given several times
     #[arg(long = "untag", value_name = "TAG")]
     untags: Vec<String>,
+    #[command(flatten)]
+    builtin: BuiltinOptions,
     /// A field value as name=value (lists are comma separated); may be given several times
     #[arg(long = "set", value_name = "NAME=VALUE")]
     pub(super) assignments: Vec<String>,
@@ -42,7 +45,7 @@ impl SetArgs {
         self.check_given_twice()
     }
 
-    /// The title, description and tag edits, in that order: added tags, then removed ones.
+    /// The title, description, tag and built-in edits, in that order: added tags, then removed ones.
     pub(super) fn base_edits(&self) -> Vec<RecordEdit> {
         let title = self.title.clone().map(RecordEdit::Title);
         let description = self.description.clone().map(RecordEdit::Description);
@@ -53,6 +56,7 @@ impl SetArgs {
             .chain(description)
             .chain(tagged)
             .chain(untagged)
+            .chain(self.builtin.edits())
             .collect()
     }
 
@@ -61,11 +65,13 @@ impl SetArgs {
         let count = base
             + self.tags.len()
             + self.untags.len()
+            + self.builtin.given().count()
             + self.assignments.len()
             + self.cleared.len();
         if count == 0 {
             return Err(Failure::rejected(
-                "give at least one --title, --description, --tag, --untag, --set or --clear",
+                "give at least one --title, --description, --tag, --untag, --scope, --assignee, \
+                 --group, --due, --set or --clear",
                 Vec::new(),
             ));
         }
@@ -87,6 +93,16 @@ impl SetArgs {
             .filter_map(|assignment| assignment.split_once('=').map(|(name, _)| name))
             .collect();
         let mut problems = given_to_both(&set_names, &self.cleared, "--set or --clear");
+        let option_names: Vec<&str> = self
+            .builtin
+            .given()
+            .map(|(value, _)| value.name())
+            .collect();
+        problems.extend(given_to_both(
+            &option_names,
+            &self.cleared,
+            "its option or --clear",
+        ));
         let tags: Vec<&str> = self.tags.iter().map(String::as_str).collect();
         problems.extend(given_to_both(&tags, &self.untags, "--tag or --untag"));
         if problems.is_empty() {

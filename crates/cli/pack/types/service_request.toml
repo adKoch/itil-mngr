@@ -1,7 +1,7 @@
 key = "service_request"
 name = "Service request"
 prefix = "REQ"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context"]
+trait_keys = ["prioritization", "categorization", "service_context"]
 
 [workflow]
 states = ["new", "in_progress", "fulfilled", "closed", "cancelled"]

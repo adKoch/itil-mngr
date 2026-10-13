@@ -9,7 +9,7 @@ A pack file is TOML: `[[traits]]` first, then `[[types]]`. `itil pack import <fi
 kernel's serde types, which refuse an unknown key (ADR-011).
 
 ## Example
-A trait with two fields and a type that uses it and the pack's `assignment` (tried against a fresh database):
+A trait with two fields and a type that uses it and the pack's `categorization` (tried against a fresh database):
 ```toml
 [[traits]]
 key = "vendor"
@@ -30,7 +30,7 @@ kind = "datetime"
 key = "contract"
 name = "Contract"
 prefix = "CON"
-trait_keys = ["vendor", "assignment"]
+trait_keys = ["vendor", "categorization"]
 
 [types.workflow]
 states = ["draft", "active", "expired"]
@@ -51,7 +51,7 @@ Importing it prints `added trait vendor` and `added type contract`; again, `unch
   `states` (the first is the initial one) and `transitions` of `{ from, to }` (`types-and-records.md`,
   `type-example.md`).
 - The trait files of `itil trait add` and the type files of `itil type add` are the same shapes, one item each and,
-  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/types.md`).
+  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/setup/types.md`).
 
 ## Before it is accepted
 - Every item is checked and all conflicts are listed; a refusal changes nothing (`../cli/errors.md` has the

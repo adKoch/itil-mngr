@@ -4,8 +4,7 @@ mod m3_support;
 
 use m3_support::Itil;
 
-const BASE: [&str; 6] = [
-    "assignment",
+const BASE: [&str; 5] = [
     "prioritization",
     "categorization",
     "service_context",
@@ -53,11 +52,11 @@ fn base_traits_are_refused_on_edit_and_removal_naming_the_trait() {
         "{}",
         removal.stderr
     );
-    let text = "key = \"assignment\"\nname = \"Renamed\"\n[[fields]]\nname = \"assignee\"\nkind = \"user_reference\"\n[[fields]]\nname = \"assignment_group\"\nkind = \"text\"\n";
-    let file = itil.file("assignment.toml", text);
+    let text = "key = \"categorization\"\nname = \"Renamed\"\n[[fields]]\nname = \"category\"\nkind = \"text\"\n[[fields]]\nname = \"subcategory\"\nkind = \"text\"\n";
+    let file = itil.file("categorization.toml", text);
     let edit = itil.refused(&["trait", "edit", &file]);
     assert!(
-        edit.stderr.contains("assignment") && edit.stderr.contains("base"),
+        edit.stderr.contains("categorization") && edit.stderr.contains("base"),
         "{}",
         edit.stderr
     );

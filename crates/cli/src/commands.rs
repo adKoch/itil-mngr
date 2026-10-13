@@ -1,5 +1,6 @@
 //! One module per command group, so each task changes only its own group (TSK-009).
 
+pub mod builtin;
 pub mod db;
 pub mod links;
 pub mod packs;

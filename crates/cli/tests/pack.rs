@@ -8,8 +8,7 @@ use std::process::Output;
 use serde_json::Value;
 use support::Sandbox;
 
-const BASE_TRAITS: [&str; 6] = [
-    "assignment",
+const BASE_TRAITS: [&str; 5] = [
     "prioritization",
     "categorization",
     "service_context",
@@ -107,16 +106,16 @@ fn a_new_file_has_the_six_base_traits() {
 #[test]
 fn editing_or_removing_a_base_trait_is_refused_naming_it() {
     let fresh = Fresh::new();
-    let edited = fresh.sandbox.path("assignment.toml");
-    std::fs::write(&edited, "key = \"assignment\"\nname = \"Renamed\"\n").expect("written");
+    let edited = fresh.sandbox.path("categorization.toml");
+    std::fs::write(&edited, "key = \"categorization\"\nname = \"Renamed\"\n").expect("written");
 
     let edit = fresh.refusal(&["trait", "edit", edited.to_str().unwrap()]);
-    let removal = fresh.refusal(&["trait", "remove", "assignment", "--yes"]);
+    let removal = fresh.refusal(&["trait", "remove", "categorization", "--yes"]);
     let plan = fresh.refusal(&["trait", "remove", "prioritization"]);
 
     for stderr in [edit, removal] {
         assert!(
-            stderr.contains("\"assignment\" is a base trait"),
+            stderr.contains("\"categorization\" is a base trait"),
             "{stderr}"
         );
     }

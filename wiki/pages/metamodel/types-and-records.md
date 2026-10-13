@@ -11,7 +11,7 @@ allows each state to move to the next only; `with_transition` adds more; the fir
 letters, a trait missing from the library or used twice, an own field whose name any trait, another type's own
 field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a workflow without states or with
 unknown ones, a state without a category (`StateWithoutCategory`), and a `required_on` naming an unknown state or
-field. `add_trait_to_type`: `../cli/types.md`. `RecordType::fields(&library)` returns the trait fields then the
+field. `add_trait_to_type`: `../cli/setup/types.md`. `RecordType::fields(&library)` returns the trait fields then the
 own fields; `key_of(number)` gives the key (`CHG-12`).
 
 ## State categories

@@ -1,7 +1,7 @@
-use kernel::{FieldDefinition, FieldKind};
+use kernel::{BuiltinEdit, BuiltinValue, FieldDefinition, FieldEdit, FieldKind, RecordEdit};
 use serde_json::{Value, json};
 
-use super::{read_assignments, read_each_assignment};
+use super::{Assignment, clear_edit, read_assignments, read_each_assignment};
 
 fn fields() -> Vec<FieldDefinition> {
     vec![
@@ -15,8 +15,15 @@ fn fields() -> Vec<FieldDefinition> {
 fn read(raw: &[&str]) -> Result<Vec<Value>, Vec<String>> {
     let raw: Vec<String> = raw.iter().map(ToString::to_string).collect();
     read_assignments(&raw, &fields())
-        .map(|all| all.into_iter().map(|assignment| assignment.value).collect())
+        .map(|all| all.into_iter().map(value_of).collect())
         .map_err(|failure| failure.problems())
+}
+
+fn value_of(assignment: Assignment) -> Value {
+    match assignment {
+        Assignment::Field { value, .. } => value,
+        Assignment::Builtin { text, .. } => Value::String(text),
+    }
 }
 
 #[test]
@@ -70,4 +77,41 @@ fn each_assignment_is_either_read_or_described() {
             "\"colour\" is not written name=value"
         ]
     );
+}
+
+#[test]
+fn a_built_in_value_name_no_field_has_sets_the_built_in_value_as_text() {
+    let raw = vec!["due=2026-11-01T12:00Z".to_owned()];
+
+    let read = read_assignments(&raw, &fields()).unwrap();
+
+    let expected = Assignment::Builtin {
+        value: BuiltinValue::Due,
+        text: "2026-11-01T12:00Z".to_owned(),
+    };
+    assert_eq!(read, [expected]);
+}
+
+#[test]
+fn a_field_named_like_a_built_in_value_stays_a_field() {
+    let mut fields = fields();
+    fields.push(FieldDefinition::new("assignee", FieldKind::UserReference));
+    let raw = vec!["assignee=adam".to_owned()];
+
+    let read = read_assignments(&raw, &fields).unwrap();
+
+    let expected = Assignment::Field {
+        field: "assignee".to_owned(),
+        value: json!("adam"),
+    };
+    assert_eq!(read, [expected]);
+    let cleared = RecordEdit::Field(FieldEdit::clear("assignee"));
+    assert_eq!(clear_edit("assignee", &fields), cleared);
+}
+
+#[test]
+fn clearing_a_built_in_value_name_no_field_has_clears_the_built_in_value() {
+    let cleared = RecordEdit::Builtin(BuiltinEdit::clear(BuiltinValue::Group));
+
+    assert_eq!(clear_edit("assignment_group", &fields()), cleared);
 }
