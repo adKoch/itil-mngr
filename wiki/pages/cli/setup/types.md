@@ -11,7 +11,7 @@ reviewed: 2026-10-12
   serde form refuses unknown keys (ADR-011); the key is named in the error. The file must say `key`, `name`,
   `prefix` and `workflow`; the shape is the example in `../../metamodel/types-and-records.md`. A file that is
   unreadable or fails to parse is `Failure::rejected`, one `error: <file> is not a valid type file: <problem>
-  (line N)` line (`README.md`), an unknown state category among them; everything else (unknown trait,
+  (line N)` line (`../README.md`), an unknown state category among them; everything else (unknown trait,
   duplicate key or prefix, bad workflow, a state without a category) is the kernel's refusal, returned by
   `Database::add_type` and printed with `?`. The dependency is `toml` (parsing, and writing for
   `itil pack export`, `../packs.md`).
