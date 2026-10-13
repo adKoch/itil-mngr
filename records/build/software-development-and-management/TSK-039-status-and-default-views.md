@@ -97,3 +97,16 @@ Scenario: Empty and unknown
   Wiki: created wiki/pages/cli/find/status.md
   Wiki: updated wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md (default views moved to status.md to keep the page under 600 words)
   Wiki: missing — no page says that the `settings` table is read whole into a struct that refuses unknown names, so a new setting needs storage's `Settings`
+- 2026-10-13 Leader: worker submission @ 08cd834 (on 85fa981; cut from d0f0ccf; outside scope under ADR-012:
+  wiki/pages/cli/setup/me.md, wiki/pages/cli/find/views.md; worker note agents/worker/TSK-039-status.md).
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — views copy the library's file form; unknown keys are refused (ADR-011), so the pack's view files parse straight into `kernel::View`
+  Wiki: must-read wiki/pages/cli/pack.md — the pack is compiled in with include_str! and built in a draft file published whole, so the default views go into the draft too
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — only change and release have planned_window (planned_start), problem has known_error, and resolved/fulfilled/deployed are done, so "open" is new, active and waiting
+  Wiki: must-read wiki/pages/cli/find/list.md — each dashboard view repeats the `key  state  title` line and the record JSON of `record list`
+  Wiki: also used wiki/pages/cli/find/views.md, wiki/pages/storage/views.md (relative times, my_groups, bounds after resolving), wiki/pages/storage/query.md, wiki/pages/cli/setup/builtin.md, wiki/pages/testing/acceptance.md
+  Wiki: created wiki/pages/cli/find/status.md
+  Wiki: updated wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md (default views described in status.md to keep the page under 600 words)
+  Wiki: updated wiki/pages/cli/setup/me.md (outside scope, ADR-012: `Settings` now also holds the dashboard, which is not a `Setting`)
+  Wiki: updated wiki/pages/cli/find/views.md (outside scope, ADR-012: its test database now holds the default views, so test views take other keys)
+  Wiki: missing — no page said that the `settings` table is read whole into a struct that refuses unknown names; me.md now says it next to the dashboard
