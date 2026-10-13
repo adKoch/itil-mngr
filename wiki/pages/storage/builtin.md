@@ -14,7 +14,7 @@ adds. It is the one migration of 0.2: later 0.2 tasks fill its tables and add no
   `enforced`), both kept to those words by a `CHECK`. The migration inserts the three rows, all `off`.
 - `scopes`, `users`, `groups` and `views` hold managed data like `traits` and `types`: the key in `name` (primary
   key), the rest as JSON in `definition`, in the order added (`rowid`). They start empty; TSK-034, TSK-043 and
-  TSK-038 fill them and decide the JSON.
+  TSK-038 fill them and decide the JSON. `scopes` holds the kernel's `Scope` (`../cli/setup/directory.md`).
 - `settings`: one text `value` per `name`, for local settings such as who "me" is (TSK-044).
 
 ## Modes
