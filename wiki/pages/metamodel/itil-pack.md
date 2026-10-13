@@ -40,3 +40,19 @@ Each entry: prefix; traits; own fields; workflow states in order.
 - `change` requires `backout_plan` in authorize, scheduled and implement (`required_on`), so a change cannot reach
   authorize without one.
 - The trait picks per type and the cancellation are the worker's reading of the list (TSK-024), not owner decisions.
+
+## State categories
+Each pack type gives every state a category (`[workflow.categories]`, REQ-002 §2.4). The first state is `new`,
+`closed` (and task `done`) is `done`, `cancelled` is `cancelled`; the others:
+- `incident`: in_progress active, on_hold waiting, resolved done.
+- `problem`: assess, root_cause, fix_in_progress active; resolved done.
+- `change`: assess active, authorize waiting (for the change authority), scheduled waiting (for its window),
+  implement and review active.
+- `service_request`: in_progress active, fulfilled done.
+- `release`: built and tested active, deployed done.
+- `task`: in_progress active.
+
+Resolved, fulfilled and deployed count as done: the work is finished and only the closure is left, so an "open"
+filter leaves them out. This and the waiting states are the worker's reading of the states' meaning (TSK-030), not
+owner decisions. A database made by 0.1 keeps its stored types, whose categories are derived instead
+(`types-and-records.md`): there on_hold, resolved, authorize and the like are active.

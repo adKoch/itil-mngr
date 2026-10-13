@@ -13,3 +13,10 @@ transitions = [
   { from = "in_progress", to = "cancelled" },
   { from = "fulfilled", to = "cancelled" },
 ]
+
+[workflow.categories]
+new = "new"
+in_progress = "active"
+fulfilled = "done"
+closed = "done"
+cancelled = "cancelled"

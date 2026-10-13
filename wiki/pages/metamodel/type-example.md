@@ -23,4 +23,9 @@ workflow:
     - { from: new, to: assess }
     - { from: assess, to: authorize }
     # ... and each state to cancelled
+  categories: { new: new, assess: active, authorize: waiting, scheduled: waiting, implement: active,
+                review: active, closed: done, cancelled: cancelled }
 ```
+In TOML the categories are a `[workflow.categories]` table, one `state = "category"` line each. A file that gives
+`categories` must give every state one; a file without them (the 0.1 form) gets them derived
+(`types-and-records.md`, State categories).

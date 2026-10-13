@@ -23,3 +23,11 @@ transitions = [
   { from = "tested", to = "cancelled" },
   { from = "deployed", to = "cancelled" },
 ]
+
+[workflow.categories]
+planned = "new"
+built = "active"
+tested = "active"
+deployed = "done"
+closed = "done"
+cancelled = "cancelled"
