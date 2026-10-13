@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Storage
 
@@ -46,6 +46,9 @@ the row is read (TSK-030, `../metamodel/types-and-records.md`), tested in `tests
 
 A migration that must invent ids calls the SQL function `new_record_id()`, which the migrator registers on the
 connection (`record_id.rs`; UUIDs are generated only in storage, ADR-010, never in the kernel).
+
+## Settings
+Local settings such as who "me" is: `settings.rs`, the `settings` table (`../cli/setup/me.md`).
 
 ## Items
 | Item | What it covers |

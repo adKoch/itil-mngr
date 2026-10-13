@@ -25,6 +25,7 @@ mod removal;
 mod restore;
 mod schema_changes;
 mod scopes;
+mod settings;
 mod transaction;
 
 pub use builtin::BuiltinModeError;
@@ -41,3 +42,4 @@ pub use query::RecordQueryError;
 pub use removal::{RecordsHolding, RemovalImpact};
 pub use restore::RestoreImpact;
 pub use scopes::ScopesError;
+pub use settings::{Setting, Settings};

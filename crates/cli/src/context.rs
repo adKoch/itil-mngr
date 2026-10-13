@@ -25,10 +25,34 @@ pub struct OpenDatabase {
     pub database: Database,
 }
 
+/// Where the user who runs the command was named.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MeSource {
+    Environment,
+    Database,
+}
+
+/// The user who runs the command, and where that was said.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Me {
+    pub user: String,
+    pub source: MeSource,
+}
+
+impl Me {
+    fn new(user: &str, source: MeSource) -> Self {
+        Self {
+            user: user.to_owned(),
+            source,
+        }
+    }
+}
+
 /// What every command shares: where the database is, how to print, and the clock.
 pub struct Context {
     options: GlobalOptions,
     environment: Environment,
+    itil_user: Option<String>,
 }
 
 impl Context {
@@ -36,6 +60,7 @@ impl Context {
         Self {
             options,
             environment: Environment::from_process(),
+            itil_user: std::env::var("ITIL_USER").ok(),
         }
     }
 
@@ -54,6 +79,24 @@ impl Context {
     pub fn database_path(&self) -> Result<PathBuf, Failure> {
         let explicit = self.options.explicit_path.as_deref();
         Ok(resolve_database_path(explicit, &self.environment)?)
+    }
+
+    /// Who runs the command: `ITIL_USER`, then the database's `me` setting (REQ-002 §2.5). A blank value counts as
+    /// unset. Me need not name a known user: it is only compared with the values records hold.
+    pub fn me(&self, database: &Database) -> Result<Option<Me>, Failure> {
+        if let Some(user) = self.me_from_environment() {
+            return Ok(Some(Me::new(user, MeSource::Environment)));
+        }
+        let stored = database.settings()?.me;
+        let user = stored.filter(|user| !user.trim().is_empty());
+        Ok(user.map(|user| Me::new(&user, MeSource::Database)))
+    }
+
+    /// `ITIL_USER` when it is set and not blank.
+    pub fn me_from_environment(&self) -> Option<&str> {
+        self.itil_user
+            .as_deref()
+            .filter(|user| !user.trim().is_empty())
     }
 
     /// The time handed to the kernel; the kernel never reads the clock (ADR-008).
