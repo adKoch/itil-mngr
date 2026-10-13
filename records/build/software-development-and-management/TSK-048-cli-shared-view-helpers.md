@@ -1,0 +1,53 @@
+---
+id: TSK-048
+title: "CLI: one copy of the view failure mapping, the list row and the set-me hint"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-048-cli-shared-view-helpers
+depends_on: [TSK-039, TSK-045]
+scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/commands/views/**, crates/cli/src/commands/status/**, crates/cli/src/commands/packs/mod.rs, crates/cli/src/pack/new_database.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/mod.rs, crates/cli/src/commands/db/settings.rs, wiki/pages/cli/commands.md, wiki/pages/cli/find/status.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+Each piece of CLI behaviour that TSK-039 and TSK-045 had to copy because of their scopes exists once, so the
+dashboard rows cannot drift from `record list` and a view refusal reads the same in every command.
+
+## Acceptance criteria
+```gherkin
+Scenario: One view failure mapping
+  Given a views error from `itil view`, `itil status`, `itil pack import` or creating a pack database
+  Then each command reports it with the same text and exit code as before, from one mapping
+
+Scenario: Dashboard rows are list rows
+  When `itil status` and `itil record list --view urgent` run on the same database
+  Then the records of the urgent view print the same in both, from one row format
+
+Scenario: One "how to set me" text
+  When me is needed and not set, in `itil db`, `itil record list --view`, or `itil status`
+  Then the same text is shown, written once
+
+Scenario: Nothing else changes
+  Then every existing test passes unchanged
+```
+
+## Constraints
+- Behaviour and output stay as they are; no test may change.
+- `cli.rs`/`commands.rs` are not touched. Tests use temporary database files, never the default one.
+
+## Out of scope
+- New commands or options; changes to storage or the kernel.
+
+## Testing notes
+- The existing binary tests are the check; compare outputs of the commands above before and after.
+
+## Release notes
+- (internal) shared CLI helpers for views; no visible change.
+
+## Log
+- 2026-10-13 Leader: created from the TSK-039 review (finding 4) and the TSK-045 submission (a fourth copy of the
+  ViewsError mapping): repeats caused by scope limits, removed after 0.2's last feature task.
