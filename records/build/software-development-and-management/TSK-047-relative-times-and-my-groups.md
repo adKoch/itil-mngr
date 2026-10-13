@@ -1,12 +1,12 @@
 ---
 id: TSK-047
 title: "Query: times relative to now and the groups of me"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-047-relative-times-and-my-groups
 depends_on: [TSK-038]
-scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
+scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/query/**, wiki/pages/storage/README.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
 wiki:
   - wiki/pages/cli/find/views.md   # view files and `record list --view`, which run the new tests
   - wiki/pages/cli/find/list.md   # what `record list` prints, and the JSON the tester reads
@@ -67,3 +67,5 @@ Scenario: Checked on add
 ## Log
 - 2026-10-13 Leader: created from the TSK-039 Exception (option 1, Leader decision within REQ-002 §2.6): the five
   default views need times relative to now and the groups of me, which the query of TSK-038 cannot express.
+- 2026-10-13 Leader: references set by the librarian @ 1d23884 (flag: storage/query.md at 599 words). Scope adds
+  wiki/pages/storage/query/** and wiki/pages/storage/README.md so the page can become a folder. Dispatched.
