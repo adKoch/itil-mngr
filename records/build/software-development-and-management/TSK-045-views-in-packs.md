@@ -1,12 +1,12 @@
 ---
 id: TSK-045
 title: "Views in pack export and import"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-045-views-in-packs
 depends_on: [TSK-038, TSK-039]
-scope: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_loading.rs, crates/storage/tests/import*.rs, wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/storage/query.md]
+scope: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_loading.rs, crates/storage/tests/import*.rs, wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/storage/query.md, crates/storage/tests/pack_loading*.rs, crates/storage/src/views.rs, crates/cli/src/pack.rs, crates/cli/src/pack/**, wiki/pages/storage/views.md, wiki/pages/cli/pack.md]
 wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: views read from a file refuse unknown keys
   - wiki/pages/cli/errors.md   # how an import refusal names the item
@@ -63,3 +63,6 @@ Scenario: Conflicts
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
+- 2026-10-13 Leader: scope adds crates/storage/tests/pack_loading*.rs, crates/storage/src/views.rs,
+  crates/cli/src/pack.rs, crates/cli/src/pack/**, wiki/pages/storage/views.md, wiki/pages/cli/pack.md (`storage::Pack`
+  is built there and TSK-039 adds the default views beside it). Dispatched (wave 8) after TSK-039 merged.

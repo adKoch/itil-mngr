@@ -1,7 +1,7 @@
 ---
 id: TSK-039
 title: "itil status and the default views"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/storage/query.md   # the query each default view is written in
   - wiki/pages/metamodel/builtin-traits.md   # assignee, group and due, which "mine", "my group's queue" and "overdue" use
   - wiki/pages/cli/setup/builtin.md   # the modes: with a built-in off its views have nothing to test
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -127,3 +127,11 @@ Scenario: Empty and unknown
   Wiki: must-read wiki/pages/cli/find/list.md — each dashboard view repeats the `key  state  title` line and the record JSON of `record list`
   Wiki: also used wiki/pages/development/reviewing.md ("What the checks miss": the 200-line soft limit is not linted)
   Wiki: updated wiki/pages/cli/README.md (outside scope, ADR-012: `db init` brings the default views, `itil status [set <view>...]` added to Commands, `find/` covers status)
+- 2026-10-13 Leader: review round 2 — PASS (findings 1–3 fixed). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — the library's file form is the stored form and refuses unknown keys; the form test now runs `itil view add` on every pack view file
+  Wiki: must-read wiki/pages/cli/pack.md — `tests/pack.rs` adds each pack file with its add command; checked this line is still true after the test reads `pack/views/`
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — the pack types and categories the views name; nothing in this round changes the views
+  Wiki: must-read wiki/pages/cli/find/list.md — the `record list` line and JSON the dashboard repeats; nothing in this round changes them
+  Wiki: read wiki/pages/cli/README.md, wiki/pages/development/reviewing.md
+  Wiki: also used .claude/rules/clean-code.md (rules 11, 17)
+- 2026-10-13 Leader: merged into release/0.2 (b27a4e0); `scripts/check.sh` all groups pass.
