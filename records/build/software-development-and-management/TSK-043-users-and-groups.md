@@ -68,3 +68,12 @@ Scenario: Logged
 - 2026-10-13 Leader: worker Exception @ ecc9c5d (cli/ wiki folder at 11 items). Decision: TSK-034 already moved
   cli/types.md into cli/setup/ (in review); TSK-043 merges release/0.2 once TSK-034 is merged and resolves the shared
   setup/README.md and setup/directory.md, then submits. No other move.
+- 2026-10-13 Leader: worker submission @ 818a387 (on ecc9c5d, merged with release/0.2 incl. TSK-034). Group
+  membership in the group's JSON. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — add/list/show print the item as `show` does, `--json` is the item as stored, and refusals exit with code 1 naming the key
+  Wiki: must-read wiki/pages/storage/persisting/README.md — one immediate transaction per change with its schema event; a kernel refusal needs its own error type because `Database::write` bodies fail only with StorageError
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — `RecordEdit::Builtin` edits are checked once against the schema's rules, and all problems are listed
+  Wiki: must-read wiki/pages/cli/commands.md — group in `commands/<group>/mod.rs` with `Args` + `run`, one variant line in `cli.rs`, binary tests use `Sandbox` with `--db`
+  Wiki: also used wiki/pages/storage/builtin.md, wiki/pages/metamodel/builtin-traits.md, wiki/guidelines.md (folder item and word limits)
+  Wiki: created wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/README.md (both merged with TSK-034's versions)
+  Wiki: updated wiki/pages/storage/README.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/README.md (outside scope, ADR-012), wiki/pages/metamodel/types-and-records.md (outside scope, ADR-012: stale link to the moved cli/types.md)
