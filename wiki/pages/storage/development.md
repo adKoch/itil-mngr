@@ -23,6 +23,8 @@ catalog finds it.
 ## Migrations
 A migration that re-creates a table through `ALTER TABLE ... RENAME` must first drop the old table's indexes: they
 keep their names and would clash with the new table's (`0003` drops `events_by_record` first).
+A migration that adds columns breaks every SQL that fills a table without naming its columns
+(`INSERT INTO records SELECT ...` in `tests/trait_restore.rs` failed at `0005`); such SQL names its columns.
 
 ## Testing
 Concurrency tests (threads, several processes) are run in a loop before they are trusted
