@@ -1,7 +1,7 @@
 ---
 id: TSK-044
 title: "Me: who runs the command"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-044-me
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/storage/persisting/README.md   # one immediate transaction per change
   - wiki/pages/testing/README.md   # tests set ITIL_USER on the child process, never on the test's own environment
   - wiki/pages/architecture/README.md   # settings are storage; reading the environment is the CLI's
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -84,3 +84,10 @@ Scenario: Unknown me
   Wiki: missing — guidance on whether ADR-012 covers adding a new wiki page (and its index line) outside scope; noted in /home/adam/projects/itil-mngr/agents/reviewer/new-wiki-page-scope.md
 - 2026-10-13 Leader: worker resubmission @ e54abf9 (fix 305c30b). Wiki lines (worker):
   Wiki: updated wiki/pages/cli/commands.md (the reference now points to `setup/me.md`)
+- 2026-10-13 Leader: review round 2 — PASS. Note for TSK-038: "me" is stored as given (only blank refused); views
+  comparing with me may refuse whitespace inside it. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/README.md — `db info` text and JSON; the 0.1 object is kept when nobody is named, which I checked again by hand
+  Wiki: must-read wiki/pages/storage/README.md — the Settings section points to setup/me.md and the settings table from TSK-042
+  Wiki: must-read wiki/pages/cli/commands.md — step 1 lists what a command takes from the Context; the line about `context.me` now points to setup/me.md
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/setup/me.md
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
