@@ -12,4 +12,4 @@ directory of scopes, users and groups, and indexes. Created so that these pages 
 |---|---|
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
 | `builtin.md` | `itil builtin list\|set`: the modes of scope, assignment and due, and what a new database has |
-| `directory.md` | `itil scope add\|list`: scopes as data, output, refusals |
+| `directory.md` | `itil scope`, `itil user` and `itil group`: scopes, users, groups and members as data |

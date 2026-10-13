@@ -24,5 +24,6 @@ keeps it and logs each change (`../../storage/builtin.md`). The values on record
   draft file, so the file appears with its modes or not at all (`../pack.md`).
 - `db init --empty`: all three off, like a database made by 0.1.
 
-Tests: `crates/cli/tests/builtin.rs` (modes) and `builtin_values.rs` (values on records); `builtin_support.rs` makes
-the database with `db init`.
+Tests: `crates/cli/tests/builtin.rs` (modes), `builtin_values.rs` and `builtin_refusals.rs` (values on records,
+with scopes and users from `itil scope add` and `itil user add`); `builtin_support.rs` makes the database with
+`db init`.

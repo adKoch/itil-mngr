@@ -32,8 +32,9 @@ tried with the built binary.
   in `--json` the heading is `the changes cannot be made` (set) or `the record is invalid` (create).
 - `record set`, an unreadable value: `"x" is not written name=value`, `"x" is not a number`.
 - `record create|set`, a built-in value: `scope: cannot be set while the built-in trait scope is off`,
-  `assignee: is required` (blank), `due: expected kind datetime`, `"x" is not a known scope`; `record set` with an
-  option and `--clear` of one value: `assignment_group: give either its option or --clear, not both`.
+  `assignee: is required` (blank), `due: expected kind datetime`, `"x" is not a known scope`, `"x" is not a known
+  user` (enforced); a value given to its option and to `--set` (or `--clear`, set only):
+  `assignee: give either its option or --set, not both`.
 - `builtin set`: `the built-in trait scope cannot be enforced yet`; another trait or mode word is a usage error.
 - `record move`, no such transition: `the workflow does not allow moving from "a" to "b"`.
 - `record list`, an unknown trait: `there is no trait "x"`.

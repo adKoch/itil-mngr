@@ -93,3 +93,20 @@ fn a_value_given_to_its_option_and_to_set_is_refused_on_create_and_set() {
     assert_eq!(itil.builtin_of("INC-1")["assignee"], "adam");
     assert!(text(&itil.run(&["record", "show", "TSK-1"]).stderr).contains("TSK-1"));
 }
+
+#[test]
+fn with_assignment_enforced_an_unknown_assignee_is_refused_and_a_known_user_is_taken() {
+    let itil = Itil::with_assigned_incident();
+    itil.succeeds(&["user", "add", "bob", "--name", "Bob"]);
+    itil.succeeds(&["builtin", "set", "assignment", "enforced"]);
+
+    let refused = itil.run(&["record", "set", "INC-1", "--assignee", "bbo"]);
+    itil.succeeds(&["record", "set", "INC-1", "--assignee", "bob"]);
+
+    assert_eq!(refused.status.code(), Some(1));
+    assert_eq!(
+        text(&refused.stderr),
+        "error: assignee: \"bbo\" is not a known user\n"
+    );
+    assert_eq!(itil.changes_of("INC-1"), ["assignee: \"adam\" -> \"bob\""]);
+}

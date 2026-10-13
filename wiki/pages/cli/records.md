@@ -34,9 +34,9 @@ history <record>`, where BUILT-IN is `[--scope S] [--assignee U] [--group G] [--
   has the stored modes but not the known scopes, users and groups, which storage keeps to itself: the names given
   count as known there, and an unknown one is named once the values can be read (`change.rs`).
   Every refusal of a set has the heading `the changes cannot be made` (the `--json` `error`), whether a value was
-  unreadable or only the kernel refused (`SET_REFUSED`). A name given to `--set` or its built-in option and to
-  `--clear`, or a tag to both `--tag` and `--untag`, is refused before the database is opened, naming it: the
-  second would silently undo the first.
+  unreadable or only the kernel refused (`SET_REFUSED`). A name given to two of `--set`, its built-in option and
+  `--clear` (create: the first two), or a tag to `--tag` and `--untag`, is refused before the database is opened,
+  naming it: one would silently undo the other.
   Clearing a field the type does not have is refused by the kernel. A set that changes no value prints
   `CHG-1 unchanged` and logs no event.
 - **list** and **history** are in `find/list.md`.

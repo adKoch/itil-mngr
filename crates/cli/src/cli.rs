@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use crate::commands::builtin;
 use crate::commands::scopes;
 use crate::commands::{db, links, packs, records, traits, types};
+use crate::commands::{groups, users};
 use crate::context::{Context, Format, GlobalOptions};
 use crate::failure::Failure;
 
@@ -42,6 +43,10 @@ pub enum Command {
     Scope(scopes::Args),
     /// Turn the built-in traits scope, assignment and due off, on or enforced
     Builtin(builtin::Args),
+    /// Manage the users records can be assigned to
+    User(users::Args),
+    /// Manage groups and their members
+    Group(groups::Args),
 }
 
 impl Cli {
@@ -69,6 +74,8 @@ impl Command {
             Command::Pack(args) => packs::run(args, context),
             Command::Scope(args) => scopes::run(args, context),
             Command::Builtin(args) => builtin::run(args, context),
+            Command::User(args) => users::run(args, context),
+            Command::Group(args) => groups::run(args, context),
         }
     }
 }

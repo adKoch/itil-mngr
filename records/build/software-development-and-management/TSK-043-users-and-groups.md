@@ -1,7 +1,7 @@
 ---
 id: TSK-043
 title: "Users and groups, and enforced assignment"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-043-users-and-groups
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: the new events refuse unknown keys and read back
   - wiki/pages/architecture/README.md   # kernel, storage and cli placement
   - wiki/pages/testing/README.md   # temporary database files
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -77,3 +77,12 @@ Scenario: Logged
   Wiki: also used wiki/pages/storage/builtin.md, wiki/pages/metamodel/builtin-traits.md, wiki/guidelines.md (folder item and word limits)
   Wiki: created wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/README.md (both merged with TSK-034's versions)
   Wiki: updated wiki/pages/storage/README.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/README.md (outside scope, ADR-012), wiki/pages/metamodel/types-and-records.md (outside scope, ADR-012: stale link to the moved cli/types.md)
+- 2026-10-13 Leader: review round 1 — PASS. Non-blocking wiki lists (cli/commands.md groups, storage/persisting
+  README, cli/errors.md) → librarian batch. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — `show` and `add` print the same thing, `--json` is "the item as stored", and a refusal exits with code 1 and one line naming the item. `group add` and `group add-member` follow this.
+  Wiki: must-read wiki/pages/storage/persisting/README.md — every change goes with its event in one immediate transaction, and its own transaction (like `load_pack`) when the error is not a `StorageError`. `change_people` follows this.
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — `change_record` checks the record once and lists every problem. The enforced-assignment storage test expects both "adma" and "dbx" in one refusal.
+  Wiki: must-read wiki/pages/cli/commands.md — a group gets its own `use` line in `cli.rs` and binary tests in `crates/cli/tests/<group>*.rs`. Both are followed, but its Layout list of groups is left short (item 1).
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/README.md
+  Wiki: missing — nothing tells a task adding a command group or storage area to update the group lists in cli/commands.md, storage/persisting/README.md and cli/errors.md.
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
