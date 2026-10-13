@@ -1,4 +1,6 @@
-use kernel::{BuiltinValue, Operand, Query, RecordType, Test, Workflow};
+use kernel::{
+    BuiltinValue, FieldDefinition, FieldKind, NewRecord, Operand, Query, RecordType, Test, Workflow,
+};
 use serde_json::json;
 use tempfile::TempDir;
 
@@ -55,4 +57,59 @@ fn a_query_of_one_type_searches_by_type_instead_of_reading_every_record() {
 
     assert!(plan.contains("SEARCH records USING INDEX"), "{plan}");
     assert!(plan.contains("(type=?)"), "{plan}");
+}
+
+/// A name holding both quote characters: written into the SQL only after the plan accepted it, quotes escaped.
+const QUOTED_FIELD: &str = "it's \"odd\"";
+const AT: &str = "2026-10-13T09:00:00Z";
+
+/// Incidents with one number field of the given name, and one incident holding 2 in it.
+fn database_with_number_field(folder: &TempDir, field: &str) -> Database {
+    let mut database = Database::open(&folder.path().join("itil.db")).unwrap();
+    let incident = RecordType::new("incident", "Incident", "INC", Workflow::chain(&["new"]))
+        .with_field(FieldDefinition::new(field, FieldKind::Number));
+    database.add_type(incident, AT).unwrap();
+    let draft = NewRecord::new("", 0, "Two").with_field(field, json!(2));
+    database.create_record("incident", draft, AT).unwrap();
+    database
+}
+
+fn equal_to_two(field: &str) -> Query {
+    Query::new().with(Operand::field(field), Test::Eq(json!(2)))
+}
+
+fn keys_found(database: &Database, query: &Query) -> Vec<String> {
+    let records = database.query_records(query).unwrap();
+    records.into_iter().map(|record| record.key).collect()
+}
+
+#[test]
+fn a_query_on_an_indexed_field_searches_its_index_and_without_it_reads_every_record() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_number_field(&folder, QUOTED_FIELD);
+    database.add_index(QUOTED_FIELD).unwrap();
+
+    let indexed = query_plan(&database, &equal_to_two(QUOTED_FIELD));
+    database.remove_index(QUOTED_FIELD).unwrap();
+    let unindexed = query_plan(&database, &equal_to_two(QUOTED_FIELD));
+
+    assert!(indexed.contains("SEARCH records USING INDEX"), "{indexed}");
+    assert!(unindexed.contains("SCAN records"), "{unindexed}");
+}
+
+#[test]
+fn a_field_name_with_an_apostrophe_is_queried_by_its_value() {
+    let folder = TempDir::new().unwrap();
+    let database = database_with_number_field(&folder, "it's");
+
+    assert_eq!(keys_found(&database, &equal_to_two("it's")), ["INC-1"]);
+}
+
+/// SQLite ends a JSON path label at a `"`, so such a name reads no value (TSK-046 refuses it in new names).
+#[test]
+fn a_field_name_with_a_double_quote_is_queried_without_error_but_reads_no_value() {
+    let folder = TempDir::new().unwrap();
+    let database = database_with_number_field(&folder, QUOTED_FIELD);
+
+    assert!(keys_found(&database, &equal_to_two(QUOTED_FIELD)).is_empty());
 }

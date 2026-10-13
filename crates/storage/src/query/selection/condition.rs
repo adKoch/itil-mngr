@@ -5,6 +5,7 @@ use kernel::{
 };
 use rusqlite::types::Value;
 
+use crate::indexes::field_value_sql;
 use crate::query::INSTANT_FUNCTION;
 
 /// A piece of SQL and the values of its `?`, in order.
@@ -43,13 +44,11 @@ impl Expression {
         value.value_test(&condition.test)
     }
 
-    /// A field is read from the record's JSON `fields`, by a path bound as a parameter.
+    /// A field is read from the record's JSON `fields` by a path written in the SQL, as its index has it: SQLite
+    /// matches a bound path to no index. The plan accepted the name, and `field_value_sql` escapes its quotes.
     fn of_operand(operand: &Operand) -> Self {
         match operand {
-            Operand::Field(name) => Expression {
-                sql: "json_extract(fields, ?)".to_owned(),
-                parameters: vec![Value::Text(format!("$.\"{name}\""))],
-            },
+            Operand::Field(name) => Expression::fixed(&field_value_sql(name)),
             Operand::Builtin(value) => Expression::fixed(builtin_column(*value)),
             Operand::Created => Expression::fixed("created_at"),
             Operand::Updated => Expression::fixed("updated_at"),
