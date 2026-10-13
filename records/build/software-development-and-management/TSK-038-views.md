@@ -73,3 +73,16 @@ Scenario: Removed
 - 2026-10-13 Leader: scope adds the kernel and storage query modules; OR between conditions added to Constraints (gap found in TSK-031).
 - 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
 - 2026-10-13 Leader: dispatched (wave 5) after TSK-036 merged; concurrent with TSK-040 (scopes do not overlap).
+- 2026-10-13 Leader: worker submission @ d325c4f (on d991804; new pages wiki/pages/cli/find/views.md,
+  wiki/pages/storage/views.md; outside scope under ADR-012: wiki/pages/cli/README.md, wiki/pages/cli/find/list.md).
+  Merge with release/0.2 (TSK-040) conflicts only in the shared text wiki/pages/cli/find/README.md (Leader resolves).
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — trait files are TOML or JSON by extension, unknown keys are refused, and an unreadable file is one `cannot read <file>: …` line with exit code 1; view files work the same way
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` builds one `kernel::Query` and prints what `query_records` returns, filtering nothing itself; `--view` follows that and only swaps where the query comes from
+  Wiki: must-read wiki/pages/storage/query.md — every condition and every tag must hold (AND only), and storage binds every value from the query; `any_of` adds OR groups the same way with bound parameters
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule checked on read must also be checked on write, and a rule added later is left out of the read path (`add_stored`); views check their query only on add
+  Wiki: also used wiki/pages/storage/builtin.md (the `views` table from migration 0005, rows like `scopes`), wiki/pages/cli/README.md and wiki/pages/cli/commands.md (`context.me`, the group layout), wiki/pages/storage/persisting/README.md (one immediate transaction plus its schema event)
+  Wiki: created wiki/pages/cli/find/views.md, wiki/pages/storage/views.md (covers the kernel and storage sides like query.md; it is in storage/ because metamodel/ already has 10 items)
+  Wiki: updated wiki/pages/storage/query.md (`any_of`, `me`, the new refusals; tightened to stay at 600 words), wiki/pages/storage/README.md (view events, item line), wiki/pages/cli/find/README.md (item line)
+  Wiki: updated outside scope (ADR-012) wiki/pages/cli/README.md (the `itil view` command line), wiki/pages/cli/find/list.md (the `--view` line); both no longer listed every command or option
+  Wiki: missing wiki/pages/cli/errors.md has no lines for the view refusals (outside scope, not changed). storage/query.md and storage/README.md are now exactly at the 600-word limit, so TSK-040's edits to query.md will need to split it into a folder.
