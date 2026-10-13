@@ -12,6 +12,7 @@ ADR-004, ADR-005, ADR-006.
 | `fields-and-traits.md` | Built: field kinds, field validation, the trait library |
 | `relations.md` | Built: relation kinds, links, link events |
 | `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
+| `record-edits.md` | Built: `change_record`, its edits and events, tags |
 | `type-example.md` | The pack's change type, shortened, as a type file |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |

@@ -24,17 +24,7 @@ is refused as `UnknownField`; the title is a base field, changed with `RecordEdi
 (the problems, or a transition the workflow does not allow); `move_to` returns a `RecordEvent` (`Created` comes from
 `Record::creation_event`; `FieldChanged` carries old and new value; `Moved`; serde, tagged `event`).
 
-`change_record(&record, Vec<RecordEdit>, at)` applies the edits in order (`records/edit.rs`) and checks the record
-they leave once, so edits valid only together are accepted and a refusal lists the problems of every edit. A
-`RecordEdit` is `Title`, `Description`, `Tag`, `Untag` or `Field(FieldEdit)`; their events are `TitleChanged` and
-`DescriptionChanged` (old and new text; an empty description is none), `Tagged`, `Untagged` and `FieldChanged`.
-An edit leaving the record as it is (clearing an empty field, adding a held tag) has no event. Clearing a name
-the type does not have is refused as `UnknownField` (a set leaves the name in the record, where `problems` finds
-it). `change_fields` takes field edits only, `change_field` one and returns an `Option`.
-
-Tags are plain strings in the order added, each held once (`apply` of `Tagged` skips a held tag). A blank tag is
-refused (`tag: is required`, after the `--tag` option; Leader, 2026-10-12) on `create` and in a `Tag` or `Untag`
-edit: like the title, only where given.
+Changes by `change_record` and the tags: `record-edits.md`.
 
 `Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
 (from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;

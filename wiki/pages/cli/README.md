@@ -20,7 +20,7 @@ commands that need the database open it.
 - `itil db info`: the path used and the schema version. JSON: `{"path": ..., "schema_version": ...}`.
 - `itil db init [--empty]`: create the file with the pack, or without traits and types; refused if it exists.
 - `itil trait list|show|add|edit|remove|restore`: the trait library (`traits.md`).
-- `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`).
+- `itil type list|show|add|describe` (`types.md`); `itil record create|show|set|move|list|history` (`records.md`, `find/list.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
 
@@ -41,7 +41,8 @@ commands that need the database open it.
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
 | `types.md` | `itil type`: the type file, show, and the JSON Schema that describe prints |
 | `links.md` | The `itil link` commands: kinds, output, errors |
-| `records.md` | `itil record`: naming a record, reading `--set` values, listing, history output |
+| `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
+| `find/` | Finding and focusing: `record list` and its filters, later views and status |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |
