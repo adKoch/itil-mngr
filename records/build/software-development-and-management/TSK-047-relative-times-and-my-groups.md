@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-047-relative-times-and-my-groups
 depends_on: [TSK-038]
-scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/query/**, wiki/pages/storage/README.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
+scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/kernel/src/views.rs, crates/kernel/src/views/tests.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/query/**, wiki/pages/storage/README.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
 wiki:
   - wiki/pages/cli/find/views.md   # view files and `record list --view`, which run the new tests
   - wiki/pages/cli/find/list.md   # what `record list` prints, and the JSON the tester reads
@@ -69,3 +69,10 @@ Scenario: Checked on add
   default views need times relative to now and the groups of me, which the query of TSK-038 cannot express.
 - 2026-10-13 Leader: references set by the librarian @ 1d23884 (flag: storage/query.md at 599 words). Scope adds
   wiki/pages/storage/query/** and wiki/pages/storage/README.md so the page can become a folder. Dispatched.
+- 2026-10-13 Leader: worker Exception (no code written): the check on add lives in `crates/kernel/src/views.rs`
+  (`check_query`), outside scope. Decision: option 1, the recommended one: scope adds crates/kernel/src/views.rs
+  and crates/kernel/src/views/tests.rs. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/views.md — Views::add checks the query by resolving me with the stand-in "me" and then planning it, so check-on-add is in views.rs
+  Wiki: must-read wiki/pages/storage/query.md — `plan` refuses a `me` left in the query; storage answers only a `QueryPlan`, so new forms have to be filled in before planning
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule checked on read must also be checked on write; `add_stored` does not plan, so a view stored before reads back unchanged
+  Wiki: read crates (no further pages); missing: none yet
