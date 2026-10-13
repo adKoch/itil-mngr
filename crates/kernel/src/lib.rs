@@ -5,6 +5,7 @@ mod field;
 #[cfg(test)]
 mod fixtures;
 mod problem;
+mod query;
 mod records;
 mod relations;
 mod traits;
@@ -17,6 +18,10 @@ pub use builtin::{
 };
 pub use field::{FieldDefinition, FieldKind};
 pub use problem::{Problem, Reason};
+pub use query::{
+    Comparison, Condition, Literal, Operand, PlannedCondition, PlannedSort, PlannedTest, Query,
+    QueryError, QueryPlan, Sort, Test, TypeState, microseconds_since_epoch,
+};
 pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};
 pub use traits::{
