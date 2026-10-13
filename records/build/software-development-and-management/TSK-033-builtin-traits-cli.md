@@ -114,3 +114,7 @@ Scenario: New databases
   Wiki: must-read wiki/pages/metamodel/itil-pack.md — no pack type uses `assignment` any more; the built-in replaces it
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/setup/directory.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/README.md
   Wiki: missing no wiki page says that touched product functions must be checked against the 20-line limit by hand (the lint group checks only file size)
+- 2026-10-13 Leader: worker resubmission @ 8031cb9 (fix 8d2af39). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` applies base edits, then `--set`, then `--clear`, in that order; `edits_in_order` keeps that order
+  Wiki: read wiki/pages/development/reviewing.md (rule 11: the lint group checks file length only, so I checked function length by hand)
+  Wiki: missing a check of function length; reviewing.md covers file length only, and this finding repeated across two rounds
