@@ -12,3 +12,5 @@ they load when an agent opens code.
 | `rust.md` | Rust in this project: toolchain, workspace layout, style, dependencies |
 | `wiki.md` | Writing, using and keeping wiki pages; the librarian |
 | `reviewing.md` | What no check catches, how to try a change by hand, merge and timing checks |
+| `records.md` | Record IDs and folders, the task item's fields and sections, the Log |
+| `defects.md` | The tester's milestone and final testing, checkpoints, defects and fix tasks |
