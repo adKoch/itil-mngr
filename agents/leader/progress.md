@@ -31,5 +31,5 @@ Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refus
 
 ## 0.2 (2026-10-13)
 REQ-002 approved; release/0.2 open; plan v0.2-plan.md (16 tasks, 7 waves). Librarian start batch @ 066488d and
-references @ 095c2c4. Wave 1 working: TSK-030 (state categories), TSK-032 (kernel built-ins). Briefs: scratchpad
-TSK-0nn-brief.md. Leader decisions in the plan (scope must be known when on; --set assignee alias; no watching view).
+references @ 095c2c4. Merged: 030, 032, 041, 042 (@ 46d6add). Wave 3 working: 031, 033, 034, 043. Briefs: scratchpad
+TSK-0nn-brief.md. Owner items for the RC: pack categories (resolved = done?), 0.1 db cannot import new pack categories. Leader decisions in the plan (scope must be known when on; --set assignee alias; no watching view).
