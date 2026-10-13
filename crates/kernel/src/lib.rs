@@ -4,6 +4,7 @@ mod builtin;
 mod field;
 #[cfg(test)]
 mod fixtures;
+mod people;
 mod problem;
 mod records;
 mod relations;
@@ -16,6 +17,7 @@ pub use builtin::{
     BuiltinTrait, BuiltinValue, BuiltinValues, KnownNames,
 };
 pub use field::{FieldDefinition, FieldKind};
+pub use people::{Group, MemberAdded, People, PeopleError, User};
 pub use problem::{Problem, Reason};
 pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};

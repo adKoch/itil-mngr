@@ -24,6 +24,8 @@ commands that need the database open it.
   (`records.md`, `find/list.md`).
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
+- `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
+  (`setup/directory.md`).
 
 ## Errors and exit codes
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
@@ -44,6 +46,7 @@ commands that need the database open it.
 | `links.md` | The `itil link` commands: kinds, output, errors |
 | `records.md` | `itil record`: naming a record, reading `--set` values, create, set, move |
 | `find/` | Finding and focusing: `record list` and its filters, later views and status |
+| `setup/` | Setting up what records refer to: users and groups, later the built-in modes and scopes |
 | `pack.md` | How a new file gets the ITIL pack: compiled-in files, creation whole or not at all, `db init` |
 | `packs.md` | `itil pack export\|import`: the export file, the all-or-nothing import and its conflicts |
 | `errors.md` | The refusals of each command, their messages and exit codes |

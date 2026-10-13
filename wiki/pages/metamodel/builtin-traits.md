@@ -27,7 +27,8 @@ gives values on create.
 
 ## Checks
 `Schema::with_builtin_rules(BuiltinRules)` gives the modes and the `KnownNames` (scopes, users, groups) that storage
-reads; a schema without them has every trait off. Only values given in `create` or an edit are checked, never the
+reads; the users and groups are the keys `itil user|group` added (`../cli/setup/directory.md`). A schema without
+them has every trait off. Only values given in `create` or an edit are checked, never the
 ones a record holds, so a record that got a value while its trait was on can still be changed, and clearing is never
 refused. A given value is refused, named by its value name:
 - its trait is off: `Reason::BuiltinOff` (`scope: cannot be set while the built-in trait scope is off`);
