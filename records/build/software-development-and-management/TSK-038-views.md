@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-038-views
 depends_on: [TSK-036, TSK-044]
-scope: [crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md]
+scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/storage/src/query.rs, crates/storage/src/query/**, crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/kernel/src/lib.rs, crates/storage/src/views.rs, crates/storage/src/views/**, crates/storage/src/lib.rs, crates/storage/tests/views*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/views/**, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/cli/find/views.md, wiki/pages/cli/find/README.md, wiki/pages/storage/README.md, wiki/pages/metamodel/views.md, wiki/pages/metamodel/README.md]
 wiki:
   - wiki/pages/storage/persisting/records.md   # the query of TSK-031, which a view holds (its page storage/query.md exists after it)
   - wiki/pages/cli/errors.md   # the messages of an unknown field, category or key
@@ -51,6 +51,8 @@ Scenario: Removed
 ```
 
 ## Constraints
+- A view can combine conditions with OR (e.g. "urgent": priority <= 2 or impact = 1); TSK-031's query has only AND,
+  so this task extends the query (Leader decision, 2026-10-13).
 - View files are TOML (JSON by extension). `cli.rs`/`commands.rs`: only this group's lines (ADR-012).
 - Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
   what was written (ADR-011). Tests use temporary database files, never the default one.
@@ -66,3 +68,4 @@ Scenario: Removed
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: scope adds the kernel and storage query modules; OR between conditions added to Constraints (gap found in TSK-031).

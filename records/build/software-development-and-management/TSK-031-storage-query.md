@@ -75,3 +75,13 @@ Scenario: The database does the work
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
+- 2026-10-13 Leader: worker submission @ 1132c99. Gap noted: no OR between conditions; the "urgent" view needs it →
+  added to TSK-038 (kernel query module in its scope). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — listing returns records in key order by prefix then number; I reused that order (`KEY_ORDER`) as the default and as the tie-break
+  Wiki: must-read wiki/pages/storage/README.md — schema 5 records columns (scope, assignee, assignment_group, due) are where built-in conditions read from
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: `Query` and its parts refuse unknown keys; a test writes and reads back the same query
+  Wiki: must-read wiki/pages/testing/README.md — Timing tests: fastest of a few runs, sizes taking turns, twice the margin; applied as query vs fetch-all, taken in turns, 3 runs
+  Wiki: read wiki/pages/storage/builtin.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/metamodel/fields-and-traits.md, wiki/pages/architecture/README.md, wiki/pages/storage/development.md, wiki/pages/development/rust.md, wiki/pages/development/reviewing.md
+  Wiki: created wiki/pages/storage/query.md
+  Wiki: updated wiki/pages/storage/README.md (intro and Items table), wiki/pages/storage/persisting/records.md (listing line points to query_records)
+  Wiki: missing — field names are unique across types' own fields too (TypeCatalog "keeps own field names unique across types"); fields-and-traits.md states it only for traits. Now noted in query.md.
