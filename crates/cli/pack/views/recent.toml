@@ -1,0 +1,8 @@
+key = "recent"
+name = "Recent"
+description = "Records updated in the last 24 hours, newest first."
+
+[query]
+conditions = [{ on = "updated", test = { ge = { now = "-24h" } } }]
+sort = [{ by = "updated", descending = true }]
+limit = 20

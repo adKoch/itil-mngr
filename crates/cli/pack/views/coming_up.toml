@@ -1,0 +1,13 @@
+key = "coming_up"
+name = "Coming up"
+description = "Open changes and releases whose planned window starts within 7 days."
+
+[query]
+types = ["change", "release"]
+categories = ["new", "active", "waiting"]
+conditions = [
+    { on = { field = "planned_start" }, test = { ge = { now = "0s" } } },
+    { on = { field = "planned_start" }, test = { lt = { now = "7d" } } },
+]
+sort = [{ by = { field = "planned_start" } }]
+limit = 20

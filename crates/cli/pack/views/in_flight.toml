@@ -1,0 +1,8 @@
+key = "in_flight"
+name = "In flight"
+description = "Records being worked on, such as changes being implemented, most recently updated first."
+
+[query]
+categories = ["active"]
+sort = [{ by = "updated", descending = true }]
+limit = 20

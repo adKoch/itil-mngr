@@ -23,6 +23,9 @@ built-in traits assignment and due on, and scope stays off (`builtin-traits.md`,
 it, so no type lists it and field names stay unique (ADR-005; Leader, 2026-10-13). A 0.1 database keeps its trait
 until assignment is turned on, which moves its values to the built-in ones (`builtin-traits.md`).
 
+## Default views
+Nine views in `crates/cli/pack/views/` (REQ-002 §2.6); what each finds is in `../cli/find/status.md`.
+
 ## Types
 Each entry: prefix; traits; own fields; workflow states in order.
 - `incident` INC: prioritization, categorization, service_context, resolution; new, in_progress,

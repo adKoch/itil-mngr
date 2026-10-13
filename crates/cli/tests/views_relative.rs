@@ -9,14 +9,14 @@ use tempfile::TempDir;
 
 /// Records due before now.
 const OVERDUE: &str = r#"
-key = "overdue"
+key = "late"
 name = "Overdue"
 query = { conditions = [{ on = { builtin = "due" }, test = { lt = { now = "0s" } } }] }
 "#;
 
 /// Changes whose planned start is between now and 7 days on.
 const COMING_UP: &str = r#"
-key = "coming_up"
+key = "next_week"
 name = "Coming up"
 [query]
 types = ["change"]
@@ -28,7 +28,7 @@ conditions = [
 
 /// Records updated within the last 24 hours.
 const RECENT: &str = r#"
-key = "recent"
+key = "last_day"
 name = "Recent"
 query = { conditions = [{ on = "updated", test = { ge = { now = "-24h" } } }] }
 "#;
@@ -60,7 +60,7 @@ fn an_overdue_view_lists_the_records_due_before_it_runs() {
     itil.succeeds(&["record", "set", "INC-2", "--due", &hours_from_now(1)]);
     add_view(&itil, OVERDUE);
 
-    assert_eq!(itil.keys_listed(&["--view", "overdue"]), ["INC-1"]);
+    assert_eq!(itil.keys_listed(&["--view", "late"]), ["INC-1"]);
 }
 
 #[test]
@@ -73,7 +73,7 @@ fn a_coming_up_view_lists_changes_planned_to_start_within_7_days() {
     }
     add_view(&itil, COMING_UP);
 
-    assert_eq!(itil.keys_listed(&["--view", "coming_up"]), ["CHG-2"]);
+    assert_eq!(itil.keys_listed(&["--view", "next_week"]), ["CHG-2"]);
 }
 
 #[test]
@@ -81,7 +81,7 @@ fn a_recent_view_lists_the_records_updated_in_the_last_24_hours() {
     let itil = Itil::with_four_records();
     add_view(&itil, RECENT);
 
-    let listed = itil.keys_listed(&["--view", "recent"]);
+    let listed = itil.keys_listed(&["--view", "last_day"]);
 
     assert_eq!(listed, ["INC-1", "INC-2", "INC-3", "PRB-1"]);
 }
@@ -123,7 +123,7 @@ fn a_view_with_an_unreadable_relative_time_or_my_groups_on_a_time_is_refused_whe
     for (text, named) in [
         (
             unreadable,
-            "view \"recent\": updated_at: {\"now\":\"yesterday\"} is no time relative to now",
+            "view \"last_day\": updated_at: {\"now\":\"yesterday\"} is no time relative to now",
         ),
         (
             on_a_time,
@@ -136,5 +136,6 @@ fn a_view_with_an_unreadable_relative_time_or_my_groups_on_a_time_is_refused_whe
         assert_eq!(code, Some(1), "{stderr}");
         assert!(stderr.contains(named), "{stderr}");
     }
-    assert_eq!(itil.succeeds(&["view", "list"]), "no views\n");
+    let listed = itil.succeeds(&["view", "list"]);
+    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
 }

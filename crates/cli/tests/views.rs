@@ -9,7 +9,7 @@ use tempfile::TempDir;
 
 /// Active or new records with priority 1 or 2, or impact 1; the highest priority first.
 const URGENT: &str = r#"
-key = "urgent"
+key = "hot"
 name = "Urgent"
 description = "What needs attention first"
 
@@ -24,7 +24,7 @@ limit = 20
 "#;
 
 const MINE: &str = r#"
-key = "mine"
+key = "my_work"
 name = "Mine"
 query = { conditions = [{ on = { builtin = "assignee" }, test = "me" }] }
 "#;
@@ -55,7 +55,7 @@ fn an_added_view_lists_the_records_its_query_matches() {
 
     add(&itil, &ViewFiles::new(), "urgent.toml", URGENT);
 
-    let listed = itil.keys_listed(&["--view", "urgent"]);
+    let listed = itil.keys_listed(&["--view", "hot"]);
     assert_eq!(listed, ["INC-1", "INC-3", "PRB-1", "INC-2"]);
 }
 
@@ -65,12 +65,12 @@ fn view_list_and_show_print_the_view() {
     let added = add(&itil, &ViewFiles::new(), "urgent.toml", URGENT);
 
     let listed = itil.succeeds(&["view", "list"]);
-    let shown = itil.succeeds(&["view", "show", "urgent"]);
+    let shown = itil.succeeds(&["view", "show", "hot"]);
 
-    assert!(added.starts_with("added view urgent  Urgent\n"), "{added}");
-    assert_eq!(listed, "urgent  Urgent\n");
+    assert!(added.starts_with("added view hot  Urgent\n"), "{added}");
+    assert!(listed.ends_with("\nhot  Urgent\n"), "{listed}");
     assert!(
-        shown.starts_with("view urgent  Urgent\nWhat needs attention first\nquery: {"),
+        shown.starts_with("view hot  Urgent\nWhat needs attention first\nquery: {"),
         "{shown}"
     );
     assert!(shown.contains(r#""limit":20"#), "{shown}");
@@ -81,16 +81,16 @@ fn a_view_comparing_with_me_lists_my_records_once_me_is_set() {
     let itil = Itil::with_four_records();
     add(&itil, &ViewFiles::new(), "mine.toml", MINE);
 
-    let (code, stderr) = itil.refusal(&["record", "list", "--view", "mine"]);
+    let (code, stderr) = itil.refusal(&["record", "list", "--view", "my_work"]);
     itil.succeeds(&["db", "set", "me", "adam"]);
 
     assert_eq!(code, Some(1));
     assert!(
-        stderr.contains("view \"mine\" compares with me, who is not set"),
+        stderr.contains("view \"my_work\" compares with me, who is not set"),
         "{stderr}"
     );
     assert!(stderr.contains("itil db set me <user>"), "{stderr}");
-    assert_eq!(itil.keys_listed(&["--view", "mine"]), ["INC-1"]);
+    assert_eq!(itil.keys_listed(&["--view", "my_work"]), ["INC-1"]);
 }
 
 #[test]
@@ -110,7 +110,8 @@ fn a_view_with_an_unknown_field_category_or_key_is_refused_naming_it() {
         assert_eq!(code, Some(1), "{stderr}");
         assert!(stderr.contains(named), "{stderr}");
     }
-    assert_eq!(itil.succeeds(&["view", "list"]), "no views\n");
+    let listed = itil.succeeds(&["view", "list"]);
+    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
 }
 
 #[test]
@@ -118,13 +119,14 @@ fn a_removed_view_is_gone() {
     let itil = Itil::with_four_records();
     add(&itil, &ViewFiles::new(), "urgent.toml", URGENT);
 
-    let removed = itil.succeeds(&["view", "remove", "urgent"]);
+    let removed = itil.succeeds(&["view", "remove", "hot"]);
 
-    assert_eq!(removed, "removed view urgent  Urgent\n");
-    assert_eq!(itil.succeeds(&["view", "list"]), "no views\n");
-    let (code, stderr) = itil.refusal(&["record", "list", "--view", "urgent"]);
+    assert_eq!(removed, "removed view hot  Urgent\n");
+    let listed = itil.succeeds(&["view", "list"]);
+    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
+    let (code, stderr) = itil.refusal(&["record", "list", "--view", "hot"]);
     assert_eq!(code, Some(1));
-    assert!(stderr.contains("there is no view \"urgent\""), "{stderr}");
+    assert!(stderr.contains("there is no view \"hot\""), "{stderr}");
 }
 
 #[test]
@@ -141,5 +143,6 @@ fn a_view_too_large_to_run_is_refused_when_added() {
         stderr.contains("view \"big\": a query holds at most 100 conditions"),
         "{stderr}"
     );
-    assert_eq!(itil.succeeds(&["view", "list"]), "no views\n");
+    let listed = itil.succeeds(&["view", "list"]);
+    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
 }

@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use crate::commands::builtin;
 use crate::commands::indexes;
 use crate::commands::scopes;
+use crate::commands::status;
 use crate::commands::views;
 use crate::commands::{db, links, packs, records, traits, types};
 use crate::commands::{groups, users};
@@ -53,6 +54,8 @@ pub enum Command {
     Index(indexes::Args),
     /// Save queries as views and manage them
     View(views::Args),
+    /// Show the dashboard: each of its views with the records it finds now
+    Status(status::Args),
 }
 
 impl Cli {
@@ -84,6 +87,7 @@ impl Command {
             Command::Group(args) => groups::run(args, context),
             Command::Index(args) => indexes::run(args, context),
             Command::View(args) => views::run(args, context),
+            Command::Status(args) => status::run(args, context),
         }
     }
 }

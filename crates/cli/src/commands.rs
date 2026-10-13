@@ -8,6 +8,7 @@ pub mod links;
 pub mod packs;
 pub mod records;
 pub mod scopes;
+pub mod status;
 pub mod traits;
 pub mod types;
 pub mod users;

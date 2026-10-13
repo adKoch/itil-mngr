@@ -58,5 +58,6 @@ Relative to when the view runs and who runs it (TSK-047; forms in `../../storage
 
 ## Tests
 `crates/cli/tests/views.rs` and `views_relative.rs`, on the four-record database of `records_filters_support.rs`;
-the view files are written in their own temporary folder. The binary reads the clock, so `views_relative.rs`
-writes record times relative to when it runs; the kernel tests give the time.
+the view files are written in their own temporary folder. It holds the pack's default views (`status.md`), so
+test views take other keys. The binary reads the clock, so `views_relative.rs` writes record times relative to
+when it runs; the kernel tests give the time.

@@ -163,7 +163,7 @@ fn a_change_moved_to_authorize_without_a_backout_plan_is_refused_naming_it() {
 }
 
 #[test]
-fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
+fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     let sandbox = Sandbox::new();
     let empty_database = sandbox.path("itil.db").display().to_string();
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
@@ -177,8 +177,12 @@ fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
     ];
     let traits = BASE_TRAITS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
     let types = type_keys.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
+    let view_files = std::fs::read_dir(pack.join("views")).expect("the pack has views");
+    let views: Vec<_> = view_files
+        .map(|file| ("view", file.unwrap().path()))
+        .collect();
 
-    for (group, file) in traits.iter().chain(&types) {
+    for (group, file) in traits.iter().chain(&types).chain(&views) {
         sandbox
             .itil()
             .args(["--db", &empty_database, group, "add"])
