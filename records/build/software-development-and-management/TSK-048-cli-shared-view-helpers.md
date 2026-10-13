@@ -1,7 +1,7 @@
 ---
 id: TSK-048
 title: "CLI and pack import: one copy of the view failure mapping, the list row and the set-me hint"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-048-cli-shared-view-helpers
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/errors.md   # the texts and exit codes that must stay as they are
   - wiki/pages/storage/views.md   # the views errors that are mapped
   - wiki/pages/development/rust.md   # lint and size rules for the moved code
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -75,3 +75,13 @@ Scenario: Nothing else changes
   Wiki: must-read wiki/pages/cli/commands.md — `Failure` converts storage errors with `?`, and new cases are added only for a new exit code, so ViewsError got a `From` impl, not a new case
   Wiki: read wiki/pages/cli/setup/me.md, wiki/pages/cli/errors.md, wiki/pages/cli/packs.md
   Wiki: updated wiki/pages/cli/commands.md (ViewsError conversion and HOW_TO_SET_ME in failure.rs), wiki/pages/cli/find/status.md (rows from records::record_rows, the shared hint), wiki/pages/cli/find/views.md (hint is failure.rs's HOW_TO_SET_ME), wiki/pages/cli/packs.md (key named once: `view "a b": the key cannot hold spaces`; covers), wiki/pages/metamodel/writing-a-pack.md (covers)
+- 2026-10-13 Leader: review round 1 — PASS (checked also against release/0.2 with the milestone tests @ ead65e7).
+  Nitpicks: `view_problem` ends with a catch-all arm; HOW_TO_SET_ME lives in failure.rs though `db info` uses it.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/find/status.md — the dashboard prints each view's records indented, in the `key  state  title` line `record list` prints, and the skipped-view last line is "to see them, set ITIL_USER or run `itil db set me <user>`"
+  Wiki: must-read wiki/pages/cli/find/views.md — the `record list --view` refusal for me is `view "mine" compares with me, who is not set; set ITIL_USER or run ...`, exit code 1, and the page said the text repeats db/settings.rs's (now corrected)
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` prints `key  state  title` with keys padded to the longest, the row format the dashboard must reuse
+  Wiki: must-read wiki/pages/cli/commands.md — storage errors are returned with `?` and `Failure` converts them; a new `Failure` case only for a new exit code
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/setup/me.md, wiki/pages/cli/packs.md
+  Wiki: also used agents/reviewer/pack-import-views-probes.md (TSK-045's probe showing the doubled key; I added the TSK-048 result to it)
+- 2026-10-13 Leader: merged into release/0.2 (ad9973d); `scripts/check.sh` all groups pass.
