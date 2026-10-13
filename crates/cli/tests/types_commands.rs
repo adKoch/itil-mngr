@@ -101,7 +101,7 @@ fn a_shown_type_names_traits_fields_workflow_and_rules() {
         "scheduling",
         "risk (enum",
         "score (number",
-        "new, assess, closed",
+        "new (new), assess (active), closed (done)",
     ] {
         assert!(text.contains(expected), "{expected} missing from:\n{text}");
     }

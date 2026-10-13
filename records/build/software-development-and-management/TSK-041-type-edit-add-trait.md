@@ -1,7 +1,7 @@
 ---
 id: TSK-041
 title: "Types: add a trait to an existing type"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-041-type-edit-add-trait
@@ -63,3 +63,4 @@ Scenario: Logged and kept
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: dispatched on its branch @ 5823316 (after TSK-030).

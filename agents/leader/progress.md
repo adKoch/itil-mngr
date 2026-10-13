@@ -29,6 +29,7 @@
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
-## Released (2026-10-12); 0.2 in discussion
-v0.1.0 on main. REQ-002 (find and focus) drafted from the owner's answers 2026-10-12/13, awaiting approval;
-then create release/0.2, librarian investigations + references batch, plan tasks.
+## 0.2 (2026-10-13)
+REQ-002 approved; release/0.2 open; plan v0.2-plan.md (16 tasks, 7 waves). Librarian start batch @ 066488d and
+references @ 095c2c4. Wave 1 working: TSK-030 (state categories), TSK-032 (kernel built-ins). Briefs: scratchpad
+TSK-0nn-brief.md. Leader decisions in the plan (scope must be known when on; --set assignee alias; no watching view).

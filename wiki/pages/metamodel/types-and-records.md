@@ -10,11 +10,25 @@ allows each state to move to the next only; `with_transition` adds more; the fir
 `required_on`. `TypeCatalog::add(type, &library)` refuses: a repeated key or prefix, a prefix that is not capital
 letters, a trait missing from the library or used twice, an own field whose name any trait, another type's own
 field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a workflow without states or with
-unknown ones, and a `required_on` naming an unknown state or field. `RecordType::fields(&library)` returns the
-trait fields then the own fields; `key_of(number)` gives the key (`CHG-12`). A `Record` has an opaque `id`
-(a UUID v7 that the adapter generates and hands in through `NewRecord`, like the times; the kernel has no `uuid`
-dependency) and a `key` (`Schema::create` derives it from the type and the number); events refer to the id (ADR-010).
-A record also holds the values of the built-in traits in `builtin`; they are no fields (`builtin-traits.md`).
+unknown ones, a state without a category (`StateWithoutCategory`), and a `required_on` naming an unknown state or
+field. `RecordType::fields(&library)` returns the trait fields then the own fields; `key_of(number)` gives the key
+(`CHG-12`).
+
+## State categories
+Every workflow state has a `StateCategory` (REQ-002 §2.4): `new`, `active`, `waiting`, `done` or `cancelled`, kept
+in `Workflow::categories` (state name to category; `category_of(state)`), so filters can ask across types whose
+state names differ. Code: `types/workflow/category.rs`. A workflow read with `categories` must give a known one
+for every state: an unknown name is refused when read (`UnknownCategory`, naming the state), a missing state when
+added. A workflow read without the key (a type 0.1 stored, or a 0.1 type file) gets them derived from its shape
+(Leader, TSK-030): the first state is new, a state named `cancelled` (or `canceled`) is cancelled, a state with no
+transition out is done, every other one is active. Storage keeps a 0.1 type's row as it is and derives again on
+each load; a type added now is stored with its categories. `Workflow::chain` derives them the same way;
+`with_category` sets one.
+
+## Records
+A `Record` has an opaque `id` (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the
+times; the kernel has no `uuid` dependency) and a `key` (`Schema::create` derives it from the type and the
+number); events refer to the id (ADR-010). Built-in values: `builtin-traits.md`.
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
 the record's state (`RequiredOnState`). `create` and a title edit refuse an empty or blank title (`title: is
@@ -30,8 +44,8 @@ Changes by `change_record` and the tags: `record-edits.md`.
 `Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
 (from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;
 a restore sets the value again with a `FieldChanged` (`fields-and-traits.md`, Restoring a trait).
-`kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`, `FieldDefinition` and
-`Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
+`kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`, `FieldDefinition`, `Workflow`
+and `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
 record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
 
 An example type, in the form of `kernel::RecordType`: `type-example.md`.
