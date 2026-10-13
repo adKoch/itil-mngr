@@ -1,7 +1,7 @@
 ---
 id: TSK-046
 title: "Kernel: field names use plain characters"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-046-field-name-characters
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/errors.md   # how a refusal names the field and the rule
   - wiki/pages/storage/persisting/README.md   # stored traits and types read back when opening (no check on read)
   - wiki/pages/metamodel/builtin-traits.md   # built-in values have fixed names; not renamed here
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -82,3 +82,11 @@ Scenario: Stored names still load
 - 2026-10-13 Leader: worker resubmission @ 448edb3 (merged release/0.2 @ 6e68697; fixtures write odd names into
   stored rows; query.md resolved, exactly 600 words). Not yet sent to review (usage limit). Wiki lines (worker):
   Wiki: updated wiki/pages/storage/query.md (merge resolved per review), wiki/pages/storage/indexes.md (how the quoted-name fixtures are built), wiki/pages/storage/persisting/README.md (single path span)
+- 2026-10-13 Leader: review round 2 — PASS (on merge with release/0.2 @ 921f444; round-1 findings 1, 2, 4 fixed;
+  finding 3, types-and-records.md at 600 words, for the librarian). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — the plain-name rule sits with the other trait field rules on `add_base`/`add_custom` only; `add_stored` skips it.
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule added later is checked on write only so older databases still open; the storage test writes the old name into the database file with rusqlite.
+  Wiki: must-read wiki/pages/storage/query.md — fields are read by a literal `'$."name"'` path with quotes escaped; a stored `"` reads no value, without error.
+  Wiki: read wiki/pages/storage/indexes.md, wiki/pages/storage/persisting/README.md, wiki/pages/metamodel/types-and-records.md
+  Wiki: also used agents/reviewer/write-only-rule-fixtures.md (written in round 1)
+- 2026-10-13 Leader: merged into release/0.2 (c03b926); `scripts/check.sh` all groups pass.
