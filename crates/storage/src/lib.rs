@@ -28,6 +28,7 @@ mod schema_changes;
 mod scopes;
 mod settings;
 mod transaction;
+mod views;
 
 pub use builtin::BuiltinModeError;
 pub use database::Database;
@@ -45,3 +46,4 @@ pub use removal::{RecordsHolding, RemovalImpact};
 pub use restore::RestoreImpact;
 pub use scopes::ScopesError;
 pub use settings::{Setting, Settings};
+pub use views::ViewsError;

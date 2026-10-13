@@ -27,6 +27,15 @@ pub enum QueryError {
         operand: String,
         kind: FieldKind,
     },
+    /// A part holds more than its bound (`bounds.rs`); conditions count each `any_of` alternative.
+    TooLarge {
+        part: &'static str,
+        most: usize,
+    },
+    /// An `any_of` group without conditions, which no record could match.
+    EmptyAnyOf,
+    /// The query tests `me` and nobody is named.
+    MeNotSet,
     /// The stored types do not load; storage keeps them loadable, so this means a damaged database.
     Type(TypeError),
 }
@@ -51,6 +60,13 @@ impl fmt::Display for QueryError {
             QueryError::NotSortable { operand, kind } => {
                 write!(formatter, "{operand}: a {kind} cannot be sorted by")
             }
+            QueryError::TooLarge { part, most } => {
+                write!(formatter, "a query holds at most {most} {part}")
+            }
+            QueryError::EmptyAnyOf => {
+                write!(formatter, "an any_of group needs at least one condition")
+            }
+            QueryError::MeNotSet => write!(formatter, "the query compares with me, who is not set"),
             QueryError::Type(error) => write!(formatter, "the stored types do not load: {error}"),
         }
     }

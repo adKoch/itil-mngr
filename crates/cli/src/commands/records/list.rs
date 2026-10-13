@@ -5,16 +5,37 @@ mod filters;
 mod reading;
 
 use clap::Args as ClapArgs;
-use kernel::{FieldDefinition, Query, RecordType};
+use kernel::{FieldDefinition, Query, Record, RecordType};
 use storage::{Database, RecordQueryError};
 
 use super::lookup::record_type;
 use super::output::RecordList;
+use crate::commands::views::saved_query;
 use crate::context::Context;
 use crate::failure::Failure;
 
+/// The options a view replaces: its query says all of it.
+const VIEW_REPLACES: [&str; 13] = [
+    "type_key",
+    "state",
+    "trait_key",
+    "filters",
+    "category",
+    "tag",
+    "assignee",
+    "unassigned",
+    "scope",
+    "due_before",
+    "text",
+    "sort",
+    "limit",
+];
+
 #[derive(ClapArgs)]
 pub struct Args {
+    /// Run this saved view (`itil view list`) instead of filters
+    #[arg(long, value_name = "VIEW", conflicts_with_all = VIEW_REPLACES)]
+    view: Option<String>,
     /// Only records of this type
     #[arg(long = "type", value_name = "TYPE")]
     type_key: Option<String>,
@@ -24,21 +45,39 @@ pub struct Args {
     /// Only records of types that use this trait
     #[arg(long = "trait", value_name = "TRAIT")]
     trait_key: Option<String>,
+    // Boxed: the options are many, and `record list` would make every command variant as large (clippy).
     #[command(flatten)]
-    filters: filters::FilterArgs,
+    filters: Box<filters::FilterArgs>,
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     args.filters.check_bounds()?;
     let opened = context.open_database()?;
     let database = &opened.database;
-    let reached = types_to_list(database, &args)?;
-    if reached.is_empty() {
-        return context.print(&RecordList(Vec::new()));
-    }
-    let query = query_of(database, &args, &reached)?;
-    let records = database.query_records(&query).map_err(refusal)?;
+    let records = match &args.view {
+        Some(view) => records_of_view(database, view, context)?,
+        None => filtered_records(database, &args)?,
+    };
     context.print(&RecordList(records))
+}
+
+/// The view's query as stored, with me put in (TSK-038).
+fn records_of_view(
+    database: &Database,
+    view: &str,
+    context: &Context,
+) -> Result<Vec<Record>, Failure> {
+    let query = saved_query(database, view, context)?;
+    database.query_records(&query).map_err(refusal)
+}
+
+fn filtered_records(database: &Database, args: &Args) -> Result<Vec<Record>, Failure> {
+    let reached = types_to_list(database, args)?;
+    if reached.is_empty() {
+        return Ok(Vec::new());
+    }
+    let query = query_of(database, args, &reached)?;
+    database.query_records(&query).map_err(refusal)
 }
 
 fn types_to_list(database: &Database, args: &Args) -> Result<Vec<RecordType>, Failure> {

@@ -10,6 +10,7 @@ Split from `../records.md` (the other `itil record` commands).
 `itil record list [--type T] [--state S] [--trait K] [--where FILTER]... [--category C]... [--tag X]...
 [--assignee U | --unassigned] [--scope S] [--due-before TIME] [--text T] [--sort [-]NAME]... [--limit N]`
 
+- `--view KEY` runs a saved view instead of these options (`views.md`).
 - Prints `key  state  title`; JSON is an array of records. Records come in key order (prefix, then number:
   `CHG-2` before `CHG-10`), so types are in prefix order, not catalog order.
 - The command builds one `kernel::Query` and prints what storage's `query_records` returns (`../../storage/query.md`,

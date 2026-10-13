@@ -11,6 +11,8 @@ pub struct QueryPlan {
     /// When given, only records in one of these states of their type (from the query's states and categories).
     pub states: Option<Vec<TypeState>>,
     pub conditions: Vec<PlannedCondition>,
+    /// Each group holds when one of its conditions holds; no group is empty.
+    pub any_of: Vec<Vec<PlannedCondition>>,
     pub tags: Vec<String>,
     pub title_contains: Option<String>,
     pub sort: Vec<PlannedSort>,

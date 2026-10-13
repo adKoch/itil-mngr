@@ -15,15 +15,13 @@ pub(super) fn plan(
     library: &TraitLibrary,
 ) -> Result<QueryPlan, QueryError> {
     let reach = Reach::of(query, catalog, library)?;
-    let conditions = query
-        .conditions
-        .iter()
-        .map(|condition| reach.condition(condition));
+    let any_of = query.any_of.iter().map(|group| reach.alternatives(group));
     let sort = query.sort.iter().map(|sort| reach.sort(sort));
     Ok(QueryPlan {
         types: query.types.clone(),
         states: reach.states(query)?,
-        conditions: conditions.collect::<Result<_, _>>()?,
+        conditions: reach.conditions(&query.conditions)?,
+        any_of: any_of.collect::<Result<_, _>>()?,
         tags: query.tags.clone(),
         title_contains: query.title_contains.clone(),
         sort: sort.collect::<Result<_, _>>()?,
@@ -82,6 +80,18 @@ impl<'c> Reach<'c> {
     fn has_state(&self, state: &str) -> bool {
         let has = |reached: &ReachedType| reached.record_type.workflow.has_state(state);
         self.types.iter().any(has)
+    }
+
+    fn conditions(&self, conditions: &[Condition]) -> Result<Vec<PlannedCondition>, QueryError> {
+        let planned = conditions.iter().map(|condition| self.condition(condition));
+        planned.collect()
+    }
+
+    fn alternatives(&self, group: &[Condition]) -> Result<Vec<PlannedCondition>, QueryError> {
+        if group.is_empty() {
+            return Err(QueryError::EmptyAnyOf);
+        }
+        self.conditions(group)
     }
 
     fn condition(&self, condition: &Condition) -> Result<PlannedCondition, QueryError> {

@@ -33,7 +33,7 @@ pub(super) fn of(plan: &QueryPlan) -> Selection {
     selection
 }
 
-/// Every part of the plan narrows the records, so the pieces are joined with `AND`.
+/// Every part of the plan narrows the records, so the pieces are joined with `AND`; an `any_of` group is one piece.
 fn filter(plan: &QueryPlan) -> Fragment {
     let mut filter = Fragment::default();
     filter.require_any_type(&plan.types);
@@ -42,6 +42,9 @@ fn filter(plan: &QueryPlan) -> Fragment {
     }
     for condition in &plan.conditions {
         filter.push(Expression::of_condition(condition));
+    }
+    for group in &plan.any_of {
+        filter.push(Expression::any_of(group));
     }
     plan.tags.iter().for_each(|tag| filter.require_tag(tag));
     if let Some(text) = &plan.title_contains {

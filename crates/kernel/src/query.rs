@@ -1,8 +1,10 @@
 //! Record queries (REQ-002 §2.2): which records to find, in which order, how many. The kernel checks a query
 //! against the types and turns it into a `QueryPlan`; storage answers the plan in the database.
 
+mod bounds;
 mod error;
 mod literal;
+mod me;
 mod plan;
 mod reach;
 mod test_plan;
@@ -22,7 +24,8 @@ pub use literal::{Literal, microseconds_since_epoch};
 pub use plan::{Comparison, PlannedCondition, PlannedSort, PlannedTest, QueryPlan, TypeState};
 
 /// Every part narrows the records: a list of types, states or categories matches any of them, every condition and
-/// every tag must hold. Records come in key order unless `sort` says otherwise; key order breaks ties.
+/// every tag must hold, and so must one condition of each `any_of` group. Records come in key order unless `sort`
+/// says otherwise; key order breaks ties. `Query::plan` bounds the number of each part (`bounds.rs`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Query {
@@ -34,6 +37,9 @@ pub struct Query {
     pub categories: Vec<StateCategory>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub conditions: Vec<Condition>,
+    /// Each group holds when at least one of its conditions holds: `priority <= 2 or impact = 1`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any_of: Vec<Vec<Condition>>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     /// Text the title contains; case is ignored for ASCII letters.
@@ -65,6 +71,7 @@ pub enum Operand {
 
 /// Comparisons take a value of the operand's kind; `lt`, `le`, `gt` and `ge` need a number or a datetime, and on a
 /// list `eq` means "holds the item" and `ne` "does not hold it". `ne` also matches a record without a value.
+/// `me` is `eq` with the user who runs the command, which `Query::resolve_me` puts in before the query is planned.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Test {
@@ -76,6 +83,7 @@ pub enum Test {
     Ge(Value),
     Empty,
     Present,
+    Me,
 }
 
 /// Records without a value of the operand come last in either direction.
@@ -98,6 +106,7 @@ impl Query {
         catalog: &TypeCatalog,
         library: &TraitLibrary,
     ) -> Result<QueryPlan, QueryError> {
+        bounds::check_bounds(self)?;
         reach::plan(self, catalog, library)
     }
 
@@ -118,6 +127,12 @@ impl Query {
 
     pub fn with(mut self, on: Operand, test: Test) -> Self {
         self.conditions.push(Condition { on, test });
+        self
+    }
+
+    /// Adds a group of conditions of which at least one must hold.
+    pub fn with_any(mut self, conditions: Vec<Condition>) -> Self {
+        self.any_of.push(conditions);
         self
     }
 

@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use crate::commands::builtin;
 use crate::commands::indexes;
 use crate::commands::scopes;
+use crate::commands::views;
 use crate::commands::{db, links, packs, records, traits, types};
 use crate::commands::{groups, users};
 use crate::context::{Context, Format, GlobalOptions};
@@ -50,6 +51,8 @@ pub enum Command {
     Group(groups::Args),
     /// Index fields so queries on them stay fast
     Index(indexes::Args),
+    /// Save queries as views and manage them
+    View(views::Args),
 }
 
 impl Cli {
@@ -80,6 +83,7 @@ impl Command {
             Command::User(args) => users::run(args, context),
             Command::Group(args) => groups::run(args, context),
             Command::Index(args) => indexes::run(args, context),
+            Command::View(args) => views::run(args, context),
         }
     }
 }
