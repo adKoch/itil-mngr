@@ -39,8 +39,7 @@ impl Database {
         let added = views
             .add(view, &definitions.catalog, &definitions.library)?
             .clone();
-        insert(&transaction, &added)?;
-        log_schema_change(&transaction, View::ADDED, &added, at)?;
+        save_view(&transaction, &added, at)?;
         transaction.commit()?;
         Ok(added)
     }
@@ -61,7 +60,7 @@ impl Database {
     }
 }
 
-fn read_views(connection: &Connection) -> Result<Views, ViewsError> {
+pub(crate) fn read_views(connection: &Connection) -> Result<Views, ViewsError> {
     let mut statement = connection.prepare("SELECT definition FROM views ORDER BY rowid")?;
     let texts = statement
         .query_map([], |row| row.get::<_, String>(0))?
@@ -74,11 +73,16 @@ fn read_views(connection: &Connection) -> Result<Views, ViewsError> {
     Ok(views)
 }
 
-fn insert(connection: &Connection, view: &View) -> Result<(), StorageError> {
+/// Writes a view the kernel accepted, with its `view_added` schema event.
+pub(crate) fn save_view(
+    connection: &Connection,
+    view: &View,
+    at: &str,
+) -> Result<(), StorageError> {
     let definition = serde_json::to_string(view)?;
     connection.execute(
         "INSERT INTO views (name, definition) VALUES (?1, ?2)",
         params![view.key, definition],
     )?;
-    Ok(())
+    log_schema_change(connection, View::ADDED, view, at)
 }

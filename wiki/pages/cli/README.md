@@ -30,7 +30,7 @@ commands that need the database open it.
 - `itil link add|remove|list`: relations between records (`links.md`).
 - `itil view list|show|add|remove`: saved queries, run with `record list --view` (`find/views.md`).
 - `itil status [set <view>...]`: the dashboard, each view with its records; `set` picks its views (`find/status.md`).
-- `itil pack export|import <file>`: the traits and types as TOML, to keep or share a setup (`packs.md`).
+- `itil pack export|import <file>`: the traits, types and views as TOML, to keep or share a setup (`packs.md`).
 - `itil user add|list|show`, `itil group add|list|show|add-member`: users, groups and members
   (`setup/directory.md`).
 

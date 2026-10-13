@@ -22,6 +22,7 @@ fn keys(traits: &[&str], types: &[&str]) -> PackKeys {
     PackKeys {
         traits: owned(traits),
         types: owned(types),
+        views: Vec::new(),
     }
 }
 
@@ -35,7 +36,7 @@ fn event_count(folder: &TempDir) -> usize {
 fn conflicts_of(database: &mut Database, pack: &Pack) -> Vec<String> {
     match database.import_pack(pack, T1).unwrap_err() {
         ImportError::Conflicts(conflicts) => conflicts.iter().map(ToString::to_string).collect(),
-        ImportError::Storage(error) => panic!("expected conflicts, got {error}"),
+        other => panic!("expected conflicts, got {other}"),
     }
 }
 

@@ -19,7 +19,8 @@ refusal rolls back, so no row, event or taken number is left). Times (`at`) are 
   nothing of the pack is kept. It runs its own transaction: `Database::write` bodies fail only with a
   `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
   (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
-- Imports: `import_pack(&Pack, at)`, all or nothing, in its own transaction like `load_pack`; see `../../cli/packs.md`.
+- Imports: `import_pack(&Pack, at)` and, with views, `import_pack_with_views(&Pack, &[View], at)`, all or nothing,
+  in its own transaction like `load_pack`; see `../../cli/packs.md`.
 - Links: `add_link`, `remove_link`, `links_of`, `link_events_of`; see `../../metamodel/relations.md`.
 - Built-in traits: `builtin_modes`, `set_builtin_mode`; record changes get the stored modes and known names
   (`../builtin.md`).

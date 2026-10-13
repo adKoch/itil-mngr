@@ -4,9 +4,9 @@ reviewed: 2026-10-13
 ---
 # Writing a pack file
 
-A pack file is TOML: `[[traits]]` first, then `[[types]]`. `itil pack import <file>` adds what the database lacks
-(`../cli/packs.md`); `itil pack export -` prints the database's own as a model to copy. It is the form of the
-kernel's serde types, which refuse an unknown key (ADR-011).
+A pack file is TOML: `[[traits]]` first, then `[[types]]`, then `[[views]]`. `itil pack import <file>` adds what
+the database lacks (`../cli/packs.md`); `itil pack export -` prints the database's own as a model to copy. It is
+the form of the kernel's serde types, which refuse an unknown key (ADR-011).
 
 ## Example
 A trait with two fields and a type that uses it and the pack's `categorization` (tried against a fresh database):
@@ -50,8 +50,13 @@ Importing it prints `added trait vendor` and `added type contract`; again, `unch
   database), optional `own_fields` and `required_on` (a state, then the fields it needs), and `[types.workflow]`:
   `states` (the first is the initial one) and `transitions` of `{ from, to }` (`types-and-records.md`,
   `type-example.md`).
+- A view: `key`, `name`, optional `description` and `[views.query]`, the query whose fields the types of the file
+  or the database must have (`../storage/views.md`). For example a view of the contracts about to expire:
+  `query = { types = ["contract"], conditions = [{ on = { field = "contract_end" }, test = { lt = { now = "30d" }
+  } }] }` on one line after `[[views]]`, `key = "expiring"` and `name = "Expiring"`.
 - The trait files of `itil trait add` and the type files of `itil type add` are the same shapes, one item each and,
-  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/setup/types.md`).
+  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/setup/types.md`); so are the view files
+  of `itil view add` (`../cli/find/views.md`).
 
 ## Before it is accepted
 - Every item is checked and all conflicts are listed; a refusal changes nothing (`../cli/errors.md` has the

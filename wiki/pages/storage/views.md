@@ -52,9 +52,9 @@ A view file lacks the option bounds of `record list` (`../cli/find/list.md`); SQ
 - The `views` table (migration 0005, `builtin.md`): the key in `name`, the `View` as JSON in `definition`.
 - `views()`, `add_view(view, at)`, `remove_view(key, at)`; the error is `ViewsError` (`Refused` or `Storage`).
   Each change runs in one immediate transaction with its `view_added` / `view_removed` schema event, whose payload
-  is the view. `add_view` plans the query against the stored types; reading back does not.
-- An `any_of` group becomes one bracketed `OR` of its conditions among the `AND`s
-  (`query/selection/condition.rs`).
+  is the view. `add_view` plans the query against the stored types; reading back does not. A pack import adds
+  views likewise (`import_pack_with_views`, `../cli/packs.md`).
+- An `any_of` group becomes one bracketed `OR` among the `AND`s (`query/selection/condition.rs`).
 
 ## Tests
 `crates/kernel/src/views/tests.rs`, `query/resolve/tests.rs`, `query/relative/tests.rs`, `query/bounds/tests.rs`,
