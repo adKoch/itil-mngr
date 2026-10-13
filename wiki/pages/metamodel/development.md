@@ -1,5 +1,5 @@
 ---
-covers: [crates/kernel/**]
+covers: [crates/kernel/src/problem.rs, crates/kernel/src/validation/**, crates/kernel/src/records/**]
 reviewed: 2026-10-12
 ---
 # Changing the kernel

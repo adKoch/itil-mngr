@@ -1,5 +1,5 @@
 ---
-covers: [crates/storage/**]
+covers: [crates/storage/src/**]
 reviewed: 2026-10-12
 ---
 # Storage

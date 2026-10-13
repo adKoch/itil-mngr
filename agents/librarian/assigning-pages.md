@@ -23,3 +23,8 @@
 - "May be stale" flags after M3 came only from `crates/**` covers matching the acceptance tests; the code was unchanged.
 - Testing now has `testing/acceptance.md` (split from README); metamodel has `type-example.md` (split from
   types-and-records). Unstarted tasks that named the old sections should name these.
+
+## covers: (TSK-wiki-A, 0.2)
+- `covers:` names only the code a page describes; never `crates/**`, `crates/<crate>/**` or `importers/**`. Only
+  `testing/acceptance.md` covers `crates/acceptance/**`, so acceptance commits flag one page.
+- When a new page is written, list its own module paths, not the crate.

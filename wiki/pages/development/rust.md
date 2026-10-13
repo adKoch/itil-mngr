@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, flake.nix, crates/**, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py]
+covers: [Cargo.toml, flake.nix, crates/*/Cargo.toml, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py]
 reviewed: 2026-10-12
 ---
 # Rust

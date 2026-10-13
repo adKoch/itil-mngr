@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/src/**, crates/cli/tests/**]
+covers: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/context.rs, crates/cli/src/report.rs, crates/cli/src/failure.rs, crates/cli/tests/support/**]
 reviewed: 2026-10-12
 ---
 # Adding commands

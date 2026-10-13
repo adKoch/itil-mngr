@@ -1,5 +1,5 @@
 ---
-covers: [crates/storage/**]
+covers: [crates/storage/src/database.rs, crates/storage/src/transaction.rs]
 reviewed: 2026-10-12
 ---
 # Changing the storage adapter

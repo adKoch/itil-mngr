@@ -1,5 +1,5 @@
 ---
-covers: [crates/kernel/src/**]
+covers: [crates/kernel/src/lib.rs, crates/kernel/src/records.rs, crates/kernel/src/types.rs, crates/kernel/src/traits.rs, crates/kernel/src/field.rs]
 reviewed: 2026-10-12
 ---
 # Metamodel

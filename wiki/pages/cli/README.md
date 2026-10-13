@@ -1,5 +1,5 @@
 ---
-covers: [crates/cli/**]
+covers: [crates/cli/src/main.rs, crates/cli/src/cli.rs, crates/cli/src/context.rs, crates/cli/src/failure.rs, crates/cli/src/toml_problem.rs, crates/cli/Cargo.toml]
 reviewed: 2026-10-12
 ---
 # Command line

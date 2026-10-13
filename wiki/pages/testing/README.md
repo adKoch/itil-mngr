@@ -1,5 +1,5 @@
 ---
-covers: [crates/**/tests.rs, crates/**/tests/**, importers/*/tests/**, scripts/check.sh, scripts/lib/groups.sh]
+covers: [crates/kernel/**/tests.rs, crates/storage/**/tests.rs, crates/cli/tests/**, importers/*/tests/**, scripts/check.sh, scripts/lib/groups.sh]
 reviewed: 2026-10-12
 ---
 # Testing
