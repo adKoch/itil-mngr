@@ -1,12 +1,12 @@
 ---
 id: TSK-048
-title: "CLI: one copy of the view failure mapping, the list row and the set-me hint"
-status: submitted
+title: "CLI and pack import: one copy of the view failure mapping, the list row and the set-me hint"
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-048-cli-shared-view-helpers
 depends_on: [TSK-039, TSK-045]
-scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/commands/views/**, crates/cli/src/commands/status/**, crates/cli/src/commands/packs/mod.rs, crates/cli/src/pack/new_database.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/mod.rs, crates/cli/src/commands/db/settings.rs, wiki/pages/cli/commands.md, wiki/pages/cli/find/status.md]
+scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/commands/views/**, crates/cli/src/commands/status/**, crates/cli/src/commands/packs/mod.rs, crates/cli/src/pack/new_database.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/mod.rs, crates/cli/src/commands/db/settings.rs, wiki/pages/cli/commands.md, wiki/pages/cli/find/status.md, crates/storage/src/pack_import.rs, crates/storage/src/pack_import/**, crates/storage/tests/import_views.rs, crates/cli/tests/packs_import.rs]
 wiki:
   - wiki/pages/cli/setup/me.md   # the "how to set me" text and where me is read
   - wiki/pages/cli/errors.md   # the texts and exit codes that must stay as they are
@@ -40,16 +40,20 @@ Scenario: One "how to set me" text
   When me is needed and not set, in `itil db`, `itil record list --view`, or `itil status`
   Then the same text is shown, written once
 
+Scenario: Pack import refusals of a view
+  When a pack file holds a view with a bad key
+  Then the refusal names the key once; crates/storage/src/pack_import.rs is within the 200-line limit
+
 Scenario: Nothing else changes
   Then every existing test passes unchanged
 ```
 
 ## Constraints
-- Behaviour and output stay as they are; no test may change.
+- Behaviour and output stay as they are (except the doubled view key); no existing test may change, new tests may be added.
 - `cli.rs`/`commands.rs` are not touched. Tests use temporary database files, never the default one.
 
 ## Out of scope
-- New commands or options; changes to storage or the kernel.
+- New commands or options; changes to the kernel; storage beyond `pack_import`.
 
 ## Testing notes
 - The existing binary tests are the check; compare outputs of the commands above before and after.
@@ -60,4 +64,6 @@ Scenario: Nothing else changes
 ## Log
 - 2026-10-13 Leader: created from the TSK-039 review (finding 4) and the TSK-045 submission (a fourth copy of the
   ViewsError mapping): repeats caused by scope limits, removed after 0.2's last feature task.
+- 2026-10-13 Leader: adds TSK-045 review findings 1 and 2 (split pack_import.rs; a bad view key printed twice); scope adds crates/storage/src/pack_import.rs and pack_import/**.
 - 2026-10-13 Leader: references set by the librarian @ 9e685c8; waits for TSK-045 to merge.
+- 2026-10-13 Leader: dispatched after TSK-045 merged (scope also adds the import view tests, for new tests only).

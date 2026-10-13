@@ -1,7 +1,7 @@
 ---
 id: TSK-045
 title: "Views in pack export and import"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-045-views-in-packs
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/cli/pack.md   # the pack's compiled-in files, which TSK-039 gives views
   - wiki/pages/storage/query.md   # a view holds a query, whose form the import checks
   - wiki/pages/storage/builtin.md   # the `views` table and its columns
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -75,3 +75,13 @@ Scenario: Conflicts
   Wiki: also used wiki/pages/storage/views.md, wiki/pages/cli/pack.md, wiki/guidelines.md
   Wiki: updated wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md (view part and a tried example), wiki/pages/storage/views.md, wiki/pages/cli/pack.md
   Wiki: updated wiki/pages/storage/persisting/README.md, wiki/pages/cli/README.md (outside scope, made untrue by the change; ADR-012)
+- 2026-10-13 Leader: review round 1 — PASS. Non-blocking: (1) pack_import.rs 246 lines, exception comment gives a
+  scope reason → split in TSK-048; (2) a bad view key prints the key twice → TSK-048; (3) glossary `pack` entry
+  still says traits and types only → librarian; (4) reformatting churn in pack_import.rs. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/packs.md — a key in use with other content or named twice is an ImportConflict, and every item is checked with nothing written on any conflict; I used this to check views use the same `the key is in use with a different content` / `the file holds it twice` wording and the one immediate transaction
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the file is the kernel's serde form and refuses unknown keys (ADR-011); I tried the page's new inline view example against its own trait/type example
+  Wiki: must-read wiki/pages/storage/persisting/README.md — an import runs its own transaction instead of `Database::write`, because a write body cannot list conflicts; I checked that `import_pack_with_views` keeps that and that `save_view` writes inside it
+  Wiki: read wiki/pages/development/reviewing.md (wc -l on touched files, a key already stored with identical content, merge-tree and checks on the merged result)
+  Wiki: also used wiki/pages/storage/views.md, wiki/pages/cli/pack.md, wiki/pages/cli/errors.md, wiki/pages/glossary/metamodel.md
+  Wiki: missing — none
+- 2026-10-13 Leader: merged into release/0.2 (8a7e522); `scripts/check.sh` all groups pass.
