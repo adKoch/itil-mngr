@@ -85,3 +85,5 @@ Scenario: Events read back
   Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/glossary/metamodel.md, wiki/pages/metamodel/fields-and-traits.md
   Wiki: also used wiki/pages/development/reviewing.md (merge-tree, then checks on the merged result in a detached worktree)
   Wiki: missing nothing says that a page within the word limit on each of two branches can go over it after the merge; I noted this in /home/adam/projects/itil-mngr/agents/reviewer/merge-wiki-word-limit.md for the librarian
+- 2026-10-13 Leader: worker resubmission @ c6c52b6 (on merge f8dc91c of release/0.2). Wiki lines as in the first
+  submission (unchanged), plus: types-and-records.md now points to builtin-traits.md (592 words).
