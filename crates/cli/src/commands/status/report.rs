@@ -1,6 +1,6 @@
 //! How the dashboard is printed: each view under its name with its records, or why it shows none.
 
-use kernel::{Record, View};
+use kernel::Record;
 use serde_json::{Value, json};
 
 use crate::report::Report;
@@ -15,7 +15,8 @@ pub enum Outcome {
 }
 
 pub struct Section {
-    pub view: View,
+    pub key: String,
+    pub name: String,
     pub outcome: Outcome,
 }
 
@@ -60,7 +61,7 @@ impl Report for Dashboard {
 }
 
 fn section_text(section: &Section) -> String {
-    let heading = format!("{} ({})", section.view.name, section.view.key);
+    let heading = format!("{} ({})", section.name, section.key);
     let body = match &section.outcome {
         Outcome::Records(records) if records.is_empty() => vec!["  no records".to_owned()],
         Outcome::Records(records) => record_rows(records),
@@ -92,7 +93,7 @@ fn record_rows(records: &[Record]) -> Vec<String> {
 }
 
 fn section_json(section: &Section) -> Value {
-    let mut object = json!({ "key": section.view.key, "name": section.view.name });
+    let mut object = json!({ "key": section.key, "name": section.name });
     let (name, value) = match &section.outcome {
         Outcome::Records(records) => ("records", json!(records)),
         Outcome::SkippedWithoutMe => ("skipped", json!(SKIPPED)),
@@ -100,4 +101,25 @@ fn section_json(section: &Section) -> Value {
     };
     object[name] = value;
     object
+}
+
+/// The answer of `itil status set`: the views the dashboard now shows, in order.
+pub struct DashboardSet {
+    keys: Vec<String>,
+}
+
+impl DashboardSet {
+    pub fn new(keys: Vec<String>) -> Self {
+        Self { keys }
+    }
+}
+
+impl Report for DashboardSet {
+    fn human(&self) -> String {
+        format!("the dashboard now shows {}", self.keys.join(", "))
+    }
+
+    fn json(&self) -> Value {
+        json!({ "dashboard": self.keys })
+    }
 }

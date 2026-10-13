@@ -28,7 +28,9 @@ error (exit code 2, `expected one of me`).
 `Database::settings()` reads every row as one JSON object into `Settings` (`me`, `None` when never written), which
 refuses a name it does not know (`StorageError::Json`, ADR-011). `set_setting(Setting::Me, value)` inserts or
 replaces the row in one immediate transaction and keeps the value as given; it logs no event (a setting is local,
-not managed data). `Setting::named` reads the word `db set` takes.
+not managed data). `Setting::named` reads the word `db set` takes. `Settings` also holds `dashboard`, the view keys
+`itil status` shows, which `set_dashboard` writes as one text, keys apart by a space; it is not a `Setting`, so
+`db set` does not take it (`../find/status.md`).
 
 ## Testing
 Storage tests `crates/storage/tests/settings.rs`, binary tests `crates/cli/tests/db_me.rs`. The binary tests remove

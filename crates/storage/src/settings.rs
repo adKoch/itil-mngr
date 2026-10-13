@@ -2,7 +2,7 @@
 //! the database's own, not managed data, so changing one logs no event.
 
 use rusqlite::{Connection, params};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 use crate::{Database, StorageError};
@@ -14,6 +14,10 @@ pub struct Settings {
     /// The user who runs the commands, unless `ITIL_USER` names one.
     #[serde(default)]
     pub me: Option<String>,
+    /// The keys of the views `itil status` shows, in order; `None` until it is set. Kept as one text, the keys
+    /// apart by a space: a view key holds no whitespace.
+    #[serde(default, deserialize_with = "keys_apart_by_spaces")]
+    pub dashboard: Option<Vec<String>>,
 }
 
 /// The name of one setting, as `itil db set <name>` takes it.
@@ -46,15 +50,37 @@ impl Database {
 
     /// Stores the value, replacing an earlier one, in one immediate transaction. The value is kept as given.
     pub fn set_setting(&mut self, setting: Setting, value: &str) -> Result<(), StorageError> {
+        self.store_setting(setting.name(), value)
+    }
+
+    /// Stores the views `itil status` shows, replacing the earlier ones; which keys name a view is the caller's
+    /// check. Not a `Setting`: `itil db set` does not take it.
+    pub fn set_dashboard(&mut self, view_keys: &[String]) -> Result<(), StorageError> {
+        self.store_setting(DASHBOARD, &view_keys.join(" "))
+    }
+
+    fn store_setting(&mut self, name: &str, value: &str) -> Result<(), StorageError> {
         self.write(|connection| {
             connection.execute(
                 "INSERT INTO settings (name, value) VALUES (?1, ?2)
                  ON CONFLICT (name) DO UPDATE SET value = excluded.value",
-                params![setting.name(), value],
+                params![name, value],
             )?;
             Ok(())
         })
     }
+}
+
+/// The row name of `Settings::dashboard`.
+const DASHBOARD: &str = "dashboard";
+
+fn keys_apart_by_spaces<'de, D>(deserializer: D) -> Result<Option<Vec<String>>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let text: Option<String> = Option::deserialize(deserializer)?;
+    let keys = |text: String| text.split_whitespace().map(str::to_owned).collect();
+    Ok(text.map(keys))
 }
 
 /// Reads the rows as one JSON object, so `Settings` refuses a name it does not know.

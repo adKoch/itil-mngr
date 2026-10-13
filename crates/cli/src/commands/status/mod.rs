@@ -1,79 +1,80 @@
-//! `itil status`: the dashboard, each of its views with the records it finds now (REQ-002 §2.6, TSK-039).
+//! `itil status`: the dashboard, each of its views with the records it finds now; `itil status set` picks its views
+//! (REQ-002 §2.6, TSK-039).
 
+mod dashboard;
 mod report;
 
-use clap::Args as ClapArgs;
-use kernel::View;
-use storage::{Database, RecordQueryError, ViewsError};
+use clap::{Args as ClapArgs, Subcommand};
+use kernel::{ViewError, Views};
+use storage::{Database, ViewsError};
 
-use crate::commands::views::saved_query;
 use crate::context::Context;
 use crate::failure::Failure;
 
-use self::report::{Dashboard, Outcome, Section};
+use self::dashboard::dashboard_sections;
+use self::report::{Dashboard, DashboardSet};
 
 #[derive(ClapArgs)]
-pub struct Args {}
+pub struct Args {
+    #[command(subcommand)]
+    command: Option<Command>,
+}
 
-pub fn run(_args: Args, context: &Context) -> Result<(), Failure> {
+#[derive(Subcommand)]
+enum Command {
+    /// Show these views, in this order, on the dashboard; until set it shows every view
+    Set {
+        #[arg(required = true, value_name = "VIEW")]
+        views: Vec<String>,
+    },
+}
+
+pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
+    match args.command {
+        None => show_dashboard(context),
+        Some(Command::Set { views }) => set_dashboard(context, views),
+    }
+}
+
+fn show_dashboard(context: &Context) -> Result<(), Failure> {
     let database = context.open_database()?.database;
-    let runner = Runner::new(&database, context)?;
-    let sections = dashboard_views(&database)?
-        .into_iter()
-        .map(|view| runner.section(view))
-        .collect::<Result<Vec<_>, _>>()?;
+    let sections = dashboard_sections(&database, context)?;
     context.print(&Dashboard::new(sections))
 }
 
-/// The views the dashboard shows: every view, in the order added.
-fn dashboard_views(database: &Database) -> Result<Vec<View>, Failure> {
-    let views = database.views().map_err(views_failure)?;
-    Ok(views.views().to_vec())
+/// Refused, changing nothing, when a key names no view or is given twice.
+fn set_dashboard(context: &Context, keys: Vec<String>) -> Result<(), Failure> {
+    let mut database = context.open_database()?.database;
+    let views = stored_views(&database)?;
+    check_dashboard(&views, &keys)?;
+    database.set_dashboard(&keys)?;
+    context.print(&DashboardSet::new(keys))
 }
 
-/// Runs each view of the dashboard for whoever runs the command.
-struct Runner<'r> {
-    database: &'r Database,
-    context: &'r Context,
-    me_named: bool,
+fn stored_views(database: &Database) -> Result<Views, Failure> {
+    database.views().map_err(views_failure)
 }
 
-impl<'r> Runner<'r> {
-    fn new(database: &'r Database, context: &'r Context) -> Result<Self, Failure> {
-        let me_named = context.me(database)?.is_some();
-        Ok(Runner {
-            database,
-            context,
-            me_named,
-        })
+fn check_dashboard(views: &Views, keys: &[String]) -> Result<(), Failure> {
+    let problems: Vec<String> = keys
+        .iter()
+        .enumerate()
+        .filter_map(|(position, key)| key_problem(views, &keys[..position], key))
+        .collect();
+    match problems.as_slice() {
+        [] => Ok(()),
+        [one] => Err(Failure::rejected(one.clone(), Vec::new())),
+        _ => Err(Failure::rejected("the dashboard is refused", problems)),
     }
+}
 
-    /// A view that compares with me is skipped while nobody is named, so the other views still show.
-    fn section(&self, view: View) -> Result<Section, Failure> {
-        let outcome = if view.query.tests_me() && !self.me_named {
-            Outcome::SkippedWithoutMe
-        } else {
-            self.outcome_of(&view)?
-        };
-        Ok(Section { view, outcome })
+fn key_problem(views: &Views, earlier: &[String], key: &str) -> Option<String> {
+    if views.get(key).is_none() {
+        let key = key.to_owned();
+        return Some(ViewError::Unknown { key }.to_string());
     }
-
-    /// A view refused when it runs (a type changed since it was added, a query over its bounds once me's groups
-    /// are put in) is noted in its place; only a storage failure fails the command.
-    fn outcome_of(&self, view: &View) -> Result<Outcome, Failure> {
-        let query = match saved_query(self.database, &view.key, self.context) {
-            Ok(query) => query,
-            Err(Failure::Rejected { message, .. }) => return Ok(Outcome::Refused(message)),
-            Err(other) => return Err(other),
-        };
-        match self.database.query_records(&query) {
-            Ok(records) => Ok(Outcome::Records(records)),
-            Err(RecordQueryError::Refused(error)) => {
-                Ok(Outcome::Refused(format!("view \"{}\": {error}", view.key)))
-            }
-            Err(RecordQueryError::Storage(error)) => Err(Failure::Refused(error)),
-        }
-    }
+    let twice = earlier.iter().any(|given| given == key);
+    twice.then(|| format!("view \"{key}\" is given twice"))
 }
 
 fn views_failure(error: ViewsError) -> Failure {

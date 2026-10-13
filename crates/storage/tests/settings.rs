@@ -53,6 +53,30 @@ fn a_stored_setting_the_tool_does_not_know_is_refused() {
 }
 
 #[test]
+fn the_dashboard_reads_back_in_its_order_after_reopening_beside_me() {
+    let folder = TempDir::new().unwrap();
+    let mut database = open(&folder);
+    database.set_setting(Setting::Me, "adam").unwrap();
+    database
+        .set_dashboard(&["urgent".into(), "mine".into()])
+        .unwrap();
+    database
+        .set_dashboard(&["recent".into(), "mine".into()])
+        .unwrap();
+
+    let settings = open(&folder).settings().unwrap();
+
+    let expected = vec!["recent".to_owned(), "mine".to_owned()];
+    assert_eq!(settings.dashboard, Some(expected));
+    assert_eq!(settings.me.as_deref(), Some("adam"));
+}
+
+#[test]
+fn the_dashboard_is_not_a_setting_db_set_takes() {
+    assert_eq!(Setting::named("dashboard"), None);
+}
+
+#[test]
 fn settings_are_named_by_their_word() {
     assert_eq!(Setting::named("me"), Some(Setting::Me));
     assert_eq!(Setting::named("you"), None);

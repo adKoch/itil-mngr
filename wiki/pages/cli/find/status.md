@@ -9,8 +9,13 @@ A view runs as `record list --view` runs it (`views.md`): the same `saved_query`
 time put in, so a view gives the same records in both.
 
 ## The dashboard
-- Every view of the database, in the order added. A new pack database has the nine default views
+- `itil status set <view>...` picks the views and their order (only there, not `db set`; Leader, 2026-10-13):
+  `the dashboard now shows urgent, mine`, JSON `{"dashboard": [keys]}`. A key that names no view or is given twice
+  is refused, exit code 1, listing each problem; nothing changes. Kept in the settings table, so it is the
+  database's, not a person's (`../setup/me.md`); no event.
+- Until set: every view of the database, in the order added. A new pack database has the nine default views
   (`../pack.md`, `../../metamodel/itil-pack.md`), so its dashboard shows them in the pack's order.
+- A view removed after it was set shows `refused: there is no view "x"` in its place.
 - No views: `no views in the dashboard`, exit code 0.
 
 ## The default views
@@ -39,4 +44,5 @@ gives it.
 - Only a storage failure fails the command (exit code 1).
 
 ## Tests
-`crates/cli/tests/status.rs`, on a pack database made by `db init`, with `ITIL_USER` set per command.
+`crates/cli/tests/status.rs` and `status_dashboard.rs` (`status set`), on a pack database made by `db init`
+(`status_support.rs`), with `ITIL_USER` set per command. Storage: `crates/storage/tests/settings.rs`.

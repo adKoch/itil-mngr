@@ -1,95 +1,9 @@
 //! TSK-039: `itil status` prints the dashboard, and a new pack database ships the default views (REQ-002 §2.6).
 
-mod support;
-
-use std::process::Output;
+mod status_support;
 
 use serde_json::Value;
-use support::Sandbox;
-
-const DEFAULT_VIEWS: [&str; 9] = [
-    "mine",
-    "group_queue",
-    "urgent",
-    "in_flight",
-    "coming_up",
-    "stale",
-    "overdue",
-    "recent",
-    "known_errors",
-];
-
-/// A pack database made by `db init`, and `itil` run on it, as nobody or as a named user.
-struct Status {
-    sandbox: Sandbox,
-    database: String,
-}
-
-impl Status {
-    fn with_pack() -> Self {
-        let sandbox = Sandbox::new();
-        let database = sandbox.path("status.db").display().to_string();
-        let status = Status { sandbox, database };
-        status.succeeds(None, &["db", "init"]);
-        status
-    }
-
-    /// INC-1, priority 1, assigned to adam; CHG-1, being implemented.
-    fn with_work_of_adam() -> Self {
-        let status = Status::with_pack();
-        let incident = ["--set", "priority=1", "--assignee", "adam"];
-        status.succeeds(
-            None,
-            &["record", "create", "incident", "--title", "Mail down"],
-        );
-        status.succeeds(None, &[&["record", "set", "INC-1"][..], &incident].concat());
-        status.succeeds(None, &["record", "create", "change", "--title", "Patch"]);
-        let backout = ["record", "set", "CHG-1", "--set", "backout_plan=Undo"];
-        status.succeeds(None, &backout);
-        for state in ["assess", "authorize", "scheduled", "implement"] {
-            status.succeeds(None, &["record", "move", "CHG-1", state]);
-        }
-        status
-    }
-
-    fn run(&self, user: Option<&str>, arguments: &[&str]) -> Output {
-        let mut command = self.sandbox.itil();
-        if let Some(user) = user {
-            command.env("ITIL_USER", user);
-        }
-        let command = command.args(["--db", &self.database]).args(arguments);
-        command.output().expect("the binary runs")
-    }
-
-    fn succeeds(&self, user: Option<&str>, arguments: &[&str]) -> String {
-        let output = self.run(user, arguments);
-        assert!(output.status.success(), "{arguments:?}: {output:?}");
-        String::from_utf8(output.stdout).expect("stdout is text")
-    }
-
-    /// The dashboard's views as `status --json` gives them.
-    fn views(&self, user: Option<&str>) -> Vec<Value> {
-        let printed = self.succeeds(user, &["--json", "status"]);
-        let dashboard: Value = serde_json::from_str(&printed).expect("one JSON object");
-        dashboard["views"]
-            .as_array()
-            .expect("a list of views")
-            .clone()
-    }
-}
-
-fn view<'v>(views: &'v [Value], key: &str) -> &'v Value {
-    let found = views.iter().find(|view| view["key"] == key);
-    found.unwrap_or_else(|| panic!("view {key} in {views:?}"))
-}
-
-fn record_keys(view: &Value) -> Vec<&str> {
-    let records = view["records"].as_array().expect("the view has records");
-    records
-        .iter()
-        .map(|record| record["key"].as_str().unwrap())
-        .collect()
-}
+use status_support::{DEFAULT_VIEWS, Status, record_keys, view};
 
 #[test]
 fn the_dashboard_prints_each_view_with_the_records_it_finds() {
@@ -178,17 +92,9 @@ fn my_groups_queue_lists_the_unassigned_records_of_the_groups_of_me() {
 
 #[test]
 fn a_database_without_views_says_the_dashboard_is_empty() {
-    let sandbox = Sandbox::new();
+    let status = Status::empty();
 
-    let output = sandbox
-        .itil()
-        .args(["--db", "itil.db", "status"])
-        .output()
-        .unwrap();
+    let printed = status.succeeds(None, &["status"]);
 
-    assert!(output.status.success(), "{output:?}");
-    assert_eq!(
-        String::from_utf8_lossy(&output.stdout),
-        "no views in the dashboard\n"
-    );
+    assert_eq!(printed, "no views in the dashboard\n");
 }
