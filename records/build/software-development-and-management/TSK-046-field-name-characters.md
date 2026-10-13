@@ -79,3 +79,6 @@ Scenario: Stored names still load
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/types-and-records.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/indexes.md
   Wiki: also used agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/sql-field-name-probes.md
   Wiki: missing — a new write-only rule breaks fixtures of tests merged later that build data through the write path; written to /home/adam/projects/itil-mngr/agents/reviewer/write-only-rule-fixtures.md
+- 2026-10-13 Leader: worker resubmission @ 448edb3 (merged release/0.2 @ 6e68697; fixtures write odd names into
+  stored rows; query.md resolved, exactly 600 words). Not yet sent to review (usage limit). Wiki lines (worker):
+  Wiki: updated wiki/pages/storage/query.md (merge resolved per review), wiki/pages/storage/indexes.md (how the quoted-name fixtures are built), wiki/pages/storage/persisting/README.md (single path span)
