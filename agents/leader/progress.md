@@ -29,7 +29,12 @@
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
-## 0.2 (2026-10-13)
-REQ-002 approved; release/0.2 open; plan v0.2-plan.md (16 tasks, 7 waves). Librarian start batch @ 066488d and
-references @ 095c2c4. Merged: 030–034, 041–043 (@ 52fe391). Working: 037 (indexes, option-1 scope), 035, 036, 044; librarian refs for 046 + new pages. RC list: function-length lint (owner). Briefs: scratchpad
-TSK-0nn-brief.md. Owner items for the RC: pack categories (resolved = done?), 0.1 db cannot import new pack categories. Leader decisions in the plan (scope must be known when on; --set assignee alias; no watching view).
+## 0.2 (2026-10-13) — RESUME HERE
+REQ-002 approved; release/0.2 open; plan v0.2-plan.md (17 tasks, 7 waves). Merged (13/17): 030–035, 037, 041–044,
+046 (@ 2aebc7d). In review: 036 round 1 (submission 76ed63c; default order = key order, Leader option 1).
+Next: after 036 merges, dispatch 038 views (OR conditions; "me" may hold whitespace) + 040 related; then 039 status,
+045 views in packs; then M2 milestone test (tester), librarian maintenance batch (reviewer notes in agents/reviewer/,
+glossary "built-in trait", split metamodel/types-and-records.md at 600 words, cli_record_set_m3.rs assertion
+message), final testing, RC. Briefs: scratchpad TSK-0nn-brief.md (task item minus Log).
+RC checklist for the owner: pack categories (resolved = done?); 0.1 db cannot import new pack categories; a
+function-length lint; `record list` default order (key order, decided while owner said "continue").
