@@ -16,7 +16,7 @@ wiki:
   - wiki/pages/storage/query.md   # the query each default view is written in
   - wiki/pages/metamodel/builtin-traits.md   # assignee, group and due, which "mine", "my group's queue" and "overdue" use
   - wiki/pages/cli/setup/builtin.md   # the modes: with a built-in off its views have nothing to test
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -110,3 +110,13 @@ Scenario: Empty and unknown
   Wiki: updated wiki/pages/cli/setup/me.md (outside scope, ADR-012: `Settings` now also holds the dashboard, which is not a `Setting`)
   Wiki: updated wiki/pages/cli/find/views.md (outside scope, ADR-012: its test database now holds the default views, so test views take other keys)
   Wiki: missing — no page said that the `settings` table is read whole into a struct that refuses unknown names; me.md now says it next to the dashboard
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) crates/cli/tests/pack.rs at 202 lines with no
+  exception comment; (blocking) wiki/pages/cli/README.md made untrue (status, db init's default views). Non-blocking:
+  default view keys written out in several places; three repeats caused by scope limits (ViewsError mapping,
+  `record list` row format, "how to set me" text) → cleanup task candidate after 0.2's last task. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a library managed from files whose file form is the stored form and refuses unknown keys; checked that the pack's view files are added with `itil view add` in tests/pack.rs
+  Wiki: must-read wiki/pages/cli/pack.md — the pack is compiled in and built in a draft file published whole; checked that the default views are added inside `fill` on the draft, so they appear with the file or not at all
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — only change and release have planned_start, problem has known_error; checked that coming_up and known_errors name only those types and that "open" = new, active, waiting
+  Wiki: must-read wiki/pages/cli/find/list.md — the `key  state  title` line and record JSON of `record list`; compared the dashboard rows with `record list --view urgent` by hand
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/views.md, wiki/pages/cli/README.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/find/status.md, wiki/pages/cli/setup/me.md, wiki/pages/cli/find/views.md
+  Wiki: also used .claude/rules/clean-code.md (rules 11, 17)
