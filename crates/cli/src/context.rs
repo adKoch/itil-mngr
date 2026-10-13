@@ -40,7 +40,7 @@ pub struct Me {
 }
 
 impl Me {
-    fn from(user: &str, source: MeSource) -> Self {
+    fn new(user: &str, source: MeSource) -> Self {
         Self {
             user: user.to_owned(),
             source,
@@ -85,11 +85,11 @@ impl Context {
     /// unset. Me need not name a known user: it is only compared with the values records hold.
     pub fn me(&self, database: &Database) -> Result<Option<Me>, Failure> {
         if let Some(user) = self.me_from_environment() {
-            return Ok(Some(Me::from(user, MeSource::Environment)));
+            return Ok(Some(Me::new(user, MeSource::Environment)));
         }
         let stored = database.settings()?.me;
         let user = stored.filter(|user| !user.trim().is_empty());
-        Ok(user.map(|user| Me::from(&user, MeSource::Database)))
+        Ok(user.map(|user| Me::new(&user, MeSource::Database)))
     }
 
     /// `ITIL_USER` when it is set and not blank.

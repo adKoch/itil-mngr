@@ -15,7 +15,7 @@ concurrent tasks off the shared one (ADR-012).
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
    `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock;
-   `context.me(&database)` gives who runs the command, or `None` (`README.md`, "Me").
+   `context.me(&database)` gives who runs the command, or `None` (`setup/me.md`).
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.
 3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
