@@ -5,7 +5,9 @@ use kernel::{
 };
 use rusqlite::Connection;
 
-use crate::{Database, StorageError, definitions, event_log, numbering, record_id, record_table};
+use crate::{
+    Database, StorageError, builtin, definitions, event_log, numbering, record_id, record_table,
+};
 
 impl Database {
     /// Creates a record of the type. Its number comes from the type's counter, its key follows from the number
@@ -25,16 +27,16 @@ impl Database {
                 number,
                 ..draft
             };
-            let record = Schema::new(&record_type, &library)?.create(new, at)?;
+            let record = schema_of(connection, &record_type, &library)?.create(new, at)?;
             record_table::insert(connection, &record)?;
             event_log::append_for_record(connection, &record.id, &record.creation_event())?;
             Ok(record)
         })
     }
 
-    /// Applies the edits (title, description, tags and fields) as one change: the kernel checks the record they
-    /// leave behind once, and the record with one event per edit that changed it is saved in one transaction, or
-    /// nothing is (ADR-006).
+    /// Applies the edits (title, description, tags, fields and built-in values) as one change: the kernel checks
+    /// the record they leave behind once, and the record with one event per edit that changed it is saved in one
+    /// transaction, or nothing is (ADR-006).
     pub fn change_record(
         &mut self,
         key_or_id: &str,
@@ -111,7 +113,17 @@ impl Database {
 fn load_record(connection: &Connection, key_or_id: &str) -> Result<(Schema, Record), StorageError> {
     let record = record_table::require(connection, key_or_id)?;
     let (library, record_type) = load_type(connection, &record.type_key)?;
-    Ok((Schema::new(&record_type, &library)?, record))
+    Ok((schema_of(connection, &record_type, &library)?, record))
+}
+
+/// The type's schema with the stored built-in modes and known names, so the kernel refuses what they do not allow.
+fn schema_of(
+    connection: &Connection,
+    record_type: &RecordType,
+    library: &TraitLibrary,
+) -> Result<Schema, StorageError> {
+    let rules = builtin::rules(connection)?;
+    Ok(Schema::new(record_type, library)?.with_builtin_rules(rules))
 }
 
 fn load_type(

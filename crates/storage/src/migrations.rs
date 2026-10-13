@@ -8,6 +8,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0002_text_record_ids.sql"),
     include_str!("migrations/0003_opaque_record_ids.sql"),
     include_str!("migrations/0004_links.sql"),
+    include_str!("migrations/0005_builtin_traits.sql"),
 ];
 
 /// The schema version a fully migrated database has.

@@ -3,6 +3,7 @@
 //! It finds the database file, brings its schema up to date, hands out record numbers per type (ADR-004)
 //! and persists what the kernel accepted, each change with its events in one transaction (ADR-006).
 
+mod builtin;
 mod database;
 mod definitions;
 mod error;
@@ -22,6 +23,7 @@ mod restore;
 mod schema_changes;
 mod transaction;
 
+pub use builtin::BuiltinModeError;
 pub use database::Database;
 pub use error::StorageError;
 pub use links::{RecordLinks, RelatedRecord};

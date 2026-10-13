@@ -20,6 +20,8 @@ event or taken number is left). Times (`at`) are given by the caller.
   (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
 - Imports: `import_pack(&Pack, at)`, all or nothing, in its own transaction like `load_pack`; see `../../cli/packs.md`.
 - Links: `add_link`, `remove_link`, `links_of`, `link_events_of`; see `../../metamodel/relations.md`.
+- Built-in traits: `builtin_modes`, `set_builtin_mode`; record changes get the stored modes and known names
+  (`../builtin.md`).
 
 A caller that opens a file and loads the pack only when `created_file()` is true never repairs a file whose creating
 process stopped before the pack was committed; the CLI avoids it by building the file whole (`../../cli/pack.md`).

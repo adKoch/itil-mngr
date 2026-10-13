@@ -12,10 +12,12 @@ The method shape (one immediate transaction, events in it) is in `README.md`.
 - `change_record`, `change_fields`, `change_field`, `move_record`, `record` and `events_of` (oldest first) take the
   key or the id, and an unknown one is refused naming it (`UnknownRecord`). Events always refer to the id.
 - Several edits are one change: `change_record(key, Vec<RecordEdit>, at)` has the kernel apply them in order (title,
-  description, tags and fields alike) and check the record they leave once, then saves the record and one event per
-  edit that changed it in one transaction; a refusal lists every problem and saves nothing. `change_fields` takes
-  field edits only and `change_field` one; all return only the events of edits that changed the record (`Option`
-  for one edit), so a no-op edit logs nothing. `record_table::update` writes every column an event can change.
+  description, tags, fields and built-in values alike) and check the record they leave once, then saves the record
+  and one event per edit that changed it in one transaction; a refusal lists every problem and saves nothing.
+  `change_fields` takes field edits only and `change_field` one; all return only the events of edits that changed
+  the record (`Option` for one edit), so a no-op edit logs nothing. `record_table::update` writes every
+  column an event can change. The kernel gets the stored built-in modes and known names with every change
+  (`../builtin.md`).
 - A no-op edit still checks and rewrites the record, so on a record that is invalid under today's rules it is
   refused. `itil record set CHG-1 --clear <empty field>` prints `CHG-1 unchanged` and `history` shows no event.
 - Clearing a name the type does not have is refused (`UnknownField`), even if the record holds it. That cannot

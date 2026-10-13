@@ -150,7 +150,8 @@ fn database_with_vendor_changes(folder: &TempDir, count: usize) -> Database {
     let connection = rusqlite::Connection::open(folder.path().join("itil.db")).unwrap();
     let copies = "WITH RECURSIVE copy(number) AS \
                   (SELECT 2 UNION ALL SELECT number + 1 FROM copy WHERE number < ?1) \
-                  INSERT INTO records SELECT 'copy-' || copy.number, 'CHG-' || copy.number, type, \
+                  INSERT INTO records (id, key, type, number, title, description, state, created_at, \
+                  updated_at, tags, fields) SELECT 'copy-' || copy.number, 'CHG-' || copy.number, type, \
                   copy.number, title, description, state, created_at, updated_at, tags, fields \
                   FROM records, copy WHERE key = 'CHG-1'";
     connection.execute(copies, [count]).unwrap();
