@@ -1,4 +1,4 @@
-//! `itil record`: create, show, change, move, list and trace records (TSK-012).
+//! `itil record`: create, show, change, move, list, trace and relate records (TSK-012, TSK-040).
 
 mod builtin_options;
 mod change;
@@ -8,6 +8,7 @@ mod history;
 mod list;
 mod lookup;
 mod output;
+mod related;
 mod show;
 mod values;
 
@@ -36,6 +37,8 @@ enum Command {
     List(list::Args),
     /// Show the events of a record, oldest first
     History(history::Args),
+    /// List the open records that share the record's service, configuration item or scope
+    Related(related::Args),
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
@@ -46,5 +49,6 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         Command::Move(args) => change::move_to(args, context),
         Command::List(args) => list::run(args, context),
         Command::History(args) => history::run(args, context),
+        Command::Related(args) => related::run(args, context),
     }
 }
