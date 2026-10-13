@@ -66,3 +66,12 @@ Scenario: Conflicts
 - 2026-10-13 Leader: scope adds crates/storage/tests/pack_loading*.rs, crates/storage/src/views.rs,
   crates/cli/src/pack.rs, crates/cli/src/pack/**, wiki/pages/storage/views.md, wiki/pages/cli/pack.md (`storage::Pack`
   is built there and TSK-039 adds the default views beside it). Dispatched (wave 8) after TSK-039 merged.
+- 2026-10-13 Leader: worker submission @ e8c9bae (outside scope under ADR-012: wiki/pages/storage/persisting/README.md,
+  wiki/pages/cli/README.md). Leader: `storage::Pack` kept unchanged (views passed beside it,
+  `import_pack_with_views`) — accepted; no scope change. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/packs.md — a key in use with other content or named twice is an ImportConflict; every item is checked and any conflict writes nothing in the one immediate transaction (applied to views)
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the pack file is the kernel's serde form, which refuses unknown keys (ADR-011); views follow traits then types as `[[views]]`
+  Wiki: must-read wiki/pages/storage/persisting/README.md — an import runs its own transaction rather than `Database::write`, whose body can only fail with a StorageError that cannot list conflicts
+  Wiki: also used wiki/pages/storage/views.md, wiki/pages/cli/pack.md, wiki/guidelines.md
+  Wiki: updated wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md (view part and a tried example), wiki/pages/storage/views.md, wiki/pages/cli/pack.md
+  Wiki: updated wiki/pages/storage/persisting/README.md, wiki/pages/cli/README.md (outside scope, made untrue by the change; ADR-012)
