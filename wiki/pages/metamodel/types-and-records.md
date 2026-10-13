@@ -11,8 +11,8 @@ allows each state to move to the next only; `with_transition` adds more; the fir
 letters, a trait missing from the library or used twice, an own field whose name any trait, another type's own
 field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a workflow without states or with
 unknown ones, a state without a category (`StateWithoutCategory`), and a `required_on` naming an unknown state or
-field. `RecordType::fields(&library)` returns the trait fields then the own fields; `key_of(number)` gives the key
-(`CHG-12`).
+field. `add_trait_to_type`: `../cli/types.md`. `RecordType::fields(&library)` returns the trait fields then the
+own fields; `key_of(number)` gives the key (`CHG-12`).
 
 ## State categories
 Every workflow state has a `StateCategory` (REQ-002 §2.4): `new`, `active`, `waiting`, `done` or `cancelled`, kept
@@ -22,8 +22,8 @@ for every state: an unknown name is refused when read (`UnknownCategory`, naming
 added. A workflow read without the key (a type 0.1 stored, or a 0.1 type file) gets them derived from its shape
 (Leader, TSK-030): the first state is new, a state named `cancelled` (or `canceled`) is cancelled, a state with no
 transition out is done, every other one is active. Storage keeps a 0.1 type's row as it is and derives again on
-each load; a type added now is stored with its categories. `Workflow::chain` derives them the same way;
-`with_category` sets one.
+each load (an edit writes them); a type added now is stored with its categories. `Workflow::chain` derives them
+the same way; `with_category` sets one.
 
 ## Records
 A `Record` has an opaque `id` (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the
