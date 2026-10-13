@@ -5,6 +5,7 @@ pub mod groups;
 pub mod links;
 pub mod packs;
 pub mod records;
+pub mod scopes;
 pub mod traits;
 pub mod types;
 pub mod users;

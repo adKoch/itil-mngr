@@ -51,7 +51,7 @@ Importing it prints `added trait vendor` and `added type contract`; again, `unch
   `states` (the first is the initial one) and `transitions` of `{ from, to }` (`types-and-records.md`,
   `type-example.md`).
 - The trait files of `itil trait add` and the type files of `itil type add` are the same shapes, one item each and,
-  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/types.md`).
+  for a trait, without `version` and `origin` (`../cli/traits.md`, `../cli/setup/types.md`).
 
 ## Before it is accepted
 - Every item is checked and all conflicts are listed; a refusal changes nothing (`../cli/errors.md` has the

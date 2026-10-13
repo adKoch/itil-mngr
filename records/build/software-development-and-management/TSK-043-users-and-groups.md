@@ -65,3 +65,6 @@ Scenario: Logged
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
+- 2026-10-13 Leader: worker Exception @ ecc9c5d (cli/ wiki folder at 11 items). Decision: TSK-034 already moved
+  cli/types.md into cli/setup/ (in review); TSK-043 merges release/0.2 once TSK-034 is merged and resolves the shared
+  setup/README.md and setup/directory.md, then submits. No other move.

@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-use crate::commands::{db, groups, links, packs, records, traits, types, users};
+use crate::commands::scopes;
+use crate::commands::{db, links, packs, records, traits, types};
+use crate::commands::{groups, users};
 use crate::context::{Context, Format, GlobalOptions};
 use crate::failure::Failure;
 
@@ -36,6 +38,8 @@ pub enum Command {
     Link(links::Args),
     /// Export traits and types to TOML, or import them
     Pack(packs::Args),
+    /// Manage the scopes records may be given
+    Scope(scopes::Args),
     /// Manage the users records can be assigned to
     User(users::Args),
     /// Manage groups and their members
@@ -65,6 +69,7 @@ impl Command {
             Command::Record(args) => records::run(args, context),
             Command::Link(args) => links::run(args, context),
             Command::Pack(args) => packs::run(args, context),
+            Command::Scope(args) => scopes::run(args, context),
             Command::User(args) => users::run(args, context),
             Command::Group(args) => groups::run(args, context),
         }

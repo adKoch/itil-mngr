@@ -74,3 +74,16 @@ Scenario: New databases
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: dispatched (wave 3) after TSK-042.
+- 2026-10-13 Leader: worker submission @ ebcb6d9. Accepted outside scope: crates/cli/tests/types_edit.rs and
+  importers/markdown-records/tests/lenient.rs (only where the pack lost `assignment`); wiki moves and fixes under
+  ADR-012. TSK-034 made the same cli/types.md → cli/setup/types.md move and its own cli/setup/README.md; whichever
+  merges second resolves. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` checks every edit once; when a value can't be read, the kernel still checks the readable edits (the TSK-042 note fixed in change.rs)
+  Wiki: must-read wiki/pages/cli/commands.md — a group is `commands/<group>/mod.rs` with `Args` and `run`, registered as one `Command` variant in cli.rs (only my lines added)
+  Wiki: must-read wiki/pages/cli/pack.md — `create_database` fills a draft file and publishes it with a hard link, so the modes are set in the draft
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — every pack type listed `assignment`; all six were changed and the page rewritten
+  Wiki: read wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/cli/errors.md, wiki/pages/development/reviewing.md, wiki/guidelines.md
+  Wiki: created wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/builtin.md
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors.md, wiki/pages/cli/pack.md, wiki/pages/cli/records.md, wiki/pages/metamodel/itil-pack.md
+  Wiki: updated (outside scope, ADR-012) wiki/pages/metamodel/README.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/metamodel/types-and-records.md; moved wiki/pages/cli/types.md → wiki/pages/cli/setup/types.md
+  Wiki: missing a public storage call for the built-in rules (known scopes, users, groups), so the CLI's trial check can name unknown names

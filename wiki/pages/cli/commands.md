@@ -6,9 +6,10 @@ reviewed: 2026-10-12
 
 ## Layout
 Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`,
-`packs`) with an `Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs`
-registers the group as a variant of `Command` with its one-line `--help` text; a task builds its group by changing
-only its own module and, for the binary tests, `crates/cli/tests/<group>*.rs`.
+`packs`, `scopes`) with an `Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`.
+`src/cli.rs` registers the group as a variant of `Command` with its one-line `--help` text; a task builds its group
+by changing only its own module and, for the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line
+in `cli.rs` (`use crate::commands::scopes;`) keeps concurrent tasks off the shared one (ADR-012).
 
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
