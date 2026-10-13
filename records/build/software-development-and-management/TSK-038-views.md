@@ -1,7 +1,7 @@
 ---
 id: TSK-038
 title: "Saved views"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-038-views
@@ -15,7 +15,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to check a view's comparisons
   - wiki/pages/metamodel/writing-a-pack.md   # the TOML form and its refusals, the model for a view file
   - wiki/pages/cli/README.md   # `db info` and me, from TSK-044
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -72,3 +72,29 @@ Scenario: Removed
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: scope adds the kernel and storage query modules; OR between conditions added to Constraints (gap found in TSK-031).
 - 2026-10-13 Leader: scope adds wiki/pages/storage/query.md (librarian @ 0019d95).
+- 2026-10-13 Leader: dispatched (wave 5) after TSK-036 merged; concurrent with TSK-040 (scopes do not overlap).
+- 2026-10-13 Leader: worker submission @ d325c4f (on d991804; new pages wiki/pages/cli/find/views.md,
+  wiki/pages/storage/views.md; outside scope under ADR-012: wiki/pages/cli/README.md, wiki/pages/cli/find/list.md).
+  Merge with release/0.2 (TSK-040) conflicts only in the shared text wiki/pages/cli/find/README.md (Leader resolves).
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — trait files are TOML or JSON by extension, unknown keys are refused, and an unreadable file is one `cannot read <file>: …` line with exit code 1; view files work the same way
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` builds one `kernel::Query` and prints what `query_records` returns, filtering nothing itself; `--view` follows that and only swaps where the query comes from
+  Wiki: must-read wiki/pages/storage/query.md — every condition and every tag must hold (AND only), and storage binds every value from the query; `any_of` adds OR groups the same way with bound parameters
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule checked on read must also be checked on write, and a rule added later is left out of the read path (`add_stored`); views check their query only on add
+  Wiki: also used wiki/pages/storage/builtin.md (the `views` table from migration 0005, rows like `scopes`), wiki/pages/cli/README.md and wiki/pages/cli/commands.md (`context.me`, the group layout), wiki/pages/storage/persisting/README.md (one immediate transaction plus its schema event)
+  Wiki: created wiki/pages/cli/find/views.md, wiki/pages/storage/views.md (covers the kernel and storage sides like query.md; it is in storage/ because metamodel/ already has 10 items)
+  Wiki: updated wiki/pages/storage/query.md (`any_of`, `me`, the new refusals; tightened to stay at 600 words), wiki/pages/storage/README.md (view events, item line), wiki/pages/cli/find/README.md (item line)
+  Wiki: updated outside scope (ADR-012) wiki/pages/cli/README.md (the `itil view` command line), wiki/pages/cli/find/list.md (the `--view` line); both no longer listed every command or option
+  Wiki: missing wiki/pages/cli/errors.md has no lines for the view refusals (outside scope, not changed). storage/query.md and storage/README.md are now exactly at the 600-word limit, so TSK-040's edits to query.md will need to split it into a folder.
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) a view's query has no bound on conditions or
+  any_of alternatives; a 1,100-alternative view is accepted and then fails on every run with a database error.
+  Non-blocking: wiki pages still call views future work; a 160-character doc line; errors.md lacks view refusals
+  (→ librarian). Leader note to the worker: ADR-012 rule 3 (no size bound on owner files) stands; the finding
+  applies to the count of query parts. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a managed library takes `add <file>` in TOML or JSON by extension and refuses an unreadable file as one `cannot read <file>: …` line with exit code 1; I checked view files against that (x2–x5 probes)
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` limits `--where`, `--category` and `--tag` to 50 before the database is opened; the view path to the same query has no such limit (finding 1)
+  Wiki: must-read wiki/pages/storage/query.md — every value from the query is a bound parameter except field paths; checked that `Expression::any_of` binds the group's parameters
+  Wiki: must-read wiki/pages/metamodel/development.md — a rule added later goes in the add path and is left out of `add_stored`; checked that `Views::add_stored` checks names only
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree/worktree procedure, TOML probe, wc -l on touched files), wiki/guidelines.md (120-character wrap)
+  Wiki: also used wiki/pages/cli/README.md, wiki/pages/storage/README.md, wiki/pages/cli/find/views.md, wiki/pages/storage/views.md
+  Wiki: missing wiki/pages/cli/errors.md — the view refusals (outside this task's scope)
