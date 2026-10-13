@@ -12,3 +12,6 @@ Learned in TSK-033 review (2026-10-13).
 - Merging two tasks that each add a command group: the shared `use crate::commands::{...}` line in `cli.rs`
   conflicts. TSK-034 put its group on its own `use` line (ADR-012, `cli/commands.md`); rustfmt then wants the
   single-name `use` lines sorted (`builtin` before `scopes`), or the lint group fails on the merge.
+- Function length: count every touched product function, not only the new ones. In TSK-033 `read_edits`
+  (records/change.rs) grew from 18 to 22 lines with no exception comment, and round 1 missed it. A quick check:
+  awk from each `fn` line to the closing brace at the same indent.

@@ -1,7 +1,7 @@
 ---
 id: TSK-033
 title: "CLI: built-in traits and their values on records"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-033-builtin-traits-cli
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # where the modes and columns of TSK-032 live
   - wiki/pages/architecture/README.md   # the CLI never validates; the kernel decides
   - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack default may break
-rounds: { review: 2/3, defect: 0/3 }
+rounds: { review: 3/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -118,3 +118,10 @@ Scenario: New databases
   Wiki: must-read wiki/pages/cli/records.md — `record set` applies base edits, then `--set`, then `--clear`, in that order; `edits_in_order` keeps that order
   Wiki: read wiki/pages/development/reviewing.md (rule 11: the lint group checks file length only, so I checked function length by hand)
   Wiki: missing a check of function length; reviewing.md covers file length only, and this finding repeated across two rounds
+- 2026-10-13 Leader: review round 3 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — `record set` builds its edits in the order title, description, tags, built-in options, `--set`, `--clear`; `edits_in_order` keeps that order
+  Wiki: must-read wiki/pages/cli/commands.md — each command group lives in `commands/<group>/` and has its own `use` line in cli.rs; unchanged in this round
+  Wiki: must-read wiki/pages/cli/pack.md — a new pack database gets its modes in the draft file; checked again with `builtin list` on a fresh `db init`
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — the pack types no longer use `assignment`; unchanged in this round
+  Wiki: read wiki/pages/development/reviewing.md
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.

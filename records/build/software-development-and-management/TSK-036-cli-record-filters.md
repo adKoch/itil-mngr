@@ -1,7 +1,7 @@
 ---
 id: TSK-036
 title: "CLI: record list filters, sort and limit"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-036-cli-record-filters
@@ -72,3 +72,4 @@ Scenario: Bad filters are refused
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
 - 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
+- 2026-10-13 Leader: dispatched (wave 4) after TSK-033.

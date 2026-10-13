@@ -1,7 +1,7 @@
 ---
 id: TSK-035
 title: "Turning assignment on in a 0.1 database"
-status: submitted
+status: working
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-035-assignment-from-01
@@ -65,3 +65,4 @@ Scenario: Nothing to move
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: dispatched (wave 4) after TSK-033.
