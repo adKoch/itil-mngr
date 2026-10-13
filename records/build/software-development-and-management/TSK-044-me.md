@@ -82,3 +82,5 @@ Scenario: Unknown me
   Wiki: must-read wiki/pages/cli/commands.md — a command takes what it needs from the Context and prints one Report via context.print; the added line in step 1 has the broken pointer (item 1)
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/errors.md, wiki/pages/testing/README.md, wiki/pages/architecture/README.md, wiki/pages/storage/builtin.md, wiki/guidelines.md, records/design/architecture-management/ADR-012-rules-from-m2.md
   Wiki: missing — guidance on whether ADR-012 covers adding a new wiki page (and its index line) outside scope; noted in /home/adam/projects/itil-mngr/agents/reviewer/new-wiki-page-scope.md
+- 2026-10-13 Leader: worker resubmission @ e54abf9 (fix 305c30b). Wiki lines (worker):
+  Wiki: updated wiki/pages/cli/commands.md (the reference now points to `setup/me.md`)
