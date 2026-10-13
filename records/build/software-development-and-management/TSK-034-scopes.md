@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: the new events refuse unknown keys and read back
   - wiki/pages/architecture/README.md   # kernel, storage and cli placement
   - wiki/pages/testing/README.md   # temporary database files
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -77,3 +77,11 @@ Scenario: Logged
   Wiki: created wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/directory.md
   Wiki: updated wiki/pages/storage/README.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/storage/builtin.md, wiki/pages/storage/persisting/README.md, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors.md, wiki/pages/metamodel/writing-a-pack.md
   Wiki: updated wiki/pages/cli/types.md moved to wiki/pages/cli/setup/types.md (cli/ folder limit of 10 items)
+- 2026-10-13 Leader: review round 1 — CHANGES REQUESTED: (blocking) moved cli/setup/types.md still says `README.md`
+  for the cli README. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — a refused input is `Failure::rejected`, exit code 1, one `error:` line; scope add follows that.
+  Wiki: must-read wiki/pages/storage/persisting/README.md — a change and its event go in one immediate transaction and what is read is re-added through the kernel; `add_scope`/`read_scopes` do both.
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — `change_record` applies `RecordEdit::Builtin(BuiltinEdit)` and checks the record once; the scope tests use exactly that edit.
+  Wiki: must-read wiki/pages/cli/commands.md — a group lives in `commands/<group>/mod.rs` with `Args` and `run`, registered as a `Command` variant in `cli.rs`; the scopes group matches.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, wiki/pages/storage/builtin.md, wiki/pages/cli/setup/directory.md, wiki/pages/cli/setup/types.md
+  Wiki: missing — guidance that moving a page to a subfolder changes the meaning of its bare `README.md`-style references (note written: /home/adam/projects/itil-mngr/agents/reviewer/wiki-page-move.md)
