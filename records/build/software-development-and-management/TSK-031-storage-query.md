@@ -8,10 +8,25 @@ branch: task/TSK-031-storage-query
 depends_on: [TSK-030, TSK-032]
 scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/src/record_table.rs, crates/storage/src/lib.rs, crates/storage/tests/query*.rs, crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, wiki/pages/storage/persisting/records.md, wiki/pages/storage/query.md, wiki/pages/storage/README.md]
 wiki:
+  - wiki/pages/architecture/README.md   # the query type is kernel code with no IO; storage turns it into SQL
+  - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to compare numbers and dates as such
+  - wiki/pages/storage/persisting/README.md   # each Database method, one immediate transaction
+  - wiki/pages/storage/development.md   # SQLite practice found in earlier reviews
+  - wiki/pages/development/rust.md   # tests in child modules, file size limit
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/storage/persisting/records.md   # closest model: `records_of_type`, `record_table` and how records are read
+- wiki/pages/storage/README.md   # opening, the schema and where the columns are
+- wiki/pages/metamodel/development.md   # ADR-011 for the new kernel type: unknown keys refused, write/read symmetry
+- wiki/pages/testing/README.md   # Timing tests: compare two sizes, take the fastest of a few runs
+
+[tester]
+- wiki/pages/storage/README.md   # opening a database file of your own and the schema
+- wiki/pages/testing/acceptance.md   # how the acceptance crate is built, to time against fetching all
 
 ## Goal
 Storage answers a record query in the database — by type, state, state category, any field with comparisons, tag, built-in values, title text, with sort and limit — so nothing fetches every record to filter it (REQ-002 §2.2; owner: "fetching everything … will be outscaled very fast").

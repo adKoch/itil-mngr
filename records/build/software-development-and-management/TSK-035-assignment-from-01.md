@@ -8,10 +8,25 @@ branch: task/TSK-035-assignment-from-01
 depends_on: [TSK-033, TSK-034]
 scope: [crates/storage/src/builtin*.rs, crates/storage/src/builtin/**, crates/kernel/src/builtin/**, crates/storage/tests/builtin_upgrade*.rs, crates/cli/tests/builtin_upgrade*.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/builtin.md]
 wiki:
+  - wiki/pages/cli/records.md   # `record show` and `history`, where the moved values appear
+  - wiki/pages/storage/README.md   # opening a file made by 0.1; the schema
+  - wiki/pages/metamodel/development.md   # ADR-011: write/read symmetry for the events of the move
+  - wiki/pages/cli/pack.md   # the pack that made the 0.1 database
+  - wiki/pages/testing/README.md   # a 0.1-shaped database in storage tests
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/storage/persisting/removal.md   # closest model: detaching a trait from types and clearing its values in one transaction, logged
+- wiki/pages/metamodel/fields-and-traits.md   # removing a trait, restoring it, and the log that keeps the removed values (ADR-005)
+- wiki/pages/metamodel/itil-pack.md   # the old `assignment` trait and the pack types that use it
+- wiki/pages/storage/persisting/records.md   # events saved with the change
+
+[tester]
+- wiki/pages/metamodel/itil-pack.md   # which pack types carry the old assignment trait
+- wiki/pages/cli/traits.md   # what a trait removal's impact and refusal look like
 
 ## Goal
 A database made by 0.1, whose pack types have the old assignment trait, can turn the built-in assignment on without losing a value (REQ-002 §2.1).

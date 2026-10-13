@@ -8,10 +8,25 @@ branch: task/TSK-034-scopes-users-groups
 depends_on: [TSK-032]
 scope: [crates/kernel/src/builtin/**, crates/kernel/src/directory.rs, crates/kernel/src/directory/**, crates/kernel/src/lib.rs, crates/storage/src/directory.rs, crates/storage/src/directory/**, crates/storage/src/builtin*.rs, crates/storage/src/lib.rs, crates/storage/tests/directory*.rs, crates/cli/src/commands/scopes/**, crates/cli/src/commands/users/**, crates/cli/src/commands/groups/**, crates/cli/tests/scopes*.rs, crates/cli/tests/users*.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/directory.md, wiki/pages/cli/README.md]
 wiki:
+  - wiki/pages/storage/README.md   # opening, migrations, the schema 0005 adds
+  - wiki/pages/metamodel/fields-and-traits.md   # unique names, the kernel's checks of a field
+  - wiki/pages/architecture/README.md   # kernel, storage and cli placement for code in all three
+  - wiki/pages/cli/README.md   # the group registers in the command list; errors and exit codes
+  - wiki/pages/cli/links.md   # a small group on records, with add/remove/list output
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # closest model: a library managed as data from the CLI (add, list, show) and its output
+- wiki/pages/storage/persisting/records.md   # a change and its event saved in one transaction
+- wiki/pages/cli/commands.md   # laying out a command group and its tests; `cli.rs` and `commands.rs`
+- wiki/pages/metamodel/development.md   # ADR-011: unknown keys refused, write/read symmetry for stored directory data
+
+[tester]
+- wiki/pages/cli/traits.md   # list/show/add output, `--json` and exit codes of a managed library
+- wiki/pages/cli/errors.md   # the refusals the commands print
 
 ## Goal
 Scopes, users and groups are data the tool manages, and when a built-in trait is enforced its values must name known ones (REQ-002 §2.1; scope enforcement by tokens is 0.3).

@@ -8,10 +8,24 @@ branch: task/TSK-036-cli-record-filters
 depends_on: [TSK-031, TSK-033]
 scope: [crates/cli/src/commands/records/**, crates/cli/tests/records*.rs, wiki/pages/cli/records.md]
 wiki:
+  - wiki/pages/cli/errors.md   # the messages of an unknown field, category or value
+  - wiki/pages/metamodel/fields-and-traits.md   # field kinds, to say which comparisons a filter allows
+  - wiki/pages/storage/persisting/records.md   # the storage query of TSK-031, once its page exists
+  - wiki/pages/metamodel/itil-pack.md   # pack field names such as priority and configuration_item the tests use
+  - wiki/pages/testing/acceptance.md   # the acceptance tests of 0.1 that run `record list`
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/find/list.md   # closest model: `record list`, its output and JSON (split from records.md; the filters are added here)
+- wiki/pages/cli/records.md   # how `--set` values are read by kind, shared by --where
+- wiki/pages/cli/commands.md   # the Context, Report and Failure a command uses
+
+[tester]
+- wiki/pages/cli/find/list.md   # what `record list` prints and its JSON
+- wiki/pages/cli/errors.md   # the refusals a bad filter gives
 
 ## Goal
 `itil record list` filters, sorts and limits in the database, so people and scripts find records without `jq` (REQ-002 §2.2).

@@ -8,10 +8,25 @@ branch: task/TSK-039-status-and-default-views
 depends_on: [TSK-038, TSK-035]
 scope: [crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/src/commands/packs/**, crates/cli/tests/status*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/status.md, wiki/pages/cli/README.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
+  - wiki/pages/cli/commands.md   # laying out the new `status` group; `cli.rs` and `commands.rs`
+  - wiki/pages/cli/traits.md   # list/show output shape of a managed library
+  - wiki/pages/cli/errors.md   # the messages for a bad dashboard setting
+  - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack may break
+  - wiki/pages/metamodel/relations.md   # the 'watching' view may use links
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/packs.md   # closest model: the export file and the all-or-nothing import, which gain views
+- wiki/pages/cli/pack.md   # how a new file gets the compiled-in pack; the default views are loaded the same way
+- wiki/pages/metamodel/itil-pack.md   # the pack types, their states and priority and impact fields behind the default views
+- wiki/pages/cli/find/list.md   # `record list --view` that each dashboard view runs
+
+[tester]
+- wiki/pages/cli/pack.md   # what a new pack database holds
+- wiki/pages/cli/packs.md   # export and import output, `--json`
 
 ## Goal
 `itil status` shows each person a configurable dashboard — their work, urgent and ongoing records — and the pack ships useful default views (REQ-002 §2.6).

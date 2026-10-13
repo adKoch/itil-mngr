@@ -8,10 +8,25 @@ branch: task/TSK-030-state-categories
 depends_on: []
 scope: [crates/kernel/src/types.rs, crates/kernel/src/types/workflow.rs, crates/kernel/src/types/workflow/**, crates/kernel/src/types/error.rs, crates/kernel/src/types/rules.rs, crates/kernel/src/types/tests.rs, crates/kernel/src/types/tests/**, crates/kernel/src/lib.rs, crates/cli/pack/types/*.toml, crates/cli/src/commands/types/**, crates/cli/tests/types*.rs, crates/storage/tests/state_categories*.rs, wiki/pages/metamodel/types-and-records.md, wiki/pages/metamodel/type-example.md, wiki/pages/metamodel/itil-pack.md, wiki/pages/cli/types.md]
 wiki:
+  - wiki/pages/metamodel/type-example.md   # the type file form, which gains a category per state
+  - wiki/pages/storage/README.md   # how stored types are loaded and the schema, for 0.1 types without categories
+  - wiki/pages/cli/pack.md   # the pack files are compiled in and parsed at once; a bad one panics
+  - wiki/pages/testing/README.md   # temporary database files, never the default one
+  - wiki/pages/development/rust.md   # file size limit and tests in child modules
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/metamodel/types-and-records.md   # closest model: workflow, `required_on` and what `TypeCatalog::add` refuses
+- wiki/pages/metamodel/itil-pack.md   # the six pack types, their states and workflows, which get categories
+- wiki/pages/cli/types.md   # what `type show` and `type describe` print, to show the category
+- wiki/pages/metamodel/development.md   # ADR-011: unknown keys refused, stored types read back what was written
+
+[tester]
+- wiki/pages/cli/types.md   # what `type show` and `type describe` print, exit codes and `--json`
+- wiki/pages/metamodel/itil-pack.md   # the states of the pack types, to judge their categories
 
 ## Goal
 Every workflow state has a category — new, active, waiting, done or cancelled — so filters and views can ask for "open" or "ongoing" records across types whose state names differ (REQ-002 §2.4).

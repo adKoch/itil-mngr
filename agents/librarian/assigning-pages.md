@@ -28,3 +28,11 @@
 - `covers:` names only the code a page describes; never `crates/**`, `crates/<crate>/**` or `importers/**`. Only
   `testing/acceptance.md` covers `crates/acceptance/**`, so acceptance commits flag one page.
 - When a new page is written, list its own module paths, not the crate.
+
+## Release start 0.2
+- References batch for TSK-030..041 set. Pages near 600 words were split first: `metamodel/record-edits.md` (from
+  types-and-records) and `cli/find/list.md` (from cli/records); the `cli/` folder had 9 items, so new "find and focus"
+  pages belong in `cli/find/`.
+- Process pages: `development/records.md` (IDs, task item, Log), `development/defects.md` (defects, checkpoints).
+  Errors: `cli/errors.md`; pack authoring: `metamodel/writing-a-pack.md`.
+- A task whose page does not exist yet: name the closest page in Must read and the future page in `scope`.

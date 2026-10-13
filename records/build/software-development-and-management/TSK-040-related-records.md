@@ -8,10 +8,25 @@ branch: task/TSK-040-related-records
 depends_on: [TSK-031, TSK-036]
 scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage/tests/related*.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/mod.rs, crates/cli/tests/records_related*.rs, wiki/pages/cli/records.md]
 wiki:
+  - wiki/pages/cli/errors.md   # the messages of an unknown record
+  - wiki/pages/storage/README.md   # the schema and the columns the query reads
+  - wiki/pages/storage/persisting/records.md   # the query of TSK-031, once its page exists
+  - wiki/pages/metamodel/itil-pack.md   # service and configuration_item fields of the pack types
+  - wiki/pages/cli/commands.md   # laying out a command in the records group
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/cli/find/list.md   # closest model: record list, output and JSON (the filters of TSK-036 are added there)
+- wiki/pages/cli/links.md   # links a record starts and receives; a link marked as linked
+- wiki/pages/cli/records.md   # a record is named by key or id; unknown names are refused
+- wiki/pages/metamodel/relations.md   # relation kinds and what a link means
+
+[tester]
+- wiki/pages/cli/find/list.md   # what record list prints and its JSON
+- wiki/pages/cli/links.md   # link add/list output, to set up linked records
 
 ## Goal
 `itil record related <record>` lists open records that share its service, configuration item or scope, so the incident to link is found in one command (REQ-002 §2.7).

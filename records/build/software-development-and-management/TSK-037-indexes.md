@@ -8,10 +8,25 @@ branch: task/TSK-037-indexes
 depends_on: [TSK-032]
 scope: [crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/src/lib.rs, crates/storage/tests/indexes*.rs, crates/cli/src/commands/indexes/**, crates/cli/tests/indexes*.rs, wiki/pages/storage/indexes.md, wiki/pages/storage/README.md, wiki/pages/cli/indexes.md, wiki/pages/cli/README.md]
 wiki:
+  - wiki/pages/storage/persisting/records.md   # the query that should use an index (TSK-031)
+  - wiki/pages/cli/traits.md   # list/add/remove output for a managed library
+  - wiki/pages/cli/README.md   # the group registers in the command list
+  - wiki/pages/architecture/README.md   # kernel, storage, cli placement
+  - wiki/pages/testing/README.md   # Timing tests, for the query plan test
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/storage/README.md   # closest model: migrations and the schema; the built-in columns are indexed by 0005
+- wiki/pages/storage/development.md   # a migration that re-creates a table must drop its indexes first
+- wiki/pages/cli/commands.md   # laying out a command group and its tests; `cli.rs` and `commands.rs`
+- wiki/pages/metamodel/fields-and-traits.md   # the kernel knows a field by its name; names are unique
+
+[tester]
+- wiki/pages/cli/traits.md   # list/add/remove output and exit codes of a managed library
+- wiki/pages/cli/errors.md   # the refusals the commands print
 
 ## Goal
 Any field — also of a custom trait — can be indexed on request, so queries on it stay fast as records grow (REQ-002 §2.3).

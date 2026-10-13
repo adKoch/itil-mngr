@@ -8,10 +8,25 @@ branch: task/TSK-032-builtin-traits-storage
 depends_on: []
 scope: [crates/kernel/src/builtin.rs, crates/kernel/src/builtin/**, crates/kernel/src/records.rs, crates/kernel/src/records/**, crates/kernel/src/lib.rs, crates/storage/src/migrations.rs, crates/storage/src/migrations/0005_*.sql, crates/storage/src/builtin*.rs, crates/storage/src/builtin/**, crates/storage/src/record_table.rs, crates/storage/src/record_changes.rs, crates/storage/src/lib.rs, crates/storage/tests/builtin*.rs, crates/cli/tests/database_options.rs, wiki/pages/metamodel/builtin-traits.md, wiki/pages/metamodel/README.md, wiki/pages/storage/**]
 wiki:
+  - wiki/pages/storage/development.md   # migrations that re-create a table must drop its indexes first
+  - wiki/pages/metamodel/types-and-records.md   # the Record, the events and the title rules this task builds on
+  - wiki/pages/metamodel/fields-and-traits.md   # field names are unique; reserved base names
+  - wiki/pages/architecture/README.md   # kernel stays free of IO, storage holds SQL
+  - wiki/pages/testing/README.md   # tests on temporary files, never the default database
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+
+[worker, reviewer]
+- wiki/pages/storage/persisting/records.md   # closest model: columns, events and the change saved in one transaction
+- wiki/pages/storage/README.md   # migrations (the 0005 file), the schema, `new_record_id()` for ids a migration invents
+- wiki/pages/metamodel/record-edits.md   # `change_record`: edits, events, no event for a no-op
+- wiki/pages/metamodel/development.md   # ADR-011: unknown keys refused, write/read symmetry for new events and settings
+
+[tester]
+- wiki/pages/storage/README.md   # opening and migrating a 0.1-shaped file; the schema
+- wiki/pages/cli/records.md   # `record show` and the history that shows a logged change
 
 ## Goal
 A database can turn the built-in traits scope, assignment and due off, on or enforced; when on, every record can carry their values in indexed columns, checked by the kernel and logged like any change (REQ-002 §2.1).
