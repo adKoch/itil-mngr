@@ -14,3 +14,4 @@ directory of scopes, users and groups, who "me" is, and indexes. Created so that
 | `builtin.md` | `itil builtin list\|set`: the modes of scope, assignment and due, and what a new database has |
 | `directory.md` | `itil scope`, `itil user` and `itil group`: scopes, users, groups and members as data |
 | `me.md` | Who runs the command: `ITIL_USER`, `itil db set me`, the settings table |
+| `indexes.md` | `itil index`: list, add and remove indexes on fields; the built-in values' indexes |

@@ -1,7 +1,7 @@
 ---
 id: TSK-037
 title: "Indexes on request"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-037-indexes
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/README.md   # the group registers in the command list
   - wiki/pages/architecture/README.md   # kernel, storage, cli placement
   - wiki/pages/testing/README.md   # Timing tests, for the query plan test
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -72,3 +72,21 @@ Scenario: Built-ins are indexed
   storage query/selection/condition.rs, query/tests.rs and wiki storage/query.md added to scope. The field name may
   appear as a literal path only after the kernel's plan accepted it, with quotes escaped; TSK-046 will also restrict
   field-name characters. No running task touches these files.
+- 2026-10-13 Leader: worker submission @ d2213e1 (on c40e083 and merge 770c846). Decision: adding or removing an
+  index logs no event (it changes no record or definition). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/README.md — 0005 is the one migration of 0.2 and indexes the built-in columns, so requested indexes live in SQLite's schema, not a new migration
+  Wiki: must-read wiki/pages/storage/development.md — a migration re-creating a table must drop its indexes first; extended: the owner's indexes must be re-created from sqlite_schema
+  Wiki: must-read wiki/pages/cli/commands.md — a group in commands/<group>/mod.rs with its own `use` line in cli.rs; refusals via Failure::rejected (exit code 1)
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — field names are unique across traits and types, so one index per field name
+  Wiki: also used wiki/pages/storage/query.md, wiki/pages/storage/builtin.md, wiki/pages/cli/traits.md, wiki/pages/cli/setup/directory.md, wiki/pages/development/reviewing.md
+  Wiki: created wiki/pages/storage/indexes.md, wiki/pages/cli/setup/indexes.md
+  Wiki: updated wiki/pages/storage/README.md, wiki/pages/cli/setup/README.md, wiki/pages/storage/development.md, wiki/pages/storage/query.md (in scope by the Leader's decision)
+- 2026-10-13 Leader: review round 1 — PASS (SQL probed with injection-shaped field names). A NUL in a field name makes
+  a query fail (not an injection) → covered by TSK-046's character rule. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/README.md — 0005 indexes the built-in columns as `records_by_<column>`, which `read_indexes` relies on to list them as built-in
+  Wiki: must-read wiki/pages/storage/development.md — a migration re-creating a table must drop its indexes first; the change adds that requested `records_by_field_*` indexes must be re-created from sqlite_schema
+  Wiki: must-read wiki/pages/cli/commands.md — a group registers through its own `use` line, variant and run arm in `cli.rs`; that `use` line is what conflicts with TSK-033 on merge
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits.md — field names are unique across traits and types, so one index per field name is enough; no character restriction exists yet (TSK-046)
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/storage/persisting/removal.md, wiki/pages/storage/query.md, wiki/pages/storage/indexes.md, wiki/pages/cli/setup/indexes.md
+  Wiki: missing — how SQL text built from a validated name is escaped (identifier vs string literal, NUL bytes); proposed note in agents/reviewer/sql-field-name-probes.md
+- 2026-10-13 Leader: merged into release/0.2 (cli.rs `use` conflict with TSK-033: both lines kept); checks pass.
