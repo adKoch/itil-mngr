@@ -30,11 +30,15 @@ Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
 ## 0.2 (2026-10-13) — RESUME HERE
-REQ-002 approved; release/0.2 open; plan v0.2-plan.md (17 tasks, 7 waves). Merged (17/18): 030–044 except 045, 046, 047 —
-046 (@ d4a73ad). Working: 045 views in packs (last). Then cleanup task (039 repeats: ViewsError mapping, record list row format, set-me text). RC list adds: stale 14 days, coming up = planned window, group queue = unassigned. Librarian batch also: cli/README.md index misses `related`; document "built-in values count in searches when off".
-Next: then 039 status (needs 038, 035), 045 views in packs (038, 039); TSK-036 nits: m3 assertion msg → tester;
-then M2 milestone test (tester), librarian maintenance batch (reviewer notes in agents/reviewer/,
-glossary "built-in trait", split metamodel/types-and-records.md at 600 words, cli_record_set_m3.rs assertion
-message), final testing, RC. Briefs: scratchpad TSK-0nn-brief.md (task item minus Log).
+REQ-002 approved; release/0.2; plan v0.2-plan.md (18 tasks; TSK-047 added from a TSK-039 Exception).
+Merged 17/18: 030–044, 046, 047 (last: TSK-039 @ b27a4e0). Working: TSK-045 views in packs (scope widened at dispatch).
+Next: cleanup task TSK-048 (TSK-039 repeats: ViewsError→Failure mapping in 3 places, `record list` row format in
+status/report.rs, "how to set me" text ×4; scope commands/views/**, records/output.rs, db/settings.rs, status/**);
+M2 milestone test (tester; nit: cli_record_set_m3.rs:164 message says catalog order); librarian maintenance batch
+(reviewer notes in agents/reviewer/, glossary "built-in trait", split metamodel/types-and-records.md and
+storage/query.md (~600 words), cli/README.md index misses `related`, errors.md lacks view refusals, document
+"built-in values count in searches when off", bounds counted after resolving); final testing; RC.
+Briefs: scratchpad TSK-0nn-brief.md (task item minus Log).
 RC checklist for the owner: pack categories (resolved = done?); 0.1 db cannot import new pack categories; a
-function-length lint; `record list` default order (key order, decided while owner said "continue").
+function-length lint; `record list` default order = key order; stale = 14 days; coming up = planned window in 7 days
+(not due); group queue = open, my groups, unassigned.
