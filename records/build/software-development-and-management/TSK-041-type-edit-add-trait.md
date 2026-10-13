@@ -1,7 +1,7 @@
 ---
 id: TSK-041
 title: "Types: add a trait to an existing type"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-041-type-edit-add-trait
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: write/read symmetry for the schema-change event
   - wiki/pages/cli/commands.md   # laying out a command in the types group
   - wiki/pages/metamodel/itil-pack.md   # the pack types a trait may be added to
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -84,3 +84,10 @@ Scenario: Logged and kept
   Wiki: missing wiki/pages/cli/commands.md does not say that a new subcommand must be added to the index in cli/README.md
 - 2026-10-13 Leader: worker resubmission @ 58bc4c1 (on merge 055e9f9 with TSK-032). Wiki lines (worker):
   Wiki: updated (outside scope, ADR-012) wiki/pages/cli/README.md
+- 2026-10-13 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/types.md — type commands print the type like `show`, and `describe` prints JSON Schema; I checked again that edit prints like show and that describe includes `cab_decision`
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — `TypeCatalog::add` refuses a trait missing from the library or used twice; the edit repeats these refusals; the page is 598 words after the merge with TSK-032
+  Wiki: must-read wiki/pages/cli/traits.md — `trait edit` lets only safe edits pass and prints like `show`; the type edit follows that pattern
+  Wiki: must-read wiki/pages/storage/persisting/README.md — each change is saved with its event in one immediate transaction; `add_trait_to_type` does this inside one `self.write`
+  Wiki: also used wiki/pages/cli/README.md (finding 1 fix), wiki/pages/development/reviewing.md (merge check in a detached worktree)
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
