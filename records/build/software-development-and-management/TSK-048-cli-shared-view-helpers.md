@@ -60,3 +60,4 @@ Scenario: Nothing else changes
 ## Log
 - 2026-10-13 Leader: created from the TSK-039 review (finding 4) and the TSK-045 submission (a fourth copy of the
   ViewsError mapping): repeats caused by scope limits, removed after 0.2's last feature task.
+- 2026-10-13 Leader: references set by the librarian @ 9e685c8; waits for TSK-045 to merge.
