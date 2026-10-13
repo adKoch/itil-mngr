@@ -31,11 +31,13 @@ and sorting by a list. Field names are unique across traits and types, so a fiel
 
 ## Answering it (storage)
 `Database::query_records(&Query)` loads the definitions, plans the query, and runs one `SELECT` built from the plan
-(`query/selection.rs`); every value from the query, field paths included, is a bound parameter. Its error is
+(`query/selection.rs`); every value from the query is a bound parameter, except field paths. Its error is
 `RecordQueryError`: `Refused` (the kernel's `QueryError`) or `Storage`, like `BuiltinModeError`.
 
-- Fields are read with `json_extract(fields, '$."name"')`; built-in values from their columns, so a test on one
-  of them uses its index (`records_by_assignee` …, `builtin.md`), and a `types` filter the `(type, number)` index.
+- Fields are read with `json_extract(fields, '$."name"')`, the path written in the SQL once the plan accepted the
+  name, quotes escaped (`indexes::field_value_sql`): a bound path matches no index (`indexes.md`). A name holding
+  `"` reads no value (TSK-046). Built-in values come from their columns, so a test on one uses its index
+  (`records_by_assignee` …, `builtin.md`), and a `types` filter the `(type, number)` index.
 - Numbers compare as numbers: JSON numbers come out of `json_extract` as SQLite numbers and the value is bound as
   one. JSON `true`/`false` come out as 1/0, so a bool is bound as an integer.
 - Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch
@@ -47,4 +49,5 @@ and sorting by a list. Field names are unique across traits and types, so a fiel
 `crates/kernel/src/query/tests.rs` (refusals, the JSON form, categories, instants), `crates/storage/tests/`
 `query_filters.rs`, `query_values.rs` (built-ins, lists) and `query_sort_and_scale.rs`: 20,000 records, a query
 matching 10 is timed against `all_records` (about 15 times faster in a debug build; the test asks for 4).
-`src/query/tests.rs` reads SQLite's `EXPLAIN QUERY PLAN` to see that an assignee or type filter searches an index.
+`src/query/tests.rs` reads SQLite's `EXPLAIN QUERY PLAN`: an assignee, type or indexed field filter searches an
+index.
