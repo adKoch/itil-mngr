@@ -8,10 +8,18 @@ branch: task/TSK-046-field-name-characters
 depends_on: [TSK-031]
 scope: [crates/kernel/src/traits/fields.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/traits/tests/**, crates/kernel/src/types/rules.rs, crates/kernel/src/types/error.rs, crates/kernel/src/types/tests/**, crates/kernel/src/field.rs, wiki/pages/metamodel/fields-and-traits.md]
 wiki:
+  - wiki/pages/metamodel/types-and-records.md   # a type's own fields and where the type rules check them
+  - wiki/pages/cli/errors.md   # how a refusal names the field and the rule
+  - wiki/pages/storage/persisting/README.md   # stored traits and types read back when opening (no check on read)
+  - wiki/pages/metamodel/builtin-traits.md   # built-in values have fixed names; not renamed here
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/fields-and-traits.md   # closest model: where the trait field rules live (reserved names, duplicates, TraitError)
+- wiki/pages/metamodel/development.md   # ADR-011: the check is on write only; stored data reads back what was written
+- wiki/pages/storage/query.md   # why: a field is read as a JSON path (`$."name"`), which a quote breaks
 
 ## Goal
 A field name is lowercase letters, digits and underscores, starting with a letter, so every name works in queries, indexes, `--set name=value` and JSON paths (TSK-031 review: a name holding `"` breaks the query's JSON path).

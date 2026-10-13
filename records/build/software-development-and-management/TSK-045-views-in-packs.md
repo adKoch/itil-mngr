@@ -13,6 +13,8 @@ wiki:
   - wiki/pages/storage/README.md   # the views table made by TSK-042
   - wiki/pages/testing/acceptance.md   # acceptance tests of pack export and import
   - wiki/pages/cli/pack.md   # the pack's compiled-in files, which TSK-039 gives views
+  - wiki/pages/storage/query.md   # a view holds a query, whose form the import checks
+  - wiki/pages/storage/builtin.md   # the `views` table and its columns
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---

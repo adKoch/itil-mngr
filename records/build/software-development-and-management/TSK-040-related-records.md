@@ -10,7 +10,9 @@ scope: [crates/storage/src/query.rs, crates/storage/src/query/**, crates/storage
 wiki:
   - wiki/pages/cli/errors.md   # the messages of an unknown record
   - wiki/pages/storage/README.md   # the schema and the columns the query reads
-  - wiki/pages/storage/persisting/records.md   # the query of TSK-031, once its page exists
+  - wiki/pages/cli/records.md   # a record is named by key or id; unknown names are refused
+  - wiki/pages/metamodel/builtin-traits.md   # the built-in scope, one of the three things shared
+  - wiki/pages/storage/builtin.md   # the scope column that the search reads
   - wiki/pages/metamodel/itil-pack.md   # service and configuration_item fields of the pack types
   - wiki/pages/cli/commands.md   # laying out a command in the records group
 rounds: { review: 0/3, defect: 0/3 }
@@ -21,7 +23,7 @@ approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 [worker, reviewer]
 - wiki/pages/cli/find/list.md   # closest model: record list, output and JSON (the filters of TSK-036 are added there)
 - wiki/pages/cli/links.md   # links a record starts and receives; a link marked as linked
-- wiki/pages/cli/records.md   # a record is named by key or id; unknown names are refused
+- wiki/pages/storage/query.md   # closest model for the work: the query in storage that the related search extends
 - wiki/pages/metamodel/relations.md   # relation kinds and what a link means
 
 [tester]
