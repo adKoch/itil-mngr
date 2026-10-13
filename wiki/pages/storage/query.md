@@ -36,6 +36,8 @@ and sorting by a list. Field names are unique across traits and types, so a fiel
 
 - Fields are read with `json_extract(fields, '$."name"')`; built-in values from their columns, so a test on one
   of them uses its index (`records_by_assignee` …, `builtin.md`), and a `types` filter the `(type, number)` index.
+  A `"` in a name would break the path; names written since TSK-046 are plain (`../metamodel/fields-and-traits.md`),
+  but a database written before may still hold another name, so the path stays a bound parameter.
 - Numbers compare as numbers: JSON numbers come out of `json_extract` as SQLite numbers and the value is bound as
   one. JSON `true`/`false` come out as 1/0, so a bool is bound as an integer.
 - Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch

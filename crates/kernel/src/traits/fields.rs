@@ -24,6 +24,17 @@ pub fn check_own_fields(fields: &[FieldDefinition]) -> Result<(), TraitError> {
     Ok(())
 }
 
+/// Every name is plain (`FieldDefinition::has_plain_name`). Only definitions being written are checked:
+/// a stored one reads back with the name it was written with (ADR-011).
+pub fn check_plain_names(fields: &[FieldDefinition]) -> Result<(), TraitError> {
+    match fields.iter().find(|field| !field.has_plain_name()) {
+        Some(field) => Err(TraitError::FieldNameNotPlain {
+            field: field.name.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
 pub fn name_taken(field: &str, owner: &str) -> TraitError {
     TraitError::FieldNameTaken {
         field: field.to_owned(),
@@ -32,7 +43,8 @@ pub fn name_taken(field: &str, owner: &str) -> TraitError {
 }
 
 /// Only adding a field is a safe change to the fields: stored records stay valid. Existing fields stay exactly
-/// as they are, and an added field may not be required, because existing records do not have it.
+/// as they are, and an added field may not be required, because existing records do not have it. Only an
+/// added field's name must be plain, so a trait stored with another name can still be edited.
 pub fn check_safe_field_edit(
     current: &[FieldDefinition],
     edited: &[FieldDefinition],
@@ -40,10 +52,13 @@ pub fn check_safe_field_edit(
     for field in current {
         check_field_unchanged(field, edited)?;
     }
-    for field in edited {
-        check_added_field_optional(field, current)?;
-    }
-    Ok(())
+    let added: Vec<FieldDefinition> = edited
+        .iter()
+        .filter(|field| !current.iter().any(|existing| existing.name == field.name))
+        .cloned()
+        .collect();
+    check_plain_names(&added)?;
+    added.iter().try_for_each(check_added_field_optional)
 }
 
 fn check_field_unchanged(
@@ -70,12 +85,8 @@ fn check_field_unchanged(
     Ok(())
 }
 
-fn check_added_field_optional(
-    field: &FieldDefinition,
-    current: &[FieldDefinition],
-) -> Result<(), TraitError> {
-    let is_added = !current.iter().any(|existing| existing.name == field.name);
-    if is_added && field.required {
+fn check_added_field_optional(field: &FieldDefinition) -> Result<(), TraitError> {
+    if field.required {
         return Err(TraitError::RequiredFieldAdded {
             field: field.name.clone(),
         });
