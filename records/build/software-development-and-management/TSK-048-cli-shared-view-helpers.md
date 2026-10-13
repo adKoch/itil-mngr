@@ -67,3 +67,11 @@ Scenario: Nothing else changes
 - 2026-10-13 Leader: adds TSK-045 review findings 1 and 2 (split pack_import.rs; a bad view key printed twice); scope adds crates/storage/src/pack_import.rs and pack_import/**.
 - 2026-10-13 Leader: references set by the librarian @ 9e685c8; waits for TSK-045 to merge.
 - 2026-10-13 Leader: dispatched after TSK-045 merged (scope also adds the import view tests, for new tests only).
+- 2026-10-13 Leader: worker submission @ 9870cde (outside scope under ADR-012: wiki/pages/cli/find/views.md,
+  wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/status.md — dashboard rows are indented `key  state  title` lines as `record list` prints, and the skipped-view last line is "to see them, set ITIL_USER or run `itil db set me <user>`"
+  Wiki: must-read wiki/pages/cli/find/views.md — the `record list --view` me refusal text `view "mine" compares with me, who is not set; set ITIL_USER ...` must stay, and the page said it repeats db/settings.rs's
+  Wiki: must-read wiki/pages/cli/find/list.md — `record list` prints `key  state  title`, which is now the one row format both commands use
+  Wiki: must-read wiki/pages/cli/commands.md — `Failure` converts storage errors with `?`, and new cases are added only for a new exit code, so ViewsError got a `From` impl, not a new case
+  Wiki: read wiki/pages/cli/setup/me.md, wiki/pages/cli/errors.md, wiki/pages/cli/packs.md
+  Wiki: updated wiki/pages/cli/commands.md (ViewsError conversion and HOW_TO_SET_ME in failure.rs), wiki/pages/cli/find/status.md (rows from records::record_rows, the shared hint), wiki/pages/cli/find/views.md (hint is failure.rs's HOW_TO_SET_ME), wiki/pages/cli/packs.md (key named once: `view "a b": the key cannot hold spaces`; covers), wiki/pages/metamodel/writing-a-pack.md (covers)
