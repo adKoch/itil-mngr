@@ -95,3 +95,14 @@ Scenario: The database does the work
   Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md (width rule and the `covers:` exemption)
   Wiki: missing — field-name character rules: no page says which characters a field name may contain, which matters wherever a name goes into a JSON path.
 - 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
+- 2026-10-13 Leader: review round 1 — PASS (SQL all bound; timing ratio ~15x vs 4x asked). Follow-ups: field names
+  with `"` break the JSON path → field-name character rule, new task before the RC; query size unbounded → TSK-036
+  bounds the CLI options. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — `all_records()` returns key order by prefix then number; the new `KEY_ORDER` const keeps it and is the tiebreak for queries.
+  Wiki: must-read wiki/pages/storage/README.md — schema and columns; the built-in columns (`scope`, `assignee`, `assignment_group`, `due`) that `builtin_column` maps to.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: `Query` refuses unknown keys and reads back what it wrote; the kernel tests `a_query_reads_back_what_was_written` and `a_stored_query_with_an_unknown_key_is_refused` cover this.
+  Wiki: must-read wiki/pages/testing/README.md — Timing tests: twice the expected ratio and the fastest of a few runs in turns; the test asks for 4x where about 15x is measured.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md (width rule and the `covers:` exemption)
+  Wiki: missing — field-name character rules: no page says which characters a field name may contain, which matters wherever a name goes into a JSON path.
+- 2026-10-13 Leader: merged into release/0.2 (crate-root conflict with TSK-043 kept both lines); `scripts/check.sh` all
+  groups pass.

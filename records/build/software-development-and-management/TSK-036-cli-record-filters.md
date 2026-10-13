@@ -53,6 +53,8 @@ Scenario: Bad filters are refused
 ## Constraints
 - The number of filters, tags and sort keys one command can give is bounded, so a huge query is refused naming the
   limit instead of failing in the database (TSK-031 review).
+- The number of filters, tags and sort keys one command can give is bounded, so a huge query is refused naming the
+  limit instead of failing in the database (TSK-031 review).
 - No filtering in the CLI itself; the query goes to storage (TSK-031).
 - Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
   what was written (ADR-011). Tests use temporary database files, never the default one.
@@ -68,4 +70,5 @@ Scenario: Bad filters are refused
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
 - 2026-10-13 Leader: constraint added from the TSK-031 review (bounded query size).
