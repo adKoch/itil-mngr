@@ -45,6 +45,9 @@ Scenario: Values are kept in columns
   When a record gets an assignee, group and due date
   Then they read back after reopening, are logged in the record's history, and sit in indexed columns
 
+Scenario: Record changes are checked against the known lists
+  Then every record change is given the stored scopes, users and groups, so the kernel can refuse unknown ones
+
 Scenario: All the 0.2 tables exist
   Then the migration also creates the tables for scopes, users, groups and settings that later tasks use
 ```
@@ -65,3 +68,4 @@ Scenario: All the 0.2 tables exist
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).

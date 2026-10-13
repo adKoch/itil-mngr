@@ -39,6 +39,11 @@ Scenario: Enforced is a separate check
   When an unknown assignee or group is given
   Then it is refused naming it; with assignment on any text is accepted
 
+Scenario: Values must be known
+  Given lists of known scopes, users and groups
+  When a record is given a scope not in the list (scope on), or an unknown assignee or group (assignment enforced)
+  Then it is refused naming the unknown value
+
 Scenario: Events read back
   Then the new events refuse unknown keys and read back what was written (ADR-011)
 ```
@@ -59,3 +64,4 @@ Scenario: Events read back
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).

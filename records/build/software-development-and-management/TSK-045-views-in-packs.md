@@ -5,7 +5,7 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-045-views-in-packs
-depends_on: [TSK-038]
+depends_on: [TSK-038, TSK-039]
 scope: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_loading.rs, crates/storage/tests/import*.rs, wiki/pages/cli/packs.md, wiki/pages/metamodel/writing-a-pack.md]
 wiki:
   - wiki/pages/metamodel/development.md   # ADR-011: views read from a file refuse unknown keys
@@ -59,3 +59,4 @@ Scenario: Conflicts
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).

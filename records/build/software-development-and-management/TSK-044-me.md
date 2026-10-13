@@ -5,7 +5,7 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-044-me
-depends_on: [TSK-042]
+depends_on: [TSK-033]
 scope: [crates/storage/src/settings.rs, crates/storage/src/settings/**, crates/storage/src/lib.rs, crates/storage/tests/settings*.rs, crates/cli/src/context.rs, crates/cli/src/commands/db/**, crates/cli/tests/db*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/storage/README.md]
 wiki:
   - wiki/pages/cli/errors.md   # how a note or refusal is printed
@@ -59,3 +59,4 @@ Scenario: Unknown me
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).

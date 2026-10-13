@@ -6,7 +6,7 @@ requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
 depends_on: [TSK-038, TSK-035]
-scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
+scope: [crates/storage/src/pack_loading.rs, crates/storage/tests/pack_loading*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
   - wiki/pages/cli/find/README.md   # where the status page sits
   - wiki/pages/cli/errors.md   # how a refusal and a note are printed
@@ -38,7 +38,7 @@ Scenario: The dashboard
 
 Scenario: Default views
   Then a new pack database has the views mine, my group's queue, urgent, in flight, coming up, stale, overdue,
-    recent, watching and known errors, and the dashboard lists them
+    recent and known errors, and the dashboard lists them
 
 Scenario: Configurable
   When the dashboard is set to mine and urgent
@@ -66,3 +66,4 @@ Scenario: Empty and unknown
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).

@@ -5,8 +5,8 @@ status: submitted
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-033-builtin-traits-cli
-depends_on: [TSK-042]
-scope: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/builtin/**, crates/cli/src/commands/records/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/builtin*.rs, crates/cli/tests/records*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/setup/README.md, wiki/pages/cli/records.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
+depends_on: [TSK-030, TSK-042]
+scope: [crates/cli/src/commands/db/**, crates/cli/tests/db*.rs, crates/cli/pack/types/*.toml, crates/cli/pack/traits/assignment.toml, crates/acceptance/tests/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/builtin/**, crates/cli/src/commands/records/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/builtin*.rs, crates/cli/tests/records*.rs, crates/cli/tests/pack*.rs, wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/setup/README.md, wiki/pages/cli/records.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
   - wiki/pages/cli/README.md   # global options, db init, errors and exit codes
   - wiki/pages/cli/errors.md   # the messages to refuse a value while a trait is off
@@ -55,6 +55,9 @@ Scenario: New databases
 - Leader decision within REQ-002: new pack databases turn assignment and due on, and the pack types no longer use the
   old `assignment` trait (the built-in replaces it; field names stay unique, ADR-005); scope starts off.
 - `cli.rs` and `commands.rs`: only this group's lines.
+- Leader decisions: `--set assignee=…`, `--set assignment_group=…` and `--set due=…` keep working as another way to
+  set the built-in values, so 0.1 scripts and the importer need no change. Acceptance tests may change only where a
+  0.1 fact changed (the pack no longer has the `assignment` trait).
 - Crate roots (`lib.rs`): only this task's own lines (ADR-012). Stored data refuses unknown keys and reads back
   what was written (ADR-011). Tests use temporary database files, never the default one.
 
@@ -69,3 +72,4 @@ Scenario: New databases
 
 ## Log
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
+- 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
