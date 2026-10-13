@@ -1,7 +1,7 @@
 ---
 id: TSK-032
 title: "Kernel: built-in traits, modes and record values"
-status: working
+status: completed
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-032-builtin-traits-storage
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/metamodel/fields-and-traits.md   # field names are unique across traits; a built-in value is not a field
   - wiki/pages/development/rust.md   # file size limit, tests in child modules
   - wiki/pages/glossary/metamodel.md   # base record, trait and the terms the new page must use
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -87,3 +87,9 @@ Scenario: Events read back
   Wiki: missing nothing says that a page within the word limit on each of two branches can go over it after the merge; I noted this in /home/adam/projects/itil-mngr/agents/reviewer/merge-wiki-word-limit.md for the librarian
 - 2026-10-13 Leader: worker resubmission @ c6c52b6 (on merge f8dc91c of release/0.2). Wiki lines as in the first
   submission (unchanged), plus: types-and-records.md now points to builtin-traits.md (592 words).
+- 2026-10-13 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/record-edits.md — change_record checks the record its edits leave once, and an edit that changes nothing gives no event; BuiltinChanged follows this
+  Wiki: must-read wiki/pages/metamodel/types-and-records.md — the base record and its Records section, now merged with TSK-030's state categories and pointing to builtin-traits.md
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: stored kernel types refuse unknown keys; the built-in modes, values and events do
+  Wiki: also used wiki/pages/development/reviewing.md (merge-tree, then checks on the merged result in a detached worktree), /home/adam/projects/itil-mngr/agents/reviewer/merge-wiki-word-limit.md
+- 2026-10-13 Leader: merged into release/0.2; `scripts/check.sh` all groups pass.
