@@ -4,8 +4,8 @@ reviewed: 2026-10-13
 ---
 # Record queries
 
-Records are filtered, sorted and limited in the database, not by the caller (REQ-002 §2.2, TSK-031). The CLI
-options (TSK-036), indexes (TSK-037) and views (TSK-038, `views.md`) build on it.
+Records are filtered, sorted and limited in the database, not by the caller (REQ-002 §2.2, TSK-031). Options
+(TSK-036), indexes (TSK-037) and views (`views.md`) build on it.
 
 ## The query (kernel)
 `kernel::Query` is serde, refuses unknown keys, and leaves out what it does not use:
@@ -20,17 +20,17 @@ options (TSK-036), indexes (TSK-037) and views (TSK-038, `views.md`) build on it
   reached (all types when `types` is empty).
 - An operand is a `field` of the types reached, a `builtin` value (`scope`, `assignee`, `assignment_group`,
   `due`), or `created` / `updated`. Tests: `eq`, `ne`, `lt`, `le`, `gt`, `ge` with a value, `empty`, `present`,
-  `me` (`views.md`).
+  `me`, `my_groups`; `{"now": "-24h"}` is a time relative to now (`views.md`).
 - `ne` also matches a record without the value. On a list field `eq` means "holds the item", `ne` "does not".
 - `title_contains` ignores case for ASCII letters only (SQLite `LIKE`); `%` and `_` match themselves.
 - Records come in key order; `sort` goes first, key order breaks ties, and records without the value come last
   in either direction.
 
-`Query::plan(&catalog, &library)` checks the query and gives a `QueryPlan`; it refuses (`QueryError`), naming the
-part: an unknown type, a state no reached type has, a field no reached type has (a field of a type outside
-`types` is unknown), a value not of the operand's kind, `lt`/`le`/`gt`/`ge` on anything but a number or a datetime,
-sorting by a list, an empty `any_of` group, a `me` left in, a part over its bound (`views.md`). Field names are
-unique across traits and types: a field has one kind.
+`Query::plan(&catalog, &library)` checks the query and gives a `QueryPlan`, or refuses (`QueryError`) naming the
+part: an unknown type, a state or field no reached type has (a field of a type outside `types` is unknown), a
+value not of the operand's kind, `lt`/`le`/`gt`/`ge` on anything but a number or datetime, sorting by a list, an
+empty `any_of` group, `me`, `my_groups` or a relative time unresolved, a part over its bound (`views.md`). Field
+names are unique across traits and types: a field has one kind.
 
 ## Answering it (storage)
 `Database::query_records(&Query)` loads the definitions, plans the query, and runs one `SELECT` built from the plan
@@ -47,12 +47,11 @@ unique across traits and types: a field has one kind.
   `true`/`false` read as 1/0, so a bool binds as an integer.
 - Datetimes compare as instants: the kernel turns the query's time into microseconds since the epoch
   (`kernel::microseconds_since_epoch`, jiff), and storage's SQL function `itil_instant` does the same to the
-  stored text, so `+02:00` and `Z` times compare correctly. A stored text that is no time reads as no
-  value. Wrapping a column in the function stops SQLite from using an index on it.
+  stored text, so `+02:00` and `Z` times compare correctly. Text that is no time reads as no value.
+  Wrapping a column in the function stops SQLite from using an index on it.
 
 ## Tests
 `crates/kernel/src/query/tests.rs` (refusals, the JSON form, categories, instants), `crates/storage/tests/`
 `query_filters.rs`, `query_values.rs` (built-ins, lists) and `query_sort_and_scale.rs`: 20,000 records, a query
-matching 10 is timed against `all_records` (15 times faster in debug; the test asks 4).
-`src/query/tests.rs` reads SQLite's `EXPLAIN QUERY PLAN`: an assignee, type or indexed field filter searches an
-index.
+matching 10 is timed against `all_records` (15 times faster in debug; asked: 4).
+`src/query/tests.rs` reads `EXPLAIN QUERY PLAN`: an assignee, type or indexed field filter searches an index.

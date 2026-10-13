@@ -4,9 +4,10 @@
 mod bounds;
 mod error;
 mod literal;
-mod me;
 mod plan;
 mod reach;
+mod relative;
+mod resolve;
 mod test_plan;
 
 #[cfg(test)]
@@ -22,6 +23,7 @@ use crate::types::{StateCategory, TypeCatalog};
 pub use error::QueryError;
 pub use literal::{Literal, microseconds_since_epoch};
 pub use plan::{Comparison, PlannedCondition, PlannedSort, PlannedTest, QueryPlan, TypeState};
+pub use resolve::Running;
 
 /// Every part narrows the records: a list of types, states or categories matches any of them, every condition and
 /// every tag must hold, and so must one condition of each `any_of` group. Records come in key order unless `sort`
@@ -71,7 +73,9 @@ pub enum Operand {
 
 /// Comparisons take a value of the operand's kind; `lt`, `le`, `gt` and `ge` need a number or a datetime, and on a
 /// list `eq` means "holds the item" and `ne` "does not hold it". `ne` also matches a record without a value.
-/// `me` is `eq` with the user who runs the command, which `Query::resolve_me` puts in before the query is planned.
+/// `me` is `eq` with the user who runs the command, and `my_groups` "equal to one of the groups that user is a member
+/// of"; a value `{"now": "-24h"}` of `lt`, `le`, `gt` or `ge` is a time relative to when the query runs.
+/// `Query::resolve` puts all three in before the query is planned.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Test {
@@ -84,6 +88,7 @@ pub enum Test {
     Empty,
     Present,
     Me,
+    MyGroups,
 }
 
 /// Records without a value of the operand come last in either direction.
