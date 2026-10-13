@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/README.md   # where the modes and columns of TSK-032 live
   - wiki/pages/architecture/README.md   # the CLI never validates; the kernel decides
   - wiki/pages/testing/acceptance.md   # the 0.1 acceptance tests that a changed pack default may break
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
 ---
 ## Must read
@@ -98,3 +98,19 @@ Scenario: New databases
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md (TSK-034)
   Wiki: also used agents/reviewer/old-release-database.md, agents/reviewer/merge-wiki-word-limit.md, agents/reviewer/wiki-page-move.md
   Wiki: missing the rule that a test function also has a 30-line hard ceiling is not on any wiki page (reviewing.md mentions only the file-size gap of the lint group)
+- 2026-10-13 Leader: worker resubmission @ b94431f (merged release/0.2 with TSK-034, TSK-043, TSK-031). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/records.md — `--set` with `--clear` is refused because "the second would silently undo the first"; I applied the same rule to an option with `--set`
+  Wiki: must-read wiki/pages/cli/commands.md — each group has its own `use` line in cli.rs (TSK-034's convention), which I used to resolve the cli.rs merge
+  Wiki: must-read wiki/pages/cli/pack.md — not used this round
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — not used this round
+  Wiki: read wiki/pages/cli/setup/directory.md (the `scope add` and `user add` forms used in the new tests)
+  Wiki: updated wiki/pages/cli/README.md, wiki/pages/cli/commands.md, wiki/pages/cli/records.md, wiki/pages/cli/setup/README.md, wiki/pages/cli/setup/builtin.md
+  Wiki: updated (outside scope, ADR-012) wiki/pages/cli/errors.md, wiki/pages/cli/setup/directory.md
+- 2026-10-13 Leader: review round 2 — CHANGES REQUESTED: (blocking) `read_edits` 22 lines without an exception
+  comment. Everything else confirmed, incl. the merge resolutions. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records.md — a name given to two of `--set`, its built-in option and `--clear` is refused before the database opens; checked on create and set
+  Wiki: must-read wiki/pages/cli/commands.md — each group has its own `use` line in `cli.rs` (ADR-012); the merged cli.rs keeps it for `builtin`
+  Wiki: must-read wiki/pages/cli/pack.md — `create_database` builds a draft and publishes it whole, so the modes come with the new file
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — no pack type uses `assignment` any more; the built-in replaces it
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/setup/directory.md, wiki/pages/cli/errors.md, wiki/pages/cli/setup/README.md
+  Wiki: missing no wiki page says that touched product functions must be checked against the 20-line limit by hand (the lint group checks only file size)
