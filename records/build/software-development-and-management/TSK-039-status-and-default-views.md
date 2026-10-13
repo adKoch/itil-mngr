@@ -1,11 +1,11 @@
 ---
 id: TSK-039
 title: "itil status and the default views"
-status: working
+status: input-required
 requirement: REQ-002
 release: 0.2
 branch: task/TSK-039-status-and-default-views
-depends_on: [TSK-038, TSK-035]
+depends_on: [TSK-038, TSK-035, TSK-047]
 scope: [crates/storage/src/pack_loading.rs, crates/storage/tests/pack_loading*.rs, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/commands/status/**, crates/cli/pack/views/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/status*.rs, crates/cli/tests/pack.rs, wiki/pages/cli/find/status.md, wiki/pages/cli/find/README.md, wiki/pages/cli/pack.md, wiki/pages/metamodel/itil-pack.md]
 wiki:
   - wiki/pages/cli/find/README.md   # where the status page sits
@@ -71,3 +71,14 @@ Scenario: Empty and unknown
 - 2026-10-13 Leader: created from REQ-002 (v0.2 plan).
 - 2026-10-13 Leader: changed after the librarian's references batch @ 095c2c4 (scope, dependencies or criteria).
 - 2026-10-13 Leader: dispatched (wave 6) after TSK-038 merged.
+- 2026-10-13 Leader: worker Exception (nothing committed): overdue, recent, coming up, stale and my group's queue
+  cannot be stored views — the query has no time relative to now and no "groups of me". Decision: option 1, the
+  recommended one, within REQ-002 §2.6: new task TSK-047 widens the query first; TSK-039 waits for it and then goes
+  ahead as written. Details decided (on the RC checklist): stale = open and not updated in 14 days; coming up = a
+  planned window starting within 7 days (REQ-002 wording "window in 7 days"), not `due`. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — views copy its file form: unknown keys refused, read whole (ADR-011)
+  Wiki: must-read wiki/pages/cli/pack.md — the pack's files are embedded with include_str! and loaded in one transaction into the draft file
+  Wiki: must-read wiki/pages/metamodel/itil-pack.md — only change and release have planned_window (planned_start); problem has known_error; resolved/fulfilled/deployed are done
+  Wiki: must-read wiki/pages/cli/find/list.md — a view runs as stored via `record list --view`; `me` comes from context.me
+  Wiki: read wiki/pages/cli/find/views.md, wiki/pages/storage/views.md, wiki/pages/storage/query.md, wiki/pages/metamodel/builtin-traits.md, wiki/pages/cli/setup/builtin.md, wiki/pages/cli/errors.md, wiki/pages/cli/find/README.md
+  Wiki: missing — no page says that a query has no time relative to now, or that it cannot test "groups of me"

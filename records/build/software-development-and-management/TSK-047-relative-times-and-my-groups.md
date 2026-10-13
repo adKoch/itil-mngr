@@ -1,0 +1,58 @@
+---
+id: TSK-047
+title: "Query: times relative to now and the groups of me"
+status: submitted
+requirement: REQ-002
+release: 0.2
+branch: task/TSK-047-relative-times-and-my-groups
+depends_on: [TSK-038]
+scope: [crates/kernel/src/query.rs, crates/kernel/src/query/**, crates/kernel/src/lib.rs, crates/cli/src/commands/views/running.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/tests/views*.rs, wiki/pages/storage/query.md, wiki/pages/storage/views.md, wiki/pages/cli/find/views.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-10-13 — REQ-002 "approved")
+---
+## Must read
+
+## Goal
+A saved view can compare with a time relative to when it runs and with the groups the person running it belongs
+to, so the default views overdue, recent, coming up, stale and my group's queue can be stored (REQ-002 §2.6).
+
+## Acceptance criteria
+```gherkin
+Scenario: A time relative to now
+  Given a view "recent" that keeps records updated within the last 24 hours
+  When `itil record list --view recent` runs on two different days
+  Then each run lists the records updated in the 24 hours before that run
+
+Scenario: Overdue and coming up
+  Given a view comparing due with now, and one keeping changes whose planned start is between now and 7 days on
+  Then each lists the records that match at the time it runs
+
+Scenario: The groups of me
+  Given me is adam, a member of the groups dba and ops
+  When a view keeps records whose assignment group is one of me's groups
+  Then it lists the records of dba and ops and no others; with me unset it is refused saying how to set it
+
+Scenario: Checked on add
+  When a view holds a relative time that cannot be read, or a groups-of-me test on a field it does not suit
+  Then the view is refused when it is added, naming it
+```
+
+## Constraints
+- The kernel stays free of IO and of the clock: the time and me's groups are given to it by the caller (ADR-008).
+- A view stored before this task reads back and runs as before (ADR-011).
+- The query bounds of TSK-038 still hold. `lib.rs`: only this task's own lines (ADR-012). Tests use temporary
+  database files, never the default one.
+
+## Out of scope
+- The default views themselves and `itil status` (TSK-039).
+
+## Testing notes
+- Kernel and binary tests; the time a test runs at is given, not read from the clock.
+
+## Release notes
+- Views can say "within the last 24 hours", "before now" and "my groups".
+
+## Log
+- 2026-10-13 Leader: created from the TSK-039 Exception (option 1, Leader decision within REQ-002 §2.6): the five
+  default views need times relative to now and the groups of me, which the query of TSK-038 cannot express.
