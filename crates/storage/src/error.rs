@@ -2,6 +2,8 @@ use std::path::PathBuf;
 
 use kernel::{RecordError, RelationError, TraitError, TypeError};
 
+use crate::HeldWindow;
+
 /// Everything that can go wrong while opening, migrating, numbering, reading or changing.
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {
@@ -35,4 +37,13 @@ pub enum StorageError {
     UnknownType(String),
     #[error("there is no record \"{0}\"")]
     UnknownRecord(String),
+    /// A conflict, apart from the kernel's refusals: the window overlaps open records with the same key under an
+    /// exclusive-window rule (REQ-003 §2.1). Every such record is named, in the order found.
+    #[error("the window overlaps open records with the same key: {}", list(.held))]
+    WindowConflict { held: Vec<HeldWindow> },
+}
+
+fn list(held: &[HeldWindow]) -> String {
+    let named: Vec<String> = held.iter().map(HeldWindow::to_string).collect();
+    named.join(", ")
 }
