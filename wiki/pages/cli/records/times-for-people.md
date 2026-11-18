@@ -5,8 +5,8 @@ reviewed: 2026-11-18
 # Times printed for people
 
 Built in TSK-060 (REQ-003 §6). The text output of `record show`, `record history`, `itil status` (view columns
-included), a conflict and the lines of `reserve`, `release` and `extend` writes every time in the kernel's people's form (`../../metamodel/time-display.md`): `19.11.2026 09:00`
-in the local zone. `record list` prints no time (`key  state  title`). JSON is untouched: the stored RFC 3339 values.
+included), a conflict and the lines of `reserve`, `release` and `extend` writes every time in the kernel's people's form
+(`../../metamodel/time-display.md`): `19.11.2026 09:00` in the local zone. `record list` prints no time (`key  state  title`). JSON is untouched: the stored RFC 3339 values.
 
 ## The zone: `--utc` and `ITIL_UTC`
 - The local zone is the one typed times are read in (`TZ`, else `/etc/localtime`, else UTC; `typed-times.md`).
