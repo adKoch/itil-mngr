@@ -8,10 +8,19 @@ branch: task/TSK-055-reserve-commands
 depends_on: [TSK-052, TSK-053, TSK-054]
 scope: [crates/cli/src/commands/reservations.rs, crates/cli/src/commands/reservations/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/reservations*.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/errors/README.md   # exit codes; code 3 from TSK-053 and usage errors for a missing --for or --until
+  - wiki/pages/cli/records/set.md   # `extend` changes the end through the same change as `record set`
+  - wiki/pages/metamodel/itil-pack/README.md   # the reservation type from TSK-054 and its states
+  - wiki/pages/cli/README.md   # the command table to add three rows to
+  - wiki/pages/cli/find/list.md   # time filters, to list reservations in tests
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/commands.md   # adding a command group: layout, `Context`, `Report`, the lists to keep true
+- wiki/pages/cli/records/README.md   # closest model: the record commands these shortcuts wrap (create, move, set)
+- wiki/pages/cli/setup/me.md   # "me" as the default holder and the hint when it is not set
 
 ## Goal
 Testers, scripts and agents reserve a resource for a time window, release it early and extend it with one command

@@ -8,10 +8,19 @@ branch: task/TSK-052-time-input-cli
 depends_on: [TSK-051]
 scope: [crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/records/builtin_options.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/context.rs, crates/cli/tests/records_times*.rs, crates/cli/tests/support/**, wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/records/set.md   # `record set` reads the same values; its refusal headings
+  - wiki/pages/cli/find/view-files.md   # relative times in view files, already in 0.2
+  - wiki/pages/storage/query/view-running.md   # the kernel's relative offsets the new forms must agree with
+  - wiki/pages/cli/errors/records.md   # the messages of an unreadable value
+  - wiki/pages/development/reviewing-probes.md   # the binary has no clock override; tests write times relative to now
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/records/README.md   # closest model: how `--set` reads a value by its field's kind, and `--due`
+- wiki/pages/cli/find/list.md   # `--where` comparisons on datetimes and their refusals
+- wiki/pages/cli/commands.md   # `Context::now()`, `Failure::rejected` and usage errors (exit code 2)
 
 ## Goal
 Every place the CLI takes a date and time — a datetime field in `--set`, `--due`, `--due-before`, `--where`

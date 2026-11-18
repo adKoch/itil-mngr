@@ -8,10 +8,19 @@ branch: task/TSK-050-exclusive-windows-storage
 depends_on: [TSK-049]
 scope: [crates/storage/src/record_changes.rs, crates/storage/src/exclusive.rs, crates/storage/src/exclusive/**, crates/storage/src/error.rs, crates/storage/src/lib.rs, crates/storage/tests/exclusive*.rs, wiki/pages/storage/**]
 wiki:
+  - wiki/pages/storage/README.md   # the immediate write transaction and numbering, which the check shares
+  - wiki/pages/storage/query/sql.md   # how storage reads a field path in SQL, for finding the conflicting records in one query
+  - wiki/pages/storage/indexes.md   # an index on the key field keeps the conflict query from scanning the type
+  - wiki/pages/storage/persisting/README.md   # the list of storage calls and their errors
+  - wiki/pages/metamodel/types/type-example.md   # state categories: only new and active records count
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/persisting/records.md   # closest model: create, change and move records, several edits as one change in one transaction
+- wiki/pages/storage/development.md   # checks on write, opening and writing from several processes, testing concurrency
+- wiki/pages/testing/timing-and-load.md   # the two-connection case: loop a concurrency test before trusting it
 
 ## Goal
 Creating a record, changing its key, start or end field, or moving it back to an open state is refused when its

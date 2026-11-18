@@ -8,10 +8,17 @@ branch: task/TSK-053-conflict-exit-code
 depends_on: [TSK-050]
 scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors.md]
 wiki:
+  - wiki/pages/cli/README.md   # the command table and where exit codes are mentioned (the task's scope names it)
+  - wiki/pages/cli/errors/records.md   # refusals of `record create|set|move`, which a conflict will now split off
+  - wiki/pages/storage/persisting/records.md   # the storage error the conflict is told apart from
+  - wiki/pages/testing/README.md   # binary tests run `itil` as a process on temporary databases
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/errors/README.md   # exit codes 0, 1 and 2 and how a refusal is printed in text and `--json`; this task adds code 3
+- wiki/pages/cli/commands.md   # `Failure`: add a case only for a new exit code; `Report` and `context.print`
 
 ## Goal
 Any command refused because of an exclusive-window conflict exits with code 3, different from a refusal (1) and a

@@ -8,10 +8,20 @@ branch: task/TSK-054-reservation-pack
 depends_on: [TSK-049]
 scope: [crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/pack*.rs, crates/cli/tests/status_dashboard.rs, wiki/pages/metamodel/itil-pack*.md, wiki/pages/cli/find/status.md]
 wiki:
+  - wiki/pages/metamodel/itil-pack/workflows.md   # workflows, `cancelled` as last state and state categories for the reservation type
+  - wiki/pages/cli/packs/README.md   # export and a second import must be unchanged
+  - wiki/pages/cli/find/view-files.md   # view file keys and relative times for "open now or within 24 h"
+  - wiki/pages/metamodel/types/type-example.md   # a type file with its categories
+  - wiki/pages/cli/packs/import.md   # what an import of the new types into an existing database checks
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/itil-pack/README.md   # closest model: the pack's traits, types and default views; this task adds two types and a view
+- wiki/pages/cli/packs/new-file.md   # how the compiled-in pack files are loaded into a new database
+- wiki/pages/metamodel/writing-a-pack.md   # the trait, type and view file forms and what makes a load refuse them
+- wiki/pages/cli/find/status.md   # the default views and the dashboard order; the new view "reserved"
 
 ## Goal
 New databases get a `resource` type (RES: name, kind, description), a `reservation` type (RSV: resource, holder,

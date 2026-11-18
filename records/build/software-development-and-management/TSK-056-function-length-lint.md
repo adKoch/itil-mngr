@@ -8,10 +8,16 @@ branch: task/TSK-056-function-length-lint
 depends_on: []
 scope: [scripts/lint.sh, scripts/lib/**, docs/checks.md, wiki/pages/development/**]
 wiki:
+  - wiki/pages/testing/README.md   # check groups, their 300 s budget and what the lint group runs
+  - wiki/pages/development/reviewing.md   # what reviewers check, which the lint takes over for function length
+  - wiki/pages/development/wiki.md   # the wiki check shares scripts/lib/ with the lint; how a rule line is written
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — "release approved with all your suggestions", REL-v0.2.0-rc.1 decision 4)
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/rust.md   # closest model: the file-size lint (what it counts, how it names a file); function limits are rule 1 of the clean-code rules
+- wiki/pages/development/reviewing-probes.md   # how reviewers count a function's length by hand (from the `fn` line to the closing brace)
 
 ## Goal
 `scripts/lint.sh` refuses a Rust function over 20 lines, or over 30 lines when it carries the exception comment,

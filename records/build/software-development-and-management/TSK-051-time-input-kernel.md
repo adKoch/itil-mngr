@@ -8,10 +8,17 @@ branch: task/TSK-051-time-input-kernel
 depends_on: []
 scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/**]
 wiki:
+  - wiki/pages/storage/query/README.md   # the `{"now": "-24h"}` form in a query and how datetimes compare
+  - wiki/pages/cli/find/view-files.md   # the relative forms views already accept
+  - wiki/pages/metamodel/development.md   # kernel rules: a rule on read is also checked on write
+  - wiki/pages/metamodel/fields-and-traits/README.md   # how datetimes are read today (RFC 3339 with jiff)
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/storage/query/view-running.md   # closest model: times relative to now resolved from a `now` the caller gives (`query/relative.rs`); offsets must agree with it
+- wiki/pages/architecture/README.md   # ADR-008: the kernel reads no clock and no time zone; both are given
 
 ## Goal
 The kernel turns what a person types for a time (`now`, `+2h`, `-30m`, `+1d`, `today`, `tomorrow 09:00`,

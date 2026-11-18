@@ -55,3 +55,12 @@
 - Not re-checked against code this batch (stale list): importers/markdown-records, metamodel/fields-and-traits,
   testing/README.
 - Reviewer notes were all removed; lasting parts are in `development/reviewing-probes.md`.
+
+## Release start 0.3
+- Pages moved by TSK-wiki-D/G/F: `storage/query/{README,sql,views,view-running}.md`; `metamodel/types/{README,record-edits,type-example}.md`;
+  `metamodel/{fields-and-traits,builtin-traits,itil-pack}/` are folders (README plus removal.md, old-assignment.md,
+  workflows.md); `cli/packs/{README,import,new-file}.md`, `cli/records/{README,set}.md`, `cli/errors/{README,records,find}.md`,
+  `cli/setup/people.md`; `testing/{timing-and-load,old-databases,acceptance-0-2}.md`. `cli/` has 9 items: one free.
+- The cli README has a command table (command, page, JSON): a new command adds a row.
+- Task `scope:` lines that name moved pages go stale (TSK-053 `cli/errors.md`, TSK-054 `itil-pack*.md`): report, do not edit.
+- wrap.pl in tmp-task (ignored) rewraps lines over 120; no python3 on PATH, use perl.

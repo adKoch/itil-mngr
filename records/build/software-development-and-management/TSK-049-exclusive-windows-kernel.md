@@ -8,10 +8,18 @@ branch: task/TSK-049-exclusive-windows-kernel
 depends_on: []
 scope: [crates/kernel/src/traits.rs, crates/kernel/src/traits/**, crates/kernel/src/exclusive.rs, crates/kernel/src/exclusive/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/**]
 wiki:
+  - wiki/pages/architecture/README.md   # the kernel does no IO and reads no clock; the caller gives it the other records
+  - wiki/pages/metamodel/writing-a-pack.md   # the trait file form the rule is written in and exported to
+  - wiki/pages/cli/traits.md   # `trait show` and `add` print the rule back
+  - wiki/pages/metamodel/types/type-example.md   # the state categories new, active, waiting, done, cancelled
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/fields-and-traits/README.md   # closest model: the trait library, what add and edit refuse, a declared check beside the fields
+- wiki/pages/metamodel/development.md   # ADR-011: a trait stored before reads back unchanged; a new rule goes in the write path, not `add_stored`
+- wiki/pages/metamodel/types/README.md   # type catalog and state categories: which records are "new or active"
 
 ## Goal
 A trait can declare that records sharing the value of its key field(s) must not have overlapping time windows (a
