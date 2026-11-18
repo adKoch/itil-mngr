@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/query/view-running.md   # the kernel's relative offsets the new forms must agree with
   - wiki/pages/cli/errors/records.md   # the messages of an unreadable value
   - wiki/pages/development/reviewing-probes.md   # the binary has no clock override; tests write times relative to now
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -82,3 +82,13 @@ Scenario: Exact times as before
   Wiki: updated wiki/pages/cli/records/README.md, wiki/pages/cli/find/list.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors/records.md
   Wiki: updated (ADR-012, outside scope) wiki/pages/development/reviewing-probes.md (the "no clock override" line), wiki/pages/metamodel/time-input.md (the "Where the CLI accepts them is TSK-052" pointer)
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) `record set --due soon` is refused alone,
+  before other problems are listed (set.md says all are listed); (2, blocking) errors/records.md still lists an
+  unreachable `due: expected kind datetime`. Non-blocking: (3) TZ file read without a size cap; (4) unknown TZ name
+  falls back to /etc/localtime. All ACs otherwise met; merge with release/0.3 @ b363c8c passes. Sent back (round 2/3).
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records/README.md — `--set` reads a value by its field's kind in `values.rs`, and an unreadable value is `Failure::rejected` listing every one; I checked that the datetime branch follows this, and it does except for `--due` on set (item 1)
+  Wiki: must-read wiki/pages/cli/find/list.md — `--due-before` is `due < TIME` and its refusals listed the kernel's `due: expected a value of kind datetime`; I used it to look for the same now-unreachable message elsewhere (item 2)
+  Wiki: must-read wiki/pages/cli/commands.md — `context.now()` is the time passed to storage and the kernel reads no clock; I checked that `local_now()` changes only how typed times are read and that created/updated still come from `now()` (probe: `created` was the wall clock while ITIL_NOW was set)
+  Wiki: also used wiki/pages/cli/records/set.md (item 1), wiki/pages/cli/errors/records.md (item 2), wiki/pages/architecture/README.md (jiff's system-zone features stay off), wiki/pages/storage/query/sql.md (datetimes compare as instants), wiki/pages/development/reviewing.md (merge-result check)
+  Wiki: read wiki/pages/metamodel/time-input.md via crates/kernel/src/time_input.rs
