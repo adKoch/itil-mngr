@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-052-time-input-cli
 depends_on: [TSK-051]
-scope: [crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/records/builtin_options.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/context.rs, crates/cli/tests/records_times*.rs, crates/cli/tests/support/**, wiki/pages/cli/**]
+scope: [crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/records/builtin_options.rs, crates/cli/src/commands/records/create.rs, crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/input.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/context.rs, crates/cli/tests/records_times*.rs, crates/cli/tests/support/**, wiki/pages/cli/**]
 wiki:
   - wiki/pages/cli/records/set.md   # `record set` reads the same values; its refusal headings
   - wiki/pages/cli/find/view-files.md   # relative times in view files, already in 0.2
@@ -61,3 +61,8 @@ Scenario: Exact times as before
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ cba34aa.
+- 2026-11-18 Leader: worker Exception (no code written): the readers of `--set`/`--due` for record create and set
+  are called from create.rs, change.rs and change/input.rs (outside scope), which pass no Context. Decision: option
+  A, the recommended one: scope adds those three files, only to pass the reading time. Accepted within the task:
+  the local zone comes from TZ, then /etc/localtime, then UTC (jiff's existing `std` feature, no new dependency);
+  `ITIL_NOW` (exact RFC 3339) fixes the time typed times are read against, for tests — on the RC trade-offs.
