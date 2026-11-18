@@ -4,9 +4,9 @@ release: 0.2.0
 tag: v0.2.0-rc.1
 branch: release/0.2
 requirement: REQ-002
-status: submitted
+status: accepted
 date: 2026-10-13
-approved_by:
+approved_by: owner (chat, 2026-11-18 — "release approved with all your suggestions")
 ---
 # Release candidate v0.2.0-rc.1 — find and focus
 
@@ -105,3 +105,14 @@ I made these within REQ-002, several while you said "continue". Confirm each, or
 
 ## Approval
 Reply "accept" to merge `release/0.2` into `main` and tag `v0.2.0`, or name what to change for an `rc.2`.
+
+## Owner decision (2026-11-18)
+"release approved with all your suggestions" — accepted → merged into `main`, tagged `v0.2.0`. The decisions:
+1. `record list` without `--sort` stays in key order.
+2. The default view definitions are kept as listed.
+3. The pack categories are kept (`resolved`, `fulfilled` and `deployed` count as done); a 0.1 database keeps its
+   derived categories.
+4. A function-length lint becomes a small 0.3 task.
+5. Both librarian rule proposals are approved. "Built-in values count in searches when off" is ADR-012 rule 4; the
+   narrower stale listing is done in TSK-wiki-F.
+6. Wiki investigations D, E, F and G for 0.3 are approved.

@@ -22,7 +22,11 @@ owner.
 3. **No size bound on owner files for now.** `itil` reads trait and type files whole, with no size limit. The tool is
    local and reads only the owner's own files. Revisit when sync or a server arrives. Why: raised in the TSK-010 and
    TSK-011 reviews.
+4. **Stored built-in values count in searches whatever the mode** (added 2026-11-18). A record's stored scope,
+   assignee, group or due date is read by filters, views and related records even while that built-in trait is off;
+   off stops setting and checking the value, not reading it. Why: decided by the Leader in TSK-040 and approved by
+   the owner at the 0.2 release ("release approved with all your suggestions", 2026-11-18).
 
 ## Where they live
 Rule 1 in `.claude/agents/worker.md` and `.claude/agents/reviewer.md`; rule 2 in CLAUDE.md (planning guidelines);
-rule 3 here only.
+rule 3 here only; rule 4 here and in `wiki/pages/storage/builtin.md`.
