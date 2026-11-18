@@ -4,8 +4,8 @@ reviewed: 2026-11-18
 ---
 # Times printed for people
 
-Built in TSK-060 (REQ-003 §6). The text output of `record show`, `record history` and `itil status` (view columns
-included) writes every time in the kernel's people's form (`../../metamodel/time-display.md`): `19.11.2026 09:00`
+Built in TSK-060 (REQ-003 §6). The text output of `record show`, `record history`, `itil status` (view columns
+included), a conflict and the lines of `reserve`, `release` and `extend` writes every time in the kernel's people's form (`../../metamodel/time-display.md`): `19.11.2026 09:00`
 in the local zone. `record list` prints no time (`key  state  title`). JSON is untouched: the stored RFC 3339 values.
 
 ## The zone: `--utc` and `ITIL_UTC`
@@ -15,11 +15,16 @@ in the local zone. `record list` prints no time (`key  state  title`). JSON is u
   (`typed-times.md`), so a time can be copied from the output into a command.
 
 ## Printing a time: `Context::time_writer()`
-The one entry point (TSK-061 uses it too): `context.time_writer()` gives a `TimeWriter`
+The one entry point (TSK-061: conflicts, release, extend): `context.time_writer()` gives a `TimeWriter`
 (`context/time_writer.rs`), local or UTC as above. `write(moment)` writes a `jiff::Timestamp`;
 `write_stored(text)` writes a stored time and gives back as it is a text that is no exact time. A `Report` takes
 the writer as a field, so `human()` uses it and `json()` ignores it (`RecordDetails`, `History`, status's
 `Dashboard`); `record_rows(records, columns, &times)` writes the times of view columns.
+
+## Conflicts and reservation lines (TSK-061)
+A conflict (exit 3, stderr) is written by `Failure::for_people(&TimeWriter)` (`failure/conflict.rs`), which
+`Context::print_failure` calls; `Failure` is no `Report`. `release` and `extend` write their end the same way
+(`cli/reservations.md`). JSON (`problems`, `conflicts`, the saved record) keeps the stored values.
 
 ## What counts as a time
 - `created`, `updated`, the event time of a history line, the built-in `due`.

@@ -34,6 +34,11 @@ reviewed: 2026-11-18
 - defined: REQ-003 §2.2
 - retired: none
 
+### times for people
+- meaning: the text form of a stored time, `DD.MM.YYYY HH:MM[:SS]` in the local zone, or UTC with ` UTC` under `--utc` or `ITIL_UTC`; it reads back as a typed time; JSON keeps the stored value.
+- defined: REQ-003 §6
+- retired: none
+
 ### ITIL_NOW
 - meaning: an environment variable fixing the time typed times are read at (an exact time); stored created and updated times still come from the clock. Tests use it.
 - defined: REQ-003 §2.2
