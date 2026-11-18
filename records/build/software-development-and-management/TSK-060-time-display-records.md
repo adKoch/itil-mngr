@@ -1,7 +1,7 @@
 ---
 id: TSK-060
 title: "CLI: records, lists, history and status print times for people; --utc"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-060-time-display-records
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/commands.md   # how a global option is added and how binary tests are laid out
   - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
   - wiki/pages/cli/find/views.md   # view columns on record list --view
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
@@ -104,3 +104,10 @@ Scenario: Paste back
   Wiki: also used wiki/pages/development/reviewing.md (the exception-comment rule in finding 1)
   Wiki: updated wiki/pages/cli/records/times-for-people.md, wiki/pages/cli/find/history.md, wiki/pages/cli/records/typed-times.md
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ aa90755 passes all groups). Wiki lines:
+  Wiki: must-read wiki/pages/cli/find/status.md — status columns go through `records::record_rows`, which still decides by the value, as the Leader decided.
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — the zone comes from `TZ`, then /etc/localtime, then UTC; that code moved unchanged into `context/clock.rs`, and the page now says so.
+  Wiki: must-read wiki/pages/cli/records/README.md — `record show` prints built-in values first, then the fields as `name: value` lines; the field lines now print by kind.
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the kernel is given the zone; `TimeWriter` passes it to `write_time`, and I confirmed that a printed time reads back.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/records/times-for-people.md, wiki/pages/storage/query/view-running.md
+  Wiki: also used .claude/rules/clean-code.md (rule 11 and its Exceptions section)
