@@ -94,6 +94,9 @@ fn time_on(day: Date, clock: &str, zone: &TimeZone) -> Option<Timestamp> {
 
 /// ISO 8601: an instant with an offset (`2026-11-20T08:00Z`), else a local date and time, or a date's start.
 fn exact_time(text: &str, zone: &TimeZone) -> Option<Timestamp> {
+    if names_a_zone(text) {
+        return None;
+    }
     if let Ok(moment) = text.parse::<Timestamp>() {
         return Some(moment);
     }
@@ -101,6 +104,12 @@ fn exact_time(text: &str, zone: &TimeZone) -> Option<Timestamp> {
         return local_timestamp(local, zone);
     }
     start_of(text.parse().ok()?, zone)
+}
+
+/// Whether the text carries an RFC 9557 annotation (`[America/New_York]`). jiff's parsers drop it, and the kernel
+/// has no zone database to honour it, so it is refused rather than read in another zone than the one named.
+fn names_a_zone(text: &str) -> bool {
+    text.contains('[')
 }
 
 fn local_timestamp(local: DateTime, zone: &TimeZone) -> Option<Timestamp> {

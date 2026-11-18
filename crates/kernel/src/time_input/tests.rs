@@ -62,6 +62,29 @@ fn an_iso_time_without_an_offset_is_local() {
 }
 
 #[test]
+fn a_time_naming_a_zone_is_refused_as_the_kernel_cannot_read_it() {
+    let local = november_morning();
+
+    for input in [
+        "2026-11-20T09:00[America/New_York]",
+        "2026-11-20T09:00+01:00[America/New_York]",
+        "2026-11-20T08:00Z[UTC]",
+    ] {
+        let refused = TimeInputError::UnreadableTime {
+            input: input.to_owned(),
+        };
+        assert_eq!(read_time(input, &local), Err(refused));
+    }
+}
+
+#[test]
+fn a_bare_hour_after_a_day_word_is_that_hour() {
+    let local = november_morning();
+
+    assert_eq!(time("today 14", &local), "2026-11-18T13:00:00Z");
+}
+
+#[test]
 fn tomorrow_starts_in_summer_time_on_the_day_the_clocks_go_back() {
     let saturday = warsaw_at("2026-10-24T08:00:00Z");
 
