@@ -62,3 +62,11 @@ Scenario: Other refusals unchanged
   has the trait library and the record. Decision: option 1, the recommended one — scope adds storage's exclusive
   files, limited to a `holder` on `HeldWindow` (user field of the rule's trait, else assignee, else none), filled
   in the same transaction.
+- 2026-11-18 Leader: worker submission @ c59231c (on a merge of release/0.3 @ 77007b0). Leader confirms the
+  worker's addition of `on` (key values) to HeldWindow: the Taken scenario names the resource. Times print as
+  stored (RFC 3339). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/errors/README.md — exit codes 0/1/2 and the `{"error", "problems"}` stderr JSON shape, which the conflict output extends with exit 3 and a `conflicts` list
+  Wiki: must-read wiki/pages/cli/commands.md — "Add a Failure case only for a new exit code"; binary tests use `Sandbox::new().itil()` with `--db`
+  Wiki: also used wiki/pages/storage/persisting/exclusive-windows.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, wiki/pages/cli/errors/records.md
+  Wiki: updated wiki/pages/cli/errors/README.md (exit code 3; covers failure/**), wiki/pages/cli/errors/records.md (conflict lines and JSON), wiki/pages/storage/persisting/exclusive-windows.md (HeldWindow holder and on; tests/exclusive_holders.rs)
+- 2026-11-18 Leader: sent to the reviewer (round 1).
