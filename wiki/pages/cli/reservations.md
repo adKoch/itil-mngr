@@ -32,6 +32,8 @@ reservation (`errors/records.md`); expiry needs no daemon, as a window that ende
   `--for` a length (`kernel::read_duration`). `--from` and `--until` take a leading `-` (`--from -30m`,
   clap `allow_hyphen_values`); `--for` does not, so `--for -1h` is a usage error.
   The stored times are UTC as jiff prints them (`2026-11-18T09:15:00Z`); `ITIL_NOW` fixes now in tests.
+- Printed lines and conflicts give times for people (TSK-061, `records/times-for-people.md`): `RSV-3 ends at
+  18.11.2026 15:30`, `… 14:30 UTC` with `--utc`; JSON keeps the stored values.
 - Exactly one of `--for` and `--until` (a clap group, `window.rs`): neither, or both, is a usage error, exit 2.
 - The holder is `--holder`, else me (`setup/me.md`); with neither, the command is refused (exit 1) with
   `HOW_TO_SET_ME`.
@@ -46,6 +48,6 @@ reservation (`errors/records.md`); expiry needs no daemon, as a window that ende
 - `end: must be after start` (the kernel), for example `--until` before `--from`.
 
 ## Tests
-`crates/cli/tests/reservations.rs` (reserve) and `reservations_release.rs` (release, extend) run the binary on a
-pack database with RES-1 at `ITIL_NOW` 2026-11-18T09:15:00Z, `TZ=UTC` (`reservations_support.rs`), and `ITIL_USER`
-per command for me.
+`crates/cli/tests/reservations.rs` (reserve), `reservations_release.rs` (release, extend), `reservations_times.rs`
+(times printed; `TZ` Warsaw) run the binary on a pack database with RES-1 at `ITIL_NOW` 2026-11-18T09:15:00Z,
+`TZ=UTC` (`reservations_support.rs`), `ITIL_USER` per command.

@@ -81,6 +81,7 @@ fn a_taken_resource_exits_3_naming_holder_end_and_key() {
         &itil,
         "bob",
         &[
+            "--utc",
             "reserve",
             "RES-1",
             "--from",

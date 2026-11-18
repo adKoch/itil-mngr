@@ -31,6 +31,7 @@ pub fn release(args: ReleaseArgs, context: &Context) -> Result<(), Failure> {
         end = now;
     }
     database.move_record(&key, &done, &at)?;
+    let end = context.time_writer().write(end);
     context.print(&ReservationSaved {
         line: format!("{key} released; it ends at {end}"),
         record: database.record(&key)?,

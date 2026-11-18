@@ -4,6 +4,7 @@ use kernel::RecordError;
 use serde_json::{Value, json};
 use storage::{StorageError, ViewsError};
 
+use crate::context::TimeWriter;
 use crate::report::Report;
 
 mod conflict;
@@ -61,16 +62,42 @@ impl Failure {
         }
     }
 
-    /// Every problem on its own line; one line when the failure has a single cause.
+    /// The failure as stderr shows it: the text writes a conflict's times with `times`, the JSON keeps them as
+    /// stored (REQ-003 §6).
+    pub fn for_people<'a>(&'a self, times: &'a TimeWriter) -> FailureForPeople<'a> {
+        FailureForPeople {
+            failure: self,
+            times,
+        }
+    }
+
+    /// Every problem on its own line, times as stored; one line when the failure has a single cause.
     pub fn problems(&self) -> Vec<String> {
         match self {
             Failure::Refused(StorageError::Record(RecordError::Invalid { problems })) => {
                 problems.iter().map(ToString::to_string).collect()
             }
-            Failure::Refused(StorageError::WindowConflict { held }) => conflict::lines(held),
+            Failure::Refused(StorageError::WindowConflict { held }) => conflict::stored_lines(held),
             Failure::Rejected { problems, .. } if !problems.is_empty() => problems.clone(),
             _ => vec![self.to_string()],
         }
+    }
+
+    /// The problems with a conflict's times written by `times`.
+    fn problems_for_people(&self, times: &TimeWriter) -> Vec<String> {
+        match self {
+            Failure::Refused(StorageError::WindowConflict { held }) => conflict::lines(held, times),
+            _ => self.problems(),
+        }
+    }
+
+    /// `{"error", "problems"}` and, for a conflict, the records in the way; times as stored.
+    pub fn json(&self) -> Value {
+        let mut value = json!({ "error": self.summary(), "problems": self.problems() });
+        if let Failure::Refused(StorageError::WindowConflict { held }) = self {
+            value["conflicts"] = conflict::listed(held);
+        }
+        value
     }
 
     fn summary(&self) -> String {
@@ -84,10 +111,16 @@ impl Failure {
     }
 }
 
-impl Report for Failure {
+/// A failure with the writer of its times, as `Context::print_failure` prints it.
+pub struct FailureForPeople<'a> {
+    failure: &'a Failure,
+    times: &'a TimeWriter,
+}
+
+impl Report for FailureForPeople<'_> {
     fn human(&self) -> String {
-        let lines: Vec<String> = self
-            .problems()
+        let problems = self.failure.problems_for_people(self.times);
+        let lines: Vec<String> = problems
             .iter()
             .map(|problem| format!("error: {problem}"))
             .collect();
@@ -95,11 +128,7 @@ impl Report for Failure {
     }
 
     fn json(&self) -> Value {
-        let mut value = json!({ "error": self.summary(), "problems": self.problems() });
-        if let Failure::Refused(StorageError::WindowConflict { held }) = self {
-            value["conflicts"] = conflict::listed(held);
-        }
-        value
+        self.failure.json()
     }
 }
 

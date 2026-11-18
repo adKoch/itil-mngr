@@ -41,7 +41,8 @@ fn a_taken_window_exits_with_3_naming_the_holder_the_end_and_the_reservation() {
 
     assert_eq!(output.status.code(), Some(3), "{output:?}");
     let error = text(&output.stderr);
-    let named = format!("RES-1 is held by alice from {NOW} until 2026-11-18T14:30:00Z ({held})");
+    let named =
+        format!("RES-1 is held by alice from 18.11.2026 09:15 until 18.11.2026 14:30 ({held})");
     assert!(error.contains(&named), "{error}");
 }
 

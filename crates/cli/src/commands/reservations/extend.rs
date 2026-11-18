@@ -29,7 +29,7 @@ pub fn extend(args: ExtendArgs, context: &Context) -> Result<(), Failure> {
     let edit = FieldEdit::set(field::END, Value::from(new_end.to_string()));
     database.change_record(&key, vec![RecordEdit::Field(edit)], &context.now())?;
     context.print(&ReservationSaved {
-        line: format!("{key} ends at {new_end}"),
+        line: format!("{key} ends at {}", context.time_writer().write(new_end)),
         record: database.record(&key)?,
     })
 }

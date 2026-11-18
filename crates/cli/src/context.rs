@@ -139,8 +139,10 @@ impl Context {
         Ok(self.write_report(report, io::stdout())?)
     }
 
+    /// The failure on stderr, a conflict's times written as `time_writer()` writes them.
     pub fn print_failure(&self, failure: &Failure) -> io::Result<()> {
-        self.write_report(failure, io::stderr())
+        let times = self.time_writer();
+        self.write_report(&failure.for_people(&times), io::stderr())
     }
 
     fn write_report(&self, report: &impl Report, mut stream: impl Write) -> io::Result<()> {
