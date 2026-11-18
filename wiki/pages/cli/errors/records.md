@@ -1,10 +1,11 @@
 ---
-covers: [crates/cli/src/failure.rs, crates/kernel/src/records/error.rs, crates/kernel/src/relations/error.rs]
+covers: [crates/cli/src/failure.rs, crates/cli/src/failure/conflict.rs, crates/cli/tests/conflicts*.rs, crates/kernel/src/records/error.rs, crates/kernel/src/relations/error.rs]
 reviewed: 2026-11-18
 ---
 # Refusals of the record and link commands
 
-Split from `README.md` (every command and the setup commands). Exit code 1, one `error:` line per problem.
+Split from `README.md` (every command and the setup commands). Exit code 1, one `error:` line per problem; a taken
+window exits with 3 (below).
 
 - `record show|set|move|history`, an unknown record: `there is no record "CON-9"`.
 - `record create|set`, an invalid value: one line per problem, for example `vendor_name: is required`;
@@ -15,6 +16,13 @@ Split from `README.md` (every command and the setup commands). Exit code 1, one 
   user` (enforced); a value given to its option and to `--set` (or `--clear`, set only):
   `assignee: give either its option or --set, not both`.
 - `record move`, no such transition: `the workflow does not allow moving from "a" to "b"`.
+- `record create|set|move`, an exclusive window taken (`../../storage/persisting/exclusive-windows.md`): **exit
+  code 3**, one line per open record in the way, `DB-3 is held by alice from <start> until <end> (RSV-5)` (the
+  rule's key values, strings unquoted and joined by `, `; ` by <holder>` left out when nobody holds it). In `--json`:
+  `"error": "the window overlaps open records with the same key"` (storage's heading, which
+  `tests/pack_reservations.rs` relies on), the lines as `problems`, and `conflicts`, one object per record: `key`,
+  `holder` (null for none), `start`, `end`, `trait`, `on` (key field → value). Lines and objects are built in
+  `src/failure/conflict.rs`; the kernel's own refusals of the same write (an invalid value) come first, exit 1.
 - `record list`, an unknown trait: `there is no trait "x"`; `record list`, `view`, `status`: `find/refusals.md`.
 - `link add|remove`: `unknown relation kind "k"; the known kinds are ...`, `a record cannot be linked to
   itself`, `the records are already linked that way`, `the records are not linked that way`.

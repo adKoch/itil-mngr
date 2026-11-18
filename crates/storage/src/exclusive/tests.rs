@@ -50,6 +50,7 @@ fn booking_rule(definitions: &Definitions) -> TraitRule<'_> {
     TraitRule {
         trait_key: "booking",
         rule: rule.unwrap(),
+        holder_field: None,
     }
 }
 

@@ -1,6 +1,6 @@
 ---
-covers: [crates/cli/src/failure.rs, crates/storage/src/error.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/types/error.rs, crates/kernel/src/relations/error.rs, crates/kernel/src/records/error.rs]
-reviewed: 2026-10-13
+covers: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/storage/src/error.rs, crates/kernel/src/traits/error.rs, crates/kernel/src/types/error.rs, crates/kernel/src/relations/error.rs, crates/kernel/src/records/error.rs]
+reviewed: 2026-11-18
 ---
 # Errors and exit codes by command
 
@@ -10,7 +10,8 @@ binary). Here: how errors are shown, the refusals of every command and of the se
 
 ## How errors are shown
 - Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
-  written, 2 for a usage error (unknown command or option, clap shows the usage).
+  written, 2 for a usage error (unknown command or option, clap shows the usage), 3 for an exclusive-window
+  conflict: the input is right but the window is taken (`records.md`, REQ-003 §2.1, TSK-053).
 - A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
   each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
 - `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.
