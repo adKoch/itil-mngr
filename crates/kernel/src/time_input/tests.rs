@@ -101,6 +101,50 @@ fn a_time_skipped_when_the_clocks_go_forward_is_read_after_the_gap() {
 }
 
 #[test]
+fn the_form_written_for_people_is_read_in_the_local_zone() {
+    let local = november_morning();
+
+    assert_eq!(time("18.11.2026 14:30", &local), "2026-11-18T13:30:00Z");
+    assert_eq!(time("18.11.2026 14:30:15", &local), "2026-11-18T13:30:15Z");
+    assert_eq!(time("18.11.2026", &local), "2026-11-17T23:00:00Z");
+    assert_eq!(time(" 18.11.2026  14:30 ", &local), "2026-11-18T13:30:00Z");
+}
+
+#[test]
+fn the_form_written_for_people_with_utc_or_an_offset_is_that_instant() {
+    let local = november_morning();
+
+    assert_eq!(time("18.11.2026 13:30 UTC", &local), "2026-11-18T13:30:00Z");
+    assert_eq!(time("18.11.2026 utc", &local), "2026-11-18T00:00:00Z");
+    assert_eq!(
+        time("25.10.2026 02:30 +01:00", &local),
+        "2026-10-25T01:30:00Z"
+    );
+    assert_eq!(
+        time("25.10.2026 02:30 +02:00", &local),
+        "2026-10-25T00:30:00Z"
+    );
+}
+
+#[test]
+fn a_day_or_clock_that_does_not_exist_is_refused_naming_the_dotted_form() {
+    let local = november_morning();
+
+    for input in [
+        "31.02.2026",
+        "18.11.2026 25:00",
+        "18.11.2026 14:30 CET",
+        "18.11.2026 14:30 +1h",
+        "18.11.2026 14:30 UTC UTC",
+    ] {
+        let message = read_time(input, &local).unwrap_err().to_string();
+        assert!(message.contains(&format!("\"{input}\"")), "{message}");
+        assert!(message.contains("DD.MM.YYYY"), "{message}");
+        assert!(message.contains("ISO 8601"), "{message}");
+    }
+}
+
+#[test]
 fn lengths_are_read_with_a_day_of_24_hours() {
     assert_eq!(read_duration("2h"), Ok(SignedDuration::from_hours(2)));
     assert_eq!(read_duration("90m"), Ok(SignedDuration::from_mins(90)));
