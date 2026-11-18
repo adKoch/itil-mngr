@@ -56,3 +56,6 @@ Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then
   Wave 4 dispatched: TSK-055 (reserve/release/extend) and TSK-058 (status text columns). Pending owner: rule
   proposal (wiki check of the CLI command table). RC trade-offs so far: ITIL_NOW; resources in `stale`; unreadable
   times exit 1; times printed as RFC 3339 in conflicts; follow-ups listed in the plan.
+- 2026-11-18 All 10 tasks merged @ e658aa6 (049–058). Dispatched: tester M2 milestone + final testing (brief:
+  scratchpad v03-final-brief.md; branch test/v0.3-final) and librarian maintenance batch. Then: librarian release
+  review, version 0.3.0, tag v0.3.0-rc.1, RC record REL-v0.3.0-rc.1.md (trade-offs in v0.3-plan.md), owner acceptance.
