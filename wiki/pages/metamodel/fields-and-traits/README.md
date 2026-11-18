@@ -27,7 +27,8 @@ are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator a
   without values, a `min` or `max` that is not finite (NaN or infinity: `TraitError::LimitNotFinite`, names the
   field and the check; storage would write it as JSON null and lose it).
 - A field name is plain (TSK-046): lowercase letters, digits, `_`, a letter first (`TraitError::FieldNameNotPlain`).
-  Write only: `add_stored` (traits, types) skips it to load and restore; `edit` checks added names (`development.md`).
+  Write only: `add_stored` (traits, types) skips it to load and restore; `edit` checks added names
+  (`../development.md`).
 - `TypeCatalog::check_trait_fields(&fields)` refuses a field name that a type's own field already holds
   (`TraitError::FieldNameTakenByType`); the library alone cannot see types, so the caller (storage) asks both.
 - `edit(key, TraitEdit)` takes the complete new field list. Safe edits (ADR-005) are exactly: change name or
@@ -35,18 +36,5 @@ are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator a
   part of an existing field is refused, as is every edit or removal of a base trait ("base traits are fixed").
 - `add_base` and `add_custom` take `version` as given (a restore needs it).
 
-## Removing a trait
-`plan_removal(key, types)` returns a `RemovalPlan` (the types, supplied by the caller, and the fields to clear)
-and changes nothing; `remove` then removes. `TypeCatalog::plan_removal(key, &library)` finds the using types itself
-and adds the `required_on` rules that name the fields (`RequiredOnRule`). `TypeCatalog::detach_trait(&removed)` drops
-the trait and those fields from the types and their rules, so records can still move on. Storage adds the record
-counts and clears the records (`../storage/README.md`).
-
-## Restoring a trait
-A removal is undone from its log entry, `TraitRemoval` (the trait as removed and its `RemovalPlan`; serde, unknown
-keys refused). `TypeCatalog::restore_trait(&removal, &mut library)` refuses a key present in the library
-(`DuplicateKey`), a field name a trait or a type's own field took since, changing nothing; otherwise the trait comes
-back custom at its version, and the types still present use it again with its `required_on` fields (appended to
-their state's list). `plan_restore` answers the same without changing anything. `TraitRemoval::restoring_events`
-turns the record's `FieldCleared` events of that removal into `FieldChanged` events (from the current value, none,
-to the cleared one). Records are not re-checked: one moved into a rule's state meanwhile may lack the value.
+## Removing and restoring
+Removing a trait and undoing it from the log: `removal.md`.

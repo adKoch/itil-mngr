@@ -5,7 +5,7 @@ reviewed: 2026-10-13
 # View commands
 
 `itil view list|show|add|remove` manage saved views, and `itil record list --view <key>` runs one (REQ-002 §2.6,
-TSK-038). The kernel checks a view (`../../storage/views.md`); the commands read files, call storage and print.
+TSK-038). The kernel checks a view (`../../storage/query/views.md`); the commands read files, call storage and print.
 
 ## View files
 TOML, or JSON when the file name ends in `.json`; the keys are the stored view's (`key`, `name`, `description`,

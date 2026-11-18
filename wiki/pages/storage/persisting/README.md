@@ -6,7 +6,7 @@ reviewed: 2026-10-13
 
 Storage never validates: each `Database` method loads the library and catalog (re-added through the kernel, so what is
 read is checked again, except the write-only rule of plain field names: `add_stored`,
-`../../metamodel/fields-and-traits.md`; stored JSON with unknown keys is refused), asks the kernel to accept the
+`../../metamodel/fields-and-traits/README.md`; stored JSON with unknown keys is refused), asks the kernel to accept the
 change and only then writes the result and its events in **one immediate transaction** (`Database::write`; a
 refusal rolls back, so no row, event or taken number is left). Times (`at`) are given by the caller.
 
@@ -20,20 +20,21 @@ refusal rolls back, so no row, event or taken number is left). Times (`at`) are 
   `StorageError`, which has no variant naming the item. Base traits then refuse `edit_trait` and `remove_trait`
   (`TraitError::BaseTraitsAreFixed`, "base traits are fixed").
 - Imports: `import_pack(&Pack, at)` and, with views, `import_pack_with_views(&Pack, &[View], at)`, all or nothing,
-  in its own transaction like `load_pack`; see `../../cli/packs.md`.
+  in its own transaction like `load_pack`; see `../../cli/packs/README.md`.
 - Links: `add_link`, `remove_link`, `links_of`, `link_events_of`; see `../../metamodel/relations.md`.
 - Built-in traits: `builtin_modes`, `set_builtin_mode`; record changes get the stored modes and known names
   (`../builtin.md`).
 - Scopes: `scopes`, `add_scope` (`ScopesError`, its own type like `BuiltinModeError`); see
   `../../cli/setup/directory.md`.
 - Users and groups: `people`, `add_user`, `add_group`, `add_group_member` (`PeopleChangeError`; `people.rs`).
-- Views: `views`, `add_view`, `remove_view` (`ViewsError`; `../views.md`). Indexes: `indexes`, `add_index`,
+- Views: `views`, `add_view`, `remove_view` (`ViewsError`; `../query/views.md`). Indexes: `indexes`, `add_index`,
   `remove_index` (`IndexError`; `../indexes.md`). Settings and the dashboard: `settings`, `set_setting`,
-  `set_dashboard` (no event). Queries: `query_records` (`../query.md`), `related_records`
+  `set_dashboard` (no event). Queries: `query_records` (`../query/README.md`), `related_records`
   (`../../cli/find/related.md`).
 
 A caller that opens a file and loads the pack only when `created_file()` is true never repairs a file whose creating
-process stopped before the pack was committed; the CLI avoids it by building the file whole (`../../cli/pack.md`).
+process stopped before the pack was committed; the CLI avoids it by building the file whole
+(`../../cli/packs/new-file.md`).
 
 ## Items
 | Item | What it covers |

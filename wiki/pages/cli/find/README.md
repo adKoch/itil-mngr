@@ -16,4 +16,3 @@ folder).
 | `views.md` | `itil view` and `record list --view`: output, me, running a view |
 | `view-files.md` | View files: the keys, examples, times and groups relative to the runner |
 | `status.md` | `itil status`: the dashboard, its output and JSON, skipped and refused views |
-| `refusals.md` | The refusals of the view, status and pack-import-with-views commands |

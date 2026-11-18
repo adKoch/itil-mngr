@@ -34,10 +34,17 @@ names are unique across traits and types: a field has one kind.
 
 ## Answering it (storage)
 `Database::query_records(&Query)` plans the query and runs one `SELECT` from the plan; every value is a bound
-parameter, except field paths. How fields, numbers and datetimes are read in SQL: `query-sql.md`.
+parameter, except field paths. How fields, numbers and datetimes are read in SQL: `sql.md`.
 
 ## Tests
 `crates/kernel/src/query/tests.rs` (refusals, the JSON form, categories, instants), `crates/storage/tests/`
 `query_filters.rs`, `query_values.rs` (built-ins, lists) and `query_sort_and_scale.rs`: 20,000 records, a query
 matching 10 is timed against `all_records` (15 times faster in debug; asked: 4).
 `src/query/tests.rs` reads `EXPLAIN QUERY PLAN`: an assignee, type or indexed field filter searches an index.
+
+## Items
+| Item | What it covers |
+|---|---|
+| `sql.md` | The SQL storage runs for a query: field paths, numbers, comparing datetimes |
+| `views.md` | Saved views: checks, the `views` table, its events |
+| `view-running.md` | Running a view: me, groups, now, the bounds counted after resolving |

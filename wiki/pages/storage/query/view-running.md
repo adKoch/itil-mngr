@@ -9,7 +9,7 @@ so what depends on who runs it, and when, is resolved at run time.
 
 ## Running a view
 Who runs a view, and when, is known only then. `Query::resolve(&Running { me, groups, now })` (`query/resolve.rs`)
-gives the query as it runs. The CLI gives me (`../cli/setup/me.md`), me's groups (`People::groups_of`) and its
+gives the query as it runs. The CLI gives me (`../../cli/setup/me.md`), me's groups (`People::groups_of`) and its
 clock's time; the kernel reads neither (ADR-008).
 - `me` becomes `eq` with the user, in `conditions` and in `any_of`. Me is compared as stored (TSK-044).
 - `my_groups` becomes an `any_of` group of one `eq` per group of me, or joins its group's alternatives. With me in
@@ -22,7 +22,7 @@ clock's time; the kernel reads neither (ADR-008).
   me's groups are compared with: `my_groups` on a datetime is `due: expected a value of kind datetime`.
 
 ## Bounds
-A view file lacks the option bounds of `record list` (`../cli/find/list.md`); SQLite fails on an expression over
+A view file lacks the option bounds of `record list` (`../../cli/find/list.md`); SQLite fails on an expression over
 1,000 terms deep. So `Query::plan` refuses, for every query, a part over its bound
 (`query/bounds.rs`, TSK-038 review): at most 100 conditions, each `any_of` alternative counted (after resolving);
 100 each of types, states, categories and tags; 10 sort keys; 1,000 title characters:
@@ -32,7 +32,7 @@ A view file lacks the option bounds of `record list` (`../cli/find/list.md`); SQ
 `Views::add` counts the bounds on the query resolved with its stand-ins: `my_groups` becomes one alternative there.
 Run by a user in many groups it spreads into more,, and a large forward offset may leave
 jiff's range from the real now but not from 1970. So a view can pass on add and be refused when it runs, by the
-same check (TSK-047 review). The CLI passes the refusal on as is (`../cli/find/views.md`).
+same check (TSK-047 review). The CLI passes the refusal on as is (`../../cli/find/views.md`).
 
 ## Tests
 `crates/kernel/src/query/resolve/tests.rs`, `relative/tests.rs`, `bounds/tests.rs`. The binary reads the clock

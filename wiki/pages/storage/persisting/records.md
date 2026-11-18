@@ -25,7 +25,7 @@ The method shape (one immediate transaction, events in it) is in `README.md`.
   clears the values first.
 - Listing: `records_of_type(type)` (an unknown type is refused, `UnknownType`) and `all_records()` return records in
   key order, by prefix then number (`CHG-2` before `CHG-10`), in one query; gaps in the numbers do not matter.
-  To filter, sort or limit, use `query_records(&Query)` (`../query.md`), which reads only the records it returns.
+  To filter, sort or limit, use `query_records(&Query)` (`../query/README.md`), which reads only the records it returns.
 
 ## Several edits: why one call
 A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is

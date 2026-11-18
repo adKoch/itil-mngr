@@ -4,7 +4,7 @@ reviewed: 2026-10-13
 ---
 # Listing records
 
-Split from `../records.md` (the other `itil record` commands); the history is `history.md`.
+Split from `../records/README.md` (the other `itil record` commands); the history is `history.md`.
 
 ## record list
 `itil record list [--type T] [--state S] [--trait K] [--where FILTER]... [--category C]... [--tag X]...
@@ -13,13 +13,14 @@ Split from `../records.md` (the other `itil record` commands); the history is `h
 - `--view KEY` runs a saved view instead of these options (`views.md`).
 - Prints `key  state  title`; JSON is an array of records. Records come in key order (prefix, then number:
   `CHG-2` before `CHG-10`), so types are in prefix order, not catalog order.
-- The command builds one `kernel::Query` and prints what storage's `query_records` returns (`../../storage/query.md`,
-  TSK-031). It filters nothing itself (`list.rs`, `list/filters.rs`, `list/reading.rs`).
+- The command builds one `kernel::Query` and prints what storage's `query_records` returns
+  (`../../storage/query/README.md`, TSK-031).
+  It filters nothing itself (`list.rs`, `list/filters.rs`, `list/reading.rs`).
 - `--type` and `--trait` name the query's types; a trait no type uses lists nothing, without a query.
   An unknown type or trait is refused here; everything else is checked by the kernel's `Query::plan`.
 - `--where name<op>value` with `=`, `!=`, `<`, `<=`, `>`, `>=` (the first operator character ends the name).
   `name=` tests for no value, `name!=` for any value. The value is read by the field's kind like `--set`
-  (`values.rs`, `../records.md`); a list field is tested by one item of its item kind.
+  (`values.rs`, `../records/README.md`); a list field is tested by one item of its item kind.
 - A name (in `--where` and `--sort`) is a field of the types reached (all types without `--type` or `--trait`),
   else a built-in value (`scope`, `assignee`, `assignment_group`, `due`), else `created` / `updated` (or
   `created_at` / `updated_at`); any other name goes to the kernel as a field, which refuses it as unknown.

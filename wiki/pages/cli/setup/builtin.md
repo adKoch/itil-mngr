@@ -5,8 +5,9 @@ reviewed: 2026-10-13
 # Built-in trait modes
 
 `itil builtin list | set <trait> <mode>` (`crates/cli/src/commands/builtin/`, TSK-033): the modes of the built-in
-traits scope, assignment and due. What a mode allows is the kernel's (`../../metamodel/builtin-traits.md`); storage
-keeps it and logs each change (`../../storage/builtin.md`). The values on records are in `../records.md`.
+traits scope, assignment and due. What a mode allows is the kernel's (`../../metamodel/builtin-traits/README.md`);
+storage
+keeps it and logs each change (`../../storage/builtin.md`). The values on records are in `../records/README.md`.
 
 - **list** prints one line per trait, `scope       off`, in the order scope, assignment, due. JSON:
   `{"builtin": {"scope": "off", "assignment": "on", "due": "on"}}`.
@@ -29,7 +30,7 @@ move to the built-in values: CHG-1 assignee: "bob" is not a known user`. Test: `
 ## What a new database has
 - With the pack (`db init`, or a first command on a missing file): assignment and due on, scope off (Leader,
   2026-10-13). `pack.rs` lists them (`BUILTINS_ON`) and `create_database` sets them after loading the pack, in the
-  draft file, so the file appears with its modes or not at all (`../pack.md`).
+  draft file, so the file appears with its modes or not at all (`../packs/new-file.md`).
 - `db init --empty`: all three off, like a database made by 0.1.
 
 Tests: `crates/cli/tests/builtin.rs` (modes), `builtin_values.rs` and `builtin_refusals.rs` (values on records,

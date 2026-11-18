@@ -14,7 +14,7 @@ time put in, so a view gives the same records in both.
   is refused, exit code 1, listing each problem; nothing changes. Kept in the settings table, so it is the
   database's, not a person's (`../setup/me.md`); no event.
 - Until set: every view of the database, in the order added. A new pack database has the nine default views
-  (`../pack.md`, `../../metamodel/itil-pack.md`), so its dashboard shows them in the pack's order.
+  (`../packs/new-file.md`, `../../metamodel/itil-pack/README.md`), so its dashboard shows them in the pack's order.
 - A view removed after it was set shows `refused: there is no view "x"` in its place.
 - No views: `no views in the dashboard`, exit code 0.
 
@@ -42,7 +42,7 @@ gives it.
   `itil db set me <user>`` (`failure.rs`'s `HOW_TO_SET_ME`, the text `db info` and `record list --view` give).
   JSON: `"skipped"` instead of `"records"`.
 - A view refused when it runs (a type changed since it was added; over 100 conditions once me's many groups are put
-  in, `../../storage/view-running.md`) shows `refused: <reason>`, JSON `"refused"`; the other views still show.
+  in, `../../storage/query/view-running.md`) shows `refused: <reason>`, JSON `"refused"`; the other views still show.
 - Only a storage failure fails the command (exit code 1).
 
 ## Tests

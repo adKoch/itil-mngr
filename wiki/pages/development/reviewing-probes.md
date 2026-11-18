@@ -33,5 +33,6 @@ Reviews of release 0.2 (reviewer notes, folded in here). It is description; `rev
 - Count the length of every touched function, not only new ones (awk from the `fn` line to the closing brace).
 - A timing test prints its times only when it fails: copy it with the assertion replaced by `false` and read the
   "took" lines in the throwaway worktree. Stop a `cargo test` load loop by PID.
-- Views and times: bounds are counted after a view is resolved (`../storage/view-running.md`), so probe a view for a
-  user in many groups. The binary has no clock override: binary tests write times relative to `Timestamp::now()`.
+- Views and times: bounds are counted after a view is resolved (`../storage/query/view-running.md`),
+  so probe a view for a user in many groups.
+  The binary has no clock override: binary tests write times relative to `Timestamp::now()`.

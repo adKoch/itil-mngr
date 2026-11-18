@@ -21,10 +21,12 @@ other pages.
   with `-` (`../importers/markdown-records.md`).
 - Every TOML reader must use `src/toml_problem.rs` for its errors (`../cli/README.md`). A probe: a file
   `key = "v"` and `name = ` gives `invalid string; expected ... (line 2)`.
-- `record set` applies every `--set`, then every `--clear` (`../cli/records.md`); to reach its unreadable path give a
+- `record set` applies every `--set`, then every `--clear` (`../cli/records/README.md`); to reach its unreadable path
+  give a
   value without `=` or a bad bool or number.
 - A pack workflow: check each edge of the owner's chain (v0.1 plan, "M3 decisions") one by one with
-  `itil record move` on a database of your own (`--db`); an extra edge is written in `../metamodel/itil-pack.md`.
+  `itil record move` on a database of your own (`--db`); an extra edge is written in
+  `../metamodel/itil-pack/workflows.md`.
 - When the CLI stops using a storage call, look in the wiki for lines that say the caller then does something with it.
 - To try trait commands: `db init`, `trait add <toml>`, `type add <toml>` using the trait, then `record create`.
 

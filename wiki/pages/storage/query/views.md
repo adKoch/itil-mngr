@@ -6,7 +6,7 @@ reviewed: 2026-10-13
 
 A view is a saved query (REQ-002 §2.6, TSK-038): `record list --view urgent` runs the same query for everyone who
 uses the database. The kernel's `Views` decides, storage keeps them, the CLI reads view files
-(`../cli/find/views.md`). Like `query.md`, this page covers the kernel and
+(`../../cli/find/views.md`). Like `README.md`, this page covers the kernel and
 storage sides; the run-time part is `view-running.md`.
 
 ## The view
@@ -17,7 +17,7 @@ storage sides; the run-time part is `view-running.md`.
              "any_of": [[ { "on": { "field": "priority" }, "test": { "le": 2 } },
                           { "on": { "field": "impact" }, "test": { "eq": 1 } } ]] } }
 ```
-The query is `kernel::Query` (`query.md`); for views, TSK-038 added `any_of` and the test `"me"`, TSK-047 the test
+The query is `kernel::Query` (`README.md`); for views, TSK-038 added `any_of` and the test `"me"`, TSK-047 the test
 `"my_groups"` and times relative to now.
 
 ## Checks (kernel)
@@ -25,7 +25,7 @@ The query is `kernel::Query` (`query.md`); for views, TSK-038 added `any_of` and
   the types accept (`Query::plan`), else `ViewError::Query { key, error }`:
   `view "odd": no type queried has a field "colour"`.
 - `Views::add_stored` (rows read back) checks names only, so a trait removed since cannot stop views loading
-  (`../metamodel/development.md`); such a view is refused when it runs.
+  (`../../metamodel/development.md`); such a view is refused when it runs.
 - `Views::remove(key)` returns the view, or `ViewError::Unknown` (`there is no view "x"`).
 
 ## Running a view
@@ -38,7 +38,7 @@ group `group`, at the Unix epoch), so it checks only what me's groups are compar
 - `views()`, `add_view(view, at)`, `remove_view(key, at)`; the error is `ViewsError` (`Refused` or `Storage`).
   Each change runs in one immediate transaction with its `view_added` / `view_removed` schema event, whose payload
   is the view. `add_view` plans the query against the stored types; reading back does not. A pack import adds
-  views likewise (`import_pack_with_views`, `../cli/packs.md`).
+  views likewise (`import_pack_with_views`, `../../cli/packs/README.md`).
 - An `any_of` group becomes one bracketed `OR` among the `AND`s (`query/selection/condition.rs`).
 
 ## Tests

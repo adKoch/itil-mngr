@@ -4,7 +4,7 @@ reviewed: 2026-10-13
 ---
 # Loading the ITIL pack
 
-What the pack holds is in `../metamodel/itil-pack.md`. This page is how the binary gives it to a new file.
+What the pack holds is in `../../metamodel/itil-pack/README.md`. This page is how the binary gives it to a new file.
 
 ## Compiled in
 - `src/pack.rs` embeds the TOML files with `include_str!` and parses them into `storage::Pack` (`itil_pack()`). The
@@ -14,12 +14,12 @@ What the pack holds is in `../metamodel/itil-pack.md`. This page is how the bina
   the whole pack; `tests/pack.rs` adds each file with `itil trait add` / `itil type add`, so the form stays the same.
 - Storage loads it with `Database::load_pack` in one transaction and makes the traits base traits.
 - The default views (`pack/views/*.toml`, the `itil view add` form) are not part of `storage::Pack` (an export
-  carries views beside it, `packs.md`): `itil_views()` parses them and `create_database` adds each with
+  carries views beside it, `README.md`): `itil_views()` parses them and `create_database` adds each with
   `add_view` after the modes, in the draft file, so they appear with the file or not at all. `tests/pack.rs` adds
   each file with `itil view add`.
 - The pack also turns the built-in traits assignment and due on (`BUILTINS_ON` in `pack.rs`; Leader, 2026-10-13);
   scope stays off. The modes are not part of `storage::Pack`, so `itil pack export|import` does not carry them
-  (`setup/builtin.md`).
+  (`../setup/builtin.md`).
 
 ## A new file, whole or not at all
 `pack::create_database(path, Contents::ItilPack | Contents::Empty, at)` builds the file under a draft name beside

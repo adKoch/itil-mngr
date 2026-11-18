@@ -30,7 +30,8 @@ the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `c
    (`records/builtin_options.rs`).
 5. Lists that grow with each command or storage area, and that no task's scope names (correct them under
    ADR-012 and say so in the submission): the group list above; `README.md` "Commands" (every subcommand);
-   `errors.md` (or `find/refusals.md`) with the refusal messages; `../storage/persisting/README.md` (a bullet per
+   `errors/README.md` (or a page of `errors/`) with the refusal messages; `../storage/persisting/README.md` (a bullet
+   per
    storage area).
 
 ## Testing

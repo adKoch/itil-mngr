@@ -11,14 +11,14 @@ lets each state move to the next only; `with_transition` adds more; the first st
 letters, a trait missing from the library or used twice, an own field name that is not plain (write only)
 or that any trait, another type's own field or the base record (`RESERVED_FIELD_NAMES`) holds (ADR-005), a
 workflow without states or with unknown ones, a state without a category (`StateWithoutCategory`), and a
-`required_on` naming an unknown state or field. `add_trait_to_type`: `../cli/setup/types.md`.
+`required_on` naming an unknown state or field. `add_trait_to_type`: `../../cli/setup/types.md`.
 `RecordType::fields(&library)` gives trait fields, then own fields; `key_of(number)` gives the key (`CHG-12`).
 State categories (`new` … `cancelled`, REQ-002 §2.4): `type-example.md`.
 
 ## Records
 A `Record` has an opaque `id` (a UUID v7 that the adapter generates and hands in through `NewRecord`, like the
 times; the kernel has no `uuid` dependency) and a `key` (`Schema::create` derives it from the type and the
-number); events refer to the id (ADR-010). Built-in values: `builtin-traits.md`.
+number); events refer to the id (ADR-010). Built-in values: `../builtin-traits/README.md`.
 `Schema::new(&type, &library)` resolves the fields; records are checked against it. `Schema::problems` returns every
 problem: field validation, fields the type does not have (`UnknownField`) and the `required_on` fields missing in
 the record's state (`RequiredOnState`). `create` and a title edit refuse an empty or blank title (`title: is
@@ -33,9 +33,13 @@ Changes by `change_record` and the tags: `record-edits.md`.
 
 `Record::apply` replays an event, so storage appends events and rebuilds records. `RecordEvent::FieldCleared`
 (from `Record::clearing_events`) is what a trait removal logs: the value the field held, the trait and the time;
-a restore sets the value again with a `FieldChanged` (`fields-and-traits.md`, Restoring a trait).
+a restore sets the value again with a `FieldChanged` (`../fields-and-traits/removal.md`).
 `kind()` and `at()` name an event's kind and time. `Record`, `RecordEvent`, `Trait`, `FieldDefinition`, `Workflow`
 and `Transition` refuse unknown keys when read. Times are RFC 3339 strings given to the kernel. A
 record's `fields` are flat values keyed by field name; a JSON null or a cleared field counts as no value.
 
-An example type file: `type-example.md`.
+## Items
+| Item | What it covers |
+|---|---|
+| `record-edits.md` | `change_record`, its edits and events, tags |
+| `type-example.md` | The pack's change type as a type file; the state categories |

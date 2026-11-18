@@ -22,7 +22,7 @@ its `README.md`; its inputs are only the folder and the mapping, so it knows no 
 - The `markdown:<id>` tag is the only mark of an import; the importer keeps no state. A second run finds every file
   and adds nothing; a changed file is not updated (out of scope).
 - Values pass as `--set field=text` (`values.rs`): scalars as written, lists comma separated
-  (`../cli/records.md`). The importer checks no kind or range; the tool's refusal is printed as it is.
+  (`../cli/records/README.md`). The importer checks no kind or range; the tool's refusal is printed as it is.
 - Every text from a file is joined to its option (`--title=<text>`) and positionals follow `--` (`itil.rs`): clap
   reads a separate argument starting with `-` (a body opening with a list) as an option and exits with 2.
 - Problems the importer finds itself are refused the same way: an unreadable file, a missing title, a nested value,

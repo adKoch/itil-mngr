@@ -4,9 +4,19 @@ reviewed: 2026-10-13
 ---
 # Errors and exit codes by command
 
-How errors are shown is in `README.md`: exit code 0 on success, 1 for a refusal, 2 for a usage error. Each refusal is
-`error: <problem>`; with `--json`, `{"error", "problems"}` on stderr. The messages below were read from the code and
-tried with the built binary.
+The one home of the refusals of every command group (the messages were read from the code and tried with the built
+binary). Here: how errors are shown, the refusals of every command and of the setup commands; records and links in
+`records.md`, finding in `find.md`.
+
+## How errors are shown
+- Exit code 0 on success, 1 when the kernel or storage refuses, a command rejects its input or the output cannot be
+  written, 2 for a usage error (unknown command or option, clap shows the usage).
+- A refusal writes `error: <problem>` to stderr, one line per problem (a record with several failed checks lists
+  each). With `--json` stderr holds `{"error": <summary>, "problems": [<line>, ...]}`.
+- `Failure` (`src/failure.rs`) holds the cases; a command returns `Result<(), Failure>` and `main` prints and exits.
+- A file that is not valid TOML is one `error:` line naming the file, the parser's message and its line number:
+  `src/toml_problem.rs` joins the message's lines (the parser may write two) and drops its source excerpt. Every
+  command that reads a TOML file uses it (`trait add|edit`, `type add`, `pack import`).
 
 ## Every command
 - `cannot tell where the database is: set HOME, XDG_DATA_HOME or ITIL_DB, or pass a path`.
@@ -28,23 +38,12 @@ tried with the built binary.
 - `type add`, a wrong key, prefix, trait or workflow: `type "x" already exists`,
   `prefix "x1" must be capital letters A-Z`, `no trait "t" in the library`, `the workflow has no states`.
 - `type show|describe`, `record create`, an unknown type: `no type "x"` or `there is no type "x"`.
-- `record show|set|move|history`, an unknown record: `there is no record "CON-9"`.
-- `record create|set`, an invalid value: one line per problem, for example `vendor_name: is required`;
-  in `--json` the heading is `the changes cannot be made` (set) or `the record is invalid` (create).
-- `record set`, an unreadable value: `"x" is not written name=value`, `"x" is not a number`.
-- `record create|set`, a built-in value: `scope: cannot be set while the built-in trait scope is off`,
-  `assignee: is required` (blank), `due: expected kind datetime`, `"x" is not a known scope`, `"x" is not a known
-  user` (enforced); a value given to its option and to `--set` (or `--clear`, set only):
-  `assignee: give either its option or --set, not both`.
 - `builtin set`: `the built-in trait scope cannot be enforced yet`; another trait or mode word is a usage error.
-- `record move`, no such transition: `the workflow does not allow moving from "a" to "b"`.
-- `record list`, an unknown trait: `there is no trait "x"`; `record list`, `view`, `status`: `find/refusals.md`.
-- `link add|remove`: `unknown relation kind "k"; the known kinds are ...`, `a record cannot be linked to
-  itself`, `the records are already linked that way`, `the records are not linked that way`.
 - `pack import`, any conflict: `the import is refused; nothing changed`, then one line per item, for example
   `trait "k": the key is in use with a different content`.
 - `scope add`: `scope "x" already exists`, `scope key "x y" cannot hold spaces`, `a scope key cannot be blank`,
   `scope "x" needs a name`.
+- `record` and `link`: `records.md`; `record list`, `view`, `status`: `find.md`.
 
 Kernel and storage refusals that are not a list of problems carry a heading, for example
 `the kernel refused the record change: ...`.

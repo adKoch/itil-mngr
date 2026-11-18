@@ -25,4 +25,4 @@ silently gives back fewer values. `tests/trait_removal.rs` guards the order; che
 the same steps and must keep the same order (`../builtin.md`); `tests/builtin_upgrade_left_alone.rs` restores it.
 
 Restore does not check the records again. A record that entered a `required_on` state while the trait was gone may
-lack the value; its next change is refused until the value is filled (`../../metamodel/fields-and-traits.md`).
+lack the value; its next change is refused until the value is filled (`../../metamodel/fields-and-traits/README.md`).

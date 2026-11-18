@@ -4,8 +4,8 @@ reviewed: 2026-10-13
 ---
 # Refusals of the find commands
 
-Split from `../errors.md` (the refusals of the other commands). All exit code 1, one `error:` line per problem; the
-filters of `record list` are in `list.md`, `record related` in `related.md`.
+Split from `README.md` (the refusals of the other commands). All exit code 1, one `error:` line per problem; the
+filters of `record list` are in `../find/list.md`, `record related` in `../find/related.md`.
 
 ## itil view
 - `view add`, a file that cannot be read or parsed: `cannot read <file>: <reason> (line N)` (an unknown key is
@@ -13,7 +13,7 @@ filters of `record list` are in `list.md`, `record related` in `related.md`.
 - `view add`, the view: `view "x" already exists`, `a view key cannot be blank`, `view key "x y" cannot hold spaces`,
   `view "x" needs a name`.
 - `view add`, the query, naming the view: `view "odd": no type queried has a field "colour"`, or a part over its
-  bound: `view "big": a query holds at most 100 conditions` (`../../storage/view-running.md`).
+  bound: `view "big": a query holds at most 100 conditions` (`../../storage/query/view-running.md`).
 - `view show|remove`, `record list --view`, an unknown key: `there is no view "x"`.
 
 ## record list --view
@@ -26,9 +26,9 @@ filters of `record list` are in `list.md`, `record related` in `related.md`.
 ## itil status
 - `status set`, a key without a view or given twice: `there is no view "x"`, `view "x" is given twice`; more than
   one problem: `the dashboard is refused`, then a line each. Nothing changes.
-- `status` shows a view that cannot run in its place, exit code 0 (`status.md`).
+- `status` shows a view that cannot run in its place, exit code 0 (`../find/status.md`).
 
 ## pack import with views
 After `the import is refused; nothing changed`, one line per item: `view "x": the key cannot hold spaces`,
 `view "x": it needs a name`, `view "x": there is no type "nosuch"`, `view "x": the file holds it twice`, or the key
-in use with a different content (`../packs.md`).
+in use with a different content (`../packs/README.md`).

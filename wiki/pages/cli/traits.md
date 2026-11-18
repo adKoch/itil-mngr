@@ -5,7 +5,7 @@ reviewed: 2026-10-12
 # Trait commands
 
 `itil trait list|show|add|edit|remove|restore` manage the trait library (ADR-005). The commands only read files,
-call storage and print; the kernel decides what is accepted (`../metamodel/fields-and-traits.md`).
+call storage and print; the kernel decides what is accepted (`../metamodel/fields-and-traits/README.md`).
 
 ## Trait files
 - TOML (ADR-009), or JSON when the file name ends in `.json`. Keys: `key`, `name`, optional `description`, and
@@ -29,7 +29,7 @@ call storage and print; the kernel decides what is accepted (`../metamodel/field
 The `--json` removal object also holds `records_holding_values`: `[{type, records}]`.
 `remove` without `--yes` calls `plan_trait_removal` and changes nothing; with `--yes` it calls `remove_trait` and
 prints the same impact with `removed: true`. A base trait or an unknown key is refused by storage (exit code 1);
-the base traits are the ITIL pack's (`pack.md`), and `edit` refuses them too, naming the trait.
+the base traits are the ITIL pack's (`packs/new-file.md`), and `edit` refuses them too, naming the trait.
 
 ## Restore
 `restore` undoes the newest removal of the key the same way: without `--yes` `plan_trait_restore`, with it
