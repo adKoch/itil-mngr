@@ -8,10 +8,19 @@ branch: task/TSK-057-trait-file-exclusive
 depends_on: [TSK-049]
 scope: [crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/traits/report.rs, crates/cli/tests/traits_exclusive*.rs, wiki/pages/cli/traits.md]
 wiki:
+  - wiki/pages/cli/errors/README.md   # exit code 1 for a refused file, how errors name the field
+  - wiki/pages/cli/commands.md   # shared command conventions (--json, temporary database in tests)
+  - wiki/pages/development/rust.md   # Rust rules for the change
+  - wiki/pages/cli/packs/import.md   # how pack import carries the same rule, for comparison
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/traits.md   # closest model: the trait file keys and trait show; the page this task updates
+- wiki/pages/metamodel/fields-and-traits/exclusive-windows.md   # the rule, its serde form, the refusals the kernel gives (TSK-049)
+- wiki/pages/metamodel/writing-a-pack.md   # the rule's file form, which the trait file must share
+- wiki/pages/metamodel/development.md   # ADR-011: unknown keys refused, write/read symmetry between file and stored form
 
 ## Goal
 A person or agent can write the exclusive-window rule of TSK-049 in a trait file for `itil trait add`, and
