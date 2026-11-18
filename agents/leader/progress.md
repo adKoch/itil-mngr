@@ -46,3 +46,8 @@ release/0.3 cut from main (v0.2.0); REQ-003 committed. Plan v0.3-plan.md: TSK-04
 M2 055) plus librarian TSK-wiki-D/F/G. Server moved to a future REQ-004 / 0.4 (Leader decision, owner to confirm).
 Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then references 049–056); after it reports: wave 1
 (049, 051, 056). Tests in 0.2 read the real clock: TSK-052 makes the CLI time fixable for tests.
+- 2026-11-18 Librarian start batch done @ 555ca9e (D, F, G; references 049–056). Flags settled by the Leader @ 8cf0355
+  (scopes of 053/054; TSK-056 counting rule). Rule proposal to the owner: wiki check that cli/README.md's command table
+  matches the `Command` variants in cli.rs (would be a small task, scope scripts/lib/** — after TSK-056 merges).
+- Wave 1 dispatched @ 19f3d2c: TSK-049, 051, 056 (worker, worktrees). Next: review each submission; then wave 2
+  (050 after 049, 052 after 051, 054 after 049).
