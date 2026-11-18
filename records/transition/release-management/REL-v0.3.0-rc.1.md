@@ -4,7 +4,7 @@ release: 0.3.0
 tag: v0.3.0-rc.1
 branch: release/0.3
 requirement: REQ-003
-status: submitted
+status: superseded   # by rc.2 (REQ-003 §6, owner 2026-11-18: "agree, do it")
 date: 2026-11-18
 approved_by:
 ---

@@ -63,3 +63,17 @@ host (a test box, a CI runner, agents on one machine).
 Waiting for a resource or queueing (`--wait`), a server or sharing across machines, notifications when a reservation
 ends, repeating reservations, reserving several resources at once, reserving "any free database of this kind",
 warnings instead of refusals.
+
+## 6. Addendum (2026-11-18): times for people
+Asked by the owner after the RC v0.3.0-rc.1: "can we have a dedicated datetime showcase where it's DD.MM.YYYY
+SS:MM:HH, but if SS=0, SS+MM=0+0, SS+MM+HH=0+0+0 then those sections are hidden? Does that make sense? We could have
+an argument to print this in utc". Leader's recommendations 1–6, answered "agree, do it" (2026-11-18):
+1. **Display.** Every human-readable time prints as `DD.MM.YYYY HH:MM:SS` in the local zone, hours first. Seconds
+   of 0 are left out (`18.11.2026 14:30`); at exactly midnight only the date (`18.11.2026`). Hours and minutes
+   stay together (`18.11.2026 14:00`). Fractions of a second are never shown.
+2. **Where.** `record show`, `record list`, `itil status` (including view columns), conflict messages, and the
+   output of reserve, release and extend: every time in text output. Stored values and `--json` stay RFC 3339 UTC.
+3. **UTC.** A global `--utc`, and `ITIL_UTC=1` for always, print the same form in UTC, marked (`18.11.2026 13:30 UTC`).
+4. **Input.** `DD.MM.YYYY`, `DD.MM.YYYY HH:MM` and `DD.MM.YYYY HH:MM:SS` are also read wherever a time is typed
+   (local time), so a printed time can be pasted back.
+5. **Release.** Part of 0.3, as v0.3.0-rc.2.

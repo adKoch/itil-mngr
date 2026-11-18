@@ -1,0 +1,59 @@
+---
+id: TSK-060
+title: "CLI: records, lists, history and status print times for people; --utc"
+status: submitted
+requirement: REQ-003
+release: 0.3
+branch: task/TSK-060-time-display-records
+depends_on: [TSK-059]
+scope: [crates/cli/src/context.rs, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
+---
+## Must read
+
+## Goal
+Every time in the text output of `record show`, `record list`, `record history` and `itil status` (view columns
+included) prints in the people's form of TSK-059 in the local zone; a global `--utc`, or `ITIL_UTC=1`, prints it
+in UTC; and the people's form is accepted wherever a time is typed (REQ-003 §6).
+
+## Acceptance criteria
+```gherkin
+Scenario: A record for people
+  Given CHG-1 with planned_start 2026-11-19T08:00:00Z and the zone Europe/Warsaw
+  When `itil record show CHG-1`
+  Then planned_start prints "19.11.2026 09:00", and created and updated print in the same form
+
+Scenario: Status columns
+  Given a reservation from 2026-11-18T09:15:00Z to 11:15:00Z
+  When `itil status` runs in Europe/Warsaw
+  Then its row shows "18.11.2026 10:15" and "18.11.2026 12:15"
+
+Scenario: UTC on request
+  When the same runs with `--utc`, or with ITIL_UTC=1
+  Then the times print as "18.11.2026 09:15 UTC" and "18.11.2026 11:15 UTC"
+
+Scenario: JSON unchanged
+  Then every `--json` output gives the stored RFC 3339 values as before
+
+Scenario: Paste back
+  When `itil record set CHG-1 --set planned_start="19.11.2026 09:00"`
+  Then it is accepted and stored as 2026-11-19T08:00:00Z
+```
+
+## Constraints
+- Stored values never change form. Only text output and typed input are touched.
+- Existing tests that read times from text output may change those assertions only.
+- `cli.rs`: only this task's own lines (ADR-012). Tests fix the zone with TZ and the time with ITIL_NOW.
+
+## Out of scope
+- Conflict messages and reserve, release, extend output (TSK-061).
+
+## Testing notes
+- Binary tests with TZ set to a POSIX rule; one test with `--utc` and one with ITIL_UTC=1.
+
+## Release notes
+- Times print as 18.11.2026 14:30 in local time; `--utc` prints UTC.
+
+## Log

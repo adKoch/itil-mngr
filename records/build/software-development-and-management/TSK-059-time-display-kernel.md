@@ -1,0 +1,57 @@
+---
+id: TSK-059
+title: "Kernel: times written and read in the people's form DD.MM.YYYY HH:MM:SS"
+status: submitted
+requirement: REQ-003
+release: 0.3
+branch: task/TSK-059-time-display-kernel
+depends_on: []
+scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/time_display.rs, crates/kernel/src/time_display/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/time-display.md, wiki/pages/metamodel/README.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
+---
+## Must read
+
+## Goal
+The kernel writes a stored time for people as `DD.MM.YYYY HH:MM:SS` in a given zone, leaving out zero seconds and,
+at midnight, the whole time, or in UTC marked as such; and it reads that same form as typed input
+(REQ-003 §6.1, §6.3, §6.4).
+
+## Acceptance criteria
+```gherkin
+Scenario: Written for people
+  Given the zone Europe/Warsaw
+  Then 2026-11-18T13:30:15Z is "18.11.2026 14:30:15", 2026-11-18T13:30:00Z is "18.11.2026 14:30",
+  2026-11-18T13:00:00Z is "18.11.2026 14:00" and 2026-11-17T23:00:00Z is "18.11.2026"
+
+Scenario: In UTC
+  Then 2026-11-18T13:30:00Z written in UTC is "18.11.2026 13:30 UTC", and 2026-11-18T00:00:00Z is "18.11.2026 UTC"
+
+Scenario: No fractions
+  Then 2026-11-18T13:30:15.320467147Z is "18.11.2026 14:30:15" in Europe/Warsaw
+
+Scenario: Read back
+  Given now is 2026-11-18 10:15 in Europe/Warsaw
+  Then "18.11.2026 14:30" is 2026-11-18T13:30Z, "18.11.2026 14:30:15" is 13:30:15Z and "18.11.2026" is 2026-11-17T23:00Z;
+  "31.02.2026" and "18.11.2026 25:00" are refused naming the forms that are read
+
+Scenario: Round trip
+  Then any whole-second time written in a zone and read back in that zone is the same instant
+```
+
+## Constraints
+- No clock and no time zone lookup in the kernel (ADR-008): the zone is given.
+- The forms read today (TSK-051) are read as before.
+- `lib.rs`: only this task's own lines (ADR-012). No new dependency without the owner.
+
+## Out of scope
+- Where the CLI prints or reads these (TSK-060, TSK-061). Other date orders (MM/DD, YYYY-MM-DD without a time).
+
+## Testing notes
+- Kernel tests with the zone given; include a daylight-saving change day.
+
+## Release notes
+- Times print as 18.11.2026 14:30 and can be typed that way.
+
+## Log
