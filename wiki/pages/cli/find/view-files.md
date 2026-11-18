@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/views/file.rs, crates/cli/pack/views/*.toml]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # View files
 
@@ -8,9 +8,14 @@ Split from `views.md` (the commands, their output and `record list --view`). Wha
 examples; the kernel's checks are in `../../storage/query/views.md` and `../../storage/query/view-running.md`.
 
 TOML, or JSON when the file name ends in `.json`; the keys are the stored view's: `key`, `name`, optional
-`description`, and `query` in the form of `kernel::Query` (`../../storage/query/README.md`). Unknown keys are refused at
-any depth (ADR-011), and so is an unknown category (serde names the ones there are). A query too large to run
-(over 100 conditions …) is refused when added, naming the view and the bound (`../../storage/query/view-running.md`).
+`description`, `query` in the form of `kernel::Query` (`../../storage/query/README.md`), and optional `columns`:
+values the text rows of `itil status` show (`status.md`), each an operand as a condition's `on` takes it
+(`{ field = "holder" }`, `{ builtin = "assignee" }`, `"updated"`). In TOML, `columns` goes before `[query]`, or
+it lands inside the query and is refused as an unknown key. At most 10 columns. The pack's `reserved` view:
+`columns = [{ field = "resource" }, { field = "holder" }, { field = "start" }, { field = "end" }]`.
+Unknown keys are refused at any depth (ADR-011), and so is an unknown category (serde names the ones there are).
+A query too large to run (over 100 conditions …) is refused when added, naming the view and the bound
+(`../../storage/query/view-running.md`).
 ```toml
 key = "urgent"
 name = "Urgent"

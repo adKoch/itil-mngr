@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/views.rs, crates/kernel/src/views/**, crates/storage/src/views.rs, crates/storage/tests/views*.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Views
 
@@ -19,13 +19,19 @@ storage sides; the run-time part is `view-running.md`.
 ```
 The query is `kernel::Query` (`README.md`); for views, TSK-038 added `any_of` and the test `"me"`, TSK-047 the test
 `"my_groups"` and times relative to now.
+`columns` (TSK-058): a list of operands (`[{ "field": "holder" }]`) the text rows of `itil status` show; serde
+default and skipped when empty, so a view stored before reads back without any and is written back as it was.
 
 ## Checks (kernel)
 - `Views::add(view, &catalog, &library)`: a key that is one word not in use, a name that is not blank, and a query
   the types accept (`Query::plan`), else `ViewError::Query { key, error }`:
-  `view "odd": no type queried has a field "colour"`.
-- `Views::add_stored` (rows read back) checks names only, so a trait removed since cannot stop views loading
-  (`../../metamodel/development.md`); such a view is refused when it runs.
+  `view "odd": no type queried has a field "colour"`. Each column must be a value of the queried types (planned
+  as a `present` condition on the query's types), else `ViewError::Column`:
+  `view "odd", column: no type queried has a field "colour"`. At most `MOST_COLUMNS` (10) columns, else
+  `ViewError::TooManyColumns`: `view "odd" shows at most 10 columns`.
+- `Views::add_stored` (rows read back) checks names only, not the query or columns, so a trait removed since cannot
+  stop views loading (`../../metamodel/development.md`); a query such a trait no longer allows is refused when the
+  view runs, while a column whose field is gone still runs and prints `-`.
 - `Views::remove(key)` returns the view, or `ViewError::Unknown` (`there is no view "x"`).
 
 ## Running a view

@@ -38,6 +38,7 @@ fn removed(key: &str) -> Section {
         key: key.to_owned(),
         name: key.to_owned(),
         outcome: Outcome::Refused(unknown.to_string()),
+        columns: Vec::new(),
     }
 }
 
@@ -66,7 +67,13 @@ impl<'r> Runner<'r> {
             self.outcome_of(view)?
         };
         let (key, name) = (view.key.clone(), view.name.clone());
-        Ok(Section { key, name, outcome })
+        let columns = view.columns.clone();
+        Ok(Section {
+            key,
+            name,
+            outcome,
+            columns,
+        })
     }
 
     /// A view refused when it runs (a type changed since it was added, a query over its bounds once me's groups
