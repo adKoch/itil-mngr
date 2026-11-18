@@ -59,3 +59,5 @@ Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then
 - 2026-11-18 All 10 tasks merged @ e658aa6 (049–058). Dispatched: tester M2 milestone + final testing (brief:
   scratchpad v03-final-brief.md; branch test/v0.3-final) and librarian maintenance batch. Then: librarian release
   review, version 0.3.0, tag v0.3.0-rc.1, RC record REL-v0.3.0-rc.1.md (trade-offs in v0.3-plan.md), owner acceptance.
+- 2026-11-18 RC v0.3.0-rc.1 written and tagged; WAITING ON OWNER acceptance (REL-v0.3.0-rc.1.md, 5 decisions).
+  On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers verbatim in the RC record.
