@@ -4,12 +4,24 @@
 use serde_json::{Value, json};
 use storage::HeldWindow;
 
+use crate::context::TimeWriter;
+
 /// The heading of a conflict in `--json`; the lines name the records.
 pub const SUMMARY: &str = "the window overlaps open records with the same key";
 
-/// One line per open record in the way: `DB-3 is held by alice from <start> until <end> (RSV-5)`.
-pub fn lines(held: &[HeldWindow]) -> Vec<String> {
-    held.iter().map(line).collect()
+/// One line per open record in the way, its times for people (REQ-003 §6):
+/// `DB-3 is held by alice from 18.11.2026 10:00 until 18.11.2026 14:30 (RSV-5)`.
+pub fn lines(held: &[HeldWindow], times: &TimeWriter) -> Vec<String> {
+    let for_people = |stored: &str| times.write_stored(stored);
+    held.iter()
+        .map(|window| line(window, &for_people))
+        .collect()
+}
+
+/// The same lines with the times as stored (`2026-11-18T10:00:00Z`), for the `problems` of `--json`.
+pub fn stored_lines(held: &[HeldWindow]) -> Vec<String> {
+    let as_stored = |stored: &str| stored.to_owned();
+    held.iter().map(|window| line(window, &as_stored)).collect()
 }
 
 /// Each open record in the way with what it holds, its holder (null for none) and its window.
@@ -17,7 +29,7 @@ pub fn listed(held: &[HeldWindow]) -> Value {
     held.iter().map(entry).collect()
 }
 
-fn line(window: &HeldWindow) -> String {
+fn line(window: &HeldWindow, write_time: &dyn Fn(&str) -> String) -> String {
     let holder = window
         .holder
         .as_ref()
@@ -26,8 +38,8 @@ fn line(window: &HeldWindow) -> String {
     format!(
         "{} is held{holder} from {} until {} ({})",
         what_is_held(window),
-        window.start,
-        window.end,
+        write_time(&window.start),
+        write_time(&window.end),
         window.key
     )
 }

@@ -22,11 +22,8 @@ fn a_taken_window_exits_with_3_naming_the_holder_and_the_end() {
     let refused = reservations.reserve("DB-3", ("12:00", "13:00"), &[]);
 
     assert_eq!(exit_code(&refused), Some(3));
-    let expected = format!(
-        "error: DB-3 is held by alice from {} until {} (RSV-1)\n",
-        time("10:00"),
-        time("14:30")
-    );
+    let expected =
+        "error: DB-3 is held by alice from 18.11.2026 10:00 until 18.11.2026 14:30 (RSV-1)\n";
     assert_eq!(stderr(&refused), expected);
 }
 

@@ -14,7 +14,7 @@ fn a_released_reservation_ends_now_in_a_done_state_and_frees_the_resource() {
     let output = itil.as_user("adam", IN_AN_HOUR, &["release", &released]);
 
     assert!(output.status.success(), "{output:?}");
-    let line = format!("{released} released; it ends at {IN_AN_HOUR}\n");
+    let line = format!("{released} released; it ends at 18.11.2026 10:15\n");
     assert_eq!(text(&output.stdout), line);
     let reservation = itil.record(&released);
     assert_eq!(reservation["state"], json!("done"));
@@ -78,7 +78,7 @@ fn extend_adds_the_length_to_the_end_or_sets_the_end_given() {
     let longer = itil.as_user("adam", NOW, &["extend", &key, "--for", "1h"]);
     assert_eq!(
         text(&longer.stdout),
-        format!("{key} ends at {IN_TWO_HOURS}\n")
+        format!("{key} ends at 18.11.2026 11:15\n")
     );
     let shorter = itil.as_user("adam", NOW, &["extend", &key, "--until", "+1h"]);
 

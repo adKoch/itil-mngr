@@ -16,6 +16,8 @@ use support::Sandbox;
 pub const NOW: &str = "2026-11-18T09:15:00Z";
 pub const IN_AN_HOUR: &str = "2026-11-18T10:15:00Z";
 pub const IN_TWO_HOURS: &str = "2026-11-18T11:15:00Z";
+/// Europe/Warsaw as a POSIX rule, so the tests need no zone files: UTC+1 in November.
+pub const WARSAW: &str = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 pub struct Itil {
     sandbox: Sandbox,
