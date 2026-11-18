@@ -63,3 +63,11 @@ Scenario: Unreadable input
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.
+- 2026-11-18 Leader: worker submission @ fa4e21b (on release/0.3 @ 19f3d2c). Note for TSK-052: jiff is built
+  without system time zone support, so the CLI must find the local zone some other way. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/query/view-running.md — `{"now": ...}` is a jiff span, friendly or ISO 8601, with a day counted as 24 hours; months and years are not read. `offset_of` reads offsets the same way.
+  Wiki: must-read wiki/pages/architecture/README.md — jiff is built with `default-features = false` (no system time zone or zoneinfo), so the TimeZone is passed in, and tests build it from a POSIX rule.
+  Wiki: read wiki/pages/metamodel/development.md, wiki/pages/metamodel/fields-and-traits/README.md, wiki/guidelines.md
+  Wiki: created wiki/pages/metamodel/time-input.md
+  Wiki: updated wiki/pages/metamodel/README.md (index line for time-input.md)
+- 2026-11-18 Leader: sent to the reviewer (round 1).

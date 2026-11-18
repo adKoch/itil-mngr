@@ -67,3 +67,6 @@ Scenario: Pack export
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: scope corrected after the librarian's flag (metamodel/itil-pack/ is a folder).
+- 2026-11-18 Leader (from the TSK-049 review): the pack's own trait reader (crates/cli/src/pack.rs) has no key for
+  the exclusive rule yet — in this task's scope. The reservation's end must be after its start, so a bad window is
+  refused for its window, not as a conflict (the kernel counts an empty or inverted window as overlapping).

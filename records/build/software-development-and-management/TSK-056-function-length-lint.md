@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/testing/README.md   # check groups, their 300 s budget and what the lint group runs
   - wiki/pages/development/reviewing.md   # what reviewers check, which the lint takes over for function length
   - wiki/pages/development/wiki.md   # the wiki check shares scripts/lib/ with the lint; how a rule line is written
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — "release approved with all your suggestions", REL-v0.2.0-rc.1 decision 4)
 ---
 ## Must read
@@ -65,3 +65,11 @@ Scenario: The code base today
   Wiki: updated wiki/pages/development/rust.md (the length check, exception comment form, baseline; covers: and reviewed:), wiki/pages/development/reviewing.md, wiki/pages/development/reviewing-probes.md, wiki/pages/testing/README.md (outside scope, ADR-012)
   Wiki: missing the form of the exception comment was not written down anywhere; now defined in development/rust.md
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) check_function_length.py at 245 lines over
+  the 200-line soft limit; (2, blocking) no Wiki lines — settled by the Leader: the worker gave them, the Leader left
+  them out when relaying. Decision on (3): baseline accepted for AC 3; `#[test]` functions get 30 (rule 11). Sent
+  back to the worker (round 2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/rust.md — the lint group runs check_file_size.py on `.rs` files under crates/ and importers/; the file limits are clean-code rule 11 (which is why I checked rule 11 for the new .py file)
+  Wiki: must-read wiki/pages/development/reviewing-probes.md — reviewers count a function's length from the `fn` line to the closing brace (I used it for the cross-check counter)
+  Wiki: read wiki/pages/development/reviewing.md, .claude/rules/clean-code.md, docs/checks.md, wiki/pages/testing/README.md
+  Wiki: missing the clean-code rules (rule 11 limits) applied to Python scripts under scripts/; no page says so and no check enforces it
