@@ -84,3 +84,7 @@ Scenario: Pack export
   Wiki: must-read wiki/pages/cli/find/status.md — the dashboard shows the default views in pack order, each limited to 20, so reserved is appended last with limit 20
   Wiki: also used wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, wiki/pages/metamodel/itil-pack/workflows.md, wiki/pages/cli/find/view-files.md, wiki/pages/metamodel/types/type-example.md
   Wiki: updated wiki/pages/metamodel/itil-pack/README.md, wiki/pages/metamodel/itil-pack/workflows.md, wiki/pages/cli/find/status.md, wiki/pages/cli/packs/new-file.md, wiki/pages/metamodel/README.md
+- 2026-11-18 Leader: worker submission @ a5017f1 (read from the worker's file; hand-back refused). It reports that
+  changing `stale` makes a 0.3 pack export refused whole by a 0.2 database ("view stale: key in use with a
+  different content"). Decision: revert decision 4 — `stale` stays as in 0.2, `kind` optional again; resources in
+  `stale` after 14 days is a known trade-off for the RC. Sent back to the worker before review.
