@@ -1,7 +1,7 @@
 ---
 id: TSK-059
 title: "Kernel: times written and read in the people's form DD.MM.YYYY HH:MM:SS"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-059-time-display-kernel
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/metamodel/types/record-edits.md   # how datetime values are stored and checked on a change
   - wiki/pages/metamodel/fields-and-traits/README.md   # the datetime field kind whose values are written
   - wiki/pages/development/reviewing.md   # what the reviewer checks
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
@@ -90,3 +90,10 @@ Scenario: Round trip
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: what is written must be read back; four-digit years such as 0099 are still read, so the round trip holds
   Wiki: updated wiki/pages/metamodel/time-input.md
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ 469b211 passes all groups). Notes: a year
+  before 0 is written but not read back (accepted: only an exact ISO time can store one); two private functions
+  share the name day_named. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/time-input.md — "Anything else is refused": I checked it against the new year rule and the clock leniency the page now lists; it holds for every input I tried
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011, what is written is read back: checked for years 0000 and 0099 (they still read back), and for years before 0 (note 1)
+  Wiki: read wiki/pages/development/reviewing.md (merge check in a detached worktree)
+  Wiki: missing — notes added to /home/adam/projects/itil-mngr/agents/reviewer/dotted-time-probes.md (the year rule's edges; `--due=-…` is needed to pass a negative ISO year past clap)
