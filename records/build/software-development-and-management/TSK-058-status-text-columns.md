@@ -92,3 +92,4 @@ Scenario: Other views unchanged
   Wiki: must-read wiki/pages/cli/find/view-files.md — view files hold the stored view's keys; the page now states "At most 10 columns", which matches what the binary does.
   Wiki: read wiki/pages/development/reviewing.md (the detached-worktree merge check)
   Wiki: also used wiki/pages/storage/query/README.md (the query limits the column limit follows)
+- 2026-11-18 Leader: merged into release/0.3 (da363a8); `scripts/check.sh` all groups pass.
