@@ -95,3 +95,12 @@ Scenario: Paste back
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/time-display.md, wiki/pages/cli/find/views.md, .claude/rules/clean-code.md
   Wiki: also used wiki/pages/cli/find/history.md, wiki/pages/cli/commands.md, wiki/pages/cli/records/times-for-people.md (new)
   Wiki: missing — wiki/pages/development/reviewing.md does not mention that the acceptance harness sets no `TZ`, so text-time assertions there need `--utc` or a zone. Noted in /home/adam/projects/itil-mngr/agents/reviewer/time-display-cli-probes.md
+- 2026-11-18 Leader: worker submission round 2 @ 569de91 (on a merge of release/0.3 @ b7f355e): context.rs 153
+  lines (clock.rs, time_writer.rs); `record show` by field kind; history quotes a non-time due. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/status.md — status rows and view columns share one row printer with record list; status columns stay value-based through `record_rows`
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — the zone comes from TZ, else /etc/localtime, else UTC; that code moved unchanged into `context/clock.rs`, and the page now says so
+  Wiki: must-read wiki/pages/cli/records/README.md — `record show` prints built-in values, then fields, one `name: value` line each; the field lines now print by kind
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the kernel takes the zone as given; the CLI's `TimeWriter` passes it to write_time
+  Wiki: also used wiki/pages/development/reviewing.md (the exception-comment rule in finding 1)
+  Wiki: updated wiki/pages/cli/records/times-for-people.md, wiki/pages/cli/find/history.md, wiki/pages/cli/records/typed-times.md
+- 2026-11-18 Leader: sent to the reviewer (round 2).
