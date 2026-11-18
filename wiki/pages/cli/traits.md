@@ -11,15 +11,18 @@ call storage and print; the kernel decides what is accepted (`../metamodel/field
 - TOML (ADR-009), or JSON when the file name ends in `.json`. Keys: `key`, `name`, optional `description`, and
   `[[fields]]` with the field definition keys (`name`, `kind`, `required`, `min`, `max`, `after`, `values`), and
   an optional `[exclusive]` table (`on`, `start`, `end`): the exclusive-window rule in the form of a pack's
-  `[traits.exclusive]`, checked by the kernel on `add` (`../metamodel/fields-and-traits/exclusive-windows.md`); a
-  rule that names a field the trait lacks, or a start or end that is not a datetime field, is refused (exit code 1,
-  `error: exclusive window: field "<name>" ...`).
+  `[traits.exclusive]`, checked by the kernel on `add` (`../metamodel/fields-and-traits/exclusive-windows.md`).
+  A rule that cannot work (a field the trait lacks, a start or end that is not a datetime, start and end the same
+  field, an empty `on`) is refused with exit code 1, one line
+  `error: the kernel refused the trait change: exclusive window: ...` naming the field where there is one.
 - `origin` and `version` are not written by the owner: `add` makes the trait custom at version 1, `edit` grows the
   version. Unknown keys are refused (ADR-011), as is an unreadable file (exit code 1, `Failure::rejected`): one
   `error: cannot read <file>: <problem> (line N)` line (`README.md`).
 - `edit` takes the whole file: its `key` picks the trait and its `fields` are the complete new list, so only the
-  safe edits pass (name, description, an added optional field). The `[exclusive]` table may stay in the file but
-  `edit` ignores it: the rule is kept as stored (`TraitEdit` cannot change it).
+  safe edits pass (name, description, an added optional field). The rule cannot be edited (`TraitEdit` has no
+  part for it), so the file must hold the stored rule unchanged, or none when the trait has none; adding, changing
+  or removing it is refused before the edit (exit code 1, `error: exclusive window: trait edit cannot add,
+  change or remove the rule of trait "<key>"; ...`), so no rule is dropped without a sound (ADR-011).
 
 ## Output
 | Command | Human | `--json` |
@@ -48,4 +51,5 @@ removed, or a field name taken since is refused (exit code 1, naming it).
 ## Testing
 Binary tests (`tests/traits.rs`, `tests/traits_removal.rs`, `tests/traits_restore.rs`) set up a type that uses a
 trait through the storage crate, in a temporary database file; `tests/traits_exclusive.rs` adds trait files with
-and without the exclusive rule and reads them back through `show`.
+and without the exclusive rule and reads them back through `show`, `tests/traits_exclusive_edit.rs` edits them;
+both share `tests/traits_exclusive_support.rs`.

@@ -1,80 +1,18 @@
-mod support;
+mod traits_exclusive_support;
 
-use serde_json::{Value, json};
-use support::Sandbox;
-
-const FIELDS: &str = r#"
-key = "booking"
-name = "Booking"
-
-[[fields]]
-name = "resource"
-kind = "text"
-
-[[fields]]
-name = "start"
-kind = "datetime"
-
-[[fields]]
-name = "end"
-kind = "datetime"
-"#;
-
-const RULE: &str = r#"
-[exclusive]
-on = ["resource"]
-start = "start"
-end = "end"
-"#;
-
-fn write_file(sandbox: &Sandbox, name: &str, text: &str) -> String {
-    let path = sandbox.path(name);
-    std::fs::write(&path, text).expect("the file is written");
-    path.display().to_string()
-}
-
-fn database(sandbox: &Sandbox) -> String {
-    sandbox.path("itil.db").display().to_string()
-}
-
-fn add_trait(sandbox: &Sandbox, name: &str, text: &str) -> assert_cmd::assert::Assert {
-    let file = write_file(sandbox, name, text);
-    let database = database(sandbox);
-    sandbox
-        .itil()
-        .args(["--db", &database, "trait", "add", &file])
-        .assert()
-}
+use serde_json::json;
+use traits_exclusive_support::{
+    FIELDS, RULE, add_trait, new_sandbox, show_json, show_text, stderr,
+};
 
 fn refusal(text: &str) -> String {
-    let sandbox = Sandbox::new();
-    let output = add_trait(&sandbox, "booking.toml", text).code(1);
-    String::from_utf8_lossy(&output.get_output().stderr).into_owned()
-}
-
-fn show_text(sandbox: &Sandbox) -> String {
-    show_with(sandbox, &[])
-}
-
-fn show_json(sandbox: &Sandbox) -> Value {
-    serde_json::from_str(&show_with(sandbox, &["--json"])).expect("stdout is one JSON object")
-}
-
-fn show_with(sandbox: &Sandbox, options: &[&str]) -> String {
-    let database = database(sandbox);
-    let output = sandbox
-        .itil()
-        .args(["--db", &database])
-        .args(options)
-        .args(["trait", "show", "booking"])
-        .assert()
-        .success();
-    String::from_utf8_lossy(&output.get_output().stdout).into_owned()
+    let sandbox = new_sandbox();
+    stderr(add_trait(&sandbox, "booking.toml", text).code(1))
 }
 
 #[test]
 fn a_trait_file_with_the_rule_is_added_and_shown_in_words() {
-    let sandbox = Sandbox::new();
+    let sandbox = new_sandbox();
     add_trait(&sandbox, "booking.toml", &format!("{FIELDS}{RULE}")).success();
 
     let text = show_text(&sandbox);
@@ -88,7 +26,7 @@ fn a_trait_file_with_the_rule_is_added_and_shown_in_words() {
 
 #[test]
 fn trait_show_json_gives_the_rule_as_stored() {
-    let sandbox = Sandbox::new();
+    let sandbox = new_sandbox();
     add_trait(&sandbox, "booking.toml", &format!("{FIELDS}{RULE}")).success();
 
     let shown = show_json(&sandbox);
@@ -100,7 +38,7 @@ fn trait_show_json_gives_the_rule_as_stored() {
 
 #[test]
 fn a_json_trait_file_takes_the_rule_in_its_json_form() {
-    let sandbox = Sandbox::new();
+    let sandbox = new_sandbox();
     let text = json!({
         "key": "booking", "name": "Booking",
         "fields": [
@@ -144,7 +82,7 @@ fn an_unknown_key_in_the_rule_is_refused() {
 
 #[test]
 fn a_trait_file_without_the_rule_is_stored_without_one() {
-    let sandbox = Sandbox::new();
+    let sandbox = new_sandbox();
     add_trait(&sandbox, "booking.toml", FIELDS).success();
 
     let shown = show_json(&sandbox);
