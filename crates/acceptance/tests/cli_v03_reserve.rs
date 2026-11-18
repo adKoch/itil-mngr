@@ -7,11 +7,22 @@ use v03_support::*;
 
 /// `itil` with the clock of a typed time fixed to 2026-11-18 09:15Z and a holder.
 fn as_user(itil: &Itil, user: &str, arguments: &[&str]) -> Run {
+    run_with(itil, user, Some("2026-11-18T09:15:00Z"), arguments)
+}
+
+/// The same on the real clock.
+fn live(itil: &Itil, user: &str, arguments: &[&str]) -> Run {
+    run_with(itil, user, None, arguments)
+}
+
+fn run_with(itil: &Itil, user: &str, now: Option<&str>, arguments: &[&str]) -> Run {
     let db = itil.db.display().to_string();
-    let output = assert_cmd::Command::cargo_bin("itil")
-        .unwrap()
+    let mut command = assert_cmd::Command::cargo_bin("itil").unwrap();
+    if let Some(now) = now {
+        command.env("ITIL_NOW", now);
+    }
+    let output = command
         .env("HOME", itil.folder.path())
-        .env("ITIL_NOW", "2026-11-18T09:15:00Z")
         .env("ITIL_USER", user)
         .env("TZ", WARSAW)
         .env_remove("ITIL_DB")
@@ -122,7 +133,7 @@ fn unreadable_and_backwards_windows_are_refused_with_code_1() {
 }
 
 #[test]
-fn release_frees_the_resource_now_and_extend_is_checked_for_conflicts() {
+fn extend_is_checked_for_conflicts() {
     let itil = with_resource();
     key_of(&as_user(
         &itil,
@@ -147,16 +158,6 @@ fn release_frees_the_resource_now_and_extend_is_checked_for_conflicts() {
     );
     assert_eq!(field(&itil, "RSV-1", "end"), "2026-11-18T12:15:00Z");
 
-    let release = as_user(&itil, "adam", &["release", "RSV-1"]);
-    assert_eq!(release.code, 0, "{}", release.stderr);
-    assert_eq!(field(&itil, "RSV-1", "end"), "2026-11-18T09:15:00Z");
-    assert_eq!(
-        itil.ok_json(&["record", "show", "RSV-1"])["record"]["state"],
-        "done"
-    );
-    let taken = as_user(&itil, "carol", &["reserve", "RES-1", "--for", "1h"]);
-    assert_eq!(taken.code, 0, "{}", taken.stderr);
-    assert_eq!(as_user(&itil, "adam", &["release", "RSV-1"]).code, 1);
     assert_eq!(as_user(&itil, "adam", &["release", "RES-1"]).code, 1);
 }
 
@@ -250,4 +251,24 @@ fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
     let json = itil.run_as(Some("adam"), &["--json", "status"]);
     assert_eq!(json.code, 0);
     assert!(json.stdout.contains("RSV-1") && json.stdout.contains("RSV-2"));
+}
+
+#[test]
+fn release_ends_a_running_reservation_now_on_the_real_clock() {
+    let itil = with_resource();
+    key_of(&live(&itil, "adam", &["reserve", "RES-1", "--for", "2h"]));
+    let before: jiff::Timestamp = stamp(-1).parse().unwrap();
+    let release = live(&itil, "adam", &["release", "RSV-1"]);
+    assert_eq!(release.code, 0, "{}", release.stderr);
+    let end: jiff::Timestamp = field(&itil, "RSV-1", "end").parse().unwrap();
+    let limit: jiff::Timestamp = stamp(1).parse().unwrap();
+    assert!(end <= limit && end >= before, "ends now: {end} vs {before}");
+    assert_eq!(
+        itil.ok_json(&["record", "show", "RSV-1"])["record"]["state"],
+        "done"
+    );
+    assert_eq!(
+        live(&itil, "bob", &["reserve", "RES-1", "--for", "1h"]).code,
+        0
+    );
 }
