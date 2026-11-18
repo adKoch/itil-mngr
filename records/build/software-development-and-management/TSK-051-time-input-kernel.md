@@ -1,7 +1,7 @@
 ---
 id: TSK-051
 title: "Kernel: read relative times and durations people type"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-051-time-input-kernel
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/find/view-files.md   # the relative forms views already accept
   - wiki/pages/metamodel/development.md   # kernel rules: a rule on read is also checked on write
   - wiki/pages/metamodel/fields-and-traits/README.md   # how datetimes are read today (RFC 3339 with jiff)
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -85,3 +85,8 @@ Scenario: Unreadable input
   Wiki: must-read wiki/pages/architecture/README.md — jiff is built without its zone database features, so the caller passes the time zone in; this is also why a time naming a zone is refused rather than honoured.
   Wiki: updated wiki/pages/metamodel/time-input.md — why a time naming a zone is refused, the bare hour after today or tomorrow, and the extra friendly span forms
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (checks pass on the merge with release/0.3 @ 13ebfb9). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/query/view-running.md — `{"now": ...}` is a jiff span with a day counted as 24 hours, and months and years are not read. `offset_of` reads the same way, and the changed page still says so.
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel reads no clock and no time zone, and jiff is built without zone-database features. So the kernel can't resolve a `[zone]` name, and refusing it is correct.
+  Wiki: read wiki/pages/development/reviewing.md (how to check a merge on a moved release branch), wiki/pages/metamodel/time-input.md
+  Wiki: missing — jiff's `civil::DateTime` parser drops RFC 9557 annotations (a note for the librarian is in /home/adam/projects/itil-mngr/agents/reviewer/jiff-parsing-probes.md)

@@ -102,3 +102,4 @@ Scenario: The code base today
   Wiki: must-read wiki/pages/development/rust.md — the exception comment is a `//` line with `clean-code exception` right above the `fn`, which raises the limit to 30 (checked against error.rs:89–90)
   Wiki: must-read wiki/pages/development/reviewing-probes.md — "After a merge": run the checks on the merge result; this round the branch is the merge result, and I confirmed it matches a clean merge with the current release head
   Wiki: read none new this round
+- 2026-11-18 Leader: merged into release/0.3 (3de93b5); `scripts/check.sh` all groups pass.
