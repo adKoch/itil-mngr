@@ -13,9 +13,6 @@ use serde_json::Value;
 
 use crate::StorageError;
 
-#[cfg(test)]
-use candidates::TraitRule;
-
 /// An open record whose window a refused write would overlap.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct HeldWindow {
@@ -57,17 +54,28 @@ impl Rules<'_> {
             return Ok(());
         };
         let mut held: Vec<HeldWindow> = Vec::new();
-        for (trait_key, rule) in rules_of(record_type, self.library) {
-            if self.asks_anew(rule, before, after) {
-                let candidates = self.candidates(connection, (trait_key, rule), after)?;
-                let conflicts = rule.conflicts(after, &candidates, self.catalog);
-                let windows = conflicts
-                    .into_iter()
-                    .map(|other| HeldWindow::of(other, trait_key, rule));
+        for trait_rule in rules_of(record_type, self.library) {
+            if self.asks_anew(trait_rule.rule, before, after) {
+                let windows = self.conflicts_under(connection, &trait_rule, after)?;
                 add_new(&mut held, windows);
             }
         }
         refuse_any(held)
+    }
+
+    /// The open records whose window overlaps the record's under one rule, as the refusal names them.
+    fn conflicts_under(
+        &self,
+        connection: &Connection,
+        trait_rule: &TraitRule,
+        record: &Record,
+    ) -> Result<Vec<HeldWindow>, StorageError> {
+        let candidates = self.candidates(connection, trait_rule, record)?;
+        let conflicts = trait_rule.rule.conflicts(record, &candidates, self.catalog);
+        let windows = conflicts
+            .into_iter()
+            .map(|other| HeldWindow::of(other, trait_rule));
+        Ok(windows.collect())
     }
 
     fn asks_anew(&self, rule: &ExclusiveWindow, before: Option<&Record>, after: &Record) -> bool {
@@ -80,14 +88,21 @@ impl Rules<'_> {
     }
 }
 
+/// A rule and the trait declaring it, which a refusal names.
+struct TraitRule<'a> {
+    trait_key: &'a str,
+    rule: &'a ExclusiveWindow,
+}
+
 /// The type's traits that declare a rule, in the type's order.
 fn rules_of<'a>(
     record_type: &'a RecordType,
     library: &'a TraitLibrary,
-) -> impl Iterator<Item = (&'a str, &'a ExclusiveWindow)> {
+) -> impl Iterator<Item = TraitRule<'a>> {
     record_type.trait_keys.iter().filter_map(|trait_key| {
         let rule = library.get(trait_key)?.exclusive.as_ref()?;
-        Some((trait_key.as_str(), rule))
+        let trait_key = trait_key.as_str();
+        Some(TraitRule { trait_key, rule })
     })
 }
 
@@ -103,7 +118,7 @@ fn is_open_state(record_type: &RecordType, state: &str) -> bool {
 }
 
 /// A record conflicting under two rules with the same window is named once.
-fn add_new(held: &mut Vec<HeldWindow>, windows: impl Iterator<Item = HeldWindow>) {
+fn add_new(held: &mut Vec<HeldWindow>, windows: impl IntoIterator<Item = HeldWindow>) {
     for window in windows {
         if !held.contains(&window) {
             held.push(window);
@@ -120,7 +135,7 @@ fn refuse_any(held: Vec<HeldWindow>) -> Result<(), StorageError> {
 }
 
 impl HeldWindow {
-    fn of(record: &Record, trait_key: &str, rule: &ExclusiveWindow) -> Self {
+    fn of(record: &Record, trait_rule: &TraitRule) -> Self {
         let time = |field: &str| {
             let value = record.fields.get(field).and_then(Value::as_str);
             value.unwrap_or_default().to_owned()
@@ -128,9 +143,9 @@ impl HeldWindow {
         HeldWindow {
             id: record.id.clone(),
             key: record.key.clone(),
-            trait_key: trait_key.to_owned(),
-            start: time(&rule.start),
-            end: time(&rule.end),
+            trait_key: trait_rule.trait_key.to_owned(),
+            start: time(&trait_rule.rule.start),
+            end: time(&trait_rule.rule.end),
         }
     }
 }

@@ -7,21 +7,18 @@ use rusqlite::Connection;
 use rusqlite::types::Value as SqlValue;
 use serde_json::Value;
 
-use super::{Rules, is_open_state};
+use super::{Rules, TraitRule, is_open_state};
 use crate::{StorageError, indexes, record_table};
-
-/// A rule and the key of the trait declaring it.
-pub(super) type TraitRule<'a> = (&'a str, &'a ExclusiveWindow);
 
 impl Rules<'_> {
     /// Found broadly (any open state of any of the types); the kernel decides which of them conflict.
     pub(super) fn candidates(
         &self,
         connection: &Connection,
-        (trait_key, rule): TraitRule,
+        trait_rule: &TraitRule,
         record: &Record,
     ) -> Result<Vec<Record>, StorageError> {
-        let Some(selection) = self.selection((trait_key, rule), record) else {
+        let Some(selection) = self.selection(trait_rule, record) else {
             return Ok(Vec::new());
         };
         let parameters = rusqlite::params_from_iter(selection.parameters);
@@ -31,7 +28,7 @@ impl Rules<'_> {
     /// `None` when the record lacks a key value, so it holds no window and nothing needs reading.
     pub(super) fn selection(
         &self,
-        (trait_key, rule): TraitRule,
+        TraitRule { trait_key, rule }: &TraitRule,
         record: &Record,
     ) -> Option<Selection> {
         let key = key_values(rule, record)?;

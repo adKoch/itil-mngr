@@ -8,7 +8,9 @@ Storage never validates: each `Database` method loads the library and catalog (r
 read is checked again, except the write-only rule of plain field names: `add_stored`,
 `../../metamodel/fields-and-traits/README.md`; stored JSON with unknown keys is refused), asks the kernel to accept the
 change and only then writes the result and its events in **one immediate transaction** (`Database::write`; a
-refusal rolls back, so no row, event or taken number is left). Times (`at`) are given by the caller.
+refusal rolls back, so no row, event or taken number is left). Times (`at`) are given by the caller. One exception:
+for exclusive windows storage decides when a record is checked and which records it is compared with, and the
+kernel decides the overlap (`exclusive-windows.md`).
 
 - Every accepted change appends its event(s) in the same transaction as the change (ADR-006).
 - Traits and types: `add_trait` (origin decides base or custom), `edit_trait`, `add_type`, `add_trait_to_type`

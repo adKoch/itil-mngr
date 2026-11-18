@@ -21,12 +21,7 @@ impl Database {
     ) -> Result<Record, StorageError> {
         self.write(|connection| {
             let (definitions, record_type) = load_type(connection, type_key)?;
-            let number = numbering::take_next(connection, type_key)?;
-            let new = NewRecord {
-                id: record_id::generate(),
-                number,
-                ..draft
-            };
+            let new = numbered(connection, type_key, draft)?;
             let schema = schema_of(connection, &record_type, &definitions.library)?;
             let record = schema.create(new, at)?;
             rules_of(&definitions).check(connection, None, &record)?;
@@ -110,6 +105,20 @@ impl Database {
         let record = self.record(key_or_id)?;
         event_log::read_for_record(&self.connection, &record.id)
     }
+}
+
+/// The draft with the type's next number and a new id.
+fn numbered(
+    connection: &Connection,
+    type_key: &str,
+    draft: NewRecord,
+) -> Result<NewRecord, StorageError> {
+    let number = numbering::take_next(connection, type_key)?;
+    Ok(NewRecord {
+        id: record_id::generate(),
+        number,
+        ..draft
+    })
 }
 
 /// A stored record about to change, with what the change is checked against.

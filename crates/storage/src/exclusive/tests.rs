@@ -47,14 +47,19 @@ fn booking_rule(definitions: &Definitions) -> TraitRule<'_> {
         .unwrap()
         .exclusive
         .as_ref();
-    ("booking", rule.unwrap())
+    TraitRule {
+        trait_key: "booking",
+        rule: rule.unwrap(),
+    }
 }
 
 /// The details of SQLite's plan for the candidates' query, one line per step.
 fn candidates_plan(database: &Database, record: &Record) -> String {
     let definitions = load_definitions(&database.connection).unwrap();
     let rules = rules(&definitions);
-    let selection = rules.selection(booking_rule(&definitions), record).unwrap();
+    let selection = rules
+        .selection(&booking_rule(&definitions), record)
+        .unwrap();
     let sql = format!(
         "EXPLAIN QUERY PLAN SELECT id FROM records {}",
         selection.sql
