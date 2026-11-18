@@ -69,3 +69,15 @@ Scenario: Traits stored before read back
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.
+- 2026-11-18 Leader: worker submission @ d7a5602 (on release/0.3 @ 19f3d2c). Gap reported: `itil trait add` reads
+  the CLI's own TraitFile (deny_unknown_fields) and human `trait show` does not print the rule — outside scope.
+  Decision (within REQ-003 §2.1): TSK-049's AC 1 is met in the kernel (library add, serde, pack export/import,
+  `trait show --json`); the CLI trait file and human output go to a new task TSK-057. Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits/README.md — the library refuses unworkable definitions in add (like EnumWithoutValues, LimitNotFinite); the new rule check sits beside check_own_fields in `add`
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a trait stored before reads back unchanged; the new key is serde default + skip_serializing_if so 0.2 JSON round-trips identically, and TraitError's Display stays one exhaustive match
+  Wiki: must-read wiki/pages/metamodel/types/README.md — state categories via Workflow::category_of; only new and active count as open
+  Wiki: also used wiki/pages/metamodel/types/type-example.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/cli/traits.md, wiki/guidelines.md
+  Wiki: created wiki/pages/metamodel/fields-and-traits/exclusive-windows.md
+  Wiki: updated wiki/pages/metamodel/fields-and-traits/README.md, wiki/pages/metamodel/README.md, wiki/pages/metamodel/writing-a-pack.md
+  Wiki: missing wiki/pages/cli/traits.md has nothing yet on the rule in trait files (CLI work, outside scope; the page is still true for today's code)
+- 2026-11-18 Leader: sent to the reviewer (round 1).

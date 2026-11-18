@@ -56,3 +56,12 @@ Scenario: The code base today
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: counting rule decided after the librarian's flag (Constraints).
 - 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.
+- 2026-11-18 Leader: worker submission @ 4aa6fd6 (on release/0.3 @ 19f3d2c): 75 long functions today, put in a
+  baseline file (AC 3 option "the plan lists each function"); test functions get 30 lines (clean-code rule 11).
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/rust.md — check_file_size.py walks crates/ and importers/ (skipping a package's target/) and names a file with its count; the new check reuses its rust_files() and follows the same output style.
+  Wiki: must-read wiki/pages/development/reviewing-probes.md — reviewers count from the `fn` line to the closing brace with awk; the lint counts the same way, and the probe now covers only baseline functions.
+  Wiki: read wiki/pages/testing/README.md, wiki/pages/development/reviewing.md, wiki/pages/development/wiki.md, docs/checks.md, .claude/rules/clean-code.md
+  Wiki: updated wiki/pages/development/rust.md (the length check, exception comment form, baseline; covers: and reviewed:), wiki/pages/development/reviewing.md, wiki/pages/development/reviewing-probes.md, wiki/pages/testing/README.md (outside scope, ADR-012)
+  Wiki: missing the form of the exception comment was not written down anywhere; now defined in development/rust.md
+- 2026-11-18 Leader: sent to the reviewer (round 1).
