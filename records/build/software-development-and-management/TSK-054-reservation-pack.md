@@ -71,3 +71,4 @@ Scenario: Pack export
   the exclusive rule yet — in this task's scope. The reservation's end must be after its start, so a bad window is
   refused for its window, not as a conflict (the kernel counts an empty or inverted window as overlapping).
 - 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ f4a5bbb.
+- 2026-11-18 Leader: told the worker (from TSK-050): new databases get an index on the reservation's `resource`.

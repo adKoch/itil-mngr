@@ -59,3 +59,12 @@ Scenario: Trait files without the rule
 - 2026-11-18 Leader: references set by the librarian @ d48e335; scope adds
   wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (it says the trait file has no key for the rule).
 - 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ 13ebfb9.
+- 2026-11-18 Leader: worker submission @ 635df7a (on release/0.3 @ 13ebfb9); `trait edit` accepts and ignores an
+  `[exclusive]` table (edit_trait in mod.rs out of scope). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — the trait file keys and the `show` output table (human fields, `--json` as stored), both of which I extended
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — the kernel checks the rule on add_custom, and the refusals start with "exclusive window: ..." and name the field, so the CLI only parses and passes the rule on
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the pack form `[traits.exclusive]` with `on`/`start`/`end`; the trait file uses the same keys under `[exclusive]`, as it does for the other trait keys
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 unknown keys refused: using the kernel's `deny_unknown_fields` `ExclusiveWindow` covers this (tested)
+  Wiki: updated wiki/pages/cli/traits.md — the `[exclusive]` key of trait files and its refusals, `edit` ignoring the rule, `show` printing the rule, the new test file
+  Wiki: updated wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — the trait file now takes the rule as `[exclusive]` (TSK-057); this replaces "without it as of TSK-049"
+- 2026-11-18 Leader: sent to the reviewer (round 1).

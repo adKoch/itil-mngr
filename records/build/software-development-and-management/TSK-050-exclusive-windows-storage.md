@@ -67,3 +67,15 @@ Scenario: Rules added later
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ f4a5bbb.
+- 2026-11-18 Leader: worker submission @ fcd2c0b (on release/0.3 @ f4a5bbb); concurrency test looped 30/30.
+  Decision on the index question: one query using an index on the key field when present meets the constraint; new
+  databases get an index on the reservation's `resource` (TSK-054). Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number; change_record checks the record the edits leave once, so the window check runs on that record before the update.
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are run in a loop before they are trusted (the two-connection test was looped 30 times).
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — `for i in $(seq 30); do cargo test -q -p storage --test <file> || break; done` used for exclusive_windows_concurrent.
+  Wiki: also used wiki/pages/storage/indexes.md, wiki/pages/storage/query/sql.md (field_value_sql must be written into the SQL for an index to match; datetimes need itil_instant, so times are left to the kernel)
+  Wiki: also used wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (conflicts() skips the record itself by id, open means new or active)
+  Wiki: created wiki/pages/storage/persisting/exclusive-windows.md
+  Wiki: updated wiki/pages/storage/persisting/README.md, wiki/pages/storage/persisting/records.md, wiki/pages/storage/indexes.md
+  Wiki: missing — metamodel/fields-and-traits/exclusive-windows.md still says "the caller (storage, TSK-050) chooses `others`"; this is still true, but a link to storage/persisting/exclusive-windows.md would help (outside this task's scope, not edited)
+- 2026-11-18 Leader: sent to the reviewer (round 1).
