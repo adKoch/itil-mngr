@@ -8,10 +8,17 @@ branch: task/TSK-061-time-display-reservations
 depends_on: [TSK-060]
 scope: [crates/cli/src/failure/conflict.rs, crates/cli/src/failure/tests.rs, crates/cli/src/commands/reservations/**, crates/cli/tests/conflicts*.rs, crates/cli/tests/reservations*.rs, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/reservations.md, wiki/pages/cli/errors/**]
 wiki:
+  - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
+  - wiki/pages/metamodel/fields-and-traits/exclusive-windows.md   # what a conflict is and which times it names
+  - wiki/pages/cli/errors/README.md   # exit codes
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/reservations.md   # the closest model: the messages of reserve, release and extend, as TSK-055 built them
+- wiki/pages/cli/errors/records.md   # the conflict refusal ("is held by ...") and exit code 3
+- wiki/pages/cli/records/typed-times.md   # the zone and now of the context; TSK-060 adds the display on it (until then see the code of TSK-060)
 
 ## Goal
 A conflict and the messages of `reserve`, `release` and `extend` print their times in the people's form, in local

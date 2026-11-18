@@ -8,10 +8,17 @@ branch: task/TSK-059-time-display-kernel
 depends_on: []
 scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/time_display.rs, crates/kernel/src/time_display/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/time-display.md, wiki/pages/metamodel/README.md]
 wiki:
+  - wiki/pages/development/rust.md   # kernel code rules (module layout, tests, no new dependency)
+  - wiki/pages/metamodel/types/record-edits.md   # how datetime values are stored and checked on a change
+  - wiki/pages/metamodel/fields-and-traits/README.md   # the datetime field kind whose values are written
+  - wiki/pages/development/reviewing.md   # what the reviewer checks
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/metamodel/time-input.md   # the closest model: the same kernel module family, a given now and zone, no clock; the forms read today stay read (page time-display.md is written by this task)
+- wiki/pages/metamodel/development.md   # ADR-011 rule 3: what is written must be read back (the round-trip scenario)
 
 ## Goal
 The kernel writes a stored time for people as `DD.MM.YYYY HH:MM:SS` in a given zone, leaving out zero seconds and,

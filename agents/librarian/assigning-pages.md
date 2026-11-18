@@ -75,3 +75,8 @@
   cli/packs/README, cli/records/README, cli/setup/{indexes,me}, development/{defects,records,wiki}, importers/*,
   metamodel/types/type-example, storage/README, storage/persisting/removal, architecture/README.
 - Reviewer notes are untracked files (git keeps nothing): the 0.3 ones were folded into reviewing-probes-0-3.md.
+
+## References TSK-059..061 (0.3, rc.2 times for people)
+- 059 time-input (page time-display.md is its future page); 060 status/typed-times/records README; 061 reservations/errors/records.
+  Text time printers outside the three scopes: commands/records/related.rs (`shares name=value`, a datetime value prints
+  stored), commands/records/change.rs and create.rs print no times. cli/find/status.md (579 words) will need a split if 060 grows it.

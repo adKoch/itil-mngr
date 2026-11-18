@@ -8,10 +8,20 @@ branch: task/TSK-060-time-display-records
 depends_on: [TSK-059]
 scope: [crates/cli/src/context.rs, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
 wiki:
+  - wiki/pages/cli/find/list.md   # record list rows and time filters
+  - wiki/pages/cli/find/history.md   # history lines start with the time of the event
+  - wiki/pages/cli/commands.md   # how a global option is added and how binary tests are laid out
+  - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
+  - wiki/pages/cli/find/views.md   # view columns on record list --view
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/cli/find/status.md   # the closest model: status rows and view columns share one row printer with record list; TSK-058 columns
+- wiki/pages/cli/records/typed-times.md   # Context::local_now, ITIL_NOW, TZ and the typed-time reading that must also accept the new form
+- wiki/pages/cli/records/README.md   # `record show`: the lines (created, updated, values) to change
+- wiki/pages/metamodel/time-input.md   # the kernel side: the zone is given; TSK-059 adds the people's form here or in metamodel/time-display.md (exists after TSK-059)
 
 ## Goal
 Every time in the text output of `record show`, `record list`, `record history` and `itil status` (view columns
