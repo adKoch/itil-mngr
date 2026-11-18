@@ -1,7 +1,7 @@
 ---
 id: TSK-052
 title: "CLI: relative times wherever a time is typed"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-052-time-input-cli
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/query/view-running.md   # the kernel's relative offsets the new forms must agree with
   - wiki/pages/cli/errors/records.md   # the messages of an unreadable value
   - wiki/pages/development/reviewing-probes.md   # the binary has no clock override; tests write times relative to now
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -101,3 +101,9 @@ Scenario: Exact times as before
   Wiki: also used wiki/pages/cli/records/set.md — "the refusal lists both kinds of problem" (review finding 1)
   Wiki: updated wiki/pages/cli/records/set.md, wiki/pages/cli/records/typed-times.md, wiki/pages/cli/errors/records.md
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ 9b52480 passes all groups). Note:
+  `Command::Record` at clippy's large_enum_variant limit → TSK-055 (cli.rs in its scope). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/records/README.md — an unreadable value is `Failure::rejected`, listing every one; I checked that an unreadable `--due` on set now joins that list
+  Wiki: must-read wiki/pages/cli/find/list.md — `--due-before` is `due < TIME` with exit-code-1 refusals; this round leaves it unchanged
+  Wiki: must-read wiki/pages/cli/commands.md — `Failure::rejected` prints one `error:` line per problem and in JSON the heading plus the list; I checked this on the merged set refusal (human and `--json`)
+  Wiki: also used wiki/pages/cli/records/set.md (the refusal lists both kinds of problem; now true for `--due`), wiki/pages/cli/errors/records.md, wiki/pages/cli/records/typed-times.md, wiki/pages/development/reviewing.md (merge-result check)

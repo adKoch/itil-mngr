@@ -77,3 +77,4 @@ Scenario: Other refusals unchanged
   Wiki: must-read wiki/pages/cli/commands.md — "Add a `Failure` case only for a new exit code"; the conflict stays in `Refused` and only changes the exit code and output (suggestion 2)
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/development/reviewing-probes.md, wiki/pages/storage/persisting/exclusive-windows.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/errors/records.md
   Wiki: also used wiki/pages/cli/README.md (only points to errors/README.md for exit codes, still true)
+- 2026-11-18 Leader: merged into release/0.3 (04c80e2); `scripts/check.sh` all groups pass.
