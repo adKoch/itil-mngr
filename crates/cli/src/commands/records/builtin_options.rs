@@ -2,9 +2,10 @@
 //! decides whether the database's modes allow them.
 
 use clap::Args as ClapArgs;
-use kernel::{BuiltinEdit, BuiltinValue, KnownNames, RecordEdit};
+use kernel::{BuiltinEdit, BuiltinValue, KnownNames, LocalNow, RecordEdit};
 
 use super::given_twice::{assigned_names, given_to_both};
+use super::values::read_typed_time;
 
 #[derive(ClapArgs)]
 pub struct BuiltinOptions {
@@ -17,7 +18,8 @@ pub struct BuiltinOptions {
     /// The group that works on the record; the built-in trait assignment must be on
     #[arg(long = "group", value_name = "GROUP")]
     group: Option<String>,
-    /// When the record is due, for example 2026-11-01T12:00Z; the built-in trait due must be on
+    /// When the record is due, for example +2h, tomorrow 09:00 or 2026-11-01T12:00Z; the built-in trait due must
+    /// be on
     #[arg(long, value_name = "TIME")]
     due: Option<String>,
 }
@@ -33,6 +35,17 @@ impl BuiltinOptions {
         ]
         .into_iter()
         .filter_map(|(value, text)| Some((value, text.as_deref()?)))
+    }
+
+    /// The options with `--due` read as a typed time at `local` (`+2h`, `tomorrow 09:00`, REQ-003 §2.2), so the
+    /// record stores an exact time; the problem names the option, the input and the forms read.
+    pub fn read_times(self, local: &LocalNow) -> Result<Self, String> {
+        let due = self
+            .due
+            .map(|text| read_typed_time(&text, local))
+            .transpose()
+            .map_err(|reason| format!("--due: {reason}"))?;
+        Ok(Self { due, ..self })
     }
 
     /// The names of the values given, as `--set` and `--clear` write them (`assignment_group` for `--group`).

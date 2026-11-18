@@ -41,7 +41,7 @@ fn an_unknown_category_is_named_with_the_known_ones() {
 #[test]
 fn a_value_of_the_wrong_kind_is_named() {
     let number = refusal_of(&["--where", "priority<=high"]);
-    let time = refusal_of(&["--due-before", "tomorrow"]);
+    let time = refusal_of(&["--due-before", "soon"]);
     let unordered = refusal_of(&["--where", "configuration_item<x"]);
 
     assert_eq!(
@@ -55,7 +55,10 @@ fn a_value_of_the_wrong_kind_is_named() {
         time,
         (
             Some(1),
-            "error: due: expected a value of kind datetime\n".to_owned()
+            "error: --due-before: cannot read time \"soon\": give now, +2h, -30m, +1d (s, m, h, d, w), \
+             today or tomorrow with an optional HH:MM, or ISO 8601 (2026-11-20T08:00Z, \
+             2026-11-20T09:00+01:00, 2026-11-20)\n"
+                .to_owned()
         )
     );
     assert_eq!(unordered.0, Some(1));

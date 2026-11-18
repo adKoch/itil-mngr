@@ -2,9 +2,12 @@
 //! bounded number of each, so a huge query is refused naming the limit instead of failing in the database.
 
 use clap::Args as ClapArgs;
-use kernel::{BuiltinValue, Condition, FieldDefinition, Operand, Query, StateCategory, Test};
+use kernel::{
+    BuiltinValue, Condition, FieldDefinition, LocalNow, Operand, Query, StateCategory, Test,
+};
 use serde_json::Value;
 
+use super::super::values::read_typed_time;
 use super::reading::{read_filters, sort_of};
 use crate::failure::Failure;
 
@@ -36,7 +39,7 @@ pub struct FilterArgs {
     /// Only records in this scope
     #[arg(long, value_name = "SCOPE")]
     scope: Option<String>,
-    /// Only records due before this time
+    /// Only records due before this time, for example +2h, tomorrow or 2026-11-20T09:00Z
     #[arg(long, value_name = "TIME")]
     due_before: Option<String>,
     /// Only records whose title contains this text (ASCII letters in any case)
@@ -76,12 +79,19 @@ impl FilterArgs {
         }
     }
 
-    /// The query with these options added; a name is read by the kind of the field it names in `fields`.
-    pub fn narrow(&self, query: Query, fields: &[FieldDefinition]) -> Result<Query, Failure> {
+    /// The query with these options added; a name is read by the kind of the field it names in `fields`, a typed
+    /// time (`--due-before +2h`, `--where "planned_start<today 18:00"`) at `local`.
+    pub fn narrow(
+        &self,
+        query: Query,
+        fields: &[FieldDefinition],
+        local: &LocalNow,
+    ) -> Result<Query, Failure> {
         let mut query = query;
         query.categories = categories(&self.category)?;
-        query.conditions = read_filters(&self.filters, fields)?;
-        query.conditions.extend(self.builtin_conditions());
+        query.conditions = read_filters(&self.filters, fields, local)?;
+        let due_before = self.read_due_before(local)?;
+        query.conditions.extend(self.builtin_conditions(due_before));
         query.tags = self.tag.clone();
         query.title_contains = self.text.clone();
         query.sort = self.sort.iter().map(|key| sort_of(key, fields)).collect();
@@ -89,7 +99,20 @@ impl FilterArgs {
         Ok(query)
     }
 
-    fn builtin_conditions(&self) -> Vec<Condition> {
+    fn read_due_before(&self, local: &LocalNow) -> Result<Option<Value>, Failure> {
+        let Some(text) = &self.due_before else {
+            return Ok(None);
+        };
+        match read_typed_time(text, local) {
+            Ok(moment) => Ok(Some(Value::String(moment))),
+            Err(reason) => Err(Failure::rejected(
+                format!("--due-before: {reason}"),
+                Vec::new(),
+            )),
+        }
+    }
+
+    fn builtin_conditions(&self, due_before: Option<Value>) -> Vec<Condition> {
         let text = |given: &Option<String>| given.clone().map(Value::String);
         let tests = [
             (BuiltinValue::Assignee, text(&self.assignee).map(Test::Eq)),
@@ -98,7 +121,7 @@ impl FilterArgs {
                 self.unassigned.then_some(Test::Empty),
             ),
             (BuiltinValue::Scope, text(&self.scope).map(Test::Eq)),
-            (BuiltinValue::Due, text(&self.due_before).map(Test::Lt)),
+            (BuiltinValue::Due, due_before.map(Test::Lt)),
         ];
         let given = tests
             .into_iter()

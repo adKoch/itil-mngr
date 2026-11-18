@@ -1,7 +1,7 @@
 //! What `record set` is given, checked before the database is opened.
 
 use clap::Args as ClapArgs;
-use kernel::RecordEdit;
+use kernel::{LocalNow, RecordEdit};
 
 use super::super::builtin_options::BuiltinOptions;
 use super::super::given_twice::{assigned_names, given_to_both};
@@ -44,6 +44,15 @@ impl SetArgs {
     pub(super) fn check(&self) -> Result<(), Failure> {
         self.check_change_count()?;
         self.check_given_twice()
+    }
+
+    /// `--due` read as a typed time before the database is opened.
+    pub(super) fn read_times(mut self, local: &LocalNow) -> Result<Self, Failure> {
+        self.builtin = self
+            .builtin
+            .read_times(local)
+            .map_err(|problem| Failure::rejected(SET_REFUSED, vec![problem]))?;
+        Ok(self)
     }
 
     /// The title, description, tag and built-in edits, in that order: added tags, then removed ones.

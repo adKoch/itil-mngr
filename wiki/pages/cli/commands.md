@@ -15,6 +15,7 @@ the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `c
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
    `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock;
+   `context.local_now()` gives the time and local zone a typed time (`+2h`) is read at (`records/typed-times.md`);
    `context.me(&database)` gives who runs the command, or `None` (`setup/me.md`).
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.

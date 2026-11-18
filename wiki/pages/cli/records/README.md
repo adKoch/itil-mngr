@@ -12,12 +12,14 @@ the module is `crates/cli/src/commands/records/`.
 
 - A record is named by its key (`CHG-1`) or its id (ADR-010); an unknown one is refused by name.
 - `--set` reads the value by the field's kind (`values.rs`): number (whole numbers stay whole), bool (`true` or
-  `false`), a list as comma separated items read by the item kind, everything else (text, enum, datetime,
-  references) as text. An unreadable value is `Failure::rejected`, listing every one. A name no field has is passed
-  on as text so the kernel refuses it as unknown. The kernel checks everything else.
+  `false`), a datetime as a typed time (`+2h`, `tomorrow 09:00`, ISO 8601; `typed-times.md`), a list as comma
+  separated items read by the item kind, everything else (text, enum, references) as text. An unreadable value
+  is `Failure::rejected`, listing every one. A name no field has is passed on as text so the kernel refuses it as
+  unknown. The kernel checks everything else.
 - Built-in values (`../../metamodel/builtin-traits/README.md`, TSK-033): `--scope`, `--assignee`, `--group` and `--due`
-  (`builtin_options.rs`) give them as text; the kernel refuses one whose trait is off (`scope: cannot be set while
-  the built-in trait scope is off`, exit code 1, nothing saved) and checks the rest. `--set` and `--clear` with
+  (`builtin_options.rs`) give them as text, `--due` read as a typed time first; the kernel refuses one whose trait
+  is off (`scope: cannot be set while the built-in trait scope is off`, exit code 1, nothing saved) and checks the
+  rest. `--set` and `--clear` with
   `scope`, `assignee`, `assignment_group` or `due` reach the built-in value when the type has no field of that name
   (`values.rs`; Leader, 2026-10-13), so a 0.1 database whose types have the `assignment` trait keeps its fields.
   **show** prints each value held as `assignee: adam` after the description; JSON has them under
@@ -27,6 +29,8 @@ the module is `crates/cli/src/commands/records/`.
   **create** and **set** refuse an empty or blank `--title` or `--tag` (`title: is required`, `tag: is required`;
   the kernel's check).
 - **set** takes 1 to 100 changes of any option, saved as one change; the rules and refusals: `set.md`.
+- Typed times (`--set` on datetimes, `--due`, `list --where` and `--due-before`), `ITIL_NOW` and the local
+  zone: `typed-times.md`.
 - **list** (its filters, sort and limit) in `../find/list.md`, **history** in `../find/history.md`,
   **related** in `../find/related.md`.
 

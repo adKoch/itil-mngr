@@ -6,7 +6,7 @@ reviewed: 2026-11-18
 
 Built in TSK-051 (REQ-003 §2.2). `read_time(input, &LocalNow { now, zone })` turns what a person types for a time
 into a UTC `jiff::Timestamp`; `read_duration(input)` turns a length into a `jiff::SignedDuration`. Where the CLI
-accepts them is TSK-052.
+reads them (TSK-052): `../cli/records/typed-times.md`.
 
 ## What is read
 - `now`: the given `now`.

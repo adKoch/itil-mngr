@@ -20,7 +20,9 @@ Split from `../records/README.md` (the other `itil record` commands); the histor
   An unknown type or trait is refused here; everything else is checked by the kernel's `Query::plan`.
 - `--where name<op>value` with `=`, `!=`, `<`, `<=`, `>`, `>=` (the first operator character ends the name).
   `name=` tests for no value, `name!=` for any value. The value is read by the field's kind like `--set`
-  (`values.rs`, `../records/README.md`); a list field is tested by one item of its item kind.
+  (`values.rs`, `../records/README.md`); a list field is tested by one item of its item kind. A time, on a datetime
+  field or on `due`, `created`, `updated`, is a typed time read in local time (`planned_start<today 18:00`,
+  `../records/typed-times.md`), and so is `--due-before`.
 - A name (in `--where` and `--sort`) is a field of the types reached (all types without `--type` or `--trait`),
   else a built-in value (`scope`, `assignee`, `assignment_group`, `due`), else `created` / `updated` (or
   `created_at` / `updated_at`); any other name goes to the kernel as a field, which refuses it as unknown.
@@ -33,12 +35,13 @@ Split from `../records/README.md` (the other `itil record` commands); the histor
   times each, `--sort` 10, `--text` 1,000 characters (`list/filters.rs`). Over one:
   `--tag can be given at most 50 times`.
 - Refusals, exit code 1: an unreadable filter (`"x" is not a filter such as name=value …`) or value
-  (`priority: "high" is not a number`) lists each one; an unknown category names the known ones; the kernel's
-  `QueryError` is passed on as one line (`no type queried has a field "colour"`, `due: expected a value of kind
-  datetime`, `configuration_item: a text has no order; …`, `no type queried has a state "x"`).
+  (`priority: "high" is not a number`, `due: cannot read time "soon": give …`) lists each one; an unreadable
+  `--due-before` is one line (`--due-before: cannot read time …`); an unknown category names the known ones; the
+  kernel's `QueryError` is passed on as one line (`no type queried has a field "colour"`,
+  `configuration_item: a text has no order; …`, `no type queried has a state "x"`).
 
 ## Tests
 `crates/cli/tests/records_list_and_history.rs` (also history), `records_filters.rs` and
 `records_filters_refusals.rs` (a pack database from `records_filters_support.rs`: four records that differ in every
 filtered value); unit tests in `list/filters/tests.rs` (bounds, built-in options, categories) and
-`list/reading/tests.rs` (operators, names).
+`list/reading/tests.rs` (operators, names, typed times); typed times through the binary in `records_times.rs`.
