@@ -79,3 +79,9 @@ Scenario: Unreadable input
   Wiki: must-read wiki/pages/architecture/README.md — the kernel reads no clock and no time zone; jiff is built `default-features = false, features = ["std"]`. The code takes `now` and `zone` from `LocalNow` and adds no features.
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/development.md, wiki/guidelines.md, .claude/rules/clean-code.md
   Wiki: missing — jiff's `civil::DateTime` parser drops RFC 9557 `[zone]` annotations, so a fallback from `Timestamp` to a local datetime misreads them (note left in agents/reviewer/jiff-parsing-probes.md)
+- 2026-11-18 Leader: worker submission round 2 @ 895f7e6 (read from the worker's file; the hand-back was refused):
+  a time naming a zone (`[...]`) is refused; `today 14` tested; friendly spans documented. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/query/view-running.md — `{"now": ...}` is a jiff span, friendly or ISO 8601, with a day counted as 24 hours; months and years are not read. `offset_of` reads offsets the same way.
+  Wiki: must-read wiki/pages/architecture/README.md — jiff is built without its zone database features, so the caller passes the time zone in; this is also why a time naming a zone is refused rather than honoured.
+  Wiki: updated wiki/pages/metamodel/time-input.md — why a time naming a zone is refused, the bare hour after today or tomorrow, and the extra friendly span forms
+- 2026-11-18 Leader: sent to the reviewer (round 2).

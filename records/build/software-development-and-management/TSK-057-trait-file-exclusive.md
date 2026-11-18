@@ -58,3 +58,4 @@ Scenario: Trait files without the rule
 - 2026-11-18 Leader: created from the TSK-049 submission (gap: the CLI's trait file has no key for the rule).
 - 2026-11-18 Leader: references set by the librarian @ d48e335; scope adds
   wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (it says the trait file has no key for the rule).
+- 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ 13ebfb9.
