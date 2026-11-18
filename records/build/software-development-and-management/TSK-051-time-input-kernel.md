@@ -90,3 +90,4 @@ Scenario: Unreadable input
   Wiki: must-read wiki/pages/architecture/README.md — the kernel reads no clock and no time zone, and jiff is built without zone-database features. So the kernel can't resolve a `[zone]` name, and refusing it is correct.
   Wiki: read wiki/pages/development/reviewing.md (how to check a merge on a moved release branch), wiki/pages/metamodel/time-input.md
   Wiki: missing — jiff's `civil::DateTime` parser drops RFC 9557 annotations (a note for the librarian is in /home/adam/projects/itil-mngr/agents/reviewer/jiff-parsing-probes.md)
+- 2026-11-18 Leader: merged into release/0.3 (72aa4d1); `scripts/check.sh` all groups pass.

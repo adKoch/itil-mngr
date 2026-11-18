@@ -1,7 +1,7 @@
 ---
 id: TSK-052
 title: "CLI: relative times wherever a time is typed"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-052-time-input-cli
