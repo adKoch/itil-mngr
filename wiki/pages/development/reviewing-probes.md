@@ -26,8 +26,9 @@ Reviews of release 0.2 (reviewer notes, folded in here). It is description; `rev
 Old-release databases, planted values and `sqlite3`: `../testing/old-databases.md`. Probes for this review:
 - A name that reaches SQL text (index names, JSON paths) needs probes with `"`, `'`, `;` and `$.a[0]`; a `"` in
   a stored name ends SQLite's JSON path label, so the value reads as none, without error.
-- The lint group counts function length (`rust.md`), except for the functions in its baseline file: count a touched
-  one of those by hand (awk from the `fn` line to the closing brace). Check that an exception comment says why.
+- The lint group counts function length (`rust.md`). Its baseline matches by file and name: a new function named
+  like a listed one in the same file passes up to the listed length, so count it by hand (awk from the `fn` line
+  to the closing brace). Check that an exception comment says why.
 - A timing test prints its times only when it fails (`../testing/timing-and-load.md`): copy it with the assertion
   replaced by `false` and read the "took" lines in the throwaway worktree.
 - Views and times: bounds are counted after a view is resolved (`../storage/query/view-running.md`),

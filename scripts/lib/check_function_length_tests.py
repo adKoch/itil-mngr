@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Tests of check_function_length.py; the lint group runs them before the check itself."""
+"""Tests of check_function_length.py and the modules it uses; the lint group runs them first."""
 
 import unittest
 from pathlib import Path
 
-from check_function_length import LongFunction, functions_in
+from check_function_length import LongFunction, is_listed
+from rust_functions import functions_in
 
 
 def rust_function(length: int, above: str = "") -> str:
@@ -63,12 +64,29 @@ class Counting(unittest.TestCase):
 
 class Report(unittest.TestCase):
     def test_the_report_names_the_file_the_function_its_line_and_its_length(self):
-        found = LongFunction(Path("crates/a.rs"), only_function("\n" + rust_function(21)))
-        self.assertEqual(
-            found.describe(),
-            "crates/a.rs:2: fn sample is 21 lines, over the limit of 20"
-            " (clean-code rule 1: split it)",
+        found = long_sample(21, above="\n")
+        self.assertTrue(
+            found.describe().startswith(
+                "crates/a.rs:2: fn sample is 21 lines, over the limit of 20"
+            )
         )
+
+    def test_the_report_of_an_unmarked_function_names_the_exception_mark(self):
+        self.assertIn("`clean-code exception`", long_sample(21).describe())
+
+
+class Baseline(unittest.TestCase):
+    def test_a_listed_function_passes_until_it_grows_past_its_listed_length(self):
+        baseline = {"crates/a.rs sample": 25}
+        self.assertTrue(is_listed(long_sample(25), baseline))
+        self.assertFalse(is_listed(long_sample(26), baseline))
+
+    def test_a_function_of_another_file_is_not_listed(self):
+        self.assertFalse(is_listed(long_sample(25), {"crates/b.rs sample": 25}))
+
+
+def long_sample(length: int, above: str = "") -> LongFunction:
+    return LongFunction(Path("crates/a.rs"), only_function(rust_function(length, above)))
 
 
 if __name__ == "__main__":

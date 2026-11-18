@@ -10,7 +10,8 @@ other pages.
 ## What the checks miss
 - The lint group fails a Rust file over the hard ceiling only. A file over the soft limit (rule 11 of
   `.claude/rules/clean-code.md`) passes it: run `wc -l` on every touched `.rs` file and look for the one-line
-  exception comment. Function length is linted (`rust.md`).
+  exception comment. The file limits hold for `scripts/**/*.py` too, which no check counts. Function length is
+  linted for Rust only (`rust.md`).
 - The `wiki` group compares agent definitions with wiki rule lines, not wiki pages with `.claude/rules/`. A page that
   describes a check names it and links the rule; it does not repeat the rule's numbers.
 - A duplicate check in a reader or importer: test it with a key already stored with identical content as well as a

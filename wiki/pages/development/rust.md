@@ -1,5 +1,5 @@
 ---
-covers: [Cargo.toml, flake.nix, crates/*/Cargo.toml, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py, scripts/lib/check_function_length*.py, scripts/lib/function_length_baseline.txt]
+covers: [Cargo.toml, flake.nix, crates/*/Cargo.toml, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py, scripts/lib/check_function_length*.py, scripts/lib/rust_*.py, scripts/lib/function_length_baseline.txt]
 reviewed: 2026-11-18
 ---
 # Rust
@@ -31,8 +31,10 @@ reviewed: 2026-11-18
   comment and attribute lines right above the `fn` line include a `//` line with `clean-code exception`, e.g.
   `// One arm per event kind reads better than splitting the match (clean-code exception).`
   The function limits are rule 1. Give it file paths to check sample files: `nix develop -c python3 ... a.rs`.
-- `scripts/lib/function_length_baseline.txt` lists the functions too long when the check came (`<file> <fn>`): they
-  are counted apart and do not fail it. Remove a line when its function is split; never add one.
+  The counting is in `rust_functions.py`; `rust_literals.py` blanks comments and literals first.
+- `scripts/lib/function_length_baseline.txt` lists the functions too long when the check came
+  (`<file> <fn> <length>`): they pass while no longer than listed. The check names a listed function that is no
+  longer long, without failing; remove its line then. Never add one.
 - Commit `Cargo.lock`; the flake and the check groups build with `--locked`.
 - **Rule (ADR-011):** a dependency of `kernel` is declared without the default features that do IO (e.g. `jiff`
   without its system time-zone features); `cargo tree -p kernel -e features` shows them
