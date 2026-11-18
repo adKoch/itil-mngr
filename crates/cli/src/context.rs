@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
-use kernel::LocalNow;
+use kernel::{LocalNow, write_time, write_time_utc};
 use storage::{Database, Environment, resolve_database_path};
 
 use crate::failure::Failure;
@@ -20,6 +20,8 @@ pub enum Format {
 pub struct GlobalOptions {
     pub explicit_path: Option<PathBuf>,
     pub format: Format,
+    /// `--utc`: times print in UTC, not in the local zone.
+    pub utc: bool,
 }
 
 /// A database file that is open, with the path it was found at.
@@ -60,11 +62,12 @@ pub struct Context {
 }
 
 /// What the environment says about the time a typed time is read at: `ITIL_NOW` fixes now (for tests), `TZ` and
-/// `TZDIR` name the local time zone.
+/// `TZDIR` name the local time zone; `ITIL_UTC` prints times in UTC.
 struct ClockSettings {
     fixed_now: Option<String>,
     zone: Option<String>,
     zone_folder: Option<PathBuf>,
+    utc: Option<String>,
 }
 
 /// Where the system keeps its time zone, and the zone files when `TZDIR` is not set.
@@ -83,6 +86,7 @@ impl Context {
                 fixed_now: std::env::var("ITIL_NOW").ok(),
                 zone: std::env::var("TZ").ok(),
                 zone_folder: std::env::var_os("TZDIR").map(PathBuf::from),
+                utc: std::env::var("ITIL_UTC").ok(),
             },
         }
     }
@@ -141,6 +145,16 @@ impl Context {
         })
     }
 
+    /// How times print for people (REQ-003 §6): in the local zone, or in UTC with `--utc` or `ITIL_UTC` set to
+    /// anything but empty or `0`. Only text output uses it; JSON gives the stored times.
+    pub fn time_writer(&self) -> TimeWriter {
+        if self.options.utc || self.clock.utc_requested() {
+            TimeWriter::utc()
+        } else {
+            TimeWriter::local(self.clock.local_zone())
+        }
+    }
+
     pub fn print(&self, report: &impl Report) -> Result<(), Failure> {
         Ok(self.write_report(report, io::stdout())?)
     }
@@ -166,7 +180,43 @@ fn fixed_now(text: &str) -> Result<Timestamp, Failure> {
     })
 }
 
+/// Writes a time the way people read it (`18.11.2026 14:30`), in the local zone or, without one, in UTC.
+pub struct TimeWriter {
+    zone: Option<TimeZone>,
+}
+
+impl TimeWriter {
+    pub fn local(zone: TimeZone) -> Self {
+        Self { zone: Some(zone) }
+    }
+
+    pub fn utc() -> Self {
+        Self { zone: None }
+    }
+
+    pub fn write(&self, moment: Timestamp) -> String {
+        match &self.zone {
+            Some(zone) => write_time(moment, zone),
+            None => write_time_utc(moment),
+        }
+    }
+
+    /// A stored time for people; a text that is no exact time is given back as stored.
+    pub fn write_stored(&self, stored: &str) -> String {
+        match stored.parse() {
+            Ok(moment) => self.write(moment),
+            Err(_) => stored.to_owned(),
+        }
+    }
+}
+
 impl ClockSettings {
+    fn utc_requested(&self) -> bool {
+        self.utc
+            .as_deref()
+            .is_some_and(|value| !value.is_empty() && value != "0")
+    }
+
     /// A zone that cannot be read is passed over, down to UTC, so no command fails for want of a zone.
     fn local_zone(&self) -> TimeZone {
         self.zone_of_tz()

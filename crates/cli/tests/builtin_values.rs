@@ -12,7 +12,7 @@ fn created_values_are_shown_in_text_and_json() {
 
     let shown = itil.succeeds(&["record", "show", "INC-1"]);
 
-    let lines = "assignee: adam\nassignment_group: dba\ndue: 2026-11-01T12:00Z\n";
+    let lines = "assignee: adam\nassignment_group: dba\ndue: 01.11.2026 12:00\n";
     assert!(shown.ends_with(lines), "{shown}");
     assert_eq!(
         itil.builtin_of("INC-1"),
@@ -43,7 +43,7 @@ fn set_changes_the_assignee_group_and_due_and_logs_each_change() {
         [
             "assignee: \"adam\" -> \"bob\"",
             "assignment_group: \"dba\" -> \"ops\"",
-            "due: \"2026-11-01T12:00Z\" -> \"2026-12-01T00:00Z\""
+            "due: 01.11.2026 12:00 -> 01.12.2026"
         ]
     );
 }

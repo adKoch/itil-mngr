@@ -5,7 +5,8 @@ reviewed: 2026-11-18
 # Typed times in record commands
 
 Built in TSK-052 (REQ-003 §2.2). Where a record command takes a time, it reads the forms of the kernel's
-`read_time` (`../../metamodel/time-input.md`): `now`, `+2h`, `-30m`, `+1d`, `today 14:00`, `tomorrow`, ISO 8601.
+`read_time` (`../../metamodel/time-input.md`): `now`, `+2h`, `-30m`, `+1d`, `today 14:00`, `tomorrow`, ISO 8601,
+and the people's form the text output prints (`19.11.2026 09:00`, `… UTC`; `times-for-people.md`).
 
 ## Where
 - `--set name=value` on a datetime field, and on each item of a list of datetimes (`values.rs`, `read_value`).

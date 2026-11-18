@@ -35,7 +35,7 @@ fn four_reservations(itil: &Itil) -> Vec<Window> {
 }
 
 fn reserved_section(itil: &Itil) -> String {
-    let status = itil.run_as(Some("adam"), &["status"]).stdout;
+    let status = itil.run_as(Some("adam"), &["status", "--utc"]).stdout;
     let section = status.split("Reserved (reserved)").nth(1);
     section
         .expect("the reserved view")
@@ -43,6 +43,11 @@ fn reserved_section(itil: &Itil) -> String {
         .next()
         .unwrap()
         .to_string()
+}
+
+/// A stored time as `--utc` text output writes it (TSK-060).
+fn in_utc(stored: &str) -> String {
+    kernel::write_time_utc(stored.parse().expect("a stored time"))
 }
 
 fn assert_row(section: &str, key: &str, words: [&str; 4]) {
@@ -59,6 +64,8 @@ fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
     let windows = four_reservations(&itil);
     let section = reserved_section(&itil);
     let (first, second) = (&windows[0], &windows[1]);
+    let first = (in_utc(&first.0), in_utc(&first.1));
+    let second = (in_utc(&second.0), in_utc(&second.1));
     assert_row(&section, "RSV-1", ["RES-1", "alice", &first.0, &first.1]);
     assert_row(&section, "RSV-2", ["RES-2", "bob", &second.0, &second.1]);
     assert!(

@@ -13,5 +13,6 @@ pub struct Args {
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     let opened = context.open_database()?;
     let record = opened.database.record(&args.record)?;
-    context.print(&RecordDetails(record))
+    let times = context.time_writer();
+    context.print(&RecordDetails { record, times })
 }

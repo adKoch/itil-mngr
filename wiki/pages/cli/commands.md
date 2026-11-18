@@ -18,6 +18,7 @@ the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `c
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
    `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock;
    `context.local_now()` gives the time and local zone a typed time (`+2h`) is read at (`records/typed-times.md`);
+   `context.time_writer()` writes a time in text output for people (`records/times-for-people.md`);
    `context.me(&database)` gives who runs the command, or `None` (`setup/me.md`).
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.
@@ -39,6 +40,6 @@ the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `c
 
 ## Testing
 - Binary tests use `tests/support/mod.rs`: `Sandbox::new().itil()` runs the binary with `HOME` in a temporary folder
-  and `ITIL_DB` and `XDG_DATA_HOME` unset; pass `--db` with `sandbox.path("name.db")`.
+  and `ITIL_DB` and `XDG_DATA_HOME` unset, and `TZ=UTC0`; pass `--db` with `sandbox.path("name.db")`.
 - Check stdout, stderr and the exit code of each scenario. Unit tests of a type go in its `tests.rs` child module.
 - Tests never touch the default database path (`../testing/README.md`).

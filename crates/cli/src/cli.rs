@@ -23,6 +23,9 @@ pub struct Cli {
     /// Print one JSON object on stdout; errors become one JSON object on stderr
     #[arg(long, global = true)]
     json: bool,
+    /// Print times in UTC, not in the local zone; ITIL_UTC=1 does the same
+    #[arg(long, global = true)]
+    utc: bool,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -75,6 +78,7 @@ impl Cli {
         GlobalOptions {
             explicit_path: self.database.clone(),
             format,
+            utc: self.utc,
         }
     }
 }

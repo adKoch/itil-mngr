@@ -1,12 +1,14 @@
 ---
 covers: [crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Record history
 
 Split from `list.md`. `itil record history <record>`:
 
-- Prints `time  change` per event, oldest first: `created`, `field: old -> new` (`(none)` for no value),
+- Prints `time  change` per event, oldest first, the time and the times changed (a datetime field, the due)
+  written for people, unquoted (`../records/times-for-people.md`): `created`, `field: old -> new` (`(none)` for
+  no value),
   `title: "old" -> "new"`, `description: (none) -> "text"`, `tagged <tag>`, `untagged <tag>`, `moved a -> b`,
   a trait removal's `field: value -> (none), the trait <key> was removed`, and the links the record starts:
   `linked <kind> <key>`, `unlinked <kind> <key>` (`../../metamodel/relations.md`). JSON is an array of

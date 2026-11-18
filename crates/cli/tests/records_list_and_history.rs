@@ -142,7 +142,7 @@ fn the_history_lists_the_events_in_order_with_old_and_new_values() {
     let lines: Vec<&str> = text.lines().collect();
     assert!(lines[0].contains("created CHG-1 \"Upgrade DB\" in new"));
     assert!(lines[1].contains("moved new -> assess"));
-    assert!(lines[2].contains("planned_end: \"2026-11-02T09:00Z\" -> \"2026-11-03T09:00Z\""));
+    assert!(lines[2].contains("planned_end: 02.11.2026 09:00 -> 03.11.2026 09:00"));
 }
 
 #[test]

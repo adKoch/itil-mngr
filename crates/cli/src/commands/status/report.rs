@@ -4,6 +4,7 @@ use kernel::{Operand, Record};
 use serde_json::{Value, json};
 
 use crate::commands::records::record_rows;
+use crate::context::TimeWriter;
 use crate::failure::HOW_TO_SET_ME;
 use crate::report::Report;
 
@@ -24,13 +25,15 @@ pub struct Section {
     pub columns: Vec<Operand>,
 }
 
+/// The sections, with the times in their columns written by `times`.
 pub struct Dashboard {
     sections: Vec<Section>,
+    times: TimeWriter,
 }
 
 impl Dashboard {
-    pub fn new(sections: Vec<Section>) -> Self {
-        Self { sections }
+    pub fn new(sections: Vec<Section>, times: TimeWriter) -> Self {
+        Self { sections, times }
     }
 
     fn skips_a_view(&self) -> bool {
@@ -48,7 +51,8 @@ impl Report for Dashboard {
         if self.sections.is_empty() {
             return "no views in the dashboard".to_owned();
         }
-        let mut blocks: Vec<String> = self.sections.iter().map(section_text).collect();
+        let sections = self.sections.iter();
+        let mut blocks: Vec<String> = sections.map(|section| self.section_text(section)).collect();
         if self.skips_a_view() {
             blocks.push(format!("to see them, {HOW_TO_SET_ME}"));
         }
@@ -62,26 +66,28 @@ impl Report for Dashboard {
     }
 }
 
-fn section_text(section: &Section) -> String {
-    let heading = format!("{} ({})", section.name, section.key);
-    let body = match &section.outcome {
-        Outcome::Records(records) if records.is_empty() => vec!["  no records".to_owned()],
-        Outcome::Records(records) => indented_rows(records, &section.columns),
-        Outcome::SkippedWithoutMe => vec![format!("  {SKIPPED}")],
-        Outcome::Refused(reason) => vec![format!("  refused: {reason}")],
-    };
-    std::iter::once(heading)
-        .chain(body)
-        .collect::<Vec<_>>()
-        .join("\n")
-}
+impl Dashboard {
+    fn section_text(&self, section: &Section) -> String {
+        let heading = format!("{} ({})", section.name, section.key);
+        let body = match &section.outcome {
+            Outcome::Records(records) if records.is_empty() => vec!["  no records".to_owned()],
+            Outcome::Records(records) => self.indented_rows(records, &section.columns),
+            Outcome::SkippedWithoutMe => vec![format!("  {SKIPPED}")],
+            Outcome::Refused(reason) => vec![format!("  refused: {reason}")],
+        };
+        std::iter::once(heading)
+            .chain(body)
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
 
-/// The lines `record list` prints, with the view's columns, indented under its name.
-fn indented_rows(records: &[Record], columns: &[Operand]) -> Vec<String> {
-    record_rows(records, columns)
-        .into_iter()
-        .map(|row| format!("  {row}"))
-        .collect()
+    /// The lines `record list` prints, with the view's columns, indented under its name.
+    fn indented_rows(&self, records: &[Record], columns: &[Operand]) -> Vec<String> {
+        record_rows(records, columns, &self.times)
+            .into_iter()
+            .map(|row| format!("  {row}"))
+            .collect()
+    }
 }
 
 fn section_json(section: &Section) -> Value {

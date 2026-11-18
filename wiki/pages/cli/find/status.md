@@ -36,7 +36,8 @@ No "watching" view: events record no actor in 0.2 (Leader, 2026-10-13).
 Human: per view a heading `Name (key)`, then its records indented, in the line `record list` prints
 (`key  state  title`, from `records::record_rows` in `records/output.rs`, so the two cannot drift), or
 `no records`; views apart by a blank line. A view's `columns` (`view-files.md`) sit between state and title,
-each padded to its longest value: a text as is, list items apart by `, `, `-` for none.
+each padded to its longest value: a text as is, a time for people (`../records/times-for-people.md`), list
+items apart by `, `, `-` for none.
 `--json`: `{"views": [{"key", "name", "records": [record]}]}`, one object per view; a record as `record list`
 gives it; columns change nothing in it.
 

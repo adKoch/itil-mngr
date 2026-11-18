@@ -32,7 +32,7 @@ fn release_leaves_the_same_history_as_record_set_and_move() {
     let history = itil.as_user("adam", NOW, &["record", "history", &released]);
     let lines = text(&history.stdout);
     assert!(
-        lines.contains(&format!("end: \"{IN_TWO_HOURS}\" -> \"{IN_AN_HOUR}\"")),
+        lines.contains("end: 18.11.2026 11:15 -> 18.11.2026 10:15"),
         "{lines}"
     );
     assert!(lines.contains("moved open -> done"), "{lines}");
