@@ -3,6 +3,7 @@ use kernel::{BuiltinValue, Operand, Query, StateCategory, Test};
 use serde_json::json;
 
 use super::{FilterArgs, MAX_REPEATED, MAX_SORT_KEYS, MAX_TEXT};
+use crate::commands::records::values::test_clock::warsaw_morning;
 
 #[derive(Parser)]
 struct Options {
@@ -54,6 +55,13 @@ fn a_text_over_its_limit_is_refused() {
     );
 }
 
+/// The query the options build, with no fields, at the test time.
+fn narrowed(given: &FilterArgs) -> Query {
+    given
+        .narrow(Query::new(), &[], &warsaw_morning())
+        .expect("the query is built")
+}
+
 #[test]
 fn the_builtin_options_become_conditions_on_the_builtin_values() {
     let given = filters(&[
@@ -64,7 +72,7 @@ fn the_builtin_options_become_conditions_on_the_builtin_values() {
         "2026-11-01T00:00Z",
     ]);
 
-    let query = given.narrow(Query::new(), &[]).expect("the query is built");
+    let query = narrowed(&given);
 
     let tests: Vec<(Operand, Test)> = query
         .conditions
@@ -88,12 +96,28 @@ fn the_builtin_options_become_conditions_on_the_builtin_values() {
 }
 
 #[test]
+fn due_before_reads_a_typed_time_and_names_one_it_cannot_read() {
+    let typed = filters(&["--due-before", "tomorrow"]);
+    let unreadable = filters(&["--due-before", "soon"]);
+
+    let mut query = narrowed(&typed);
+    let refused = unreadable.narrow(Query::new(), &[], &warsaw_morning());
+
+    let due = query.conditions.remove(0).test;
+    assert_eq!(due, Test::Lt(json!("2026-11-18T23:00:00Z")));
+    let refused = refused.expect_err("refused").to_string();
+    assert!(refused.starts_with("--due-before: cannot read time \"soon\""));
+}
+
+#[test]
 fn categories_are_read_and_an_unknown_one_is_named() {
     let known = filters(&["--category", "active", "--category", "done"]);
     let unknown = filters(&["--category", "busy"]);
 
-    let query = known.narrow(Query::new(), &[]).expect("the query is built");
-    let refused = unknown.narrow(Query::new(), &[]).expect_err("refused");
+    let query = narrowed(&known);
+    let refused = unknown
+        .narrow(Query::new(), &[], &warsaw_morning())
+        .expect_err("refused");
 
     assert_eq!(
         query.categories,
@@ -106,7 +130,7 @@ fn categories_are_read_and_an_unknown_one_is_named() {
 fn a_sort_key_may_start_with_a_dash() {
     let given = filters(&["--sort", "-updated", "--limit", "5"]);
 
-    let query = given.narrow(Query::new(), &[]).expect("the query is built");
+    let query = narrowed(&given);
 
     assert!(query.sort[0].descending);
     assert_eq!(query.limit, Some(5));

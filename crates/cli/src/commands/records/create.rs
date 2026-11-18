@@ -1,5 +1,5 @@
 use clap::Args as ClapArgs;
-use kernel::NewRecord;
+use kernel::{LocalNow, NewRecord};
 
 use super::builtin_options::BuiltinOptions;
 use super::lookup::fields_of;
@@ -31,9 +31,11 @@ pub struct Args {
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     check_given_twice(&args)?;
+    let local = context.local_now()?;
+    let args = read_times(args, &local)?;
     let mut opened = context.open_database()?;
     let fields = fields_of(&opened.database, &args.type_key)?;
-    let assignments = read_assignments(&args.assignments, &fields)?;
+    let assignments = read_assignments(&args.assignments, &fields, &local)?;
     let draft = assignments
         .into_iter()
         .fold(new_record(&args), with_assignment);
@@ -53,6 +55,15 @@ fn check_given_twice(args: &Args) -> Result<(), Failure> {
         return Ok(());
     }
     Err(Failure::rejected(CREATE_REFUSED, problems))
+}
+
+/// `--due` read as a typed time before the database is opened.
+fn read_times(mut args: Args, local: &LocalNow) -> Result<Args, Failure> {
+    args.builtin = args.builtin.read_times(local);
+    match args.builtin.unreadable_due() {
+        Some(problem) => Err(Failure::rejected(CREATE_REFUSED, vec![problem.to_owned()])),
+        None => Ok(args),
+    }
 }
 
 /// The title, description, tags and built-in options, then the `--set` values.

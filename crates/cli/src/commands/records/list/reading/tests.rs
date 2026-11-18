@@ -2,6 +2,7 @@ use kernel::{BuiltinValue, FieldDefinition, FieldKind, Operand, Sort, Test};
 use serde_json::json;
 
 use super::{read_filter, sort_of};
+use crate::commands::records::values::test_clock::warsaw_morning;
 
 fn fields() -> Vec<FieldDefinition> {
     vec![
@@ -9,11 +10,12 @@ fn fields() -> Vec<FieldDefinition> {
         FieldDefinition::new("known_error", FieldKind::Bool),
         FieldDefinition::new("labels", FieldKind::List(Box::new(FieldKind::Number))),
         FieldDefinition::new("configuration_item", FieldKind::Text),
+        FieldDefinition::new("planned_start", FieldKind::Datetime),
     ]
 }
 
 fn test_of(text: &str) -> Test {
-    read_filter(text, &fields())
+    read_filter(text, &fields(), &warsaw_morning())
         .expect("the filter is read")
         .test
 }
@@ -47,7 +49,8 @@ fn an_empty_value_tests_whether_a_value_is_held() {
 
 #[test]
 fn an_unreadable_filter_or_value_is_named() {
-    let problem = |text| read_filter(text, &fields()).expect_err("the filter is refused");
+    let problem =
+        |text| read_filter(text, &fields(), &warsaw_morning()).expect_err("the filter is refused");
 
     assert!(problem("priority").contains("\"priority\" is not a filter"));
     assert!(problem("=2").contains("\"=2\" is not a filter"));
@@ -60,7 +63,11 @@ fn an_unreadable_filter_or_value_is_named() {
 
 #[test]
 fn a_name_no_field_has_is_a_builtin_value_a_time_or_an_unknown_field() {
-    let operand = |text| read_filter(text, &fields()).expect("read").on;
+    let operand = |text| {
+        read_filter(text, &fields(), &warsaw_morning())
+            .expect("read")
+            .on
+    };
 
     assert_eq!(
         operand("assignee=adam"),
@@ -89,4 +96,27 @@ fn a_leading_dash_sorts_descending() {
             descending: false
         }
     );
+}
+
+#[test]
+fn a_typed_time_compares_with_the_utc_time_it_names() {
+    let at = |text| Test::Lt(json!(text));
+
+    assert_eq!(
+        test_of("planned_start<today 18:00"),
+        at("2026-11-18T17:00:00Z")
+    );
+    assert_eq!(test_of("due<+2h"), at("2026-11-18T11:15:00Z"));
+    assert_eq!(test_of("created<-1d"), at("2026-11-17T09:15:00Z"));
+    assert_eq!(
+        test_of("updated<2026-01-01T00:00Z"),
+        at("2026-01-01T00:00Z")
+    );
+}
+
+#[test]
+fn an_unreadable_time_names_the_name_and_the_input() {
+    let problem = read_filter("due<soon", &fields(), &warsaw_morning()).expect_err("refused");
+
+    assert!(problem.starts_with("due: cannot read time \"soon\": give now"));
 }

@@ -1,6 +1,7 @@
 use kernel::{BuiltinEdit, BuiltinValue, FieldDefinition, FieldEdit, FieldKind, RecordEdit};
 use serde_json::{Value, json};
 
+use super::test_clock::warsaw_morning;
 use super::{Assignment, clear_edit, read_assignments, read_each_assignment};
 
 fn fields() -> Vec<FieldDefinition> {
@@ -14,7 +15,7 @@ fn fields() -> Vec<FieldDefinition> {
 
 fn read(raw: &[&str]) -> Result<Vec<Value>, Vec<String>> {
     let raw: Vec<String> = raw.iter().map(ToString::to_string).collect();
-    read_assignments(&raw, &fields())
+    read_assignments(&raw, &fields(), &warsaw_morning())
         .map(|all| all.into_iter().map(value_of).collect())
         .map_err(|failure| failure.problems())
 }
@@ -67,7 +68,7 @@ fn each_assignment_is_either_read_or_described() {
         .map(ToString::to_string)
         .collect();
 
-    let read = read_each_assignment(&raw, &fields());
+    let read = read_each_assignment(&raw, &fields(), &warsaw_morning());
 
     assert_eq!(read.readable.len(), 1);
     assert_eq!(
@@ -83,7 +84,7 @@ fn each_assignment_is_either_read_or_described() {
 fn a_built_in_value_name_no_field_has_sets_the_built_in_value_as_text() {
     let raw = vec!["due=2026-11-01T12:00Z".to_owned()];
 
-    let read = read_assignments(&raw, &fields()).unwrap();
+    let read = read_assignments(&raw, &fields(), &warsaw_morning()).unwrap();
 
     let expected = Assignment::Builtin {
         value: BuiltinValue::Due,
@@ -98,7 +99,7 @@ fn a_field_named_like_a_built_in_value_stays_a_field() {
     fields.push(FieldDefinition::new("assignee", FieldKind::UserReference));
     let raw = vec!["assignee=adam".to_owned()];
 
-    let read = read_assignments(&raw, &fields).unwrap();
+    let read = read_assignments(&raw, &fields, &warsaw_morning()).unwrap();
 
     let expected = Assignment::Field {
         field: "assignee".to_owned(),

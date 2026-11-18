@@ -24,7 +24,7 @@ impl Sandbox {
         sandbox
     }
 
-    /// `itil` with HOME in the sandbox and no database variables set and no `ITIL_USER`.
+    /// `itil` with HOME in the sandbox and no database variables set, no `ITIL_USER` and no `ITIL_NOW`.
     pub fn itil(&self) -> Command {
         let mut command =
             Command::cargo_bin("itil").expect("the itil binary is built with the cli crate");
@@ -33,6 +33,7 @@ impl Sandbox {
             .env_remove("XDG_DATA_HOME")
             .env_remove("ITIL_DB")
             .env_remove("ITIL_USER")
+            .env_remove("ITIL_NOW")
             .current_dir(self.folder.path());
         command
     }

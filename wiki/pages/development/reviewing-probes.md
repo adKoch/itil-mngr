@@ -33,4 +33,5 @@ Old-release databases, planted values and `sqlite3`: `../testing/old-databases.m
   replaced by `false` and read the "took" lines in the throwaway worktree.
 - Views and times: bounds are counted after a view is resolved (`../storage/query/view-running.md`),
   so probe a view for a user in many groups.
-  The binary has no clock override: binary tests write times relative to `Timestamp::now()`.
+  Typed times can be fixed with `ITIL_NOW` and a POSIX `TZ` (`../cli/records/typed-times.md`); stored created and
+  updated times still come from the clock, so binary tests write those relative to `Timestamp::now()`.

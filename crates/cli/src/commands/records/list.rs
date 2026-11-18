@@ -5,7 +5,7 @@ mod filters;
 mod reading;
 
 use clap::Args as ClapArgs;
-use kernel::{FieldDefinition, Query, Record, RecordType};
+use kernel::{FieldDefinition, LocalNow, Query, Record, RecordType};
 use storage::{Database, RecordQueryError};
 
 use super::lookup::record_type;
@@ -56,7 +56,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
     let database = &opened.database;
     let records = match &args.view {
         Some(view) => records_of_view(database, view, context)?,
-        None => filtered_records(database, &args)?,
+        None => filtered_records(database, &args, &context.local_now()?)?,
     };
     context.print(&RecordList(records))
 }
@@ -71,12 +71,20 @@ fn records_of_view(
     database.query_records(&query).map_err(refusal)
 }
 
-fn filtered_records(database: &Database, args: &Args) -> Result<Vec<Record>, Failure> {
+/// The filters' typed times (`--due-before +2h`) are read at `local`.
+fn filtered_records(
+    database: &Database,
+    args: &Args,
+    local: &LocalNow,
+) -> Result<Vec<Record>, Failure> {
     let reached = types_to_list(database, args)?;
     if reached.is_empty() {
         return Ok(Vec::new());
     }
-    let query = query_of(database, args, &reached)?;
+    let fields = fields_of_types(database, &reached)?;
+    let query = args
+        .filters
+        .narrow(query_of(args, &reached), &fields, local)?;
     database.query_records(&query).map_err(refusal)
 }
 
@@ -103,14 +111,13 @@ fn check_trait_exists(database: &Database, trait_key: &str) -> Result<(), Failur
 }
 
 /// Names the types only when `--type` or `--trait` narrowed them; no types in a query means every type.
-fn query_of(database: &Database, args: &Args, reached: &[RecordType]) -> Result<Query, Failure> {
+fn query_of(args: &Args, reached: &[RecordType]) -> Query {
     let mut query = Query::new();
     if args.type_key.is_some() || args.trait_key.is_some() {
         query.types = reached.iter().map(|reached| reached.key.clone()).collect();
     }
     query.states = args.state.iter().cloned().collect();
-    let fields = fields_of_types(database, reached)?;
-    args.filters.narrow(query, &fields)
+    query
 }
 
 /// The fields of every type reached, so `--where` and `--sort` read a name by its field's kind.
