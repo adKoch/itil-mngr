@@ -1,7 +1,7 @@
 ---
 id: TSK-061
 title: "CLI: conflicts and reserve, release, extend print times for people"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-061-time-display-reservations

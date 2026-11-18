@@ -111,3 +111,4 @@ Scenario: Paste back
   Wiki: must-read wiki/pages/metamodel/time-input.md — the kernel is given the zone; `TimeWriter` passes it to `write_time`, and I confirmed that a printed time reads back.
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/records/times-for-people.md, wiki/pages/storage/query/view-running.md
   Wiki: also used .claude/rules/clean-code.md (rule 11 and its Exceptions section)
+- 2026-11-18 Leader: merged into release/0.3 (eb2f975); `scripts/check.sh` all groups pass.
