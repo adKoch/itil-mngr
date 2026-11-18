@@ -71,3 +71,12 @@ Scenario: Ended reservations free the resource
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader (from TSK-052): `Command::Record` sits at clippy's large_enum_variant limit; a new command variant here may need boxing in cli.rs (in scope).
 - 2026-11-18 Leader: dispatched to the worker (wave 4), branch from release/0.3 @ e2eb601.
+- 2026-11-18 Leader: worker submission @ 037f15e (on release/0.3 @ e2eb601): reserve checks the resource exists;
+  release is two writes (set end, then move to done). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/commands.md — a group's own `use` line in cli.rs keeps concurrent tasks off the shared one; I also updated its group list (ADR-012).
+  Wiki: must-read wiki/pages/cli/records/README.md — create prints the key and JSON is `{id, key, record}`; reserve follows the same output.
+  Wiki: must-read wiki/pages/cli/setup/me.md — `Context::me` gives ITIL_USER then the stored setting; with none, refuse with `HOW_TO_SET_ME`.
+  Wiki: also used wiki/pages/cli/errors/README.md, wiki/pages/cli/errors/records.md, wiki/pages/metamodel/itil-pack/README.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/records/typed-times.md, wiki/pages/metamodel/time-input.md
+  Wiki: created wiki/pages/cli/reservations.md
+  Wiki: updated wiki/pages/cli/README.md (three command rows and an item line), wiki/pages/cli/commands.md (group list: `reservations` exports a function per command), wiki/pages/cli/errors/records.md (reserve/extend conflicts point to reservations.md)
+- 2026-11-18 Leader: sent to the reviewer (round 1).
