@@ -58,3 +58,13 @@ Scenario: Other views unchanged
 - 2026-11-18 Leader: references set by the librarian @ 3359b73; scope set from its list of code areas (kernel View,
   status rows, record rows, view files, the reserved view). Waits for TSK-052 (ITIL_NOW) to merge.
 - 2026-11-18 Leader: dispatched to the worker (wave 4), branch from release/0.3 @ e2eb601.
+- 2026-11-18 Leader: worker submission @ 1b4f94f (on release/0.3 @ e2eb601): views may name `columns` (general);
+  the reserved view names resource, holder, start, end. Times print as stored, with nanoseconds when typed relative
+  to now — for the RC. Views run on the clock, not ITIL_NOW. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/status.md — status text rows come from `records::record_rows` in records/output.rs, so status and record list cannot drift; I kept that by passing columns through the same function.
+  Wiki: must-read wiki/pages/storage/query/views.md — `kernel::View` is serde with deny_unknown_fields and `add_stored` checks names only; the new key is serde-default/skip-if-empty and checked only in `Views::add`.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule added later is checked on write (`add`), not on read (`add_stored`), so older databases still open.
+  Wiki: must-read wiki/pages/cli/find/view-files.md — view files hold the stored view's keys; `columns` is documented there, including that in TOML it must come before `[query]`.
+  Wiki: also used wiki/pages/cli/records/typed-times.md — ITIL_NOW moves only typed times; views run on `context.now()`.
+  Wiki: updated wiki/pages/cli/find/status.md, wiki/pages/cli/find/view-files.md, wiki/pages/cli/find/views.md, wiki/pages/storage/query/views.md, wiki/pages/metamodel/itil-pack/reservations.md (new section "The view `reserved`")
+- 2026-11-18 Leader: sent to the reviewer (round 1).
