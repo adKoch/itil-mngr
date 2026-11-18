@@ -84,3 +84,9 @@ Scenario: Round trip
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule checked on one side is checked on the other; used for the round trip and for checking that every written form (UTC, offset, years before 1000) reads back
   Wiki: read wiki/pages/development/reviewing.md (merge-tree and the detached-worktree check of the merge result; wc -l on touched files), wiki/pages/cli/records/typed-times.md (still true: it points to time-input.md for the forms read), wiki/pages/cli/errors/records.md (quotes the refusal only up to "…", still true)
   Wiki: missing — what the dotted reader takes beyond the strict form (years with fewer or more digits, one-digit day or month, a lenient clock part); written to /home/adam/projects/itil-mngr/agents/reviewer/dotted-time-probes.md for the librarian
+- 2026-11-18 Leader: worker submission round 2 @ 199fcd8 (branch rebased): a year must be four digits; the refusal
+  names the offset suffix; the lenient clock part is documented. Wiki lines (worker):
+  Wiki: must-read wiki/pages/metamodel/time-input.md — "Anything else is refused": the new year check keeps that sentence true, and the page now names the year and clock rules
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: what is written must be read back; four-digit years such as 0099 are still read, so the round trip holds
+  Wiki: updated wiki/pages/metamodel/time-input.md
+- 2026-11-18 Leader: sent to the reviewer (round 2).
