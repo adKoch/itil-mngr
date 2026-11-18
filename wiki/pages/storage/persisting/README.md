@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Persisting changes
 
@@ -40,4 +40,5 @@ process stopped before the pack was committed; the CLI avoids it by building the
 | Item | What it covers |
 |---|---|
 | `records.md` | Creating, changing, moving and listing records; several edits as one change |
+| `exclusive-windows.md` | Refusing a record whose exclusive window overlaps an open one: when, the error, the query |
 | `removal.md` | Removing a trait and restoring it: the impact, the events, the order that restore relies on |
