@@ -71,3 +71,4 @@ Scenario: Paste back
   datetime values) and records/values.rs, values/** (typed input, if the paste-back needs a change there).
   cli/find/status.md is near 600 words: a split under wiki/pages/cli/ is in scope.
 - 2026-11-18 Leader (from TSK-059): call kernel::write_time(moment, &zone) / write_time_utc(moment); read_time already reads the dotted form. typed-times.md does not list the dotted form yet.
+- 2026-11-18 Leader (from TSK-059): wiki/pages/cli/records/typed-times.md does not list the dotted form yet — in scope (wiki/pages/cli/**).

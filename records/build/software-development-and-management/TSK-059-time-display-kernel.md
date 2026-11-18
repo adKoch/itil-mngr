@@ -69,3 +69,10 @@ Scenario: Round trip
   message only. Accepted: in the hour repeated when clocks go back, the written form adds the offset
   ("25.10.2026 02:30 +01:00") so it reads back as the same instant. API: kernel::write_time(moment, &zone),
   kernel::write_time_utc(moment); read_time reads the dotted form.
+- 2026-11-18 Leader: worker submission @ 89fd921 (rebased on release/0.3 @ 75537e8), all groups pass. Wiki lines:
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the zone is given (Warsaw from POSIX "CET-1CEST,M3.5.0,M10.5.0/3", no zone database); a time in the repeated hour reads as the first one, so the written form adds the offset there
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: what is written must be read back, so read_time reads every written form, including the UTC and offset suffixes
+  Wiki: also used wiki/pages/development/rust.md — function length check (20 lines; 30 for a test, which the CLI test edit hit), tests in `<module>/tests.rs`, no new dependency
+  Wiki: created wiki/pages/metamodel/time-display.md
+  Wiki: updated wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/README.md
+- 2026-11-18 Leader: sent to the reviewer (round 1).
