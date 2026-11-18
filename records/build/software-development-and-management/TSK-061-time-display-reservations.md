@@ -58,3 +58,12 @@ Scenario: UTC and JSON
 - 2026-11-18 Leader: worker Exception (no code written): conflict lines are printed through Failure and
   Context::print_failure, outside scope, with no TimeWriter. Decision: option A — scope adds failure.rs and
   context.rs, limited to passing the TimeWriter through print_failure; JSON and exit codes unchanged.
+- 2026-11-18 Leader: worker submission @ 6bb4d5e (on release/0.3 @ 8f35593): `Failure::for_people(&TimeWriter)`
+  prints every conflict for people; JSON problems keep stored times. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/reservations.md — release prints `RSV-3 released; it ends at <end>` and extend `RSV-3 ends at <end>`, from the end value the command already holds; I format only those two lines
+  Wiki: must-read wiki/pages/cli/errors/records.md — conflict lines and JSON objects are built in src/failure/conflict.rs, and the JSON `problems` carry the same lines (kept with the stored times)
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — the local zone comes from TZ (also a POSIX rule), else /etc/localtime, else UTC; tests set TZ to the Warsaw POSIX rule
+  Wiki: also used wiki/pages/cli/records/times-for-people.md — `context.time_writer()`, `write` / `write_stored`; binary tests default to TZ=UTC0
+  Wiki: updated wiki/pages/cli/errors/records.md — the conflict line in the people's form, `--utc`/`ITIL_UTC`, print_failure → Failure::for_people, JSON problems and conflicts kept stored
+  Wiki: updated wiki/pages/cli/reservations.md — printed lines and conflicts give times for people; reservations_times.rs in Tests
+- 2026-11-18 Leader: sent to the reviewer (round 1).
