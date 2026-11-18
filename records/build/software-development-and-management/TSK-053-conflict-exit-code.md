@@ -1,0 +1,50 @@
+---
+id: TSK-053
+title: "CLI: a conflict exits with code 3 and names the holder"
+status: submitted
+requirement: REQ-003
+release: 0.3
+branch: task/TSK-053-conflict-exit-code
+depends_on: [TSK-050]
+scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
+---
+## Must read
+
+## Goal
+Any command refused because of an exclusive-window conflict exits with code 3, different from a refusal (1) and a
+usage error (2); stderr and `--json` name each conflicting record, its window and who holds it, so scripts and
+agents can tell "taken" from "wrong input" (REQ-003 §2.1, owner answer 3).
+
+## Acceptance criteria
+```gherkin
+Scenario: Taken
+  Given RSV-5 holds DB-3 from 10:00 to 14:30 for alice
+  When `itil record create` asks for DB-3 from 12:00 to 13:00
+  Then exit code 3 and stderr says DB-3 is held by alice until 14:30 (RSV-5)
+
+Scenario: For scripts
+  When the same runs with `--json`
+  Then exit code 3 and the JSON lists each conflicting record's key, holder, start and end
+
+Scenario: Other refusals unchanged
+  Then refusals that are not conflicts still exit with 1, and usage errors with 2
+```
+
+## Constraints
+- The holder shown is the conflicting record's user field when the trait has one; otherwise its assignee, or none.
+- Exit codes 0, 1, 2 keep their meaning (wiki cli/errors.md).
+
+## Out of scope
+- The reserve, release and extend commands (TSK-055).
+
+## Testing notes
+- Binary tests on a temporary database with a trait that has an exclusive rule (the pack's reservation type may
+  not exist yet).
+
+## Release notes
+- A conflict exits with code 3 and names who holds the resource and until when.
+
+## Log

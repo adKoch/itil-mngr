@@ -1,0 +1,56 @@
+---
+id: TSK-051
+title: "Kernel: read relative times and durations people type"
+status: submitted
+requirement: REQ-003
+release: 0.3
+branch: task/TSK-051-time-input-kernel
+depends_on: []
+scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
+---
+## Must read
+
+## Goal
+The kernel turns what a person types for a time (`now`, `+2h`, `-30m`, `+1d`, `today`, `tomorrow 09:00`,
+ISO 8601) and for a length (`2h`, `90m`) into an exact UTC time or duration, given the current time and the
+local time zone (REQ-003 §2.2).
+
+## Acceptance criteria
+```gherkin
+Scenario: Relative times
+  Given now is 2026-11-18 10:15 in Europe/Warsaw
+  Then "now" is 2026-11-18T09:15Z, "+2h" is 11:15Z, "-30m" is 08:45Z and "+1d" is 2026-11-19T09:15Z
+
+Scenario: Days with a time of day
+  Given now is 2026-11-18 10:15 in Europe/Warsaw
+  Then "today 14:00" is 2026-11-18T13:00Z, "tomorrow" is 2026-11-18T23:00Z and "tomorrow 09:00" is 2026-11-19T08:00Z
+
+Scenario: Exact times
+  Then "2026-11-20T08:00Z" and "2026-11-20T09:00+01:00" are both 2026-11-20T08:00Z
+
+Scenario: Durations
+  Then "2h" is two hours, "90m" ninety minutes and "1d" twenty-four hours
+
+Scenario: Unreadable input
+  When the input is "soon", "+2x" or "25:00"
+  Then it is refused, naming the input and the forms that are read
+```
+
+## Constraints
+- No clock and no time zone lookup from the system in the kernel (ADR-008): both are given.
+- Offsets agree with the relative times views already use (`h`, `d`, `m`, `s`; no months or years).
+- `lib.rs`: only this task's own lines (ADR-012). No new dependency without the owner.
+
+## Out of scope
+- Where the CLI accepts these forms (TSK-052). Weekday names, "next week", months and years.
+
+## Testing notes
+- Kernel tests with now and the time zone given; include a daylight-saving change day.
+
+## Release notes
+- Times can be typed as now, +2h, today 14:00, tomorrow, or ISO 8601.
+
+## Log

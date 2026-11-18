@@ -1,0 +1,61 @@
+---
+id: TSK-055
+title: "CLI: itil reserve, release and extend"
+status: submitted
+requirement: REQ-003
+release: 0.3
+branch: task/TSK-055-reserve-commands
+depends_on: [TSK-052, TSK-053, TSK-054]
+scope: [crates/cli/src/commands/reservations.rs, crates/cli/src/commands/reservations/**, crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/tests/reservations*.rs, crates/cli/tests/command_groups.rs, wiki/pages/cli/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
+---
+## Must read
+
+## Goal
+Testers, scripts and agents reserve a resource for a time window, release it early and extend it with one command
+each, holder "me" by default, with `--json` (REQ-003 §2.4, §2.5).
+
+## Acceptance criteria
+```gherkin
+Scenario: Reserve
+  Given me is adam and RES-1 is free
+  When `itil reserve RES-1 --for 2h`
+  Then it prints the new RSV key held by adam from now for two hours, exit code 0
+
+Scenario: Taken
+  Given alice holds RES-1 until 14:30 in RSV-5
+  When `itil reserve RES-1 --from now --until 13:00`
+  Then exit code 3 naming alice, 14:30 and RSV-5
+
+Scenario: An end is required
+  When `itil reserve RES-1` has neither --for nor --until
+  Then exit code 2 saying one of them is needed
+
+Scenario: Release and extend
+  When adam runs `itil release RSV-7`, then another reserves RES-1 from now
+  Then RSV-7 ends now in a done state and the new reservation is accepted;
+  and `itil extend RSV-8 --for 1h` into a held window exits with 3
+
+Scenario: Ended reservations free the resource
+  Given RSV-9 for RES-1 ended an hour ago and was never released
+  When `itil reserve RES-1 --for 1h`
+  Then it is accepted
+```
+
+## Constraints
+- The commands are shortcuts over the record commands: the same records, events and history.
+- The resource may be any record key (REQ-003 §4). With me unset, `--holder` is needed, saying how to set me.
+- `cli.rs`, `commands.rs`: only this task's own lines (ADR-012). Tests use temporary database files.
+
+## Out of scope
+- Waiting or queueing, several resources at once, "any free database" (REQ-003 §5).
+
+## Testing notes
+- Binary tests; the time the command sees can be fixed (TSK-052).
+
+## Release notes
+- `itil reserve`, `itil release` and `itil extend` reserve shared resources; a taken one exits with 3.
+
+## Log

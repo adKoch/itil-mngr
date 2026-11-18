@@ -40,3 +40,9 @@ narrow the wiki check's stale listing for testing/README.md (in TSK-wiki-F); ser
 Owner asked for Jenkins-like resource reservation; answers recorded in REQ-003 §3. Drafted
 records/discover/business-analysis/REQ-003-resource-reservation.md, APPROVED by the owner 2026-11-18 ("Approved").
 0.2 accepted 2026-11-18. Next: write the 0.3 requirement scope with the owner (REQ-003 + server work), then plan 0.3. REQ-003 and AGENTS.md/.codex are uncommitted work from another session — left as found.
+
+## 0.3 — planned 2026-11-18 — RESUME HERE
+release/0.3 cut from main (v0.2.0); REQ-003 committed. Plan v0.3-plan.md: TSK-049…056 (M1 049–054 + 056 lint,
+M2 055) plus librarian TSK-wiki-D/F/G. Server moved to a future REQ-004 / 0.4 (Leader decision, owner to confirm).
+Next on the owner's go: librarian (investigations D, F, G, then references batch for 049–056), then wave 1
+(049, 051, 056). Tests in 0.2 read the real clock: TSK-052 makes the CLI time fixable for tests.

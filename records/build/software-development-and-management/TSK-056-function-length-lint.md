@@ -1,0 +1,49 @@
+---
+id: TSK-056
+title: "Lint: function length"
+status: submitted
+requirement: REQ-001
+release: 0.3
+branch: task/TSK-056-function-length-lint
+depends_on: []
+scope: [scripts/lint.sh, scripts/lib/**, docs/checks.md, wiki/pages/development/**]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-18 — "release approved with all your suggestions", REL-v0.2.0-rc.1 decision 4)
+---
+## Must read
+
+## Goal
+`scripts/lint.sh` refuses a Rust function over 20 lines, or over 30 lines when it carries the exception comment,
+so the rule no longer depends on reviewers (it was missed twice in 0.2, TSK-033).
+
+## Acceptance criteria
+```gherkin
+Scenario: Too long
+  Given a function of 21 lines without the exception comment
+  When `scripts/lint.sh` runs
+  Then it fails naming the file, the function, its line and its length
+
+Scenario: The exception
+  Given a function of 28 lines with the exception comment, and one of 31 lines with it
+  Then the first passes and the second fails
+
+Scenario: The code base today
+  Then `scripts/check.sh --group lint` passes on release/0.3, or the plan lists each function it finds
+```
+
+## Constraints
+- Lint group stays within its 5-minute budget (ADR-008). Runs through `nix develop` like the other checks.
+- Counting rules (what counts as a line, tests included or not) follow the wiki's development rules; where they say
+  nothing, raise an Exception.
+
+## Out of scope
+- Rewriting long functions found in code outside this task's scope: list them in the submission.
+
+## Testing notes
+- Run the lint on small sample files and on the repository.
+
+## Release notes
+- The lint checks function length.
+
+## Log
