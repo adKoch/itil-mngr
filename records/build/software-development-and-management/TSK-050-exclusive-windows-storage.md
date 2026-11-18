@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: "Storage: refuse a write whose window overlaps an open record"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-050-exclusive-windows-storage
@@ -66,3 +66,4 @@ Scenario: Rules added later
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ f4a5bbb.

@@ -1,6 +1,7 @@
 //! The kernel: the metamodel's rules, free of IO (ADR-009).
 
 mod builtin;
+mod exclusive;
 mod field;
 #[cfg(test)]
 mod fixtures;
@@ -20,6 +21,7 @@ pub use builtin::{
     BuiltinEdit, BuiltinError, BuiltinMode, BuiltinModeChanged, BuiltinModes, BuiltinRules,
     BuiltinTrait, BuiltinValue, BuiltinValues, KnownNames,
 };
+pub use exclusive::ExclusiveWindow;
 pub use field::{FieldDefinition, FieldKind};
 pub use people::{Group, MemberAdded, People, PeopleError, User};
 pub use problem::{Problem, Reason};

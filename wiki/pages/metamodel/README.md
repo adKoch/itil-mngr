@@ -9,7 +9,7 @@ ADR-004, ADR-005, ADR-006.
 
 | Item | What it covers |
 |---|---|
-| `fields-and-traits/` | Built: field kinds, field validation, the trait library, removing and restoring a trait |
+| `fields-and-traits/` | Built: field kinds, validation, trait library, removing and restoring, exclusive windows |
 | `relations.md` | Built: relation kinds, links, link events |
 | `types/` | Built: type catalog, workflow, `required_on`, records, events; record edits; the type file example |
 | `builtin-traits/` | Built in the kernel: scope, assignment and due: modes, values, checks; the old assignment move |

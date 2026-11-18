@@ -38,3 +38,9 @@ are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator a
 
 ## Removing and restoring
 Removing a trait and undoing it from the log: `removal.md`.
+
+## Items
+| Item | What it covers |
+|---|---|
+| `removal.md` | Removing a trait and restoring it from the event log |
+| `exclusive-windows.md` | A trait's exclusive time window rule (`Trait::exclusive`); finding overlapping open records |

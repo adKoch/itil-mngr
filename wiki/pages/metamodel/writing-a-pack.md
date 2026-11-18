@@ -45,7 +45,9 @@ Importing it prints `added trait vendor` and `added type contract`; again, `unch
 - A trait: `key`, `name`, optional `description`, `version` and `origin` (`base` or `custom`; write `custom`
   and `1`), and its fields. A field has `name`, `kind` and the checks `required`, `min`, `max`, `after` (another
   field of the trait) and `values` (for an enum). Kinds: `text`, `markdown`, `number`, `bool`, `datetime`, `enum`,
-  `user_reference`, `record_reference`, `list` (`fields-and-traits/README.md`).
+  `user_reference`, `record_reference`, `list` (`fields-and-traits/README.md`). Optional `[traits.exclusive]`:
+  `on` (key fields), `start` and `end` (datetime fields of the trait), so no two open records with the same key
+  overlap (`fields-and-traits/exclusive-windows.md`).
 - A type: `key`, `name`, `prefix` (capital letters A-Z, one type each), `trait_keys` (traits of the file or the
   database), optional `own_fields` and `required_on` (a state, then the fields it needs), and `[types.workflow]`:
   `states` (the first is the initial one) and `transitions` of `{ from, to }` (`types/README.md`,

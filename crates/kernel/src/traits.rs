@@ -13,6 +13,7 @@ mod tests;
 
 use serde::{Deserialize, Serialize};
 
+use crate::exclusive::ExclusiveWindow;
 use crate::field::FieldDefinition;
 
 pub use edit::TraitEdit;
@@ -42,6 +43,9 @@ pub struct Trait {
     pub version: u32,
     pub origin: TraitOrigin,
     pub fields: Vec<FieldDefinition>,
+    /// Absent in traits stored before 0.3, and left out when written, so they read back unchanged (ADR-011).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exclusive: Option<ExclusiveWindow>,
 }
 
 impl Trait {
@@ -54,6 +58,7 @@ impl Trait {
             version: 1,
             origin: TraitOrigin::Custom,
             fields: Vec::new(),
+            exclusive: None,
         }
     }
 
@@ -64,6 +69,11 @@ impl Trait {
 
     pub fn with_field(mut self, field: FieldDefinition) -> Self {
         self.fields.push(field);
+        self
+    }
+
+    pub fn with_exclusive(mut self, rule: ExclusiveWindow) -> Self {
+        self.exclusive = Some(rule);
         self
     }
 
