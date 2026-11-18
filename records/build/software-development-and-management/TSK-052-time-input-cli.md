@@ -107,3 +107,4 @@ Scenario: Exact times as before
   Wiki: must-read wiki/pages/cli/find/list.md — `--due-before` is `due < TIME` with exit-code-1 refusals; this round leaves it unchanged
   Wiki: must-read wiki/pages/cli/commands.md — `Failure::rejected` prints one `error:` line per problem and in JSON the heading plus the list; I checked this on the merged set refusal (human and `--json`)
   Wiki: also used wiki/pages/cli/records/set.md (the refusal lists both kinds of problem; now true for `--due`), wiki/pages/cli/errors/records.md, wiki/pages/cli/records/typed-times.md, wiki/pages/development/reviewing.md (merge-result check)
+- 2026-11-18 Leader: merged into release/0.3 (167badd); `scripts/check.sh` all groups pass.

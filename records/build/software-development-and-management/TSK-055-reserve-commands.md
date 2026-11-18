@@ -1,7 +1,7 @@
 ---
 id: TSK-055
 title: "CLI: itil reserve, release and extend"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-055-reserve-commands

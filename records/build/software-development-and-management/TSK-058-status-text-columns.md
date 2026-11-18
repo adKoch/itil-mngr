@@ -1,7 +1,7 @@
 ---
 id: TSK-058
 title: "itil status: the reserved view shows resource, holder and window as text"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-058-status-text-columns
