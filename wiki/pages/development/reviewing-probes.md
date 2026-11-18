@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, crates/acceptance/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Probes that found what the checks missed
 
@@ -26,7 +26,8 @@ Reviews of release 0.2 (reviewer notes, folded in here). It is description; `rev
 Old-release databases, planted values and `sqlite3`: `../testing/old-databases.md`. Probes for this review:
 - A name that reaches SQL text (index names, JSON paths) needs probes with `"`, `'`, `;` and `$.a[0]`; a `"` in
   a stored name ends SQLite's JSON path label, so the value reads as none, without error.
-- Count the length of every touched function, not only new ones (awk from the `fn` line to the closing brace).
+- The lint group counts function length (`rust.md`), except for the functions in its baseline file: count a touched
+  one of those by hand (awk from the `fn` line to the closing brace). Check that an exception comment says why.
 - A timing test prints its times only when it fails (`../testing/timing-and-load.md`): copy it with the assertion
   replaced by `false` and read the "took" lines in the throwaway worktree.
 - Views and times: bounds are counted after a view is resolved (`../storage/query/view-running.md`),

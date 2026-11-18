@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, scripts/lib/check_file_size.py, .claude/agents/reviewer.md]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Practice for reviewing a change
 
@@ -10,7 +10,7 @@ other pages.
 ## What the checks miss
 - The lint group fails a Rust file over the hard ceiling only. A file over the soft limit (rule 11 of
   `.claude/rules/clean-code.md`) passes it: run `wc -l` on every touched `.rs` file and look for the one-line
-  exception comment.
+  exception comment. Function length is linted (`rust.md`).
 - The `wiki` group compares agent definitions with wiki rule lines, not wiki pages with `.claude/rules/`. A page that
   describes a check names it and links the rule; it does not repeat the rule's numbers.
 - A duplicate check in a reader or importer: test it with a key already stored with identical content as well as a
