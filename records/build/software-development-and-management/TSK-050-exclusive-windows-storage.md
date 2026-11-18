@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: "Storage: refuse a write whose window overlaps an open record"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-050-exclusive-windows-storage
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/indexes.md   # an index on the key field keeps the conflict query from scanning the type
   - wiki/pages/storage/persisting/README.md   # the list of storage calls and their errors
   - wiki/pages/metamodel/types/type-example.md   # state categories: only new and active records count
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -98,3 +98,10 @@ Scenario: Rules added later
   Wiki: also used wiki/pages/development/rust.md — check_function_length.py counts from the `fn` line to its closing brace, with a limit of 20 lines.
   Wiki: updated wiki/pages/storage/persisting/README.md
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ 1c5432c passes all groups; concurrency 30/30).
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number: `numbered` still runs inside the same write transaction, before the check.
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted: looped the two-connection test 30 times on the merge result.
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — `for i in $(seq 30); do cargo test -q -p storage --test <file> || break; done` used as given.
+  Wiki: read wiki/pages/development/reviewing.md (check the merge result in a detached worktree), wiki/pages/storage/persisting/README.md
+  Wiki: also used agents/reviewer/function-length-lint.md
