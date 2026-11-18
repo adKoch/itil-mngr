@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/traits/**, crates/cli/tests/traits*.rs]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Trait commands
 
@@ -9,21 +9,30 @@ call storage and print; the kernel decides what is accepted (`../metamodel/field
 
 ## Trait files
 - TOML (ADR-009), or JSON when the file name ends in `.json`. Keys: `key`, `name`, optional `description`, and
-  `[[fields]]` with the field definition keys (`name`, `kind`, `required`, `min`, `max`, `after`, `values`).
+  `[[fields]]` with the field definition keys (`name`, `kind`, `required`, `min`, `max`, `after`, `values`), and
+  an optional `[exclusive]` table (`on`, `start`, `end`): the exclusive-window rule in the form of a pack's
+  `[traits.exclusive]`, checked by the kernel on `add` (`../metamodel/fields-and-traits/exclusive-windows.md`); a
+  rule that names a field the trait lacks, or a start or end that is not a datetime field, is refused (exit code 1,
+  `error: exclusive window: field "<name>" ...`).
 - `origin` and `version` are not written by the owner: `add` makes the trait custom at version 1, `edit` grows the
   version. Unknown keys are refused (ADR-011), as is an unreadable file (exit code 1, `Failure::rejected`): one
   `error: cannot read <file>: <problem> (line N)` line (`README.md`).
 - `edit` takes the whole file: its `key` picks the trait and its `fields` are the complete new list, so only the
-  safe edits pass (name, description, an added optional field).
+  safe edits pass (name, description, an added optional field). The `[exclusive]` table may stay in the file but
+  `edit` ignores it: the rule is kept as stored (`TraitEdit` cannot change it).
 
 ## Output
 | Command | Human | `--json` |
 |---|---|---|
 | `list` | one line per trait with its origin | `{"traits": [{key, name, origin, version}]}` |
-| `show <key>` | name, origin, version, one line per field with kind and checks | the trait as stored |
+| `show <key>` | name, origin, version, a line per field with kind and checks, the rule (below) | the trait as stored |
 | `add`, `edit` | the same as `show` | the same as `show` |
 | `remove <key>` | the impact, then "nothing changed" | `{trait, removed, types, cleared_fields, rules, ...}` |
 | `restore <key>` | the impact, then "nothing changed" | `{trait, restored, types, restored_fields, rules, ...}` |
+
+A trait with the exclusive rule ends its `show` with one line in words,
+`exclusive: no two open records with the same resource overlap from start to end` (key fields joined by "and");
+in `--json` it is the stored `exclusive` object, absent when the trait has no rule.
 
 ## Removal
 The `--json` removal object also holds `records_holding_values`: `[{type, records}]`.
@@ -38,4 +47,5 @@ removed, or a field name taken since is refused (exit code 1, naming it).
 
 ## Testing
 Binary tests (`tests/traits.rs`, `tests/traits_removal.rs`, `tests/traits_restore.rs`) set up a type that uses a
-trait through the storage crate, in a temporary database file.
+trait through the storage crate, in a temporary database file; `tests/traits_exclusive.rs` adds trait files with
+and without the exclusive rule and reads them back through `show`.

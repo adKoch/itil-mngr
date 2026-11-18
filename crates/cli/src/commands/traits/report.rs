@@ -1,6 +1,6 @@
 //! How traits are printed: a list of them and the detail of one.
 
-use kernel::{FieldDefinition, Trait, TraitOrigin};
+use kernel::{ExclusiveWindow, FieldDefinition, Trait, TraitOrigin};
 use serde_json::{Value, json};
 
 use crate::report::Report;
@@ -74,6 +74,7 @@ impl Report for TraitDetail {
             lines.push(shown.description.clone());
         }
         lines.extend(shown.fields.iter().map(field_line));
+        lines.extend(shown.exclusive.as_ref().map(exclusive_line));
         lines.join("\n")
     }
 
@@ -108,4 +109,14 @@ fn field_line(field: &FieldDefinition) -> String {
         parts.push(format!("values {}", field.values.join(", ")));
     }
     format!("  {}: {}", field.name, parts.join("; "))
+}
+
+/// The rule in words, e.g. "exclusive: no two open records with the same resource overlap from start to end".
+fn exclusive_line(rule: &ExclusiveWindow) -> String {
+    format!(
+        "  exclusive: no two open records with the same {} overlap from {} to {}",
+        rule.on.join(" and "),
+        rule.start,
+        rule.end
+    )
 }
