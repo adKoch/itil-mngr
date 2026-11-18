@@ -5,7 +5,9 @@ mod status_support;
 
 use std::process::Output;
 
+use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
+use kernel::write_time;
 use serde_json::Value;
 use status_support::{Status, record_keys, view};
 
@@ -175,7 +177,8 @@ fn the_reserved_view_prints_resource_holder_start_and_end_as_text() {
     let printed = status.succeeds(None, &["status"]);
     let views = status.views(None);
 
-    let [start, end] = window;
+    // The tests' local zone is UTC (`support/mod.rs`); text writes times for people (TSK-060).
+    let [start, end] = window.map(|time| write_time(time.parse().unwrap(), &TimeZone::UTC));
     let row = format!(
         "{held}  {:<12}  RES-2  adam  {start}  {end}  Load test",
         "open"

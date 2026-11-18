@@ -22,10 +22,7 @@ fn a_field_set_relative_to_now_is_stored_and_shown_as_an_exact_utc_time() {
     assert_eq!(fields["planned_start"], json!("2026-11-19T08:00:00Z"));
     assert_eq!(fields["planned_end"], json!("2026-11-19T09:15:00Z"));
     let shown = text(&itil.run(&["record", "show", &key]).stdout);
-    assert!(
-        shown.contains("planned_start: \"2026-11-19T08:00:00Z\""),
-        "{shown}"
-    );
+    assert!(shown.contains("planned_start: 19.11.2026 09:00"), "{shown}");
 }
 
 #[test]

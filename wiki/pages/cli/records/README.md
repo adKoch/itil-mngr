@@ -30,7 +30,8 @@ the module is `crates/cli/src/commands/records/`.
   the kernel's check).
 - **set** takes 1 to 100 changes of any option, saved as one change; the rules and refusals: `set.md`.
 - Typed times (`--set` on datetimes, `--due`, `list --where` and `--due-before`), `ITIL_NOW` and the local
-  zone: `typed-times.md`.
+  zone: `typed-times.md`. **show**, **history** and `itil status` print times for people (`19.11.2026 09:00`),
+  `--utc` in UTC: `times-for-people.md`.
 - **list** (its filters, sort and limit) in `../find/list.md`, **history** in `../find/history.md`,
   **related** in `../find/related.md`.
 

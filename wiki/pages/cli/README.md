@@ -12,6 +12,7 @@ It never validates on its own; the kernel decides and storage persists (`../arch
 |---|---|
 | `--db <PATH>` | The database file; without it `ITIL_DB`, then the default path (`../storage/README.md`) |
 | `--json` | One JSON object on stdout; errors as one JSON object on stderr |
+| `--utc` | Times in text in UTC; `ITIL_UTC=1` too (`records/times-for-people.md`) |
 
 A missing file is created with the ITIL pack on first use; an existing one is only migrated (`packs/new-file.md`). Only
 commands that need the database open it. Exit codes and how refusals are shown: `errors/README.md`.

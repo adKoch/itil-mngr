@@ -51,6 +51,20 @@ impl Itil {
         self.command(arguments).output().expect("the binary runs")
     }
 
+    /// Runs the command, expects success and returns its text output.
+    pub fn succeeds(&self, arguments: &[&str]) -> String {
+        let output = self.run(arguments);
+        assert!(output.status.success(), "{arguments:?}: {output:?}");
+        text(&output.stdout)
+    }
+
+    /// Writes a file in the sandbox and returns its path.
+    pub fn write(&self, name: &str, contents: &str) -> PathBuf {
+        let path = self.sandbox.path(name);
+        std::fs::write(&path, contents).expect("the file is written");
+        path
+    }
+
     /// Runs the command with `--json`, expects success and returns what it printed.
     pub fn json(&self, arguments: &[&str]) -> Value {
         let output = self.run(&[&["--json"], arguments].concat());

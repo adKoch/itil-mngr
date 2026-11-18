@@ -38,9 +38,9 @@ fn two_changes_valid_only_together_are_saved() {
         "--set",
         "planned_start=2026-11-02T08:00:00Z",
     ]);
-    let shown = itil.ok(&["record", "show", "CHG-1"]).stdout;
+    let shown = itil.ok(&["record", "show", "CHG-1", "--utc"]).stdout;
     assert!(
-        shown.contains("08:30:00Z") && shown.contains("08:00:00Z"),
+        shown.contains("02.11.2026 08:30 UTC") && shown.contains("02.11.2026 08:00 UTC"),
         "{shown}"
     );
 }
