@@ -61,3 +61,4 @@ Scenario: Unreadable input
 - Times can be typed as now, +2h, today 14:00, tomorrow, or ISO 8601.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.

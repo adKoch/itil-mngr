@@ -59,3 +59,4 @@ Scenario: Exact times as before
 - `--set`, `--due` and `--where` take now, +2h, today 14:00 or tomorrow for times.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.

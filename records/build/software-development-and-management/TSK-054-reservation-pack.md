@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-054-reservation-pack
 depends_on: [TSK-049]
-scope: [crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/pack*.rs, crates/cli/tests/status_dashboard.rs, wiki/pages/metamodel/itil-pack*.md, wiki/pages/cli/find/status.md]
+scope: [crates/cli/pack/**, crates/cli/src/pack.rs, crates/cli/src/pack/**, crates/cli/tests/pack*.rs, crates/cli/tests/status_dashboard.rs, wiki/pages/metamodel/itil-pack/**, wiki/pages/cli/find/status.md]
 wiki:
   - wiki/pages/metamodel/itil-pack/workflows.md   # workflows, `cancelled` as last state and state categories for the reservation type
   - wiki/pages/cli/packs/README.md   # export and a second import must be unchanged
@@ -65,3 +65,5 @@ Scenario: Pack export
 - New databases have resource and reservation types and a "reserved" view in `itil status`.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: scope corrected after the librarian's flag (metamodel/itil-pack/ is a folder).

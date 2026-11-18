@@ -68,3 +68,4 @@ Scenario: Ended reservations free the resource
 - `itil reserve`, `itil release` and `itil extend` reserve shared resources; a taken one exits with 3.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.

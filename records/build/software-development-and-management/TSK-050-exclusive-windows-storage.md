@@ -65,3 +65,4 @@ Scenario: Rules added later
 - The database refuses records whose exclusive window overlaps an open one.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.

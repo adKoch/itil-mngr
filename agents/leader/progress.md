@@ -44,5 +44,5 @@ records/discover/business-analysis/REQ-003-resource-reservation.md, APPROVED by 
 ## 0.3 — planned 2026-11-18 — RESUME HERE
 release/0.3 cut from main (v0.2.0); REQ-003 committed. Plan v0.3-plan.md: TSK-049…056 (M1 049–054 + 056 lint,
 M2 055) plus librarian TSK-wiki-D/F/G. Server moved to a future REQ-004 / 0.4 (Leader decision, owner to confirm).
-Next on the owner's go: librarian (investigations D, F, G, then references batch for 049–056), then wave 1
+Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then references 049–056); after it reports: wave 1
 (049, 051, 056). Tests in 0.2 read the real clock: TSK-052 makes the CLI time fixable for tests.

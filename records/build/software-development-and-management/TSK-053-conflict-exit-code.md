@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-053-conflict-exit-code
 depends_on: [TSK-050]
-scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors.md]
+scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors/**]
 wiki:
   - wiki/pages/cli/README.md   # the command table and where exit codes are mentioned (the task's scope names it)
   - wiki/pages/cli/errors/records.md   # refusals of `record create|set|move`, which a conflict will now split off
@@ -55,3 +55,5 @@ Scenario: Other refusals unchanged
 - A conflict exits with code 3 and names who holds the resource and until when.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: scope corrected after the librarian's flag (cli/errors.md moved to cli/errors/).

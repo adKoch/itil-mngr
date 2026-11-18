@@ -67,3 +67,4 @@ Scenario: Traits stored before read back
 - Traits can declare an exclusive time window: no two open records for the same key may overlap.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.

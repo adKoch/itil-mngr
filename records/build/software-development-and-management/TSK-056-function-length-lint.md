@@ -40,8 +40,8 @@ Scenario: The code base today
 
 ## Constraints
 - Lint group stays within its 5-minute budget (ADR-008). Runs through `nix develop` like the other checks.
-- Counting rules (what counts as a line, tests included or not) follow the wiki's development rules; where they say
-  nothing, raise an Exception.
+- Counting (Leader decision 2026-11-18, as reviewers count by hand in development/reviewing-probes.md): from the
+  `fn` line to its closing brace, every line counted (blank and comment lines too), test functions included.
 
 ## Out of scope
 - Rewriting long functions found in code outside this task's scope: list them in the submission.
@@ -53,3 +53,5 @@ Scenario: The code base today
 - The lint checks function length.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: counting rule decided after the librarian's flag (Constraints).
