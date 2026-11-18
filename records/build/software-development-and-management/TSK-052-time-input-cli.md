@@ -92,3 +92,12 @@ Scenario: Exact times as before
   Wiki: must-read wiki/pages/cli/commands.md — `context.now()` is the time passed to storage and the kernel reads no clock; I checked that `local_now()` changes only how typed times are read and that created/updated still come from `now()` (probe: `created` was the wall clock while ITIL_NOW was set)
   Wiki: also used wiki/pages/cli/records/set.md (item 1), wiki/pages/cli/errors/records.md (item 2), wiki/pages/architecture/README.md (jiff's system-zone features stay off), wiki/pages/storage/query/sql.md (datetimes compare as instants), wiki/pages/development/reviewing.md (merge-result check)
   Wiki: read wiki/pages/metamodel/time-input.md via crates/kernel/src/time_input.rs
+- 2026-11-18 Leader: worker submission round 2 @ 17623c7 (feat rebased as 14ecac1 on release/0.3 @ 77007b0):
+  record set lists an unreadable --due with the other problems; zone file read capped at 64 KiB. Trade-off:
+  `Command::Record` is at clippy's large_enum_variant limit (boxing it is in cli.rs, TSK-055's scope). Wiki lines:
+  Wiki: must-read wiki/pages/cli/records/README.md — `--set` reads values by kind and an unreadable value is `Failure::rejected`, listing every one; `--due` on set now follows the same "list every problem" pattern
+  Wiki: must-read wiki/pages/cli/find/list.md — `--where` and `--due-before` refusals are exit code 1; unchanged in this round
+  Wiki: must-read wiki/pages/cli/commands.md — `Failure::rejected` with one `error:` line per problem; used for the merged set refusal
+  Wiki: also used wiki/pages/cli/records/set.md — "the refusal lists both kinds of problem" (review finding 1)
+  Wiki: updated wiki/pages/cli/records/set.md, wiki/pages/cli/records/typed-times.md, wiki/pages/cli/errors/records.md
+- 2026-11-18 Leader: sent to the reviewer (round 2).
