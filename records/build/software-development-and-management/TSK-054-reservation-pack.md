@@ -109,3 +109,6 @@ Scenario: Pack export
   pack_reservations.rs builds two RES-1 windows from separate "now" readings that overlap by milliseconds, which
   TSK-050 now refuses. Merge undone (not pushed). Sent back to the worker (round 2/3) with the failure verbatim,
   plus the "Overlap refused" test now that TSK-050 is in.
+- 2026-11-18 Leader: worker submission round 2 @ 133805e (on a merge of release/0.3 @ b363c8c; read from the
+  worker's file): the ended reservation moved to RES-2; "Overlap refused" now tested; the trait-file workaround
+  removed (TSK-057 in). Sent to the reviewer (round 2).
