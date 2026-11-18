@@ -1,7 +1,7 @@
 ---
 id: TSK-061
 title: "CLI: conflicts and reserve, release, extend print times for people"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-061-time-display-reservations
@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
   - wiki/pages/metamodel/fields-and-traits/exclusive-windows.md   # what a conflict is and which times it names
   - wiki/pages/cli/errors/README.md   # exit codes
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
@@ -67,3 +67,11 @@ Scenario: UTC and JSON
   Wiki: updated wiki/pages/cli/errors/records.md — the conflict line in the people's form, `--utc`/`ITIL_UTC`, print_failure → Failure::for_people, JSON problems and conflicts kept stored
   Wiki: updated wiki/pages/cli/reservations.md — printed lines and conflicts give times for people; reservations_times.rs in Tests
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — PASS (merge with release/0.3 @ ebf08cd passes all groups; every conflict
+  path prints for people). Question (1) confirmed: the Leader's dispatch note allowed `--utc` in acceptance tests that
+  read text times (as in TSK-060). (2) times-for-people.md could point to conflicts → librarian. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/reservations.md — release prints `<key> released; it ends at <end>` and extend `<key> ends at <end>`; reserve prints only the key, so it has no time to format
+  Wiki: must-read wiki/pages/cli/errors/records.md — a taken exclusive window exits 3 with one `... is held by <holder> from <start> until <end> (<key>)` line per record; JSON has `problems` and `conflicts`, built in src/failure/conflict.rs
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — the local zone comes from TZ (a POSIX rule works), else /etc/localtime, else UTC; I used the Warsaw POSIX rule for the probes
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/records/times-for-people.md
+  Wiki: also used .claude/rules/clean-code.md (file and function limits)
