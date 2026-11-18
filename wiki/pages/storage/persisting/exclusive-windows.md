@@ -23,9 +23,11 @@ TSK-050).
 
 ## The refusal
 `StorageError::WindowConflict { held: Vec<HeldWindow> }`, its own variant so the CLI can tell a conflict from the
-kernel's refusals. Each `HeldWindow` has the open record's `id`, `key`, the rule's `trait_key`, and its `start` and
-`end` as stored; every conflicting record of every rule is named once, in the order found. Message:
-`the window overlaps open records with the same key: RSV-1 from 2026-11-18T10:00:00Z to 2026-11-18T12:00:00Z`.
+kernel's refusals. Each `HeldWindow` has the open record's `id`, `key`, the rule's `trait_key`, `on` (its key
+values by field name), `start` and `end` as stored, and `holder` (TSK-053): the trait's first `user_reference`
+field, else the assignee, else `None`. Every conflicting record is named once, in the order found. Message:
+`the window overlaps open records with the same key: RSV-1 from 2026-11-18T10:00:00Z to 2026-11-18T12:00:00Z`; the
+CLI prints its own lines, exit code 3 (`../../cli/errors/records.md`).
 A refused creation rolls back like any other: no row, no event, no number taken.
 
 ## Finding the candidates: one query
@@ -49,4 +51,4 @@ gets `WindowConflict` (`tests/exclusive_windows_concurrent.rs`, 20 rounds a run;
 ## Tests
 `tests/exclusive_windows.rs` (creation, every conflict named, key/end changes, reopening, rules added later: the
 trait's stored JSON gains `exclusive` through `rusqlite`) with builders in `tests/exclusive_support.rs`, included
-by `#[path]`; as a test target of its own it holds no tests.
+by `#[path]`; as a test target of its own it holds no tests. `tests/exclusive_holders.rs`: holder and `on`.

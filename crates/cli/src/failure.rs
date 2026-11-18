@@ -6,10 +6,14 @@ use storage::{StorageError, ViewsError};
 
 use crate::report::Report;
 
+mod conflict;
+
 /// Why a command did not finish; decides what stderr says and the exit code.
 #[derive(Debug, thiserror::Error)]
 pub enum Failure {
-    /// The kernel or storage refused; the owner can fix the input (exit code 1).
+    /// The kernel or storage refused; the owner can fix the input (exit code 1). An exclusive-window conflict
+    /// (`StorageError::WindowConflict`) is the one refusal with its own exit code, 3: the input is right, the
+    /// window is taken.
     #[error(transparent)]
     Refused(#[from] StorageError),
     /// A command refused the owner's input before it reached storage, for example a bad value or
@@ -25,6 +29,7 @@ pub enum Failure {
 }
 
 const FAILED: u8 = 1;
+const TAKEN: u8 = 3;
 
 /// How to name me, wherever me is needed and nobody is named: `db info`, `record list --view` and `itil status`.
 pub const HOW_TO_SET_ME: &str = "set ITIL_USER or run `itil db set me <user>`";
@@ -51,6 +56,7 @@ impl Failure {
 
     pub fn exit_code(&self) -> u8 {
         match self {
+            Failure::Refused(StorageError::WindowConflict { .. }) => TAKEN,
             Failure::Refused(_) | Failure::Rejected { .. } | Failure::Output(_) => FAILED,
         }
     }
@@ -61,6 +67,7 @@ impl Failure {
             Failure::Refused(StorageError::Record(RecordError::Invalid { problems })) => {
                 problems.iter().map(ToString::to_string).collect()
             }
+            Failure::Refused(StorageError::WindowConflict { held }) => conflict::lines(held),
             Failure::Rejected { problems, .. } if !problems.is_empty() => problems.clone(),
             _ => vec![self.to_string()],
         }
@@ -71,6 +78,7 @@ impl Failure {
             Failure::Refused(StorageError::Record(RecordError::Invalid { .. })) => {
                 "the record is invalid".to_owned()
             }
+            Failure::Refused(StorageError::WindowConflict { .. }) => conflict::SUMMARY.to_owned(),
             _ => self.to_string(),
         }
     }
@@ -87,7 +95,11 @@ impl Report for Failure {
     }
 
     fn json(&self) -> Value {
-        json!({ "error": self.summary(), "problems": self.problems() })
+        let mut value = json!({ "error": self.summary(), "problems": self.problems() });
+        if let Failure::Refused(StorageError::WindowConflict { held }) = self {
+            value["conflicts"] = conflict::listed(held);
+        }
+        value
     }
 }
 

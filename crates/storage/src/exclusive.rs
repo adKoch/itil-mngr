@@ -6,10 +6,12 @@ mod candidates;
 #[cfg(test)]
 mod tests;
 
-use kernel::{ExclusiveWindow, Record, RecordType, StateCategory, TraitLibrary, TypeCatalog};
+use kernel::{
+    ExclusiveWindow, FieldKind, Record, RecordType, StateCategory, Trait, TraitLibrary, TypeCatalog,
+};
 use rusqlite::Connection;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use crate::StorageError;
 
@@ -20,8 +22,12 @@ pub struct HeldWindow {
     pub key: String,
     /// The trait whose rule the windows share.
     pub trait_key: String,
+    /// The values of the rule's key fields, by field name: what the windows compete for.
+    pub on: Map<String, Value>,
     pub start: String,
     pub end: String,
+    /// Who holds the window: the record's value of the trait's first user-reference field, else its assignee.
+    pub holder: Option<String>,
 }
 
 impl std::fmt::Display for HeldWindow {
@@ -88,10 +94,11 @@ impl Rules<'_> {
     }
 }
 
-/// A rule and the trait declaring it, which a refusal names.
+/// A rule and the trait declaring it, which a refusal names, with the trait's field naming the holder.
 struct TraitRule<'a> {
     trait_key: &'a str,
     rule: &'a ExclusiveWindow,
+    holder_field: Option<&'a str>,
 }
 
 /// The type's traits that declare a rule, in the type's order.
@@ -100,10 +107,21 @@ fn rules_of<'a>(
     library: &'a TraitLibrary,
 ) -> impl Iterator<Item = TraitRule<'a>> {
     record_type.trait_keys.iter().filter_map(|trait_key| {
-        let rule = library.get(trait_key)?.exclusive.as_ref()?;
-        let trait_key = trait_key.as_str();
-        Some(TraitRule { trait_key, rule })
+        let declaring = library.get(trait_key)?;
+        let rule = declaring.exclusive.as_ref()?;
+        Some(TraitRule {
+            trait_key: trait_key.as_str(),
+            rule,
+            holder_field: user_field(declaring),
+        })
     })
+}
+
+/// The trait's first field that names a user, in the trait's order.
+fn user_field(declaring: &Trait) -> Option<&str> {
+    let mut fields = declaring.fields.iter();
+    let field = fields.find(|field| field.kind == FieldKind::UserReference)?;
+    Some(field.name.as_str())
 }
 
 /// Open as the kernel counts it: a state of category new or active.
@@ -144,8 +162,23 @@ impl HeldWindow {
             id: record.id.clone(),
             key: record.key.clone(),
             trait_key: trait_rule.trait_key.to_owned(),
+            on: key_values(record, trait_rule.rule),
             start: time(&trait_rule.rule.start),
             end: time(&trait_rule.rule.end),
+            holder: holder_of(record, trait_rule.holder_field),
         }
     }
+}
+
+/// The record's values of the rule's key fields; the record holds a window, so it has them all.
+fn key_values(record: &Record, rule: &ExclusiveWindow) -> Map<String, Value> {
+    let pair = |field: &String| Some((field.clone(), record.fields.get(field)?.clone()));
+    rule.on.iter().filter_map(pair).collect()
+}
+
+/// The user field's value when the trait has one and the record fills it; otherwise the assignee, or none.
+fn holder_of(record: &Record, holder_field: Option<&str>) -> Option<String> {
+    let user = holder_field.and_then(|field| record.fields.get(field)?.as_str());
+    let holder = user.or(record.builtin.assignee.as_deref());
+    holder.map(str::to_owned)
 }

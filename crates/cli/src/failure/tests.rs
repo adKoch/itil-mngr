@@ -1,5 +1,6 @@
 use kernel::{Problem, Reason, RecordError, ViewError};
-use storage::{StorageError, ViewsError};
+use serde_json::json;
+use storage::{HeldWindow, StorageError, ViewsError};
 
 use super::Failure;
 use crate::report::Report;
@@ -69,4 +70,39 @@ fn a_rejection_with_problems_lists_them_and_without_them_shows_its_message() {
     assert_eq!(listed.json()["error"], "bad input");
     assert_eq!(single.human(), "error: unreadable file");
     assert_eq!(single.exit_code(), 1);
+}
+
+fn conflict() -> Failure {
+    let on = json!({ "resource": "DB-3" });
+    let held = HeldWindow {
+        id: "r5".to_owned(),
+        key: "RSV-5".to_owned(),
+        trait_key: "booking".to_owned(),
+        on: on.as_object().cloned().unwrap_or_default(),
+        start: "2026-11-18T10:00:00Z".to_owned(),
+        end: "2026-11-18T14:30:00Z".to_owned(),
+        holder: Some("alice".to_owned()),
+    };
+    Failure::Refused(StorageError::WindowConflict { held: vec![held] })
+}
+
+#[test]
+fn a_conflict_exits_with_3_and_names_what_is_held_by_whom_until_when() {
+    let failure = conflict();
+
+    assert_eq!(failure.exit_code(), 3);
+    assert_eq!(
+        failure.human(),
+        "error: DB-3 is held by alice from 2026-11-18T10:00:00Z until 2026-11-18T14:30:00Z (RSV-5)"
+    );
+}
+
+#[test]
+fn a_conflict_in_json_lists_each_record_with_its_holder_and_window() {
+    let value = conflict().json();
+
+    assert_eq!(value["error"], "the window is taken");
+    assert_eq!(value["conflicts"][0]["key"], "RSV-5");
+    assert_eq!(value["conflicts"][0]["holder"], "alice");
+    assert_eq!(value["conflicts"][0]["end"], "2026-11-18T14:30:00Z");
 }

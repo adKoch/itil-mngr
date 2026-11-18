@@ -28,7 +28,9 @@ impl Rules<'_> {
     /// `None` when the record lacks a key value, so it holds no window and nothing needs reading.
     pub(super) fn selection(
         &self,
-        TraitRule { trait_key, rule }: &TraitRule,
+        TraitRule {
+            trait_key, rule, ..
+        }: &TraitRule,
         record: &Record,
     ) -> Option<Selection> {
         let key = key_values(rule, record)?;
