@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/metamodel/types/record-edits.md   # how datetime values are stored and checked on a change
   - wiki/pages/metamodel/fields-and-traits/README.md   # the datetime field kind whose values are written
   - wiki/pages/development/reviewing.md   # what the reviewer checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
@@ -76,3 +76,11 @@ Scenario: Round trip
   Wiki: created wiki/pages/metamodel/time-display.md
   Wiki: updated wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/README.md
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) a two-digit year is read as year 26
+  (`--due 01.12.26` stored 0026-11-30). Decision: exactly four year digits, else refused; no century guessing.
+  Non-blocking: (2) the refusal does not name the offset suffix; (3) the clock part is read leniently, undocumented.
+  Merge with release/0.3 @ b25d676 passes. Sent back (round 2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the zone is given (tests build Warsaw from the POSIX rule, no zoneinfo), and a time that happens twice reads as the first one; that is why the offset suffix in the repeated hour is needed and correct
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule checked on one side is checked on the other; used for the round trip and for checking that every written form (UTC, offset, years before 1000) reads back
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree and the detached-worktree check of the merge result; wc -l on touched files), wiki/pages/cli/records/typed-times.md (still true: it points to time-input.md for the forms read), wiki/pages/cli/errors/records.md (quotes the refusal only up to "…", still true)
+  Wiki: missing — what the dotted reader takes beyond the strict form (years with fewer or more digits, one-digit day or month, a lenient clock part); written to /home/adam/projects/itil-mngr/agents/reviewer/dotted-time-probes.md for the librarian
