@@ -1,11 +1,14 @@
-//! `itil record`: create, show, change, move, list and trace records (TSK-012).
+//! `itil record`: create, show, change, move, list, trace and relate records (TSK-012, TSK-040).
 
+mod builtin_options;
 mod change;
 mod create;
+mod given_twice;
 mod history;
 mod list;
 mod lookup;
 mod output;
+mod related;
 mod show;
 mod values;
 
@@ -13,6 +16,8 @@ use clap::{Args as ClapArgs, Subcommand};
 
 use crate::context::Context;
 use crate::failure::Failure;
+
+pub use self::output::record_rows;
 
 #[derive(ClapArgs)]
 pub struct Args {
@@ -26,7 +31,7 @@ enum Command {
     Create(create::Args),
     /// Show one record
     Show(show::Args),
-    /// Change the title, description, tags or fields of a record
+    /// Change the title, description, tags, built-in values or fields of a record
     Set(change::SetArgs),
     /// Move a record to another state of its workflow
     Move(change::MoveArgs),
@@ -34,6 +39,8 @@ enum Command {
     List(list::Args),
     /// Show the events of a record, oldest first
     History(history::Args),
+    /// List the open records that share the record's service, configuration item or scope
+    Related(related::Args),
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
@@ -44,5 +51,6 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         Command::Move(args) => change::move_to(args, context),
         Command::List(args) => list::run(args, context),
         Command::History(args) => history::run(args, context),
+        Command::Related(args) => related::run(args, context),
     }
 }

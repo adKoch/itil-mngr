@@ -1,7 +1,7 @@
 key = "change"
 name = "Change"
 prefix = "CHG"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context", "planned_window"]
+trait_keys = ["prioritization", "categorization", "service_context", "planned_window"]
 
 [[own_fields]]
 name = "change_type"
@@ -24,6 +24,17 @@ transitions = [
   { from = "implement", to = "cancelled" },
   { from = "review", to = "cancelled" },
 ]
+
+# Authorize waits for the change authority, scheduled for the window.
+[workflow.categories]
+new = "new"
+assess = "active"
+authorize = "waiting"
+scheduled = "waiting"
+implement = "active"
+review = "active"
+closed = "done"
+cancelled = "cancelled"
 
 # The backout plan is needed from authorization on, until the change is implemented.
 [required_on]

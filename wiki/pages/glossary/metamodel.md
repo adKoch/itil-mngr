@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-12
+reviewed: 2026-10-13
 ---
 # Metamodel terms
 
@@ -65,7 +65,7 @@ reviewed: 2026-10-12
 - retired: none
 
 ### pack
-- meaning: a set of base traits and types loaded together; the ITIL pack is in every new database, and `itil pack export|import` moves custom ones as TOML.
+- meaning: a set of base traits, types and views loaded together; the ITIL pack is in every new database, and `itil pack export|import` moves custom traits, types and views as TOML.
 - defined: REQ-001 §2.7; ADR-005
 - retired: none
 

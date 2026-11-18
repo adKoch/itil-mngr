@@ -1,0 +1,12 @@
+key = "group_queue"
+name = "My group's queue"
+description = "Open records of my groups that nobody is assigned to yet."
+
+[query]
+categories = ["new", "active", "waiting"]
+conditions = [
+    { on = { builtin = "assignment_group" }, test = "my_groups" },
+    { on = { builtin = "assignee" }, test = "empty" },
+]
+sort = [{ by = { field = "priority" } }, { by = "created" }]
+limit = 20

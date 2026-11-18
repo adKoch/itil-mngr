@@ -1,0 +1,12 @@
+key = "urgent"
+name = "Urgent"
+description = "Open records of priority 1 or 2, or of impact 1."
+
+[query]
+categories = ["new", "active", "waiting"]
+any_of = [[
+    { on = { field = "priority" }, test = { le = 2 } },
+    { on = { field = "impact" }, test = { eq = 1 } },
+]]
+sort = [{ by = { field = "priority" } }, { by = { field = "impact" } }]
+limit = 20

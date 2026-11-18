@@ -43,7 +43,7 @@ impl Report for TypeDetail {
             headline(record_type),
             section("traits", &record_type.trait_keys),
             section("own fields", &field_lines(&record_type.own_fields)),
-            section("states", &[record_type.workflow.states.join(", ")]),
+            section("states", &[state_list(record_type)]),
             section("transitions", &transition_lines(record_type)),
             section("required on", &required_on_lines(record_type)),
         ];
@@ -87,6 +87,17 @@ fn field_line(field: &FieldDefinition) -> String {
         details.push(format!("values {}", field.values.join("|")));
     }
     format!("{} ({})", field.name, details.join(", "))
+}
+
+/// Each state in workflow order with its category: `new (new), on_hold (waiting)`.
+fn state_list(record_type: &RecordType) -> String {
+    let workflow = &record_type.workflow;
+    let with_category = |state: &String| match workflow.category_of(state) {
+        Some(category) => format!("{state} ({category})"),
+        None => state.clone(),
+    };
+    let states: Vec<String> = workflow.states.iter().map(with_category).collect();
+    states.join(", ")
 }
 
 fn transition_lines(record_type: &RecordType) -> Vec<String> {

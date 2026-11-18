@@ -23,6 +23,11 @@ pub enum TraitError {
     FieldNameReserved {
         field: String,
     },
+    /// A name outside lowercase letters, digits and underscores, or not starting with a letter; queries, indexes
+    /// and `--set` could not name it (REQ-002). Checked on write only.
+    FieldNameNotPlain {
+        field: String,
+    },
     FieldNameTaken {
         field: String,
         owner: String,
@@ -74,6 +79,7 @@ impl TraitError {
             TraitError::BaseTraitsAreFixed { key } => base_trait_fixed(key),
             TraitError::NeverRemoved { key } => never_removed(key),
             TraitError::FieldNameReserved { field } => field_reserved(field),
+            TraitError::FieldNameNotPlain { field } => field_not_plain(field),
             TraitError::FieldNameTaken { field, owner } => field_taken(field, owner),
             TraitError::FieldNameTakenByType { field, type_key } => {
                 field_taken_by_type(field, type_key)
@@ -99,6 +105,12 @@ fn never_removed(key: &str) -> String {
 
 fn field_reserved(field: &str) -> String {
     format!("field \"{field}\" belongs to the base record; choose another name")
+}
+
+fn field_not_plain(field: &str) -> String {
+    format!(
+        "field \"{field}\": a field name is lowercase letters, digits and underscores, starting with a letter"
+    )
 }
 
 fn field_taken(field: &str, owner: &str) -> String {

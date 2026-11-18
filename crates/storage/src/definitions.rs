@@ -91,11 +91,12 @@ impl Named for RecordType {
     }
 }
 
-/// Rebuilds the library by adding the stored traits again, so the kernel checks what it reads.
+/// Rebuilds the library by adding the stored traits again, so the kernel checks what it reads; rules that apply
+/// to new definitions only (plain field names) are left to the write paths.
 pub(crate) fn load_library(connection: &Connection) -> Result<TraitLibrary, StorageError> {
     let mut library = TraitLibrary::new();
     for stored in read_all::<Trait>(connection, Table::Traits)? {
-        add_to_library(&mut library, stored)?;
+        library.add_stored(stored)?;
     }
     Ok(library)
 }
@@ -129,7 +130,7 @@ pub(crate) fn load_catalog(
 ) -> Result<TypeCatalog, StorageError> {
     let mut catalog = TypeCatalog::new();
     for stored in read_all::<RecordType>(connection, Table::Types)? {
-        catalog.add(stored, library)?;
+        catalog.add_stored(stored, library)?;
     }
     Ok(catalog)
 }

@@ -83,3 +83,19 @@ fn a_restore_whose_field_name_a_type_took_is_refused() {
 
     assert!(matches!(refusal, TraitError::FieldNameTakenByType { .. }));
 }
+
+#[test]
+fn a_trait_stored_with_a_name_that_is_not_plain_is_restored_as_it_was() {
+    let mut library = library();
+    let odd =
+        Trait::new("odd", "Odd").with_field(FieldDefinition::new("Odd-Name", FieldKind::Text));
+    library.add_stored(odd).unwrap();
+    let mut catalog = TypeCatalog::new();
+    let plan = catalog.plan_removal("odd", &library).unwrap();
+    let removed = library.remove("odd").unwrap();
+    let removal = TraitRemoval { removed, plan };
+
+    catalog.restore_trait(&removal, &mut library).unwrap();
+
+    assert_eq!(library.get("odd"), Some(&removal.removed));
+}

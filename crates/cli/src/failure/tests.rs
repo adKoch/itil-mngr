@@ -1,5 +1,5 @@
-use kernel::{Problem, Reason, RecordError};
-use storage::StorageError;
+use kernel::{Problem, Reason, RecordError, ViewError};
+use storage::{StorageError, ViewsError};
 
 use super::Failure;
 use crate::report::Report;
@@ -30,6 +30,29 @@ fn json_holds_the_summary_and_the_list_of_problems() {
 fn a_refusal_with_one_cause_is_one_problem() {
     let failure = Failure::Refused(StorageError::UnknownType("change".to_owned()));
     assert_eq!(failure.problems(), vec!["there is no type \"change\""]);
+}
+
+#[test]
+fn a_view_the_kernel_refuses_is_one_line_with_its_text() {
+    let refusal = ViewError::Unknown {
+        key: "x".to_owned(),
+    };
+    let failure = Failure::from(ViewsError::from(refusal));
+
+    assert_eq!(failure.human(), "error: there is no view \"x\"");
+    assert_eq!(failure.json()["error"], "there is no view \"x\"");
+    assert_eq!(failure.exit_code(), 1);
+}
+
+#[test]
+fn a_storage_failure_of_the_views_stays_a_storage_refusal() {
+    let cause = StorageError::UnknownType("change".to_owned());
+    let failure = Failure::from(ViewsError::Storage(cause));
+
+    assert!(matches!(
+        failure,
+        Failure::Refused(StorageError::UnknownType(_))
+    ));
 }
 
 #[test]

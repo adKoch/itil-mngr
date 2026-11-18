@@ -6,9 +6,11 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use kernel::BuiltinMode;
 use storage::{Database, PackError};
 
-use super::itil_pack;
+use super::{BUILTINS_ON, itil_pack, itil_views};
+use crate::commands::builtin::mode_failure;
 use crate::failure::Failure;
 
 /// What a new database file starts with.
@@ -46,6 +48,14 @@ fn fill(draft: &Path, contents: Contents, at: &str) -> Result<(), Failure> {
     let mut database = Database::open(draft)?;
     if let Contents::ItilPack = contents {
         database.load_pack(&itil_pack(), at).map_err(pack_failure)?;
+        for builtin in BUILTINS_ON {
+            database
+                .set_builtin_mode(builtin, BuiltinMode::On, at)
+                .map_err(mode_failure)?;
+        }
+        for view in itil_views() {
+            database.add_view(view, at)?;
+        }
     }
     drop(database);
     ensure_written_to_main_file(draft)

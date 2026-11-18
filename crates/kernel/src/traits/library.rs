@@ -1,6 +1,6 @@
 //! The library itself: keeps ADR-005's rules whenever a trait is added, edited or removed.
 
-use super::fields::{check_own_fields, check_safe_field_edit, name_taken};
+use super::fields::{check_own_fields, check_plain_names, check_safe_field_edit, name_taken};
 use super::{RemovalPlan, Trait, TraitEdit, TraitError, TraitOrigin};
 use crate::field::FieldDefinition;
 
@@ -25,6 +25,7 @@ impl TraitLibrary {
 
     /// Base traits come from the ITIL pack; the library only accepts them.
     pub fn add_base(&mut self, new_trait: Trait) -> Result<(), TraitError> {
+        check_plain_names(&new_trait.fields)?;
         self.add(Trait {
             origin: TraitOrigin::Base,
             ..new_trait
@@ -32,10 +33,18 @@ impl TraitLibrary {
     }
 
     pub fn add_custom(&mut self, new_trait: Trait) -> Result<(), TraitError> {
+        check_plain_names(&new_trait.fields)?;
         self.add(Trait {
             origin: TraitOrigin::Custom,
             ..new_trait
         })
+    }
+
+    /// Adds a trait read back from storage, or restored from its removal, keeping its `origin`. It keeps every
+    /// rule of `add_custom` except plain field names, which apply to what is written now (ADR-011): a database
+    /// written before that rule still opens.
+    pub fn add_stored(&mut self, stored: Trait) -> Result<(), TraitError> {
+        self.add(stored)
     }
 
     pub fn edit(&mut self, key: &str, edit: TraitEdit) -> Result<(), TraitError> {

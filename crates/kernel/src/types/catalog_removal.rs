@@ -1,7 +1,7 @@
 //! What adding, removing or restoring a trait does to the types (ADR-005).
 
 use crate::field::FieldDefinition;
-use crate::traits::{RemovalPlan, Trait, TraitError, TraitLibrary, TraitRemoval};
+use crate::traits::{RemovalPlan, Trait, TraitError, TraitLibrary, TraitOrigin, TraitRemoval};
 
 use super::rules::{reattach_rule, rules_naming};
 use super::{RecordType, TypeCatalog};
@@ -75,7 +75,8 @@ impl TypeCatalog {
 
     /// Puts the removed trait back into the library at its version, and back into the types still present
     /// with the `required_on` rules it was taken out of. Refused, changing nothing, when the key or a field
-    /// name has been taken since the removal. Returns the plan carried out.
+    /// name has been taken since the removal. Returns the plan carried out. The trait keeps its stored field
+    /// names, plain or not: a restore brings back what existed.
     pub fn restore_trait(
         &mut self,
         removal: &TraitRemoval,
@@ -88,7 +89,10 @@ impl TypeCatalog {
             });
         }
         self.check_trait_fields(&removed.fields)?;
-        library.add_custom(removed.clone())?;
+        library.add_stored(Trait {
+            origin: TraitOrigin::Custom,
+            ..removed.clone()
+        })?;
         let plan = self.present_part(&removal.plan);
         self.reattach(&plan);
         Ok(plan)

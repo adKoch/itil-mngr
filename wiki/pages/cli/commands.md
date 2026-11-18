@@ -1,23 +1,37 @@
 ---
-covers: [crates/cli/src/**, crates/cli/tests/**]
-reviewed: 2026-10-12
+covers: [crates/cli/src/cli.rs, crates/cli/src/commands.rs, crates/cli/src/context.rs, crates/cli/src/report.rs, crates/cli/src/failure.rs, crates/cli/tests/support/**]
+reviewed: 2026-10-13
 ---
 # Adding commands
 
 ## Layout
 Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`,
-`packs`) with an `Args` type (a clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs`
-registers the group as a variant of `Command` with its one-line `--help` text; a task builds its group by changing
-only its own module and, for the binary tests, `crates/cli/tests/<group>*.rs`.
+`packs`, `scopes`, `users`, `groups`, `builtin`, `indexes`, `views`, `status`) with an `Args` type (a clap
+`Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs` registers the group as a variant of
+`Command` with its one-line `--help` text; a task builds its group by changing only its own module and, for
+the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `cli.rs`
+(`use crate::commands::scopes;`) keeps concurrent tasks off the shared one (ADR-012).
 
 ## Writing a command
 1. Take what you need from the `Context`: `context.open_database()` returns the path and the `Database`;
-   `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock.
+   `context.now()` gives the time (RFC 3339) to pass to storage; the kernel never reads the clock;
+   `context.me(&database)` gives who runs the command, or `None` (`setup/me.md`).
 2. Build a type that implements `Report` (`human()` text and `json()` value), and give it to `context.print`. Print
    nothing else on stdout, so `--json` stays one object.
-3. Return storage's errors with `?`; `Failure` converts them. Input a command refuses before storage (a bad value,
+3. Return storage's errors with `?`; `Failure` converts them, `ViewsError` too (a kernel refusal of a view is
+   `Rejected` with its text, a storage failure stays `Refused`; one mapping for `view`, `status`, `pack` and a new
+   pack database, TSK-048). `failure.rs` also holds `HOW_TO_SET_ME`, the hint every command gives when me is
+   needed and not set (`setup/me.md`). Input a command refuses before storage (a bad value,
    an unreadable file) is `Failure::rejected(message, problems)`: exit code 1, one `error:` line per problem, and
    in JSON the message and the list. Add a `Failure` case only for a new exit code; it is shared by all groups.
+4. A word from a fixed list the kernel owns (a built-in trait, a mode) is read by a clap `value_parser` function
+   over the kernel's `named`, so an unknown word is a usage error (exit code 2) listing the allowed ones
+   (`commands/builtin/`). Options several commands share are one `Args` struct put in with `#[command(flatten)]`
+   (`records/builtin_options.rs`).
+5. Lists that grow with each command or storage area, and that no task's scope names (correct them under
+   ADR-012 and say so in the submission): the group list above; `README.md` "Commands" (every subcommand);
+   `errors.md` (or `find/refusals.md`) with the refusal messages; `../storage/persisting/README.md` (a bullet per
+   storage area).
 
 ## Testing
 - Binary tests use `tests/support/mod.rs`: `Sandbox::new().itil()` runs the binary with `HOME` in a temporary folder

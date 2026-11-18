@@ -1,5 +1,5 @@
-//! `itil pack`: export the trait library and the type catalog to TOML, and import them into another
-//! database, so a setup can be kept in a repository and shared (REQ-001 §2.7).
+//! `itil pack`: export the trait library, the type catalog and the views to TOML, and import them into another
+//! database, so a setup can be kept in a repository and shared (REQ-001 §2.7, REQ-002 §2.6).
 
 mod file;
 mod report;
@@ -13,7 +13,7 @@ use storage::{ImportConflict, ImportError, Pack};
 use crate::context::Context;
 use crate::failure::Failure;
 
-use self::file::{STANDARD_STREAM, pack_text, read_pack_file};
+use self::file::{STANDARD_STREAM, Setup, pack_text, read_pack_file};
 use self::report::{Exported, ImportOutcome};
 
 #[derive(ClapArgs)]
@@ -24,9 +24,9 @@ pub struct Args {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Write every trait (with its origin) and every type to a TOML file; - writes to stdout
+    /// Write every trait (with its origin), type and view to a TOML file; - writes to stdout
     Export { file: PathBuf },
-    /// Add the traits and types of an exported file, all or nothing; - reads stdin
+    /// Add the traits, types and views of an exported file, all or nothing; - reads stdin
     Import { file: PathBuf },
 }
 
@@ -40,30 +40,32 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
 
 /// Stdout holds only the TOML, also with --json, so it can be piped into a file or another import.
 fn export_to_stdout(context: &Context) -> Result<(), Failure> {
-    let text = pack_text(&stored_pack(context)?)?;
+    let text = pack_text(&stored_setup(context)?)?;
     Ok(std::io::stdout().write_all(text.as_bytes())?)
 }
 
 /// An existing file is replaced, so an export kept in a repository is refreshed in place.
 fn export_to_file(context: &Context, path: &Path) -> Result<(), Failure> {
-    let pack = stored_pack(context)?;
-    std::fs::write(path, pack_text(&pack)?).map_err(|error| unwritable(path, &error))?;
-    context.print(&Exported::new(path, &pack))
+    let setup = stored_setup(context)?;
+    std::fs::write(path, pack_text(&setup)?).map_err(|error| unwritable(path, &error))?;
+    context.print(&Exported::new(path, &setup))
 }
 
-fn stored_pack(context: &Context) -> Result<Pack, Failure> {
+fn stored_setup(context: &Context) -> Result<Setup, Failure> {
     let database = context.open_database()?.database;
-    Ok(Pack {
+    let pack = Pack {
         traits: database.trait_library()?.traits().to_vec(),
         types: database.type_catalog()?.types().to_vec(),
-    })
+    };
+    let views = database.views()?.views().to_vec();
+    Ok(Setup { pack, views })
 }
 
 fn import(context: &Context, path: &Path) -> Result<(), Failure> {
-    let pack = read_pack_file(path)?;
+    let setup = read_pack_file(path)?;
     let mut database = context.open_database()?.database;
     let imported = database
-        .import_pack(&pack, &context.now())
+        .import_pack_with_views(&setup.pack, &setup.views, &context.now())
         .map_err(refusal)?;
     context.print(&ImportOutcome(imported))
 }
@@ -71,6 +73,7 @@ fn import(context: &Context, path: &Path) -> Result<(), Failure> {
 fn refusal(error: ImportError) -> Failure {
     match error {
         ImportError::Conflicts(conflicts) => conflicting(&conflicts),
+        ImportError::StoredViews(error) => error.into(),
         ImportError::Storage(error) => Failure::Refused(error),
     }
 }

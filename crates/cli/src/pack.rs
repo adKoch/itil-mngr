@@ -1,20 +1,21 @@
 //! The ITIL pack: the base traits and types every new database starts with (REQ-001 §2.7). They are the
-//! TOML files in `crates/cli/pack/`, in the form `itil trait add` and `itil type add` read, compiled in.
+//! TOML files in `crates/cli/pack/`, in the form `itil trait add`, `itil type add` and `itil view add` read,
+//! compiled in. The default views (REQ-002 §2.6) are not part of `storage::Pack`; a new database gets them after it.
 
 mod new_database;
 
-use kernel::{FieldDefinition, RecordType, Trait};
+use kernel::{BuiltinTrait, FieldDefinition, RecordType, Trait, View};
 use serde::Deserialize;
 use storage::Pack;
 
 pub use self::new_database::{Contents, Creation, create_database};
 
+/// The built-in traits a new database with the pack turns on (Leader, 2026-10-13); scope stays off, and an empty
+/// database has all of them off.
+const BUILTINS_ON: [BuiltinTrait; 2] = [BuiltinTrait::Assignment, BuiltinTrait::Due];
+
 /// Traits first: the types use them. Each entry is the file name and its text.
-const TRAIT_FILES: [(&str, &str); 6] = [
-    (
-        "assignment.toml",
-        include_str!("../pack/traits/assignment.toml"),
-    ),
+const TRAIT_FILES: [(&str, &str); 5] = [
     (
         "prioritization.toml",
         include_str!("../pack/traits/prioritization.toml"),
@@ -49,6 +50,36 @@ const TYPE_FILES: [(&str, &str); 6] = [
     ("task.toml", include_str!("../pack/types/task.toml")),
 ];
 
+/// The default views, in the order `itil status` shows them.
+const VIEW_FILES: [(&str, &str); 9] = [
+    ("mine.toml", include_str!("../pack/views/mine.toml")),
+    (
+        "group_queue.toml",
+        include_str!("../pack/views/group_queue.toml"),
+    ),
+    ("urgent.toml", include_str!("../pack/views/urgent.toml")),
+    (
+        "in_flight.toml",
+        include_str!("../pack/views/in_flight.toml"),
+    ),
+    (
+        "coming_up.toml",
+        include_str!("../pack/views/coming_up.toml"),
+    ),
+    ("stale.toml", include_str!("../pack/views/stale.toml")),
+    ("overdue.toml", include_str!("../pack/views/overdue.toml")),
+    ("recent.toml", include_str!("../pack/views/recent.toml")),
+    (
+        "known_errors.toml",
+        include_str!("../pack/views/known_errors.toml"),
+    ),
+];
+
+/// The default views, added to a new database once the pack's types are there.
+pub fn itil_views() -> Vec<View> {
+    VIEW_FILES.iter().map(parse_view).collect()
+}
+
 /// The pack as storage loads it; storage makes the traits base traits.
 pub fn itil_pack() -> Pack {
     Pack {
@@ -82,6 +113,13 @@ fn parse_trait((name, text): &(&str, &str)) -> Trait {
 fn parse_type((name, text): &(&str, &str)) -> RecordType {
     toml::from_str(text).unwrap_or_else(|error| {
         panic!("the pack's {name} is a valid type file (pack tests): {error}")
+    })
+}
+
+/// The view file form is the stored view, as `itil view add` reads it; unknown keys are refused (ADR-011).
+fn parse_view((name, text): &(&str, &str)) -> View {
+    toml::from_str(text).unwrap_or_else(|error| {
+        panic!("the pack's {name} is a valid view file (pack tests): {error}")
     })
 }
 

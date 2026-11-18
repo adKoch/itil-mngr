@@ -2,7 +2,7 @@ use std::io;
 
 use kernel::RecordError;
 use serde_json::{Value, json};
-use storage::StorageError;
+use storage::{StorageError, ViewsError};
 
 use crate::report::Report;
 
@@ -25,6 +25,20 @@ pub enum Failure {
 }
 
 const FAILED: u8 = 1;
+
+/// How to name me, wherever me is needed and nobody is named: `db info`, `record list --view` and `itil status`.
+pub const HOW_TO_SET_ME: &str = "set ITIL_USER or run `itil db set me <user>`";
+
+/// A view the kernel refuses is a refusal of the owner's input (exit code 1) like a storage error; every command
+/// that adds, reads or runs views reports it so.
+impl From<ViewsError> for Failure {
+    fn from(error: ViewsError) -> Self {
+        match error {
+            ViewsError::Refused(refusal) => Failure::rejected(refusal.to_string(), Vec::new()),
+            ViewsError::Storage(cause) => Failure::Refused(cause),
+        }
+    }
+}
 
 impl Failure {
     /// A refusal with a message and, when there are several, each problem on its own.

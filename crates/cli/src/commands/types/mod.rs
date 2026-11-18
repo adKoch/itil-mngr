@@ -1,5 +1,6 @@
-//! `itil type`: add, list, show and describe record types (REQ-001 §2.3, §2.8).
+//! `itil type`: add, list, show, describe and edit record types (REQ-001 §2.3, §2.8; REQ-002 §2.8).
 
+mod edit;
 mod report;
 mod schema;
 mod source;
@@ -41,6 +42,14 @@ enum Command {
         /// The key of the type, for example `change`
         key: String,
     },
+    /// Extend a type, pack types included; its records keep their values
+    Edit {
+        /// The key of the type, for example `change`
+        key: String,
+        /// The key of a library trait the type starts to use
+        #[arg(long)]
+        add_trait: String,
+    },
 }
 
 pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
@@ -48,6 +57,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
         Command::List => list_types(context),
         Command::Show { key } => show_type(&key, context),
         Command::Add { file } => add_type(&file, context),
+        Command::Edit { key, add_trait } => edit::add_trait(&key, &add_trait, context),
         Command::Describe { key } => describe_type(&key, context),
     }
 }

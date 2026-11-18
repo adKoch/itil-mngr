@@ -8,8 +8,7 @@ use std::process::Output;
 use serde_json::Value;
 use support::Sandbox;
 
-const BASE_TRAITS: [&str; 6] = [
-    "assignment",
+const BASE_TRAITS: [&str; 5] = [
     "prioritization",
     "categorization",
     "service_context",
@@ -92,7 +91,7 @@ fn the_first_command_on_a_new_file_finds_the_six_types_with_their_prefixes() {
 }
 
 #[test]
-fn a_new_file_has_the_six_base_traits() {
+fn a_new_file_has_the_five_base_traits() {
     let fresh = Fresh::new();
 
     let traits = listed(&fresh.json(&["trait", "list"])["traits"], "origin");
@@ -107,16 +106,16 @@ fn a_new_file_has_the_six_base_traits() {
 #[test]
 fn editing_or_removing_a_base_trait_is_refused_naming_it() {
     let fresh = Fresh::new();
-    let edited = fresh.sandbox.path("assignment.toml");
-    std::fs::write(&edited, "key = \"assignment\"\nname = \"Renamed\"\n").expect("written");
+    let edited = fresh.sandbox.path("categorization.toml");
+    std::fs::write(&edited, "key = \"categorization\"\nname = \"Renamed\"\n").expect("written");
 
     let edit = fresh.refusal(&["trait", "edit", edited.to_str().unwrap()]);
-    let removal = fresh.refusal(&["trait", "remove", "assignment", "--yes"]);
+    let removal = fresh.refusal(&["trait", "remove", "categorization", "--yes"]);
     let plan = fresh.refusal(&["trait", "remove", "prioritization"]);
 
     for stderr in [edit, removal] {
         assert!(
-            stderr.contains("\"assignment\" is a base trait"),
+            stderr.contains("\"categorization\" is a base trait"),
             "{stderr}"
         );
     }
@@ -164,7 +163,7 @@ fn a_change_moved_to_authorize_without_a_backout_plan_is_refused_naming_it() {
 }
 
 #[test]
-fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
+fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     let sandbox = Sandbox::new();
     let empty_database = sandbox.path("itil.db").display().to_string();
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
@@ -178,8 +177,12 @@ fn the_pack_files_are_in_the_form_trait_add_and_type_add_read() {
     ];
     let traits = BASE_TRAITS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
     let types = type_keys.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
+    let view_files = std::fs::read_dir(pack.join("views")).expect("the pack has views");
+    let views: Vec<_> = view_files
+        .map(|file| ("view", file.unwrap().path()))
+        .collect();
 
-    for (group, file) in traits.iter().chain(&types) {
+    for (group, file) in traits.iter().chain(&types).chain(&views) {
         sandbox
             .itil()
             .args(["--db", &empty_database, group, "add"])

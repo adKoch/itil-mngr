@@ -1,5 +1,5 @@
 ---
-covers: [importers/**]
+covers: [importers/*/Cargo.toml, scripts/lib/groups.sh]
 reviewed: 2026-10-12
 ---
 # Importers

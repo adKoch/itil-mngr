@@ -160,8 +160,8 @@ fn listing_filters_give_the_matching_records() {
     };
     assert_eq!(
         keys(&[]),
-        ["INC-1", "INC-2", "CHG-1"],
-        "types in catalog order, keys in order"
+        ["CHG-1", "INC-1", "INC-2"],
+        "all records in key order"
     );
     assert_eq!(keys(&["--type", "incident"]), ["INC-1", "INC-2"]);
     assert_eq!(keys(&["--state", "in_progress"]), ["INC-2"]);

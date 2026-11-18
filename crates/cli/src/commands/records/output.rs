@@ -39,18 +39,26 @@ impl Report for RecordDetails {
         if !record.description.is_empty() {
             lines.push(format!("description: {}", record.description));
         }
-        lines.extend(
-            record
-                .fields
-                .iter()
-                .map(|(name, value)| format!("{name}: {value}")),
-        );
+        lines.extend(value_lines(record));
         lines.join("\n")
     }
 
     fn json(&self) -> Value {
         record_object(&self.0)
     }
+}
+
+/// The built-in values held, then the fields, one `name: value` line each.
+fn value_lines(record: &Record) -> impl Iterator<Item = String> + '_ {
+    let builtin = record
+        .builtin
+        .held()
+        .map(|(value, text)| format!("{}: {text}", value.name()));
+    let fields = record
+        .fields
+        .iter()
+        .map(|(name, value)| format!("{name}: {value}"));
+    builtin.chain(fields)
 }
 
 pub struct RecordList(pub Vec<Record>);
@@ -60,19 +68,22 @@ impl Report for RecordList {
         if self.0.is_empty() {
             return "no records".to_owned();
         }
-        let width = self
-            .0
-            .iter()
-            .map(|record| record.key.len())
-            .max()
-            .unwrap_or(0);
-        let rows: Vec<String> = self.0.iter().map(|record| row(record, width)).collect();
-        rows.join("\n")
+        record_rows(&self.0).join("\n")
     }
 
     fn json(&self) -> Value {
         Value::Array(self.0.iter().map(record_json).collect())
     }
+}
+
+/// One `key  state  title` line per record, the keys padded to the longest; `itil status` prints the same lines.
+pub fn record_rows(records: &[Record]) -> Vec<String> {
+    let width = records
+        .iter()
+        .map(|record| record.key.len())
+        .max()
+        .unwrap_or(0);
+    records.iter().map(|record| row(record, width)).collect()
 }
 
 fn row(record: &Record, key_width: usize) -> String {

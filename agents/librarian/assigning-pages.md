@@ -23,3 +23,35 @@
 - "May be stale" flags after M3 came only from `crates/**` covers matching the acceptance tests; the code was unchanged.
 - Testing now has `testing/acceptance.md` (split from README); metamodel has `type-example.md` (split from
   types-and-records). Unstarted tasks that named the old sections should name these.
+
+## covers: (TSK-wiki-A, 0.2)
+- `covers:` names only the code a page describes; never `crates/**`, `crates/<crate>/**` or `importers/**`. Only
+  `testing/acceptance.md` covers `crates/acceptance/**`, so acceptance commits flag one page.
+- When a new page is written, list its own module paths, not the crate.
+
+## Release start 0.2
+- References batch for TSK-030..041 set. Pages near 600 words were split first: `metamodel/record-edits.md` (from
+  types-and-records) and `cli/find/list.md` (from cli/records); the `cli/` folder had 9 items, so new "find and focus"
+  pages belong in `cli/find/`.
+- Process pages: `development/records.md` (IDs, task item, Log), `development/defects.md` (defects, checkpoints).
+  Errors: `cli/errors.md`; pack authoring: `metamodel/writing-a-pack.md`.
+- A task whose page does not exist yet: name the closest page in Must read and the future page in `scope`.
+
+## References for TSK-032..045 (0.2, second batch)
+- The wiki check refuses a path that does not exist, also in Must read: name the closest existing page and put the
+  future page in the reason ("exists after TSK-nnn"). A kernel-only task gets no [tester] group.
+- Check scopes against `crates/cli/src/commands/db/mod.rs` (`db init --empty`, `db info`), `crates/cli/pack/**` and
+  `crates/acceptance/tests/` (they name the pack's assignment trait and the schema version).
+
+## TSK-047 (0.2)
+- Gap from TSK-039: no page says a query has no time relative to now or a groups-of-me test; TSK-047 writes it into storage/query.md (599 words: it must split) and views.md.
+
+## Maintenance + release review 0.2
+- Page paths now: types are `cli/setup/types.md`; find commands `cli/find/{list,history,related,views,view-files,status,refusals}.md`;
+  storage `schema.md`, `query-sql.md`, `view-running.md`; state categories live in `metamodel/type-example.md`;
+  process probes in `development/reviewing-probes.md`. `cli/records.md`, `traits.md`, `pack.md`, `packs.md` stay at `cli/`.
+- Full folders: `metamodel/` (10), `storage/` (10). New pages there need a subfolder first.
+- Pages still 570+ words: builtin-traits, fields-and-traits, packs, records, itil-pack, directory, errors, README(cli).
+- Not re-checked against code this batch (stale list): importers/markdown-records, metamodel/fields-and-traits,
+  testing/README.
+- Reviewer notes were all removed; lasting parts are in `development/reviewing-probes.md`.

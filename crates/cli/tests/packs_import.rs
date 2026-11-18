@@ -1,4 +1,4 @@
-//! TSK-021: `itil pack import` skips what is already there and refuses a conflicting file whole.
+//! TSK-021 and TSK-045: `itil pack import` skips what is already there and refuses a conflicting file whole.
 
 mod packs_support;
 
@@ -15,6 +15,17 @@ fields = []
 feilds = []
 "#;
 
+/// A view on a field no type has.
+const COLOUR_VIEW: &str = r#"
+[[views]]
+key = "red"
+name = "Red"
+
+[[views.query.conditions]]
+on = { field = "colour" }
+test = { eq = "red" }
+"#;
+
 #[test]
 fn importing_what_is_already_there_reports_it_unchanged() {
     let itil = Itil::in_sandbox();
@@ -25,6 +36,7 @@ fn importing_what_is_already_there_reports_it_unchanged() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("unchanged trait vendor"), "{stdout}");
     assert!(stdout.contains("unchanged type change"), "{stdout}");
+    assert!(stdout.contains("unchanged view urgent"), "{stdout}");
     assert!(!stdout.contains("added"), "{stdout}");
 }
 
@@ -58,6 +70,28 @@ fn a_conflicting_import_names_each_conflict_and_changes_nothing() {
 }
 
 #[test]
+fn a_view_in_use_with_other_content_or_on_a_missing_field_refuses_the_file() {
+    let itil = Itil::in_sandbox();
+    let exported = std::fs::read_to_string(itil.exported_file()).unwrap();
+    let altered = exported.replace("name = \"Urgent\"", "name = \"Hot\"");
+    let file = itil.write("views.toml", &format!("{altered}{COLOUR_VIEW}"));
+    let target = itil.path("target.db");
+    itil.succeed(&target, &["db", "init"]);
+    let before = itil.json(&target, &["view", "list"]);
+
+    let output = itil.run(&target, &["pack", "import", text(&file)]);
+
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let in_use = "error: view \"urgent\": the key is in use with a different content";
+    assert!(stderr.contains(in_use), "{stderr}");
+    assert!(stderr.contains("error: view \"red\": "), "{stderr}");
+    assert!(stderr.contains("colour"), "{stderr}");
+    assert!(!stderr.contains("vendor"), "{stderr}");
+    assert_eq!(itil.json(&target, &["view", "list"]), before);
+}
+
+#[test]
 fn a_file_with_an_unknown_key_is_refused_naming_it() {
     let itil = Itil::in_sandbox();
     let file = itil.write("typo.toml", MISSPELT_KEY);
@@ -88,4 +122,19 @@ fn a_file_with_a_syntax_error_is_named_on_one_line_with_the_line_number() {
         "{stderr}"
     );
     assert!(stderr.trim_end().ends_with("(line 2)"), "{stderr}");
+}
+
+#[test]
+fn a_view_with_a_bad_key_is_refused_naming_the_key_once() {
+    let itil = Itil::in_sandbox();
+    let spaced = "[[views]]\nkey = \"two words\"\nname = \"Two words\"\nquery = {}\n";
+    let file = itil.write("spaced.toml", spaced);
+    let target = itil.empty_database("target.db");
+
+    let output = itil.run(&target, &["pack", "import", text(&file)]);
+
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let refusal = "error: view \"two words\": the key cannot hold spaces";
+    assert_eq!(stderr.trim_end(), refusal);
 }

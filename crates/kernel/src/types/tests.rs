@@ -3,6 +3,7 @@ use crate::fixtures::{catalog_with_change, change_type, library};
 
 use super::*;
 
+mod edit;
 mod limits;
 mod removal;
 mod reserved;
@@ -119,6 +120,19 @@ fn a_type_with_an_unknown_key_is_refused_when_read() {
         "workflow":{"states":["new"],"transitions":[]}}"#;
 
     assert!(serde_json::from_str::<RecordType>(json).is_err());
+}
+
+#[test]
+fn a_type_whose_state_has_no_category_is_refused_when_added() {
+    let mut record_type = simple_type("x", "X");
+    record_type.workflow.categories.remove("closed");
+
+    assert_eq!(
+        refused(record_type),
+        TypeError::StateWithoutCategory {
+            state: "closed".into()
+        }
+    );
 }
 
 #[test]

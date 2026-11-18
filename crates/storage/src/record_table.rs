@@ -1,17 +1,17 @@
 //! The `records` table: the current state of every record, trait fields as JSON (ADR-005).
 
-use kernel::Record;
+use kernel::{BuiltinValues, Record};
 use rusqlite::{Connection, OptionalExtension, Params, Row, params};
 
 use crate::StorageError;
 
-const COLUMNS: &str =
-    "id, key, type, number, title, description, state, created_at, updated_at, tags, fields";
+const COLUMNS: &str = "id, key, type, number, title, description, state, created_at, updated_at, tags, fields, \
+     scope, assignee, assignment_group, due";
 
 pub(crate) fn insert(connection: &Connection, record: &Record) -> Result<(), StorageError> {
     connection.execute(
         &format!(
-            "INSERT INTO records ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
+            "INSERT INTO records ({COLUMNS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)"
         ),
         params![
             record.id,
@@ -25,16 +25,20 @@ pub(crate) fn insert(connection: &Connection, record: &Record) -> Result<(), Sto
             record.updated_at,
             serde_json::to_string(&record.tags)?,
             serde_json::to_string(&record.fields)?,
+            record.builtin.scope,
+            record.builtin.assignee,
+            record.builtin.assignment_group,
+            record.builtin.due,
         ],
     )?;
     Ok(())
 }
 
-/// Saves what events can change: title, description, state, tags, fields and the update time.
+/// Saves what events can change: title, description, state, tags, fields, built-in values and the update time.
 pub(crate) fn update(connection: &Connection, record: &Record) -> Result<(), StorageError> {
     connection.execute(
-        "UPDATE records SET title = ?2, description = ?3, state = ?4, updated_at = ?5, tags = ?6, fields = ?7 \
-         WHERE id = ?1",
+        "UPDATE records SET title = ?2, description = ?3, state = ?4, updated_at = ?5, tags = ?6, fields = ?7, \
+         scope = ?8, assignee = ?9, assignment_group = ?10, due = ?11 WHERE id = ?1",
         params![
             record.id,
             record.title,
@@ -43,6 +47,10 @@ pub(crate) fn update(connection: &Connection, record: &Record) -> Result<(), Sto
             record.updated_at,
             serde_json::to_string(&record.tags)?,
             serde_json::to_string(&record.fields)?,
+            record.builtin.scope,
+            record.builtin.assignee,
+            record.builtin.assignment_group,
+            record.builtin.due,
         ],
     )?;
     Ok(())
@@ -73,11 +81,21 @@ pub(crate) fn of_type(
 
 /// Key order: the prefix (the key before its `-`, capital letters only), then the number, so `CHG-2` comes
 /// before `CHG-10`.
+pub(crate) const KEY_ORDER: &str = "substr(key, 1, instr(key, '-') - 1), number";
+
 pub(crate) fn all(connection: &Connection) -> Result<Vec<Record>, StorageError> {
-    let sql = format!(
-        "SELECT {COLUMNS} FROM records ORDER BY substr(key, 1, instr(key, '-') - 1), number"
-    );
+    let sql = format!("SELECT {COLUMNS} FROM records ORDER BY {KEY_ORDER}");
     select(connection, &sql, [])
+}
+
+/// The records a query selects; `selection` is what follows `FROM records`, its values bound in `parameters`.
+pub(crate) fn selected(
+    connection: &Connection,
+    selection: &str,
+    parameters: impl Params,
+) -> Result<Vec<Record>, StorageError> {
+    let sql = format!("SELECT {COLUMNS} FROM records {selection}");
+    select(connection, &sql, parameters)
 }
 
 fn select(
@@ -123,6 +141,12 @@ fn read_row(row: &Row) -> rusqlite::Result<StoredRecord> {
             updated_at: row.get(8)?,
             tags: Vec::new(),
             fields: Default::default(),
+            builtin: Box::new(BuiltinValues {
+                scope: row.get(11)?,
+                assignee: row.get(12)?,
+                assignment_group: row.get(13)?,
+                due: row.get(14)?,
+            }),
         },
         tags: row.get(9)?,
         fields: row.get(10)?,

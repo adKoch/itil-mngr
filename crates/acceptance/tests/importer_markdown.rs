@@ -148,7 +148,7 @@ fn files_become_records_with_fields_and_links_and_their_keys_are_printed() {
     let incident = records.iter().find(|r| r["type"] == "incident").unwrap();
     assert_eq!(incident["title"], "Site down");
     assert_eq!(incident["fields"]["impact"], 2);
-    assert_eq!(incident["fields"]["assignment_group"], "ops");
+    assert_eq!(incident["builtin"]["assignment_group"], "ops");
     assert_eq!(
         incident["description"].as_str().unwrap().trim(),
         "It is down."

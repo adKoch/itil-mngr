@@ -1,6 +1,6 @@
 ---
-covers: [crates/kernel/**]
-reviewed: 2026-10-12
+covers: [crates/kernel/src/problem.rs, crates/kernel/src/validation/**, crates/kernel/src/records/**]
+reviewed: 2026-10-13
 ---
 # Changing the kernel
 
@@ -19,10 +19,15 @@ field named like a type's own field was stored, and then loading the catalog ref
 failed. `check_trait_fields` closed it. When a rule exists on one path, check that the other path has it, and test
 the write path.
 
+The reverse holds for a rule added later: checked on read it would stop older databases from opening. Such a
+rule goes in `add_base` / `add_custom` / `TypeCatalog::add` and is left out of `add_stored`, which storage uses
+to load and a restore uses to bring a trait back (plain field names, TSK-046; `fields-and-traits.md`). A storage
+test edits the database file with `rusqlite` to hold an older name (`crates/storage/tests/field_names.rs`).
+
 ## Serialised kernel types
 - `RecordType`, `Workflow`, `Transition`, `Record`, `Trait` and `FieldDefinition` refuse unknown keys when read
   (the first rule above); a type left permissive drops a typo (`requird: true`) without a sound.
-- The serde form is what packs and storage write; keep the example in `types-and-records.md` equal to it.
+- The serde form is what packs and storage write; keep the example in `type-example.md` equal to it.
 - The base record's field names are reserved (`RESERVED_FIELD_NAMES`, checked in `check_own_fields`, so traits, base
   traits and a type's own fields all refuse them). Record JSON nests trait fields under `fields`, so serde would not
   clash, but ADR-005 asks for unique field names.

@@ -1,7 +1,7 @@
 key = "incident"
 name = "Incident"
 prefix = "INC"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context", "resolution"]
+trait_keys = ["prioritization", "categorization", "service_context", "resolution"]
 
 [workflow]
 states = ["new", "in_progress", "on_hold", "resolved", "closed", "cancelled"]
@@ -18,3 +18,11 @@ transitions = [
   { from = "on_hold", to = "cancelled" },
   { from = "resolved", to = "cancelled" },
 ]
+
+[workflow.categories]
+new = "new"
+in_progress = "active"
+on_hold = "waiting"
+resolved = "done"
+closed = "done"
+cancelled = "cancelled"

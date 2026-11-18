@@ -1,7 +1,7 @@
 key = "problem"
 name = "Problem"
 prefix = "PRB"
-trait_keys = ["assignment", "prioritization", "categorization", "service_context", "resolution"]
+trait_keys = ["prioritization", "categorization", "service_context", "resolution"]
 
 [[own_fields]]
 name = "known_error"
@@ -25,3 +25,12 @@ transitions = [
   { from = "fix_in_progress", to = "cancelled" },
   { from = "resolved", to = "cancelled" },
 ]
+
+[workflow.categories]
+new = "new"
+assess = "active"
+root_cause = "active"
+fix_in_progress = "active"
+resolved = "done"
+closed = "done"
+cancelled = "cancelled"

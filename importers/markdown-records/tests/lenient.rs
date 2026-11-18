@@ -46,8 +46,8 @@ fn a_line_that_is_not_yaml_is_read_as_the_text_after_its_first_colon_and_named()
         assert!(imported.stdout.contains(&note), "{}", imported.stdout);
     }
     assert!(imported.stdout.contains(&format!("{file}: created TSK-1")));
-    let fields = &record(&sandbox, "TSK-1")["fields"];
-    assert_eq!(fields["assignment_group"], "platform (rota: nights)");
+    let builtin = &record(&sandbox, "TSK-1")["builtin"];
+    assert_eq!(builtin["assignment_group"], "platform (rota: nights)");
 }
 
 #[test]
