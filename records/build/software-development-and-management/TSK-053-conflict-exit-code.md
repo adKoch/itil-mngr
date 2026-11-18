@@ -1,7 +1,7 @@
 ---
 id: TSK-053
 title: "CLI: a conflict exits with code 3 and names the holder"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-053-conflict-exit-code
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/errors/records.md   # refusals of `record create|set|move`, which a conflict will now split off
   - wiki/pages/storage/persisting/records.md   # the storage error the conflict is told apart from
   - wiki/pages/testing/README.md   # binary tests run `itil` as a process on temporary databases
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -70,3 +70,10 @@ Scenario: Other refusals unchanged
   Wiki: also used wiki/pages/storage/persisting/exclusive-windows.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, wiki/pages/cli/errors/records.md
   Wiki: updated wiki/pages/cli/errors/README.md (exit code 3; covers failure/**), wiki/pages/cli/errors/records.md (conflict lines and JSON), wiki/pages/storage/persisting/exclusive-windows.md (HeldWindow holder and on; tests/exclusive_holders.rs)
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — PASS (merge with release/0.3 @ 9b52480 passes all groups; exit 3 by hand for
+  create, --json and move). Non-blocking: (1) non-text key values print as JSON in the text line; (2) commands.md
+  "a Failure case only for a new exit code" → librarian; (3) a test does not assert its first reserve. Wiki lines:
+  Wiki: must-read wiki/pages/cli/errors/README.md — exit codes 0/1/2 and the `{"error", "problems"}` stderr JSON; checked that the page now adds 3 for a conflict and that the `conflicts` list in records.md matches what the binary prints
+  Wiki: must-read wiki/pages/cli/commands.md — "Add a `Failure` case only for a new exit code"; the conflict stays in `Refused` and only changes the exit code and output (suggestion 2)
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/development/reviewing-probes.md, wiki/pages/storage/persisting/exclusive-windows.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/errors/records.md
+  Wiki: also used wiki/pages/cli/README.md (only points to errors/README.md for exit codes, still true)
