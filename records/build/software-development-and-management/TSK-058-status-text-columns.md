@@ -1,7 +1,7 @@
 ---
 id: TSK-058
 title: "itil status: the reserved view shows resource, holder and window as text"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-058-status-text-columns
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/commands.md   # context.now(), ITIL_NOW and how a command group and its binary tests are laid out
   - wiki/pages/testing/README.md   # binary tests on a temporary database
   - wiki/pages/storage/query/README.md   # the Query a view holds, if the text choice sits beside it
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -84,3 +84,11 @@ Scenario: Other views unchanged
   Wiki: updated wiki/pages/storage/query/views.md — the column limit and `TooManyColumns`; a column whose field was removed prints `-` and is not refused
   Wiki: updated wiki/pages/cli/find/view-files.md — at most 10 columns
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (5000-column probe refused; merge with release/0.3 @ fab1f6c passes all
+  groups). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/find/status.md — status text rows come from `records::record_rows` so status and `record list` cannot drift; still one function, with `&[]` for record list.
+  Wiki: must-read wiki/pages/storage/query/views.md — `add_stored` checks names only; the new column limit, like the column check, is applied in `Views::add` only.
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a rule checked on read must also be checked on write; the column limit is checked on write only, which this permits.
+  Wiki: must-read wiki/pages/cli/find/view-files.md — view files hold the stored view's keys; the page now states "At most 10 columns", which matches what the binary does.
+  Wiki: read wiki/pages/development/reviewing.md (the detached-worktree merge check)
+  Wiki: also used wiki/pages/storage/query/README.md (the query limits the column limit follows)
