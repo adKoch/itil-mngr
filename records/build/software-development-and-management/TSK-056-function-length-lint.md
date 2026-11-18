@@ -73,3 +73,12 @@ Scenario: The code base today
   Wiki: must-read wiki/pages/development/reviewing-probes.md — reviewers count a function's length from the `fn` line to the closing brace (I used it for the cross-check counter)
   Wiki: read wiki/pages/development/reviewing.md, .claude/rules/clean-code.md, docs/checks.md, wiki/pages/testing/README.md
   Wiki: missing the clean-code rules (rule 11 limits) applied to Python scripts under scripts/; no page says so and no check enforces it
+- 2026-11-18 Leader: worker submission round 2 @ 3469b8e: check split into three modules under 200 lines; baseline
+  records lengths; stale entries named; failure message names the exception mark. Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/rust.md — check_file_size.py walks crates/ and importers/ (skipping a package's target/) and names a file with its count; the length check reuses its rust_files() and follows the same output style.
+  Wiki: must-read wiki/pages/development/reviewing-probes.md — reviewers count from the `fn` line to the closing brace with awk; the lint counts the same way, and the probe now covers only the baseline's same-name gap.
+  Wiki: read wiki/pages/testing/README.md, wiki/pages/development/reviewing.md, wiki/pages/development/wiki.md, docs/checks.md, .claude/rules/clean-code.md
+  Wiki: updated wiki/pages/development/rust.md (the new modules, baseline format with lengths, the stale-entry note; covers:), wiki/pages/development/reviewing.md (Python file limits are not checked), wiki/pages/development/reviewing-probes.md (the baseline's same-name gap)
+  Wiki: updated (round 1, outside scope, ADR-012) wiki/pages/testing/README.md
+  Wiki: missing the form of the exception comment was written down nowhere; it is now defined in development/rust.md and named in the lint's failure message
+- 2026-11-18 Leader: sent to the reviewer (round 2).

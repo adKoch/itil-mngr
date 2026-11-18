@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/find/view-files.md   # the relative forms views already accept
   - wiki/pages/metamodel/development.md   # kernel rules: a rule on read is also checked on write
   - wiki/pages/metamodel/fields-and-traits/README.md   # how datetimes are read today (RFC 3339 with jiff)
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -71,3 +71,11 @@ Scenario: Unreadable input
   Wiki: created wiki/pages/metamodel/time-input.md
   Wiki: updated wiki/pages/metamodel/README.md (index line for time-input.md)
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) a time with a bracketed zone name
+  (`2026-11-20T09:00[America/New_York]`) is read in the local zone without an error. Non-blocking: (2) offset
+  conversion repeated from query/relative.rs → follow-up; (3) `today 14` and friendly spans read but not documented;
+  (4) all checks pass at fa4e21b. Sent back to the worker (round 2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/query/view-running.md — `{"now": "-24h"}` is a jiff span, friendly or ISO 8601, with a day counted as 24 hours and no months or years. `offset_of` reads it the same way (`+1mo`/`P1M` are refused, and `+1d` across fall-back is exactly 24 h).
+  Wiki: must-read wiki/pages/architecture/README.md — the kernel reads no clock and no time zone; jiff is built `default-features = false, features = ["std"]`. The code takes `now` and `zone` from `LocalNow` and adds no features.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/development.md, wiki/guidelines.md, .claude/rules/clean-code.md
+  Wiki: missing — jiff's `civil::DateTime` parser drops RFC 9557 `[zone]` annotations, so a fallback from `Timestamp` to a local datetime misreads them (note left in agents/reviewer/jiff-parsing-probes.md)

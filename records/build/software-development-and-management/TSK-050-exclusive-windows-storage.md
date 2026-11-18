@@ -66,3 +66,4 @@ Scenario: Rules added later
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ f4a5bbb.

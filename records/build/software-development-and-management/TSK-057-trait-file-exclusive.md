@@ -1,12 +1,12 @@
 ---
 id: TSK-057
 title: "CLI: the exclusive-window rule in trait files and trait show"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-057-trait-file-exclusive
 depends_on: [TSK-049]
-scope: [crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/traits/report.rs, crates/cli/tests/traits_exclusive*.rs, wiki/pages/cli/traits.md]
+scope: [crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/traits/report.rs, crates/cli/tests/traits_exclusive*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md]
 wiki:
   - wiki/pages/cli/errors/README.md   # exit code 1 for a refused file, how errors name the field
   - wiki/pages/cli/commands.md   # shared command conventions (--json, temporary database in tests)
@@ -56,3 +56,5 @@ Scenario: Trait files without the rule
 
 ## Log
 - 2026-11-18 Leader: created from the TSK-049 submission (gap: the CLI's trait file has no key for the rule).
+- 2026-11-18 Leader: references set by the librarian @ d48e335; scope adds
+  wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (it says the trait file has no key for the rule).

@@ -70,3 +70,4 @@ Scenario: Pack export
 - 2026-11-18 Leader (from the TSK-049 review): the pack's own trait reader (crates/cli/src/pack.rs) has no key for
   the exclusive rule yet — in this task's scope. The reservation's end must be after its start, so a bad window is
   refused for its window, not as a conflict (the kernel counts an empty or inverted window as overlapping).
+- 2026-11-18 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ f4a5bbb.
