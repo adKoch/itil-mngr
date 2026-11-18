@@ -92,3 +92,4 @@ Scenario: Traits stored before read back
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/writing-a-pack.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md
   Wiki: also used wiki/pages/metamodel/fields-and-traits/README.md (datetime is RFC 3339 parsed with jiff; `claim.rs` parses times the same way as `is_datetime`)
   Wiki: missing — how to try a new trait-level key by hand while `trait add` cannot read it (through `pack import`/`export`). Noted in /home/adam/projects/itil-mngr/agents/reviewer/trait-rule-probes.md for the librarian.
+- 2026-11-18 Leader: merged into release/0.3 (a48bfde); `scripts/check.sh` all groups pass.

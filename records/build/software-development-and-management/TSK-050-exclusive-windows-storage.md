@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: "Storage: refuse a write whose window overlaps an open record"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-050-exclusive-windows-storage

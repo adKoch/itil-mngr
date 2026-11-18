@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Pack: resource and reservation types and the reserved view"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-054-reservation-pack
