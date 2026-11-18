@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/status/**, crates/cli/tests/status*.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # itil status
 
@@ -13,7 +13,7 @@ time put in, so a view gives the same records in both.
   `the dashboard now shows urgent, mine`, JSON `{"dashboard": [keys]}`. A key that names no view or is given twice
   is refused, exit code 1, listing each problem; nothing changes. Kept in the settings table, so it is the
   database's, not a person's (`../setup/me.md`); no event.
-- Until set: every view of the database, in the order added. A new pack database has the nine default views
+- Until set: every view of the database, in the order added. A new pack database has the ten default views
   (`../packs/new-file.md`, `../../metamodel/itil-pack/README.md`), so its dashboard shows them in the pack's order.
 - A view removed after it was set shows `refused: there is no view "x"` in its place.
 - No views: `no views in the dashboard`, exit code 0.
@@ -27,6 +27,11 @@ to 20 records.
 - `coming_up`: open changes and releases whose `planned_start` is within 7 days (not `due`; Leader, 2026-10-13).
 - `stale`: open, not updated in 14 days (Leader, 2026-10-13). `overdue`: open, due before now.
 - `recent`: updated in the last 24 hours. `known_errors`: open problems with `known_error` true.
+- `reserved` (0.3, REQ-003 §2.6): reservations in category new or active whose `end` is after now and whose
+  `start` is before now + 24 h, so the ones holding their resource now and the ones starting within a day; soonest
+  start first. One that ended without being released drops out (it holds nothing). The human line is the
+  `record list` one (`key  state  title`); `--json` gives each record with its `resource`, `holder`, `start` and
+  `end` fields. A database made before 0.3 gets it with `pack import` (`../packs/README.md`).
 No "watching" view: events record no actor in 0.2 (Leader, 2026-10-13).
 
 ## Output
@@ -46,5 +51,6 @@ gives it.
 - Only a storage failure fails the command (exit code 1).
 
 ## Tests
-`crates/cli/tests/status.rs` and `status_dashboard.rs` (`status set`), on a pack database made by `db init`
+`crates/cli/tests/status.rs`, `status_dashboard.rs` (`status set`) and `pack_reservations.rs` (`reserved`), on a
+pack database made by `db init`
 (`status_support.rs`), with `ITIL_USER` set per command. Storage: `crates/storage/tests/settings.rs`.
