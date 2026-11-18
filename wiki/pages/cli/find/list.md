@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Listing records
 

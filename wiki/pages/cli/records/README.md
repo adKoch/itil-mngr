@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/records/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Record commands
 

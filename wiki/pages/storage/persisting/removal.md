@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Removing and restoring a trait
 

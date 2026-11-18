@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/packs/**, crates/cli/tests/packs*.rs, crates/storage/src/pack_import.rs, crates/storage/src/pack_import/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Export and import
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/views/**, crates/cli/src/commands/status/**, crates/kernel/src/views/error.rs, crates/storage/src/pack_import/import.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Refusals of the find commands
 
@@ -14,6 +14,8 @@ filters of `record list` are in `../find/list.md`, `record related` in `../find/
   `view "x" needs a name`.
 - `view add`, the query, naming the view: `view "odd": no type queried has a field "colour"`, or a part over its
   bound: `view "big": a query holds at most 100 conditions` (`../../storage/query/view-running.md`).
+- `view add`, a column: `view "odd", column: no type queried has a field "colour"`, or more than ten: `view "odd" shows
+  at most 10 columns` (`../../storage/query/views.md`).
 - `view show|remove`, `record list --view`, an unknown key: `there is no view "x"`.
 
 ## record list --view

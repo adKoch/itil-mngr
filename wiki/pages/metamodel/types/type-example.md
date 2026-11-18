@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/pack/types/**, crates/kernel/src/types/workflow/category.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # A type file and its state categories
 
