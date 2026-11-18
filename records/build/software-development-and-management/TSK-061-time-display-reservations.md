@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-061-time-display-reservations
 depends_on: [TSK-060]
-scope: [crates/cli/src/failure/conflict.rs, crates/cli/src/failure/tests.rs, crates/cli/src/commands/reservations/**, crates/cli/tests/conflicts*.rs, crates/cli/tests/reservations*.rs, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/reservations.md, wiki/pages/cli/errors/**]
+scope: [crates/cli/src/failure/conflict.rs, crates/cli/src/failure.rs, crates/cli/src/context.rs, crates/cli/src/failure/tests.rs, crates/cli/src/commands/reservations/**, crates/cli/tests/conflicts*.rs, crates/cli/tests/reservations*.rs, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/reservations.md, wiki/pages/cli/errors/**]
 wiki:
   - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
   - wiki/pages/metamodel/fields-and-traits/exclusive-windows.md   # what a conflict is and which times it names
@@ -55,3 +55,6 @@ Scenario: UTC and JSON
 - 2026-11-18 Leader: references set by the librarian @ 8faf941.
 - 2026-11-18 Leader (from TSK-060): print a time with `context.time_writer()` then `.write(Timestamp)` or `.write_stored(&text)` (crate::context::TimeWriter; applies --utc, ITIL_UTC and the zone).
 - 2026-11-18 Leader: dispatched to the worker (wave 7), branch from release/0.3 @ 110c37b.
+- 2026-11-18 Leader: worker Exception (no code written): conflict lines are printed through Failure and
+  Context::print_failure, outside scope, with no TimeWriter. Decision: option A — scope adds failure.rs and
+  context.rs, limited to passing the TimeWriter through print_failure; JSON and exit codes unchanged.
