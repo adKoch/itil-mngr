@@ -15,7 +15,7 @@ Split from `README.md` (every command and the setup commands). Exit code 1, one 
 - Any command reading a typed time, `ITIL_NOW` set to no exact time: `ITIL_NOW "x" is not an exact time such as
   2026-11-18T09:15:00Z`.
 - `record create|set`, a built-in value: `scope: cannot be set while the built-in trait scope is off`,
-  `assignee: is required` (blank), `due: expected kind datetime`, `"x" is not a known scope`, `"x" is not a known
+  `assignee: is required` (blank), `"x" is not a known scope`, `"x" is not a known
   user` (enforced); a value given to its option and to `--set` (or `--clear`, set only):
   `assignee: give either its option or --set, not both`.
 - `record move`, no such transition: `the workflow does not allow moving from "a" to "b"`.

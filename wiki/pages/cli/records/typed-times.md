@@ -27,11 +27,14 @@ Text fields and the other built-in values are not touched: `--set summary=+2h` s
   and updated stay `Context::now()`, the clock (Leader, 2026-11-18).
 - The local zone: `TZ` (a leading `:` dropped; empty is UTC; a zone name read from `TZDIR` or
   `/usr/share/zoneinfo`, else a POSIX rule such as `CET-1CEST,M3.5.0,M10.5.0/3`), else `/etc/localtime`, else UTC.
-  A zone that cannot be read is passed over, so no command fails for want of a zone. jiff's own system-zone
-  features stay off (`../../architecture/README.md`); the CLI reads the TZif file and hands it to
-  `TimeZone::tzif`.
-- `create` and `set` read `--due` before the database is opened, `--set` values once the field kinds are known;
-  `set` keeps its saving time and its reading time together (`change.rs`, `SetTime`).
+  A zone that cannot be read is passed over, so no command fails for want of a zone; a `TZ` naming a zone not
+  found falls to `/etc/localtime`, not to UTC as in the C library (TSK-052 review). jiff's own system-zone
+  features stay off (`../../architecture/README.md`); the CLI reads the TZif file, only a regular file and at most
+  64 KiB (`MAX_ZONE_FILE`, so `TZ=/dev/stdin` cannot block), and hands it to `TimeZone::tzif`.
+- `create` reads `--due` before the database is opened and refuses an unreadable one alone. `set` leaves an
+  unreadable `--due` out (`BuiltinOptions::unreadable_due`) and lists it first among the problems of the other
+  edits (`set.md`). `--set` values are read once the field kinds are known; `set` keeps its saving time and its
+  reading time together (`change.rs`, `SetTime`).
 
 ## Refusals
 An unreadable time is refused like an unreadable number, exit code 1 (Leader, 2026-11-18), naming the field or

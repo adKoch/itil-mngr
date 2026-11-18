@@ -45,6 +45,36 @@ fn record_set_reads_typed_times_for_fields_and_the_due() {
 }
 
 #[test]
+fn record_set_lists_an_unreadable_due_with_the_other_problems() {
+    let itil = Itil::with_pack();
+    let key = itil.create_change(&[]);
+    let options = [
+        "--due",
+        "soon",
+        "--set",
+        "planned_start=later",
+        "--set",
+        "planned_end=today 09:00",
+        "--set",
+        "planned_start=tomorrow",
+    ];
+
+    let output = itil.run(&[&["record", "set", key.as_str()], &options[..]].concat());
+
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let lines: Vec<String> = text(&output.stderr).lines().map(str::to_owned).collect();
+    assert!(
+        lines[0].starts_with("error: --due: cannot read time \"soon\""),
+        "{lines:?}"
+    );
+    assert!(
+        lines[1].starts_with("error: planned_start: cannot read time \"later\""),
+        "{lines:?}"
+    );
+    assert!(lines[2].starts_with("error: planned_end:"), "{lines:?}");
+}
+
+#[test]
 fn the_due_is_counted_from_the_command_and_the_filters_from_local_time() {
     let itil = Itil::with_pack();
     let soon = itil.create_change(&["--due", "+2h", "--set", "planned_start=today 17:00"]);

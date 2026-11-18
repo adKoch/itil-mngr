@@ -59,11 +59,11 @@ fn check_given_twice(args: &Args) -> Result<(), Failure> {
 
 /// `--due` read as a typed time before the database is opened.
 fn read_times(mut args: Args, local: &LocalNow) -> Result<Args, Failure> {
-    args.builtin = args
-        .builtin
-        .read_times(local)
-        .map_err(|problem| Failure::rejected(CREATE_REFUSED, vec![problem]))?;
-    Ok(args)
+    args.builtin = args.builtin.read_times(local);
+    match args.builtin.unreadable_due() {
+        Some(problem) => Err(Failure::rejected(CREATE_REFUSED, vec![problem.to_owned()])),
+        None => Ok(args),
+    }
 }
 
 /// The title, description, tags and built-in options, then the `--set` values.

@@ -46,13 +46,16 @@ impl SetArgs {
         self.check_given_twice()
     }
 
-    /// `--due` read as a typed time before the database is opened.
-    pub(super) fn read_times(mut self, local: &LocalNow) -> Result<Self, Failure> {
-        self.builtin = self
-            .builtin
-            .read_times(local)
-            .map_err(|problem| Failure::rejected(SET_REFUSED, vec![problem]))?;
-        Ok(self)
+    /// `--due` read as a typed time; an unreadable one is left out and listed with the other problems
+    /// (`unreadable_due`).
+    pub(super) fn read_times(mut self, local: &LocalNow) -> Self {
+        self.builtin = self.builtin.read_times(local);
+        self
+    }
+
+    /// Why `--due` could not be read, after `read_times`.
+    pub(super) fn unreadable_due(&self) -> Option<&str> {
+        self.builtin.unreadable_due()
     }
 
     /// The title, description, tag and built-in edits, in that order: added tags, then removed ones.

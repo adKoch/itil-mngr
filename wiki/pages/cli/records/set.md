@@ -9,7 +9,8 @@ Split from `README.md` (the record commands).
 - **set** (options in `change/input.rs`) takes 1 to 100 changes of any option (`MAX_CHANGES`) and saves them as
   one change through `change_record`: title, description, tags added, tags removed, the built-in options, `--set`
   in order, then `--clear`, checked once on the record they leave, so a pair valid only together passes.
-  `--description ""` removes the description. When a value cannot be read, the kernel still checks the
+  `--description ""` removes the description. When a value cannot be read (a `--set` value, or a `--due` time,
+  listed first; `typed-times.md`), the kernel still checks the
   readable edits (`Schema::change_record`, nothing saved) and the refusal lists both kinds of problem. That check
   has the stored modes but not the known scopes, users and groups, which storage keeps to itself: the names given
   count as known there, and an unknown one is named once the values can be read (`change.rs`).

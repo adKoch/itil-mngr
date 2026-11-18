@@ -22,6 +22,10 @@ pub struct BuiltinOptions {
     /// be on
     #[arg(long, value_name = "TIME")]
     due: Option<String>,
+    /// Not an option: set by `read_times` when `--due` cannot be read.
+    // `Box<str>`, not `String`: the `record` arguments are at clippy's large-enum-variant limit in `cli.rs`.
+    #[arg(skip)]
+    unreadable_due: Option<Box<str>>,
 }
 
 impl BuiltinOptions {
@@ -38,14 +42,28 @@ impl BuiltinOptions {
     }
 
     /// The options with `--due` read as a typed time at `local` (`+2h`, `tomorrow 09:00`, REQ-003 §2.2), so the
-    /// record stores an exact time; the problem names the option, the input and the forms read.
-    pub fn read_times(self, local: &LocalNow) -> Result<Self, String> {
-        let due = self
-            .due
-            .map(|text| read_typed_time(&text, local))
-            .transpose()
-            .map_err(|reason| format!("--due: {reason}"))?;
-        Ok(Self { due, ..self })
+    /// record stores an exact time. An unreadable `--due` is left out and its problem kept (`unreadable_due`), so a
+    /// command can list it with its other problems.
+    pub fn read_times(self, local: &LocalNow) -> Self {
+        let Some(text) = &self.due else {
+            return self;
+        };
+        match read_typed_time(text, local) {
+            Ok(due) => Self {
+                due: Some(due),
+                ..self
+            },
+            Err(reason) => Self {
+                due: None,
+                unreadable_due: Some(format!("--due: {reason}").into()),
+                ..self
+            },
+        }
+    }
+
+    /// Why `--due` could not be read by `read_times`, naming the option, the input and the forms read.
+    pub fn unreadable_due(&self) -> Option<&str> {
+        self.unreadable_due.as_deref()
     }
 
     /// The names of the values given, as `--set` and `--clear` write them (`assignment_group` for `--group`).

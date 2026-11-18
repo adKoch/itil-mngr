@@ -1,4 +1,4 @@
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -70,6 +70,8 @@ struct ClockSettings {
 /// Where the system keeps its time zone, and the zone files when `TZDIR` is not set.
 const SYSTEM_ZONE: &str = "/etc/localtime";
 const SYSTEM_ZONE_FOLDER: &str = "/usr/share/zoneinfo";
+/// The most bytes of a zone file read; TZif files are a few KB.
+const MAX_ZONE_FILE: u64 = 64 * 1024;
 
 impl Context {
     pub fn new(options: GlobalOptions) -> Self {
@@ -186,8 +188,14 @@ impl ClockSettings {
     }
 }
 
-/// The zone in a TZif file; `None` when it cannot be read.
+/// The zone in a TZif file; `None` when it cannot be read. Only a regular file is read, and at most
+/// `MAX_ZONE_FILE` bytes, so `TZ=/dev/stdin` or `/dev/zero` cannot block the command or fill the memory.
 fn zone_from_file(name: &str, path: &Path) -> Option<TimeZone> {
-    let contents = std::fs::read(path).ok()?;
+    if !std::fs::metadata(path).ok()?.is_file() {
+        return None;
+    }
+    let mut contents = Vec::new();
+    let file = std::fs::File::open(path).ok()?;
+    file.take(MAX_ZONE_FILE).read_to_end(&mut contents).ok()?;
     TimeZone::tzif(name, &contents).ok()
 }
