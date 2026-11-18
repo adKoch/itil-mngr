@@ -11,6 +11,7 @@ mod query;
 mod records;
 mod relations;
 mod scopes;
+mod time_input;
 mod traits;
 mod types;
 mod validation;
@@ -32,6 +33,7 @@ pub use query::{
 pub use records::{FieldEdit, NewRecord, Record, RecordEdit, RecordError, RecordEvent, Schema};
 pub use relations::{Link, LinkEvent, RelationError, RelationKind};
 pub use scopes::{Scope, ScopeError, Scopes};
+pub use time_input::{LocalNow, TimeInputError, read_duration, read_time};
 pub use traits::{
     RESERVED_FIELD_NAMES, RemovalPlan, RequiredOnRule, Trait, TraitEdit, TraitError, TraitLibrary,
     TraitOrigin, TraitRemoval,

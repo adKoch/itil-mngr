@@ -86,7 +86,7 @@ impl fmt::Display for TraitError {
 }
 
 impl TraitError {
-    // Every variant is listed, with no catch-all arm, so a new variant fails to compile until it has a message.
+    // No catch-all arm: a new variant fails to compile until it has a message (clean-code exception).
     fn message(&self) -> String {
         match self {
             TraitError::UnknownTrait { key } => format!("no trait \"{key}\""),

@@ -14,6 +14,8 @@ lint_group() {
   # Before the --locked cargo steps: a stale lock file must not hide the dependency it names.
   python3 scripts/lib/check_kernel_dependencies.py
   python3 scripts/lib/check_file_size.py
+  python3 scripts/lib/check_function_length_tests.py
+  python3 scripts/lib/check_function_length.py
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
   cargo fmt --manifest-path "$IMPORTER_MANIFEST" --check
