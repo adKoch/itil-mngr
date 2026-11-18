@@ -9,7 +9,7 @@ mod show;
 use std::path::{Path, PathBuf};
 
 use clap::{Args as ClapArgs, Subcommand};
-use kernel::TraitEdit;
+use kernel::{Trait, TraitEdit, TraitLibrary};
 
 use crate::context::Context;
 use crate::failure::Failure;
@@ -83,8 +83,28 @@ fn edit_trait(context: &Context, path: &Path) -> Result<(), Failure> {
         fields: Some(edited.fields.clone()),
     };
     let mut opened = context.open_database()?;
+    refuse_rule_change(&opened.database.trait_library()?, &edited)?;
     opened
         .database
         .edit_trait(&edited.key, edit, &context.now())?;
     show::show_trait(context, &edited.key)
+}
+
+/// `TraitEdit` cannot change the exclusive rule, so an edit file must hold the stored rule as it is (or none
+/// when there is none); otherwise the change would be dropped without a sound (ADR-011).
+fn refuse_rule_change(library: &TraitLibrary, edited: &Trait) -> Result<(), Failure> {
+    match library.get(&edited.key) {
+        Some(stored) if stored.exclusive != edited.exclusive => Err(rule_changed(&edited.key)),
+        _ => Ok(()),
+    }
+}
+
+fn rule_changed(key: &str) -> Failure {
+    Failure::rejected(
+        format!(
+            "exclusive window: trait edit cannot add, change or remove the rule of trait \"{key}\"; \
+             the file must hold the stored rule unchanged"
+        ),
+        Vec::new(),
+    )
 }

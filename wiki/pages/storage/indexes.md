@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/indexes.rs, crates/storage/src/indexes/**, crates/storage/tests/indexes*.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Indexes on request
 
@@ -29,6 +29,7 @@ names on `records` from `sqlite_schema`: the built-in columns' `records_by_<colu
 SQLite uses an expression index only when the query holds the same expression, with the path written in the SQL:
 `json_extract(fields, ?)` with the path bound does not match (EXPLAIN QUERY PLAN shows `SCAN records`).
 `indexes::field_value_sql(field)` gives the expression, and both the index and the query (`query/README.md`) use it.
+So does the exclusive-window check's query on a rule's key fields (`persisting/exclusive-windows.md`).
 
 ## Tests
 `src/indexes/tests.rs` (a field name with both quote characters, listed whole), `tests/indexes.rs` (built-ins

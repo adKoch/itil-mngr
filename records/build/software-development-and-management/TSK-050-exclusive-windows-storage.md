@@ -1,7 +1,7 @@
 ---
 id: TSK-050
 title: "Storage: refuse a write whose window overlaps an open record"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-050-exclusive-windows-storage
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/storage/indexes.md   # an index on the key field keeps the conflict query from scanning the type
   - wiki/pages/storage/persisting/README.md   # the list of storage calls and their errors
   - wiki/pages/metamodel/types/type-example.md   # state categories: only new and active records count
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -79,3 +79,30 @@ Scenario: Rules added later
   Wiki: updated wiki/pages/storage/persisting/README.md, wiki/pages/storage/persisting/records.md, wiki/pages/storage/indexes.md
   Wiki: missing — metamodel/fields-and-traits/exclusive-windows.md still says "the caller (storage, TSK-050) chooses `others`"; this is still true, but a link to storage/persisting/exclusive-windows.md would help (outside this task's scope, not edited)
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) merged with release/0.3 the new
+  function-length lint fails on `Rules::check` and `create_record` (22 lines each). Non-blocking: (2) `is_open`
+  repeated from the kernel → follow-up; (3) loose tuple and a test-only import; (4) persisting/README.md says
+  "Storage never validates". All four ACs verified by hand; concurrency looped 30/30 on the merge. Sent back (round
+  2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number (checked by hand: RSV-2 after two refusals).
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted (looped exclusive_windows_concurrent 30 times on the merge result).
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — `for i in $(seq 30); do cargo test -q -p storage --test <file> || break; done` used as given.
+  Wiki: read wiki/pages/development/reviewing.md (run the checks on the merge result in a detached worktree: that is how item 1 was found), wiki/guidelines.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/indexes.md
+  Wiki: also used agents/reviewer/function-length-lint.md, agents/reviewer/trait-rule-probes.md (pack import to get a trait with an exclusive rule)
+  Wiki: missing — the function-length limit and its lint are not described in the wiki as of f4a5bbb (only in .claude/rules/clean-code.md)
+- 2026-11-18 Leader: worker submission round 2 @ 80d04ab (on a merge of release/0.3 @ fd0e5a6): check and
+  create_record split under 20 lines, TraitRule a struct, persisting/README.md corrected. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number; the check runs on the record the kernel leaves, before any insert or update.
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted (exclusive_windows_concurrent: 30 runs in round 1; it passes again here).
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — the `for i in $(seq 30)` loop for the two-connection test.
+  Wiki: also used wiki/pages/development/rust.md — check_function_length.py counts from the `fn` line to its closing brace, with a limit of 20 lines.
+  Wiki: updated wiki/pages/storage/persisting/README.md
+- 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ 1c5432c passes all groups; concurrency 30/30).
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number: `numbered` still runs inside the same write transaction, before the check.
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted: looped the two-connection test 30 times on the merge result.
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — `for i in $(seq 30); do cargo test -q -p storage --test <file> || break; done` used as given.
+  Wiki: read wiki/pages/development/reviewing.md (check the merge result in a detached worktree), wiki/pages/storage/persisting/README.md
+  Wiki: also used agents/reviewer/function-length-lint.md
+- 2026-11-18 Leader: merged into release/0.3 (01c29c6); `scripts/check.sh` all groups pass.

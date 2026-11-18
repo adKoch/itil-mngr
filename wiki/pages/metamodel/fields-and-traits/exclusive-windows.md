@@ -10,8 +10,8 @@ while they are open (REQ-003 §2.1, TSK-049). The rule is general; the pack's re
 ## The rule on a trait
 `Trait::exclusive` is an optional `kernel::ExclusiveWindow`: `on` (the key field names), `start` and `end` (two
 datetime fields). It is part of the trait's serde form, so stored definitions, `trait show --json` and pack
-import and export carry it; in a pack it is a `[traits.exclusive]` table (the trait file of `itil trait add` has
-its own key list, `../../cli/traits.md`, without it as of TSK-049):
+import and export carry it; in a pack it is a `[traits.exclusive]` table, and in the trait file of
+`itil trait add` the same keys under `[exclusive]` (TSK-057, `../../cli/traits.md`):
 ```toml
 [traits.exclusive]
 on = ["resource"]

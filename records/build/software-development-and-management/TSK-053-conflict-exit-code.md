@@ -1,7 +1,7 @@
 ---
 id: TSK-053
 title: "CLI: a conflict exits with code 3 and names the holder"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-053-conflict-exit-code
