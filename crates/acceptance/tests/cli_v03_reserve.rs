@@ -18,14 +18,12 @@ fn live(itil: &Itil, user: &str, arguments: &[&str]) -> Run {
 fn run_with(itil: &Itil, user: &str, now: Option<&str>, arguments: &[&str]) -> Run {
     let db = itil.db.display().to_string();
     let mut command = assert_cmd::Command::cargo_bin("itil").unwrap();
+    command.env("HOME", itil.folder.path()).env("TZ", WARSAW);
+    command.env("ITIL_USER", user).env_remove("ITIL_DB");
     if let Some(now) = now {
         command.env("ITIL_NOW", now);
     }
     let output = command
-        .env("HOME", itil.folder.path())
-        .env("ITIL_USER", user)
-        .env("TZ", WARSAW)
-        .env_remove("ITIL_DB")
         .args(["--db", &db])
         .args(arguments)
         .output()
@@ -195,12 +193,17 @@ fn stamp(offset_seconds: i64) -> String {
         .to_string()
 }
 
-#[test]
-fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
-    let itil = Itil::with_pack();
+type Window = (String, String);
+
+fn four_resources(itil: &Itil) {
     for _ in 0..4 {
         itil.ok(&["record", "create", "resource", "--title", "db"]);
     }
+}
+
+/// Four reservations: open now, in 3 h, ended 1 h ago (never released), in 2 days.
+fn four_reservations(itil: &Itil) -> Vec<Window> {
+    four_resources(itil);
     let hour = 3600;
     let cases = [
         ("RES-1", "alice", -hour, 2 * hour),
@@ -211,42 +214,55 @@ fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
     let mut windows = vec![];
     for (resource, holder, from, to) in cases {
         let (start, end) = (stamp(from), stamp(to));
-        let sets = [
-            ("resource", resource),
-            ("holder", holder),
-            ("start", start.as_str()),
-            ("end", end.as_str()),
-        ];
-        key_of(&plain_create(&itil, "reservation", &sets));
+        let sets = [("resource", resource), ("holder", holder)];
+        let times = [("start", start.as_str()), ("end", end.as_str())];
+        key_of(&plain_create(itil, "reservation", &[sets, times].concat()));
         windows.push((start, end));
     }
+    windows
+}
+
+fn reserved_section(itil: &Itil) -> String {
     let status = itil.run_as(Some("adam"), &["status"]).stdout;
-    let section = status
-        .split("Reserved (reserved)")
-        .nth(1)
-        .expect("the reserved view");
-    let section = section.split("\n\n").next().unwrap();
-    for (row, who, (start, end)) in [
-        ("RSV-1", "alice", &windows[0]),
-        ("RSV-2", "bob", &windows[1]),
-    ] {
-        let line = section
-            .lines()
-            .find(|l| l.contains(row))
-            .unwrap_or_else(|| panic!("{row} in {section}"));
-        let res = if row == "RSV-1" { "RES-1" } else { "RES-2" };
-        for word in [res, who, start.as_str(), end.as_str()] {
-            assert!(line.contains(word), "{word} in {line}");
-        }
+    let section = status.split("Reserved (reserved)").nth(1);
+    section
+        .expect("the reserved view")
+        .split("\n\n")
+        .next()
+        .unwrap()
+        .to_string()
+}
+
+fn assert_row(section: &str, key: &str, words: [&str; 4]) {
+    let line = section.lines().find(|l| l.contains(key));
+    let line = line.unwrap_or_else(|| panic!("{key} in {section}"));
+    for word in words {
+        assert!(line.contains(word), "{word} in {line}");
     }
+}
+
+#[test]
+fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
+    let itil = Itil::with_pack();
+    let windows = four_reservations(&itil);
+    let section = reserved_section(&itil);
+    let (first, second) = (&windows[0], &windows[1]);
+    assert_row(&section, "RSV-1", ["RES-1", "alice", &first.0, &first.1]);
+    assert_row(&section, "RSV-2", ["RES-2", "bob", &second.0, &second.1]);
     assert!(
         !section.contains("RSV-3") && !section.contains("RSV-4"),
         "{section}"
     );
+}
+
+#[test]
+fn list_view_and_json_status_still_print_as_before() {
+    let itil = Itil::with_pack();
+    let windows = four_reservations(&itil);
     let listed = itil.ok(&["record", "list", "--view", "reserved"]).stdout;
     assert!(
         listed.contains("RSV-1 ") && !listed.contains(&windows[0].0),
-        "list prints as before: {listed}"
+        "{listed}"
     );
     let json = itil.run_as(Some("adam"), &["--json", "status"]);
     assert_eq!(json.code, 0);
