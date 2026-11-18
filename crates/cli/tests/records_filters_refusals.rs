@@ -56,8 +56,9 @@ fn a_value_of_the_wrong_kind_is_named() {
         (
             Some(1),
             "error: --due-before: cannot read time \"soon\": give now, +2h, -30m, +1d (s, m, h, d, w), \
-             today or tomorrow with an optional HH:MM, or ISO 8601 (2026-11-20T08:00Z, \
-             2026-11-20T09:00+01:00, 2026-11-20)\n"
+             today or tomorrow with an optional HH:MM, DD.MM.YYYY with an optional HH:MM or \
+             HH:MM:SS and an optional UTC or +HH:MM (18.11.2026 14:30, 18.11.2026 14:30:15, \
+             18.11.2026), or ISO 8601 (2026-11-20T08:00Z, 2026-11-20T09:00+01:00, 2026-11-20)\n"
                 .to_owned()
         )
     );

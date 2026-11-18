@@ -14,6 +14,7 @@ ADR-004, ADR-005, ADR-006.
 | `types/` | Built: type catalog, workflow, `required_on`, records, events; record edits; the type file example |
 | `builtin-traits/` | Built in the kernel: scope, assignment and due: modes, values, checks; the old assignment move |
 | `time-input.md` | Built: times and lengths people type (`now`, `+2h`, `tomorrow 09:00`), with a given now and zone |
+| `time-display.md` | Built: times written for people (`18.11.2026 14:30`, or `… UTC`) in a given zone, and read back |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
 | `itil-pack/` | Built: the ITIL pack: base traits, eight types; workflows and state categories |

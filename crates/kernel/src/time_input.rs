@@ -1,7 +1,8 @@
 //! Times and lengths as people type them (REQ-003 §2.2): `now`, `+2h`, `today 14:00`, `tomorrow`, ISO 8601, and
-//! `2h`, `90m`. Which time `now` is, and the local time zone, are given by the caller: the kernel reads no clock
-//! and no time zone (ADR-008).
+//! `2h`, `90m`; and the form times are written in for people, `18.11.2026 14:30` (REQ-003 §6.4). Which time `now`
+//! is, and the local time zone, are given by the caller: the kernel reads no clock and no time zone (ADR-008).
 
+mod dotted;
 mod error;
 
 #[cfg(test)]
@@ -22,7 +23,7 @@ pub struct LocalNow {
 
 /// The exact time the input names: `now`; an offset from now (`+2h`, `-30m`, `+1d`, a day being 24 hours, as in
 /// views); `today` or `tomorrow`, at the start of the day or at `HH:MM`; or ISO 8601, with an offset or else in the
-/// local time zone.
+/// local time zone; or as written for people (`18.11.2026 14:30`, followed by `UTC` or an offset, or else local).
 pub fn read_time(input: &str, local: &LocalNow) -> Result<Timestamp, TimeInputError> {
     time_named(input.trim(), local).ok_or_else(|| TimeInputError::UnreadableTime {
         input: input.to_owned(),
@@ -46,7 +47,9 @@ fn time_named(text: &str, local: &LocalNow) -> Option<Timestamp> {
     if let Some(offset) = offset_of(text) {
         return local.now.checked_add(offset).ok();
     }
-    day_word_time(text, local).or_else(|| exact_time(text, &local.zone))
+    day_word_time(text, local)
+        .or_else(|| exact_time(text, &local.zone))
+        .or_else(|| dotted::dotted_time(text, &local.zone))
 }
 
 /// The span the text says, friendly (`-24h`) or ISO 8601 (`-P1D`), counted the way `query/relative.rs` counts a
