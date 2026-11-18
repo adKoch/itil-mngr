@@ -88,3 +88,8 @@ Scenario: Pack export
   changing `stale` makes a 0.3 pack export refused whole by a 0.2 database ("view stale: key in use with a
   different content"). Decision: revert decision 4 — `stale` stays as in 0.2, `kind` optional again; resources in
   `stale` after 14 days is a known trade-off for the RC. Sent back to the worker before review.
+- 2026-11-18 Leader: worker submission @ 328444a (read from the worker's file): stale reverted to 0.2, `kind`
+  optional; all checks pass. Wiki lines as in the earlier entry, plus:
+  Wiki: also used wiki/pages/storage/query/README.md
+  Wiki: created wiki/pages/metamodel/itil-pack/reservations.md
+- 2026-11-18 Leader: sent to the reviewer (round 1).
