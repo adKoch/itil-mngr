@@ -52,3 +52,4 @@ Scenario: UTC and JSON
 - Conflicts and reservations print times as 18.11.2026 14:30.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 8faf941.

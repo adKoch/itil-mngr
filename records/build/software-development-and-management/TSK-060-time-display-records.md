@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-060-time-display-records
 depends_on: [TSK-059]
-scope: [crates/cli/src/context.rs, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
+scope: [crates/cli/src/context.rs, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
 wiki:
   - wiki/pages/cli/find/list.md   # record list rows and time filters
   - wiki/pages/cli/find/history.md   # history lines start with the time of the event
@@ -67,3 +67,6 @@ Scenario: Paste back
 - Times print as 18.11.2026 14:30 in local time; `--utc` prints UTC.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 8faf941. Scope adds records/related.rs (prints shared
+  datetime values) and records/values.rs, values/** (typed input, if the paste-back needs a change there).
+  cli/find/status.md is near 600 words: a split under wiki/pages/cli/ is in scope.

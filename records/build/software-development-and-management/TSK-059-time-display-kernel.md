@@ -1,7 +1,7 @@
 ---
 id: TSK-059
 title: "Kernel: times written and read in the people's form DD.MM.YYYY HH:MM:SS"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-059-time-display-kernel
@@ -62,3 +62,4 @@ Scenario: Round trip
 - Times print as 18.11.2026 14:30 and can be typed that way.
 
 ## Log
+- 2026-11-18 Leader: references set by the librarian @ 8faf941.
