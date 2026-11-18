@@ -19,7 +19,8 @@ window exits with 3 (below).
 - `record create|set|move`, an exclusive window taken (`../../storage/persisting/exclusive-windows.md`): **exit
   code 3**, one line per open record in the way, `DB-3 is held by alice from <start> until <end> (RSV-5)` (the
   rule's key values, strings unquoted and joined by `, `; ` by <holder>` left out when nobody holds it). In `--json`:
-  `"error": "the window is taken"`, the lines as `problems`, and `conflicts`, one object per record: `key`,
+  `"error": "the window overlaps open records with the same key"` (storage's heading, which
+  `tests/pack_reservations.rs` relies on), the lines as `problems`, and `conflicts`, one object per record: `key`,
   `holder` (null for none), `start`, `end`, `trait`, `on` (key field → value). Lines and objects are built in
   `src/failure/conflict.rs`; the kernel's own refusals of the same write (an invalid value) come first, exit 1.
 - `record list`, an unknown trait: `there is no trait "x"`; `record list`, `view`, `status`: `find/refusals.md`.

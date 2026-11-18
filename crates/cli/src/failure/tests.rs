@@ -101,7 +101,10 @@ fn a_conflict_exits_with_3_and_names_what_is_held_by_whom_until_when() {
 fn a_conflict_in_json_lists_each_record_with_its_holder_and_window() {
     let value = conflict().json();
 
-    assert_eq!(value["error"], "the window is taken");
+    assert_eq!(
+        value["error"],
+        "the window overlaps open records with the same key"
+    );
     assert_eq!(value["conflicts"][0]["key"], "RSV-5");
     assert_eq!(value["conflicts"][0]["holder"], "alice");
     assert_eq!(value["conflicts"][0]["end"], "2026-11-18T14:30:00Z");

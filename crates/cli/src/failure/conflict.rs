@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use storage::HeldWindow;
 
 /// The heading of a conflict in `--json`; the lines name the records.
-pub const SUMMARY: &str = "the window is taken";
+pub const SUMMARY: &str = "the window overlaps open records with the same key";
 
 /// One line per open record in the way: `DB-3 is held by alice from <start> until <end> (RSV-5)`.
 pub fn lines(held: &[HeldWindow]) -> Vec<String> {
