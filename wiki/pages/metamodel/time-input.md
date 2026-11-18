@@ -1,0 +1,36 @@
+---
+covers: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**]
+reviewed: 2026-11-18
+---
+# Times and lengths people type
+
+Built in TSK-051 (REQ-003 §2.2). `read_time(input, &LocalNow { now, zone })` turns what a person types for a time
+into a UTC `jiff::Timestamp`; `read_duration(input)` turns a length into a `jiff::SignedDuration`. Where the CLI
+accepts them is TSK-052.
+
+## What is read
+- `now`: the given `now`.
+- An offset from now: a jiff span, friendly (`+2h`, `-30m`, `+1d`, `2h`) or ISO 8601 (`-P1D`), in weeks, days,
+  hours, minutes and seconds, a day counted as 24 hours. This is the same reading as a view's `{"now": "-24h"}`
+  (`../storage/query/view-running.md`), so `+1d` across a daylight-saving change is 24 hours, not the same clock time.
+- `today` or `tomorrow`: the start of that local day; followed by `HH:MM` (or `HH:MM:SS`), that local time.
+- ISO 8601 with an offset (`2026-11-20T08:00Z`, `2026-11-20T09:00+01:00`) is that instant; without one
+  (`2026-11-20T09:00`) it is local time, and a date alone (`2026-11-20`) is the start of that local day.
+- Keywords are read in any case; spaces around the input are ignored.
+- A length is a span as above that is not negative (`2h`, `90m`, `1d`, `PT2H`).
+
+Anything else is refused: `TimeInputError::UnreadableTime` / `UnreadableDuration`, whose message names the input
+and lists the forms read. Months, years, weekday names and a bare `14:00` are not read; neither is an offset that
+leaves jiff's range (up to year 9999).
+
+## The time zone is given
+The kernel reads no clock and no time zone (ADR-008); the workspace builds `jiff` without its zone database features
+(`../architecture/README.md`). So the caller gives the `TimeZone`. Kernel tests build Europe/Warsaw from its POSIX
+rule (`TimeZone::posix("CET-1CEST,M3.5.0,M10.5.0/3")`), which needs no zoneinfo files.
+
+A local time skipped by a daylight-saving change (`today 02:30` on the last Sunday of March in Warsaw) is read as the
+time after the gap (03:30 CEST), jiff's "compatible" choice; a time that happens twice is read as the first one.
+
+## Tests
+`crates/kernel/src/time_input/tests.rs`: the REQ-003 examples at 2026-11-18 10:15 Warsaw, both daylight-saving
+change days, and the refusals.
