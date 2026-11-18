@@ -6,13 +6,13 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-057-trait-file-exclusive
 depends_on: [TSK-049]
-scope: [crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/traits/report.rs, crates/cli/tests/traits_exclusive*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md]
+scope: [crates/cli/src/commands/traits/file.rs, crates/cli/src/commands/traits/report.rs, crates/cli/tests/traits_exclusive*.rs, wiki/pages/cli/traits.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, crates/cli/src/commands/traits/mod.rs (edit_trait only)]
 wiki:
   - wiki/pages/cli/errors/README.md   # exit code 1 for a refused file, how errors name the field
   - wiki/pages/cli/commands.md   # shared command conventions (--json, temporary database in tests)
   - wiki/pages/development/rust.md   # Rust rules for the change
   - wiki/pages/cli/packs/import.md   # how pack import carries the same rule, for comparison
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -68,3 +68,14 @@ Scenario: Trait files without the rule
   Wiki: updated wiki/pages/cli/traits.md — the `[exclusive]` key of trait files and its refusals, `edit` ignoring the rule, `show` printing the rule, the new test file
   Wiki: updated wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — the trait file now takes the rule as `[exclusive]` (TSK-057); this replaces "without it as of TSK-049"
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) `trait edit` now accepts an `[exclusive]`
+  table and drops it silently (it was refused before). Non-blocking: (2) traits.md quotes the refusal prefix wrongly
+  and lists two of four refusals; (3) nitpick. Merge with release/0.3 @ cba34aa passes all checks. Decision: scope
+  adds traits/mod.rs (edit_trait); an edit file whose rule differs from the stored one is refused, an equal one
+  accepted. Sent back (round 2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — `edit` takes the whole file and only safe edits pass; trait files refuse unknown keys (ADR-011); `show` and `add`/`edit` give the same output
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — `TraitEdit` cannot change the rule ("edit keeps the rule as it is"), which is why an edit file carrying one is dropped (finding 1); refusals start with "exclusive window: ..."
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — pack form `[traits.exclusive]` with `on`, `start`, `end`; the trait file's `[exclusive]` matches it
+  Wiki: must-read wiki/pages/metamodel/development.md — Rule (ADR-011): stored or imported types refuse unknown keys, because a permissive reader drops input without a sound (basis of finding 1)
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree and detached-worktree merge check; trait probe sequence)
+  Wiki: missing — no page says that a key added to a reader shared by `add` and `edit` must be refused or applied by both commands. I noted the probe in /home/adam/projects/itil-mngr/agents/reviewer/shared-file-reader-probes.md for the librarian.
