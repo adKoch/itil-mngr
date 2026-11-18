@@ -70,3 +70,4 @@ Scenario: Paste back
 - 2026-11-18 Leader: references set by the librarian @ 8faf941. Scope adds records/related.rs (prints shared
   datetime values) and records/values.rs, values/** (typed input, if the paste-back needs a change there).
   cli/find/status.md is near 600 words: a split under wiki/pages/cli/ is in scope.
+- 2026-11-18 Leader (from TSK-059): call kernel::write_time(moment, &zone) / write_time_utc(moment); read_time already reads the dotted form. typed-times.md does not list the dotted form yet.

@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-059-time-display-kernel
 depends_on: []
-scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/time_display.rs, crates/kernel/src/time_display/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/time-display.md, wiki/pages/metamodel/README.md]
+scope: [crates/kernel/src/time_input.rs, crates/kernel/src/time_input/**, crates/kernel/src/time_display.rs, crates/kernel/src/time_display/**, crates/kernel/src/lib.rs, wiki/pages/metamodel/time-input.md, wiki/pages/metamodel/time-display.md, wiki/pages/metamodel/README.md, crates/cli/tests/records_filters_refusals.rs (one expected message)]
 wiki:
   - wiki/pages/development/rust.md   # kernel code rules (module layout, tests, no new dependency)
   - wiki/pages/metamodel/types/record-edits.md   # how datetime values are stored and checked on a change
@@ -64,3 +64,8 @@ Scenario: Round trip
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 8faf941.
 - 2026-11-18 Leader: dispatched to the worker (wave 5), branch from release/0.3 @ 5a9103f.
+- 2026-11-18 Leader: worker Exception @ af64e64: the refusal now lists the dotted form, which changes one expected
+  message in cli records_filters_refusals.rs (outside scope). Decision: option 1 — scope adds that file, that
+  message only. Accepted: in the hour repeated when clocks go back, the written form adds the offset
+  ("25.10.2026 02:30 +01:00") so it reads back as the same instant. API: kernel::write_time(moment, &zone),
+  kernel::write_time_utc(moment); read_time reads the dotted form.
