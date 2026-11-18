@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-052-time-input-cli
 depends_on: [TSK-051]
-scope: [crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/records/builtin_options.rs, crates/cli/src/commands/records/create.rs, crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/input.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/context.rs, crates/cli/tests/records_times*.rs, crates/cli/tests/support/**, wiki/pages/cli/**]
+scope: [crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/records/builtin_options.rs, crates/cli/src/commands/records/create.rs, crates/cli/src/commands/records/change.rs, crates/cli/src/commands/records/change/input.rs, crates/cli/src/commands/records/list.rs, crates/cli/src/commands/records/list/**, crates/cli/src/context.rs, crates/cli/tests/records_times*.rs, crates/cli/tests/records_filters_refusals.rs (one assertion), crates/cli/tests/support/**, wiki/pages/cli/**]
 wiki:
   - wiki/pages/cli/records/set.md   # `record set` reads the same values; its refusal headings
   - wiki/pages/cli/find/view-files.md   # relative times in view files, already in 0.2
@@ -69,3 +69,5 @@ Scenario: Exact times as before
 - 2026-11-18 Leader: worker Exception @ d1f5d13 (WIP): exit code 2 for an unreadable time needs a new Failure case
   in failure.rs (outside scope, and TSK-053's). Decision: option C — the AC's "exit code 2" was the Leader's
   wording, not REQ-003's; an unreadable time is a refusal with exit 1, like unreadable numbers in 0.2. AC 3 amended.
+- 2026-11-18 Leader: worker Exception @ 8312259: records_filters_refusals.rs expects `--due-before tomorrow` to be
+  refused, which this task makes valid. Decision: option A — scope adds that file, one assertion, now with "soon".
