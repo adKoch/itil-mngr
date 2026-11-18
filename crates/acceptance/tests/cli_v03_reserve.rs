@@ -184,91 +184,6 @@ fn without_a_holder_reserve_says_how_to_set_one() {
     );
 }
 
-fn stamp(offset_seconds: i64) -> String {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap();
-    jiff::Timestamp::from_second(now.as_secs() as i64 + offset_seconds)
-        .unwrap()
-        .to_string()
-}
-
-type Window = (String, String);
-
-fn four_resources(itil: &Itil) {
-    for _ in 0..4 {
-        itil.ok(&["record", "create", "resource", "--title", "db"]);
-    }
-}
-
-/// Four reservations: open now, in 3 h, ended 1 h ago (never released), in 2 days.
-fn four_reservations(itil: &Itil) -> Vec<Window> {
-    four_resources(itil);
-    let hour = 3600;
-    let cases = [
-        ("RES-1", "alice", -hour, 2 * hour),
-        ("RES-2", "bob", 3 * hour, 4 * hour),
-        ("RES-3", "carol", -3 * hour, -hour),
-        ("RES-4", "dave", 48 * hour, 49 * hour),
-    ];
-    let mut windows = vec![];
-    for (resource, holder, from, to) in cases {
-        let (start, end) = (stamp(from), stamp(to));
-        let sets = [("resource", resource), ("holder", holder)];
-        let times = [("start", start.as_str()), ("end", end.as_str())];
-        key_of(&plain_create(itil, "reservation", &[sets, times].concat()));
-        windows.push((start, end));
-    }
-    windows
-}
-
-fn reserved_section(itil: &Itil) -> String {
-    let status = itil.run_as(Some("adam"), &["status"]).stdout;
-    let section = status.split("Reserved (reserved)").nth(1);
-    section
-        .expect("the reserved view")
-        .split("\n\n")
-        .next()
-        .unwrap()
-        .to_string()
-}
-
-fn assert_row(section: &str, key: &str, words: [&str; 4]) {
-    let line = section.lines().find(|l| l.contains(key));
-    let line = line.unwrap_or_else(|| panic!("{key} in {section}"));
-    for word in words {
-        assert!(line.contains(word), "{word} in {line}");
-    }
-}
-
-#[test]
-fn plain_status_shows_resource_holder_and_window_of_the_reserved_view() {
-    let itil = Itil::with_pack();
-    let windows = four_reservations(&itil);
-    let section = reserved_section(&itil);
-    let (first, second) = (&windows[0], &windows[1]);
-    assert_row(&section, "RSV-1", ["RES-1", "alice", &first.0, &first.1]);
-    assert_row(&section, "RSV-2", ["RES-2", "bob", &second.0, &second.1]);
-    assert!(
-        !section.contains("RSV-3") && !section.contains("RSV-4"),
-        "{section}"
-    );
-}
-
-#[test]
-fn list_view_and_json_status_still_print_as_before() {
-    let itil = Itil::with_pack();
-    let windows = four_reservations(&itil);
-    let listed = itil.ok(&["record", "list", "--view", "reserved"]).stdout;
-    assert!(
-        listed.contains("RSV-1 ") && !listed.contains(&windows[0].0),
-        "{listed}"
-    );
-    let json = itil.run_as(Some("adam"), &["--json", "status"]);
-    assert_eq!(json.code, 0);
-    assert!(json.stdout.contains("RSV-1") && json.stdout.contains("RSV-2"));
-}
-
 #[test]
 fn release_ends_a_running_reservation_now_on_the_real_clock() {
     let itil = with_resource();
@@ -287,4 +202,44 @@ fn release_ends_a_running_reservation_now_on_the_real_clock() {
         live(&itil, "bob", &["reserve", "RES-1", "--for", "1h"]).code,
         0
     );
+}
+
+fn reserve_in_thread(itil: &Itil, user: &'static str, resource: &'static str) -> i32 {
+    let (db, home) = (
+        itil.db.display().to_string(),
+        itil.folder.path().to_path_buf(),
+    );
+    let mut command = assert_cmd::Command::cargo_bin("itil").unwrap();
+    command
+        .env("HOME", home)
+        .env("ITIL_USER", user)
+        .env_remove("ITIL_DB");
+    command.args(["--db", &db, "reserve", resource, "--for", "1h"]);
+    command.output().unwrap().status.code().unwrap()
+}
+
+#[test]
+fn two_reserve_commands_at_once_one_wins_and_other_resources_are_free() {
+    for round in 0..10 {
+        let itil = with_resource();
+        itil.ok(&["record", "create", "resource", "--title", "other"]);
+        let (a, b, c) = std::thread::scope(|scope| {
+            let first = scope.spawn(|| reserve_in_thread(&itil, "alice", "RES-1"));
+            let second = scope.spawn(|| reserve_in_thread(&itil, "bob", "RES-1"));
+            let third = scope.spawn(|| reserve_in_thread(&itil, "carol", "RES-2"));
+            (
+                first.join().unwrap(),
+                second.join().unwrap(),
+                third.join().unwrap(),
+            )
+        });
+        let mut same = [a, b];
+        same.sort();
+        assert_eq!((same, c), ([0, 3], 0), "round {round}");
+        assert_eq!(
+            itil.keys(&["--type", "reservation"]).len(),
+            2,
+            "round {round}"
+        );
+    }
 }

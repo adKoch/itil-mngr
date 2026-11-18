@@ -180,3 +180,29 @@ fn two_writers_at_once_exactly_one_wins() {
         assert_eq!(itil.keys(&["--type", "booking"]).len(), 1, "round {round}");
     }
 }
+
+#[test]
+fn a_rule_with_two_key_fields_conflicts_only_when_both_match() {
+    let itil = Itil::empty();
+    let two = SLOT.replace("on = [\"resource\"]", "on = [\"resource\", \"site\"]");
+    let two = two.replace(
+        "[[fields]]\nname = \"starts\"",
+        "[[fields]]\nname = \"site\"\nkind = \"text\"\n[[fields]]\nname = \"starts\"",
+    );
+    itil.ok(&["trait", "add", &itil.file("two.toml", &two)]);
+    itil.ok(&["type", "add", &itil.file("b.toml", BOOKING)]);
+    let make = |resource: &str, site: &str, from: &str| {
+        let (start, end) = (format!("2026-11-18T{from}:00Z"), "2026-11-18T23:00:00Z");
+        let sets = [
+            ("resource", resource),
+            ("site", site),
+            ("starts", &start),
+            ("ends", end),
+        ];
+        plain_create(&itil, "booking", &sets).code
+    };
+    assert_eq!(make("DB-3", "north", "10"), 0);
+    assert_eq!(make("DB-3", "south", "11"), 0);
+    assert_eq!(make("DB-4", "north", "11"), 0);
+    assert_eq!(make("DB-3", "north", "12"), 3);
+}

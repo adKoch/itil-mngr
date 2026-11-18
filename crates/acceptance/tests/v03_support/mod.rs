@@ -116,3 +116,12 @@ pub fn listed_keys(run: &Run) -> Vec<String> {
     let key = |record: &serde_json::Value| record["key"].as_str().unwrap().to_string();
     records.iter().map(key).collect()
 }
+/// An RFC 3339 time `offset_seconds` from the real clock.
+pub fn stamp(offset_seconds: i64) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap();
+    jiff::Timestamp::from_second(now.as_secs() as i64 + offset_seconds)
+        .unwrap()
+        .to_string()
+}
