@@ -90,3 +90,11 @@ Scenario: Rules added later
   Wiki: read wiki/pages/development/reviewing.md (run the checks on the merge result in a detached worktree: that is how item 1 was found), wiki/guidelines.md, wiki/pages/storage/persisting/README.md, wiki/pages/storage/indexes.md
   Wiki: also used agents/reviewer/function-length-lint.md, agents/reviewer/trait-rule-probes.md (pack import to get a trait with an exclusive rule)
   Wiki: missing — the function-length limit and its lint are not described in the wiki as of f4a5bbb (only in .claude/rules/clean-code.md)
+- 2026-11-18 Leader: worker submission round 2 @ 80d04ab (on a merge of release/0.3 @ fd0e5a6): check and
+  create_record split under 20 lines, TraitRule a struct, persisting/README.md corrected. Wiki lines (worker):
+  Wiki: must-read wiki/pages/storage/persisting/records.md — a refused creation rolls back and takes no number; the check runs on the record the kernel leaves, before any insert or update.
+  Wiki: must-read wiki/pages/storage/development.md — concurrency tests are looped before they are trusted (exclusive_windows_concurrent: 30 runs in round 1; it passes again here).
+  Wiki: must-read wiki/pages/testing/timing-and-load.md — the `for i in $(seq 30)` loop for the two-connection test.
+  Wiki: also used wiki/pages/development/rust.md — check_function_length.py counts from the `fn` line to its closing brace, with a limit of 20 lines.
+  Wiki: updated wiki/pages/storage/persisting/README.md
+- 2026-11-18 Leader: sent to the reviewer (round 2).

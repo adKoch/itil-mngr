@@ -79,3 +79,11 @@ Scenario: Trait files without the rule
   Wiki: must-read wiki/pages/metamodel/development.md — Rule (ADR-011): stored or imported types refuse unknown keys, because a permissive reader drops input without a sound (basis of finding 1)
   Wiki: read wiki/pages/development/reviewing.md (merge-tree and detached-worktree merge check; trait probe sequence)
   Wiki: missing — no page says that a key added to a reader shared by `add` and `edit` must be refused or applied by both commands. I noted the probe in /home/adam/projects/itil-mngr/agents/reviewer/shared-file-reader-probes.md for the librarian.
+- 2026-11-18 Leader: worker submission round 2 @ 7b09af2 (branch rebased onto 9dc4742): `trait edit` refuses an
+  added, changed or removed rule (exit 1); traits.md quotes the real refusals. Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/traits.md — `edit` reads the whole file, with fields as the complete new list; following that, a missing `[exclusive]` counts as removing the rule
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — `TraitEdit` cannot change the rule, so the CLI has to refuse a change instead of passing it on
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the rule's file form (`on`/`start`/`end`) is unchanged from round 1
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 "drops a typo without a sound": the reason for refusing instead of ignoring
+  Wiki: updated wiki/pages/cli/traits.md — the real refusal prefix and all four `add` refusals; the `edit` refusal of a changed, added or removed rule; the new test files
+- 2026-11-18 Leader: sent to the reviewer (round 2).
