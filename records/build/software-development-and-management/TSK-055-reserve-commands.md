@@ -90,3 +90,4 @@ Scenario: Ended reservations free the resource
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/itil-pack/reservations.md
   Wiki: also used agents/reviewer/exclusive-window-probes.md, agents/reviewer/typed-time-cli-probes.md (run checks on the merge result; fixing ITIL_NOW/TZ)
   Wiki: missing — whether a `required` text field may be blank (the kernel accepts `--set holder=`); no page says
+- 2026-11-18 Leader: merged into release/0.3 (6871fd6); `scripts/check.sh` all groups pass.
