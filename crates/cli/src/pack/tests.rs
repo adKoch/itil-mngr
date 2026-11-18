@@ -1,5 +1,3 @@
-mod stale;
-
 use kernel::{ExclusiveWindow, TraitLibrary, TypeCatalog, Views};
 
 use super::{itil_pack, itil_views};

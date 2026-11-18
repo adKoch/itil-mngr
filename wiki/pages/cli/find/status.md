@@ -25,9 +25,8 @@ to 20 records.
   assigned to nobody (the worker's reading of "queue").
 - `urgent`: open, priority ≤ 2 or impact 1 (priority 1 is highest). `in_flight`: active, newest update first.
 - `coming_up`: open changes and releases whose `planned_start` is within 7 days (not `due`; Leader, 2026-10-13).
-- `stale`: open, not updated in 14 days (Leader, 2026-10-13), resources left out (Leader, 2026-11-18; how, and
-  why a 0.2 database imports 0.3's views without it: `../../metamodel/itil-pack/reservations.md`). `overdue`:
-  open, due before now.
+- `stale`: open, not updated in 14 days (Leader, 2026-10-13); this includes resources and unreleased
+  reservations (a known trade-off, `../../metamodel/itil-pack/reservations.md`). `overdue`: open, due before now.
 - `recent`: updated in the last 24 hours. `known_errors`: open problems with `known_error` true.
 - `reserved` (0.3): new or active reservations with `end` after now and `start` before now + 24 h, soonest
   first; one that ended unreleased drops out. Text rows stay `key  state  title`; `--json` carries `resource`,

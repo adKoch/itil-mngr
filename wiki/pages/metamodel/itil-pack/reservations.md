@@ -18,19 +18,20 @@ trait file, `../fields-and-traits/exclusive-windows.md`): two open reservations 
   (`../../cli/packs/new-file.md`).
 
 ## The types
-- `resource` RES: no trait; own field `kind` (text, required: database, environment, device …). Its name is the
+- `resource` RES: no trait; own field `kind` (text: database, environment, device …). Its name is the
   record's title and its description the base record's (`description` is a base field no trait may declare). Any
   record can be reserved, not only a resource (REQ-003 §4).
 - `reservation` RSV: the reservation trait; open, done (released), cancelled.
 
-## Resources stay out of `stale`
-Resources are not work, so the default view `stale` leaves them out (Leader, 2026-11-18). A query has no "not this
-type" test, so the view adds `{ on = { field = "kind" }, test = "empty" }`: `kind` is the resource's own field and
-required, and field names are unique, so only resources have it. Listing every other type instead would drop
-custom types from the view. A reservation never released still shows there after 14 days.
+## Resources in `stale` (a known trade-off)
+An available resource is in category new, so the default view `stale` shows it once it has not been updated for
+14 days, as it shows a reservation never released. Leaving resources out would change `stale` from 0.2, and a
+0.2 database would then refuse the whole `pack import` of a 0.3 export on that view ("the key is in use with a
+different content"). Importing the new types into existing databases matters more (Leader, 2026-11-18), so
+`stale` stays as in 0.2. A query has no "not this type" test; a later fix needs one, or a change to `stale` that
+existing databases take some other way.
 
 ## Databases made before 0.3
 They are not changed when the binary gains these items. They get them through `itil pack import` of an export of
-a new database (`../../cli/packs/README.md`), with the `stale` view taken out of the file first: 0.3 changed it,
-so the import refuses it ("the key is in use with a different content") and adds nothing. The index on `resource`
-is not part of a pack file: `itil index add resource` adds it.
+a new database (`../../cli/packs/README.md`): the unchanged views report `unchanged`, the new ones are added. The
+index on `resource` is not part of a pack file: `itil index add resource` adds it.

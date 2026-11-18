@@ -43,10 +43,10 @@ Each entry: prefix; traits; own fields; workflow states in order.
 - `release` REL: service_context, planned_window; `release_date` (datetime), `version` (text); planned,
   built, tested, deployed, closed.
 - `task` TSK: prioritization; open, in_progress, done.
-- `resource` RES (0.3): no trait; `kind` (text, required); available, retired.
+- `resource` RES (0.3): no trait; `kind` (text); available, retired.
 - `reservation` RSV (0.3): reservation; open, done (released), cancelled.
 
 ## Items
 - `workflows.md`: the moves between states, `required_on`, and the state categories.
-- `reservations.md`: resources and reservations (0.3), why `stale` leaves resources out, and how a database made
+- `reservations.md`: resources and reservations (0.3), why `stale` shows resources, and how a database made
   before 0.3 gets them.
