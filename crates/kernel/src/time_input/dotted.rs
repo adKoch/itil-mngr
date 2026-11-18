@@ -19,12 +19,23 @@ pub(super) fn dotted_time(text: &str, zone: &TimeZone) -> Option<Timestamp> {
         [day, clock] => (*day, Some(*clock)),
         _ => return None,
     };
-    let day = Date::strptime("%d.%m.%Y", day).ok()?;
+    let day = day_named(day)?;
     match (clock, offset) {
         (None, None) => start_of(day, zone),
         (Some(clock), None) => time_on(day, clock, zone),
         (clock, Some(offset)) => at_offset(day, clock, offset),
     }
+}
+
+/// `DD.MM.YYYY`. `%Y` alone takes any number of digits and a sign, so `01.12.26` would be the year 26; people
+/// mean 2026 by it, and no century is guessed, so a year that is not four digits is refused (TSK-059 review).
+fn day_named(word: &str) -> Option<Date> {
+    let (_, year) = word.rsplit_once('.')?;
+    let four_digits = year.len() == 4 && year.bytes().all(|byte| byte.is_ascii_digit());
+    if !four_digits {
+        return None;
+    }
+    Date::strptime("%d.%m.%Y", word).ok()
 }
 
 /// The ISO 8601 offset a trailing word names: `UTC` is `Z`; a signed word is checked when the instant is read.

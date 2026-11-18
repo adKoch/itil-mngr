@@ -21,7 +21,11 @@ reads them (TSK-052): `../cli/records/typed-times.md`.
 - The form times are written in for people (TSK-059, `time-display.md`): `DD.MM.YYYY` alone (the start of that local
   day), or with `HH:MM` or `HH:MM:SS` (local time), each optionally followed by `UTC` or an offset (`+01:00`), which
   makes it that instant: `18.11.2026 14:30`, `18.11.2026 14:30:15 UTC`, `25.10.2026 02:30 +01:00`. A day or clock
-  that does not exist (`31.02.2026`, `18.11.2026 25:00`) is refused. The reading is in `time_input/dotted.rs`.
+  that does not exist (`31.02.2026`, `18.11.2026 25:00`) is refused. The year is exactly four digits: `01.12.26`,
+  `01.12.026` and `18.11.-0001` are refused, no century is guessed (jiff's `%Y` alone would read `26` as the year
+  26; TSK-059 review, Leader 2026-11-18); `18.11.0099` is the year 99. The clock is jiff's `Time`, as after
+  `today`, so it also takes a bare hour (`18.11.2026 14`), `1430` and fractions (`14:30:15.5`). The reading is in
+  `time_input/dotted.rs`.
 - Keywords and `UTC` are read in any case; spaces around the input are ignored.
 - A length is a span as above that is not negative (`2h`, `90m`, `1d`, `PT2H`).
 

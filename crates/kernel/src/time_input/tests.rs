@@ -137,11 +137,31 @@ fn a_day_or_clock_that_does_not_exist_is_refused_naming_the_dotted_form() {
         "18.11.2026 14:30 +1h",
         "18.11.2026 14:30 UTC UTC",
     ] {
-        let message = read_time(input, &local).unwrap_err().to_string();
-        assert!(message.contains(&format!("\"{input}\"")), "{message}");
-        assert!(message.contains("DD.MM.YYYY"), "{message}");
-        assert!(message.contains("ISO 8601"), "{message}");
+        assert_refused_naming_the_dotted_form(input, &local);
     }
+}
+
+#[test]
+fn a_year_not_written_in_four_digits_is_refused_rather_than_given_a_century() {
+    let local = november_morning();
+
+    for input in [
+        "01.12.26",
+        "01.12.026",
+        "18.11.-0001",
+        "18.11.+2026",
+        "18.11.20260",
+    ] {
+        assert_refused_naming_the_dotted_form(input, &local);
+    }
+    assert_eq!(time("18.11.0099 UTC", &local), "0099-11-18T00:00:00Z");
+}
+
+fn assert_refused_naming_the_dotted_form(input: &str, local: &LocalNow) {
+    let message = read_time(input, local).unwrap_err().to_string();
+    assert!(message.contains(&format!("\"{input}\"")), "{message}");
+    assert!(message.contains("DD.MM.YYYY"), "{message}");
+    assert!(message.contains("ISO 8601"), "{message}");
 }
 
 #[test]
