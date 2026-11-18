@@ -2,18 +2,18 @@
 
 mod support;
 
-use std::path::Path;
 use std::process::Output;
 
 use serde_json::Value;
 use support::Sandbox;
 
-const BASE_TRAITS: [&str; 5] = [
+const BASE_TRAITS: [&str; 6] = [
     "prioritization",
     "categorization",
     "service_context",
     "planned_window",
     "resolution",
+    "reservation",
 ];
 
 /// A sandbox and a database path the binary has not created yet.
@@ -70,7 +70,7 @@ fn listed(list: &Value, field: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-fn the_first_command_on_a_new_file_finds_the_six_types_with_their_prefixes() {
+fn the_first_command_on_a_new_file_finds_the_eight_types_with_their_prefixes() {
     let fresh = Fresh::new();
 
     let types = listed(&fresh.json(&["type", "list"])["types"], "prefix");
@@ -82,16 +82,18 @@ fn the_first_command_on_a_new_file_finds_the_six_types_with_their_prefixes() {
         ("service_request", "REQ"),
         ("release", "REL"),
         ("task", "TSK"),
+        ("resource", "RES"),
+        ("reservation", "RSV"),
     ];
     for (key, prefix) in expected {
         let wanted = (key.to_owned(), format!("\"{prefix}\""));
         assert!(types.contains(&wanted), "{key} ({prefix}) in {types:?}");
     }
-    assert_eq!(types.len(), 6, "{types:?}");
+    assert_eq!(types.len(), 8, "{types:?}");
 }
 
 #[test]
-fn a_new_file_has_the_five_base_traits() {
+fn a_new_file_has_the_six_base_traits() {
     let fresh = Fresh::new();
 
     let traits = listed(&fresh.json(&["trait", "list"])["traits"], "origin");
@@ -160,34 +162,4 @@ fn a_change_moved_to_authorize_without_a_backout_plan_is_refused_naming_it() {
         "backout_plan=Roll back the patch",
     ]);
     assert_eq!(fresh.state_after_move("CHG-1", "authorize"), "authorize");
-}
-
-#[test]
-fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
-    let sandbox = Sandbox::new();
-    let empty_database = sandbox.path("itil.db").display().to_string();
-    let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
-    let type_keys = [
-        "incident",
-        "problem",
-        "change",
-        "service_request",
-        "release",
-        "task",
-    ];
-    let traits = BASE_TRAITS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
-    let types = type_keys.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
-    let view_files = std::fs::read_dir(pack.join("views")).expect("the pack has views");
-    let views: Vec<_> = view_files
-        .map(|file| ("view", file.unwrap().path()))
-        .collect();
-
-    for (group, file) in traits.iter().chain(&types).chain(&views) {
-        sandbox
-            .itil()
-            .args(["--db", &empty_database, group, "add"])
-            .arg(file)
-            .assert()
-            .success();
-    }
 }

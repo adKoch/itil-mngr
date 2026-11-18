@@ -1,0 +1,33 @@
+key = "reservation"
+name = "Reservation"
+description = "Who holds a resource, from when until when, and why; open reservations of one resource do not overlap."
+
+[[fields]]
+name = "resource"
+kind = "record_reference"
+required = true
+
+[[fields]]
+name = "holder"
+kind = "user_reference"
+required = true
+
+[[fields]]
+name = "start"
+kind = "datetime"
+required = true
+
+[[fields]]
+name = "end"
+kind = "datetime"
+required = true
+after = "start"
+
+[[fields]]
+name = "purpose"
+kind = "text"
+
+[exclusive]
+on = ["resource"]
+start = "start"
+end = "end"

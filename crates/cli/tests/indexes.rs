@@ -13,6 +13,9 @@ use support::Sandbox;
 const BUILT_IN_LINES: &str =
     "scope  built-in\nassignee  built-in\nassignment_group  built-in\ndue  built-in";
 
+/// The field the pack indexes in a new database (TSK-054).
+const PACK_INDEX_LINE: &str = "resource  field";
+
 /// A sandbox and a new database file, which the binary fills with the ITIL pack.
 struct Itil {
     sandbox: Sandbox,
@@ -62,9 +65,11 @@ fn a_new_database_lists_the_built_in_columns_as_indexed() {
     let text = itil.succeeds(&["index", "list"]);
     let listed = itil.succeeds_with_json(&["index", "list"]);
 
-    assert_eq!(text, format!("{BUILT_IN_LINES}\n"));
+    assert_eq!(text, format!("{BUILT_IN_LINES}\n{PACK_INDEX_LINE}\n"));
     let names = ["scope", "assignee", "assignment_group", "due"];
-    assert_eq!(listed, json!({ "indexes": names.map(builtin) }));
+    let mut indexes = names.map(builtin).to_vec();
+    indexes.push(json!({ "name": "resource", "builtin": false }));
+    assert_eq!(listed, json!({ "indexes": indexes }));
 }
 
 #[test]
@@ -79,7 +84,7 @@ fn an_added_index_is_listed_after_the_built_ins() {
     let listed = itil.succeeds(&["index", "list"]);
     assert_eq!(
         listed,
-        format!("{BUILT_IN_LINES}\nconfiguration_item  field\nimpact  field\n")
+        format!("{BUILT_IN_LINES}\nconfiguration_item  field\nimpact  field\n{PACK_INDEX_LINE}\n")
     );
 }
 
@@ -109,7 +114,7 @@ fn a_removed_index_is_gone_and_queries_on_the_field_still_work() {
     assert_eq!(removed, json!({ "removed": "configuration_item" }));
     assert_eq!(
         itil.succeeds(&["index", "list"]),
-        format!("{BUILT_IN_LINES}\n")
+        format!("{BUILT_IN_LINES}\n{PACK_INDEX_LINE}\n")
     );
     let query = Query::new().with(Operand::field("configuration_item"), Test::Empty);
     let database = Database::open(&itil.database).expect("the database opens");

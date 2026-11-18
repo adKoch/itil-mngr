@@ -1,0 +1,16 @@
+key = "reservation"
+name = "Reservation"
+prefix = "RSV"
+trait_keys = ["reservation"]
+
+[workflow]
+states = ["open", "done", "cancelled"]
+transitions = [
+  { from = "open", to = "done" },
+  { from = "open", to = "cancelled" },
+]
+
+[workflow.categories]
+open = "new"
+done = "done"
+cancelled = "cancelled"

@@ -137,5 +137,9 @@ fn a_view_with_an_unreadable_relative_time_or_my_groups_on_a_time_is_refused_whe
         assert!(stderr.contains(named), "{stderr}");
     }
     let listed = itil.succeeds(&["view", "list"]);
-    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
+    assert_eq!(
+        listed.lines().count(),
+        10,
+        "only the pack's views: {listed}"
+    );
 }

@@ -1,4 +1,4 @@
-use kernel::{TraitLibrary, TypeCatalog, Views};
+use kernel::{ExclusiveWindow, TraitLibrary, TypeCatalog, Views};
 
 use super::{itil_pack, itil_views};
 
@@ -38,7 +38,7 @@ fn the_kernel_accepts_every_default_view_against_the_pack_types() {
 }
 
 #[test]
-fn the_pack_has_the_six_approved_types_with_their_prefixes() {
+fn the_pack_has_the_approved_types_with_their_prefixes() {
     let prefixes: Vec<(String, String)> = itil_pack()
         .types
         .into_iter()
@@ -51,9 +51,23 @@ fn the_pack_has_the_six_approved_types_with_their_prefixes() {
         ("service_request", "REQ"),
         ("release", "REL"),
         ("task", "TSK"),
+        ("resource", "RES"),
+        ("reservation", "RSV"),
     ]
     .map(|(key, prefix)| (key.to_owned(), prefix.to_owned()));
     assert_eq!(prefixes, expected);
+}
+
+#[test]
+fn the_reservation_trait_keeps_reservations_of_one_resource_apart_from_start_to_end() {
+    let reservation = itil_pack()
+        .traits
+        .into_iter()
+        .find(|pack_trait| pack_trait.key == "reservation")
+        .expect("the pack has a reservation trait");
+
+    let expected = ExclusiveWindow::new(&["resource"], "start", "end");
+    assert_eq!(reservation.exclusive, Some(expected));
 }
 
 #[test]

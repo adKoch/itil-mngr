@@ -111,7 +111,11 @@ fn a_view_with_an_unknown_field_category_or_key_is_refused_naming_it() {
         assert!(stderr.contains(named), "{stderr}");
     }
     let listed = itil.succeeds(&["view", "list"]);
-    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
+    assert_eq!(
+        listed.lines().count(),
+        10,
+        "only the pack's views: {listed}"
+    );
 }
 
 #[test]
@@ -123,7 +127,11 @@ fn a_removed_view_is_gone() {
 
     assert_eq!(removed, "removed view hot  Urgent\n");
     let listed = itil.succeeds(&["view", "list"]);
-    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
+    assert_eq!(
+        listed.lines().count(),
+        10,
+        "only the pack's views: {listed}"
+    );
     let (code, stderr) = itil.refusal(&["record", "list", "--view", "hot"]);
     assert_eq!(code, Some(1));
     assert!(stderr.contains("there is no view \"hot\""), "{stderr}");
@@ -144,5 +152,9 @@ fn a_view_too_large_to_run_is_refused_when_added() {
         "{stderr}"
     );
     let listed = itil.succeeds(&["view", "list"]);
-    assert_eq!(listed.lines().count(), 9, "only the pack's views: {listed}");
+    assert_eq!(
+        listed.lines().count(),
+        10,
+        "only the pack's views: {listed}"
+    );
 }

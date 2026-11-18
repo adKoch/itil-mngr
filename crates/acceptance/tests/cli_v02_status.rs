@@ -5,6 +5,20 @@ mod v02_support;
 use serde_json::Value;
 use v02_support::Itil;
 
+/// The pack's default views in dashboard order; `reserved` came with 0.3 (TSK-054).
+const DEFAULT_VIEWS: [&str; 10] = [
+    "mine",
+    "group_queue",
+    "urgent",
+    "in_flight",
+    "coming_up",
+    "stale",
+    "overdue",
+    "recent",
+    "known_errors",
+    "reserved",
+];
+
 fn status_keys(json: &Value, view: &str) -> Vec<String> {
     json["views"]
         .as_array()
@@ -61,22 +75,9 @@ fn status_prints_every_default_view_for_the_person_running_it() {
         .iter()
         .map(|v| v["key"].as_str().unwrap().to_string())
         .collect();
-    assert_eq!(
-        keys,
-        [
-            "mine",
-            "group_queue",
-            "urgent",
-            "in_flight",
-            "coming_up",
-            "stale",
-            "overdue",
-            "recent",
-            "known_errors"
-        ]
-    );
+    assert_eq!(keys, DEFAULT_VIEWS);
     let json = itil.run_as(Some("adam"), &["--json", "status"]).json();
-    assert_eq!(json["views"].as_array().unwrap().len(), 9);
+    assert_eq!(json["views"].as_array().unwrap().len(), 10);
     assert_eq!(status_keys(&json, "mine"), ["INC-1"]);
     assert_eq!(status_keys(&json, "group_queue"), ["INC-4"]);
     let urgent = status_keys(&json, "urgent");
@@ -163,7 +164,7 @@ fn views_travel_in_a_pack_file() {
     let file = source.file("setup.toml", "");
     source.ok(&["pack", "export", &file]);
     let text = std::fs::read_to_string(&file).unwrap();
-    assert_eq!(text.matches("[[views]]").count(), 9);
+    assert_eq!(text.matches("[[views]]").count(), 10);
     let target = Itil::empty();
     target.ok(&["pack", "import", &file]);
     assert_eq!(

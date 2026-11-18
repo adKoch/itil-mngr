@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Pack: resource and reservation types and the reserved view"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-054-reservation-pack
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/find/view-files.md   # view file keys and relative times for "open now or within 24 h"
   - wiki/pages/metamodel/types/type-example.md   # a type file with its categories
   - wiki/pages/cli/packs/import.md   # what an import of the new types into an existing database checks
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -109,3 +109,16 @@ Scenario: Pack export
   pack_reservations.rs builds two RES-1 windows from separate "now" readings that overlap by milliseconds, which
   TSK-050 now refuses. Merge undone (not pushed). Sent back to the worker (round 2/3) with the failure verbatim,
   plus the "Overlap refused" test now that TSK-050 is in.
+- 2026-11-18 Leader: worker submission round 2 @ 133805e (on a merge of release/0.3 @ b363c8c; read from the
+  worker's file): the ended reservation moved to RES-2; "Overlap refused" now tested; the trait-file workaround
+  removed (TSK-057 in). Sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ d2d7988 passes all groups; the reservation
+  tests passed 15 of 15 runs; overlap refused by hand). Nitpick: a test does not check `trait add`'s exit status.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/itil-pack/README.md — the pack's traits load as base traits and its views come from crates/cli/pack/views/ in dashboard order; this round leaves the trait, types and view as they were in round 1.
+  Wiki: must-read wiki/pages/cli/packs/new-file.md — tests/pack_files.rs adds each pack file with `trait add` / `type add` / `view add` so the form stays the same; checked that the page now says the rule is read by both copies of the trait file form, and that the copy-cut workaround is gone.
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — `[traits.exclusive]` names the trait's own datetime fields; `trait add` of reservation.toml keeps the rule (checked through `trait show`).
+  Wiki: must-read wiki/pages/cli/find/status.md — `reserved` shows windows with end after now and start before now + 24h; the fixed test still covers open now, in 3 h, ended and in 2 days.
+  Wiki: read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (half-open windows: the touching 14:00 window was accepted)
+  Wiki: missing — tests that build several windows from separate clock readings on one key can overlap by microseconds; added to /home/adam/projects/itil-mngr/agents/reviewer/pack-upgrade-probes.md for the librarian
+- 2026-11-18 Leader: merged into release/0.3 (1e767b4); `scripts/check.sh` all groups pass.
