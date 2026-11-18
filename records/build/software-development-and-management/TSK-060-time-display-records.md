@@ -1,7 +1,7 @@
 ---
 id: TSK-060
 title: "CLI: records, lists, history and status print times for people; --utc"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-060-time-display-records

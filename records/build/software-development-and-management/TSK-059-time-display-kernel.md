@@ -97,3 +97,4 @@ Scenario: Round trip
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011, what is written is read back: checked for years 0000 and 0099 (they still read back), and for years before 0 (note 1)
   Wiki: read wiki/pages/development/reviewing.md (merge check in a detached worktree)
   Wiki: missing — notes added to /home/adam/projects/itil-mngr/agents/reviewer/dotted-time-probes.md (the year rule's edges; `--due=-…` is needed to pass a negative ISO year past clap)
+- 2026-11-18 Leader: merged into release/0.3 (1ca6b21); `scripts/check.sh` all groups pass.
