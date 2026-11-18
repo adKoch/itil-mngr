@@ -79,3 +79,8 @@ Scenario: Other views unchanged
   Wiki: read wiki/pages/development/reviewing.md (merge-tree and the detached-worktree merge check)
   Wiki: also used wiki/pages/storage/query/README.md (query parts are refused over their limits, the model for finding 1)
   Wiki: missing — no wiki rule line says every list in a stored definition must have a count limit; today only the reviewer checklist and bounds.rs say it.
+- 2026-11-18 Leader: worker submission round 2 @ 141597d (on a merge of release/0.3 @ 3cc2ea9): at most 10 columns
+  (`ViewError::TooManyColumns`). Wiki lines (worker):
+  Wiki: updated wiki/pages/storage/query/views.md — the column limit and `TooManyColumns`; a column whose field was removed prints `-` and is not refused
+  Wiki: updated wiki/pages/cli/find/view-files.md — at most 10 columns
+- 2026-11-18 Leader: sent to the reviewer (round 2).
