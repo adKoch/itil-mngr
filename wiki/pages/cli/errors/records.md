@@ -27,6 +27,7 @@ window exits with 3 (below).
   `tests/pack_reservations.rs` relies on), the lines as `problems`, and `conflicts`, one object per record: `key`,
   `holder` (null for none), `start`, `end`, `trait`, `on` (key field → value). Lines and objects are built in
   `src/failure/conflict.rs`; the kernel's own refusals of the same write (an invalid value) come first, exit 1.
+- `reserve|extend`, a taken window: the same exit code 3 and lines; their other refusals: `../reservations.md`.
 - `record list`, an unknown trait: `there is no trait "x"`; `record list`, `view`, `status`: `find/refusals.md`.
 - `link add|remove`: `unknown relation kind "k"; the known kinds are ...`, `a record cannot be linked to
   itself`, `the records are already linked that way`, `the records are not linked that way`.

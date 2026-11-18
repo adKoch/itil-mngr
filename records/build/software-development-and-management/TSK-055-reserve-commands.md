@@ -1,7 +1,7 @@
 ---
 id: TSK-055
 title: "CLI: itil reserve, release and extend"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-055-reserve-commands
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/metamodel/itil-pack/README.md   # the reservation type from TSK-054 and its states
   - wiki/pages/cli/README.md   # the command table to add three rows to
   - wiki/pages/cli/find/list.md   # time filters, to list reservations in tests
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -70,3 +70,24 @@ Scenario: Ended reservations free the resource
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader (from TSK-052): `Command::Record` sits at clippy's large_enum_variant limit; a new command variant here may need boxing in cli.rs (in scope).
+- 2026-11-18 Leader: dispatched to the worker (wave 4), branch from release/0.3 @ e2eb601.
+- 2026-11-18 Leader: worker submission @ 037f15e (on release/0.3 @ e2eb601): reserve checks the resource exists;
+  release is two writes (set end, then move to done). Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/commands.md — a group's own `use` line in cli.rs keeps concurrent tasks off the shared one; I also updated its group list (ADR-012).
+  Wiki: must-read wiki/pages/cli/records/README.md — create prints the key and JSON is `{id, key, record}`; reserve follows the same output.
+  Wiki: must-read wiki/pages/cli/setup/me.md — `Context::me` gives ITIL_USER then the stored setting; with none, refuse with `HOW_TO_SET_ME`.
+  Wiki: also used wiki/pages/cli/errors/README.md, wiki/pages/cli/errors/records.md, wiki/pages/metamodel/itil-pack/README.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/records/typed-times.md, wiki/pages/metamodel/time-input.md
+  Wiki: created wiki/pages/cli/reservations.md
+  Wiki: updated wiki/pages/cli/README.md (three command rows and an item line), wiki/pages/cli/commands.md (group list: `reservations` exports a function per command), wiki/pages/cli/errors/records.md (reserve/extend conflicts point to reservations.md)
+- 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — PASS (merge with release/0.3 @ e702232 passes all groups). Non-blocking:
+  (1) a blank `--holder` is accepted, and a `required` text field takes an empty value in general → RC/follow-up;
+  (2) `--for -1h` gives clap's confusing message; (3) release is two writes; (4) release of a not-yet-started
+  window prints its future end. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/commands.md — a group's own `use` line in cli.rs keeps concurrent tasks off the shared one (ADR-012); the group list and README "Commands" are lists to correct under ADR-012, which the change does.
+  Wiki: must-read wiki/pages/cli/records/README.md — `record create` prints only the key and JSON `{id, key, record}`; reserve matches both.
+  Wiki: must-read wiki/pages/cli/setup/me.md — a blank me counts as unset and `db set me` refuses a blank value; used for finding 1.
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/itil-pack/reservations.md
+  Wiki: also used agents/reviewer/exclusive-window-probes.md, agents/reviewer/typed-time-cli-probes.md (run checks on the merge result; fixing ITIL_NOW/TZ)
+  Wiki: missing — whether a `required` text field may be blank (the kernel accepts `--set holder=`); no page says
+- 2026-11-18 Leader: merged into release/0.3 (6871fd6); `scripts/check.sh` all groups pass.

@@ -51,3 +51,8 @@ Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then
   matches the `Command` variants in cli.rs (would be a small task, scope scripts/lib/** — after TSK-056 merges).
 - Wave 1 dispatched @ 19f3d2c: TSK-049, 051, 056 (worker, worktrees). Next: review each submission; then wave 2
   (050 after 049, 052 after 051, 054 after 049).
+- 2026-11-18 M1 merged @ e2eb601: TSK-049, 050, 051, 052, 053, 054, 056, 057 (all checks pass). Tester M1 milestone
+  test dispatched (brief: scratchpad m1-brief.md = Goal/AC/Testing notes/wiki/Must read only; branch test/v0.3-M1).
+  Wave 4 dispatched: TSK-055 (reserve/release/extend) and TSK-058 (status text columns). Pending owner: rule
+  proposal (wiki check of the CLI command table). RC trade-offs so far: ITIL_NOW; resources in `stale`; unreadable
+  times exit 1; times printed as RFC 3339 in conflicts; follow-ups listed in the plan.
