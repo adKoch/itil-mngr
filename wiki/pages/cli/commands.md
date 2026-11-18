@@ -6,8 +6,10 @@ reviewed: 2026-10-13
 
 ## Layout
 Each group lives in `crates/cli/src/commands/<group>/mod.rs` (`db`, `traits`, `types`, `records`, `links`,
-`packs`, `scopes`, `users`, `groups`, `builtin`, `indexes`, `views`, `status`) with an `Args` type (a clap
-`Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `src/cli.rs` registers the group as a variant of
+`packs`, `scopes`, `users`, `groups`, `builtin`, `indexes`, `views`, `status`, `reservations`) with an `Args` type (a
+clap `Args` struct) and `run(args, &Context) -> Result<(), Failure>`. `reservations` is the exception: three
+top-level commands (`reserve`, `release`, `extend`), so it exports an `Args` type and a function per command
+(`reservations.md`). `src/cli.rs` registers the group as a variant of
 `Command` with its one-line `--help` text; a task builds its group by changing only its own module and, for
 the binary tests, `crates/cli/tests/<group>*.rs`. A group's own `use` line in `cli.rs`
 (`use crate::commands::scopes;`) keeps concurrent tasks off the shared one (ADR-012).

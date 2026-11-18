@@ -41,6 +41,9 @@ One row per command; the page holds the output and the refusals. A new command i
 | `link add\|remove\|list` | `links.md` | `{change, source, kind, target}`; `{record, outgoing, incoming}` |
 | `view list\|show\|add\|remove` | `find/views.md` | `{views: [...]}`; the view; `{removed}` |
 | `status [set <view>...]` | `find/status.md` | `{views: [...]}`; `{dashboard: [keys]}` |
+| `reserve <record> (--for\|--until)` | `reservations.md` | `{id, key, record}` |
+| `release <reservation>` | `reservations.md` | `{id, key, record}` |
+| `extend <reservation> (--for\|--until)` | `reservations.md` | `{id, key, record}` |
 | `pack export\|import <file>` | `packs/` | `{path, traits, types, views}`; `{added, ...}` |
 
 ## Items
@@ -50,6 +53,7 @@ One row per command; the page holds the output and the refusals. A new command i
 | `traits.md` | The `itil trait` commands: files, output, the removal impact |
 | `setup/` | Setting up what records may hold: types, built-in trait modes, the directory (scopes, users, groups) |
 | `links.md` | The `itil link` commands: kinds, output, errors |
+| `reservations.md` | `itil reserve`, `release` and `extend`: shortcuts over the record commands for reservations |
 | `records/` | `itil record`: naming a record, reading `--set` values, create, set, move; `record set` |
 | `find/` | Finding and focusing: `record list`, related records, views, status |
 | `packs/` | How a new file gets the ITIL pack; `itil pack export\|import`: the export file, the all-or-nothing import |
