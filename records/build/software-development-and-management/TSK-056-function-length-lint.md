@@ -1,7 +1,7 @@
 ---
 id: TSK-056
 title: "Lint: function length"
-status: submitted
+status: working
 requirement: REQ-001
 release: 0.3
 branch: task/TSK-056-function-length-lint
@@ -55,3 +55,4 @@ Scenario: The code base today
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: counting rule decided after the librarian's flag (Constraints).
+- 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.

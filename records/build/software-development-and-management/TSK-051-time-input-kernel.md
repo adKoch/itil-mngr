@@ -1,7 +1,7 @@
 ---
 id: TSK-051
 title: "Kernel: read relative times and durations people type"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-051-time-input-kernel
@@ -62,3 +62,4 @@ Scenario: Unreadable input
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.

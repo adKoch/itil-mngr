@@ -1,7 +1,7 @@
 ---
 id: TSK-049
 title: "Kernel: exclusive time windows declared on a trait"
-status: submitted
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-049-exclusive-windows-kernel
@@ -68,3 +68,4 @@ Scenario: Traits stored before read back
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
+- 2026-11-18 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 8cf0355.
