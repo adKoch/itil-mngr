@@ -71,3 +71,14 @@ Scenario: Exact times as before
   wording, not REQ-003's; an unreadable time is a refusal with exit 1, like unreadable numbers in 0.2. AC 3 amended.
 - 2026-11-18 Leader: worker Exception @ 8312259: records_filters_refusals.rs expects `--due-before tomorrow` to be
   refused, which this task makes valid. Decision: option A — scope adds that file, one assertion, now with "soon".
+- 2026-11-18 Leader: worker submission @ 957ca66 (rebased on release/0.3 @ 3a59330), all groups pass. Wiki lines:
+  Wiki: must-read wiki/pages/cli/records/README.md — `--set` reads a value by its field's kind in `values.rs`, and an unreadable value is `Failure::rejected` listing every one; typed times use the same path
+  Wiki: must-read wiki/pages/cli/find/list.md — `--where` values are read like `--set` and `--due-before` is `due < TIME`; both now read typed times, and the refusals stay exit code 1
+  Wiki: must-read wiki/pages/cli/commands.md — `context.now()` is what goes to storage; `context.local_now()` was added next to it for typed times
+  Wiki: also used wiki/pages/metamodel/time-input.md — `read_time` forms; kernel tests build Warsaw from a POSIX rule (the CLI unit and binary tests do the same)
+  Wiki: also used wiki/pages/architecture/README.md — jiff is built without its system zone features, so the CLI reads the TZif file itself
+  Wiki: also used wiki/pages/development/reviewing-probes.md — the binary had no clock override
+  Wiki: created wiki/pages/cli/records/typed-times.md
+  Wiki: updated wiki/pages/cli/records/README.md, wiki/pages/cli/find/list.md, wiki/pages/cli/commands.md, wiki/pages/cli/errors/records.md
+  Wiki: updated (ADR-012, outside scope) wiki/pages/development/reviewing-probes.md (the "no clock override" line), wiki/pages/metamodel/time-input.md (the "Where the CLI accepts them is TSK-052" pointer)
+- 2026-11-18 Leader: sent to the reviewer (round 1).

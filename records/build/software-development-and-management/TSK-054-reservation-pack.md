@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Pack: resource and reservation types and the reserved view"
-status: completed
+status: working
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-054-reservation-pack
@@ -105,3 +105,7 @@ Scenario: Pack export
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, wiki/pages/cli/packs/import.md, wiki/pages/metamodel/itil-pack/workflows.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/setup/indexes.md, records/discover/business-analysis/REQ-003-resource-reservation.md
   Wiki: also used agents/reviewer/exclusive-window-probes.md, agents/reviewer/trait-rule-probes.md
   Wiki: missing — how to try a pack change against a database from the previous release (a 0.2.0 binary is in the nix store); written to /home/adam/projects/itil-mngr/agents/reviewer/pack-upgrade-probes.md for the librarian
+- 2026-11-18 Leader: merge into release/0.3 (after TSK-050 and TSK-057) failed the test group:
+  pack_reservations.rs builds two RES-1 windows from separate "now" readings that overlap by milliseconds, which
+  TSK-050 now refuses. Merge undone (not pushed). Sent back to the worker (round 2/3) with the failure verbatim,
+  plus the "Overlap refused" test now that TSK-050 is in.

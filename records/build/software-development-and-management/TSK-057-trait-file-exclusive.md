@@ -95,3 +95,4 @@ Scenario: Trait files without the rule
   Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the trait file's `[exclusive]` keeps the pack's `on`/`start`/`end` form (no change in round 2)
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a permissive reader "drops a typo without a sound"; the fix ends that drop for `edit`
   Wiki: read wiki/pages/development/reviewing.md (checking the merge result in a detached worktree)
+- 2026-11-18 Leader: merged into release/0.3 (2256ebe); `scripts/check.sh` all groups pass.
