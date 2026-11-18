@@ -3,7 +3,7 @@
 use std::fmt::Display;
 use std::path::Path;
 
-use kernel::{FieldDefinition, Trait};
+use kernel::{ExclusiveWindow, FieldDefinition, Trait};
 use serde::Deserialize;
 
 use crate::failure::Failure;
@@ -20,6 +20,9 @@ struct TraitFile {
     description: String,
     #[serde(default)]
     fields: Vec<FieldDefinition>,
+    /// The same form as `[traits.exclusive]` in a pack file; the kernel checks it when the trait is added.
+    #[serde(default)]
+    exclusive: Option<ExclusiveWindow>,
 }
 
 pub fn read_trait_file(path: &Path) -> Result<Trait, Failure> {
@@ -42,6 +45,7 @@ fn parse(path: &Path, text: &str) -> Result<TraitFile, String> {
 fn describe(parsed: TraitFile) -> Trait {
     let mut described = Trait::new(&parsed.key, &parsed.name).with_description(&parsed.description);
     described.fields = parsed.fields;
+    described.exclusive = parsed.exclusive;
     described
 }
 
