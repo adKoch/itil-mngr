@@ -121,3 +121,4 @@ Scenario: Pack export
   Wiki: must-read wiki/pages/cli/find/status.md — `reserved` shows windows with end after now and start before now + 24h; the fixed test still covers open now, in 3 h, ended and in 2 days.
   Wiki: read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md (half-open windows: the touching 14:00 window was accepted)
   Wiki: missing — tests that build several windows from separate clock readings on one key can overlap by microseconds; added to /home/adam/projects/itil-mngr/agents/reviewer/pack-upgrade-probes.md for the librarian
+- 2026-11-18 Leader: merged into release/0.3 (1e767b4); `scripts/check.sh` all groups pass.
