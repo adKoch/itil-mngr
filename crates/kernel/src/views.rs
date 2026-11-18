@@ -127,6 +127,10 @@ fn check_query(
     Ok(())
 }
 
+/// A view shows at most this many columns, so a view file or an imported pack cannot make every `status` print rows
+/// of any width; a query's parts are bounded likewise (`query/bounds.rs`).
+pub const MOST_COLUMNS: usize = 10;
+
 /// A column is accepted where a condition on it would be: a value one of the queried types has. Like the query, the
 /// columns of a stored view are not checked again when read back.
 fn check_columns(
@@ -134,19 +138,29 @@ fn check_columns(
     catalog: &TypeCatalog,
     library: &TraitLibrary,
 ) -> Result<(), ViewError> {
+    check_column_count(view)?;
     let refused = |error| ViewError::Column {
         key: view.key.clone(),
         error,
     };
+    let queried_types = Query {
+        types: view.query.types.clone(),
+        ..Query::default()
+    };
     for column in &view.columns {
-        let queried_types = Query {
-            types: view.query.types.clone(),
-            ..Query::default()
-        };
-        let showing = queried_types.with(column.clone(), Test::Present);
+        let showing = queried_types.clone().with(column.clone(), Test::Present);
         showing.plan(catalog, library).map_err(refused)?;
     }
     Ok(())
+}
+
+fn check_column_count(view: &View) -> Result<(), ViewError> {
+    if view.columns.len() <= MOST_COLUMNS {
+        return Ok(());
+    }
+    let key = view.key.clone();
+    let most = MOST_COLUMNS;
+    Err(ViewError::TooManyColumns { key, most })
 }
 
 /// Who runs a view while it is checked: a stand-in user in one stand-in group, at the Unix epoch, so that a time

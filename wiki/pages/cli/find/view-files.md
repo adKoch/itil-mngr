@@ -11,7 +11,7 @@ TOML, or JSON when the file name ends in `.json`; the keys are the stored view's
 `description`, `query` in the form of `kernel::Query` (`../../storage/query/README.md`), and optional `columns`:
 values the text rows of `itil status` show (`status.md`), each an operand as a condition's `on` takes it
 (`{ field = "holder" }`, `{ builtin = "assignee" }`, `"updated"`). In TOML, `columns` goes before `[query]`, or
-it lands inside the query and is refused as an unknown key. The pack's `reserved` view:
+it lands inside the query and is refused as an unknown key. At most 10 columns. The pack's `reserved` view:
 `columns = [{ field = "resource" }, { field = "holder" }, { field = "start" }, { field = "end" }]`.
 Unknown keys are refused at any depth (ADR-011), and so is an unknown category (serde names the ones there are).
 A query too large to run (over 100 conditions …) is refused when added, naming the view and the bound

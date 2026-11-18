@@ -27,9 +27,11 @@ default and skipped when empty, so a view stored before reads back without any a
   the types accept (`Query::plan`), else `ViewError::Query { key, error }`:
   `view "odd": no type queried has a field "colour"`. Each column must be a value of the queried types (planned
   as a `present` condition on the query's types), else `ViewError::Column`:
-  `view "odd", column: no type queried has a field "colour"`.
+  `view "odd", column: no type queried has a field "colour"`. At most `MOST_COLUMNS` (10) columns, else
+  `ViewError::TooManyColumns`: `view "odd" shows at most 10 columns`.
 - `Views::add_stored` (rows read back) checks names only, not the query or columns, so a trait removed since cannot
-  stop views loading (`../../metamodel/development.md`); such a view is refused when it runs.
+  stop views loading (`../../metamodel/development.md`); a query such a trait no longer allows is refused when the
+  view runs, while a column whose field is gone still runs and prints `-`.
 - `Views::remove(key)` returns the view, or `ViewError::Unknown` (`there is no view "x"`).
 
 ## Running a view

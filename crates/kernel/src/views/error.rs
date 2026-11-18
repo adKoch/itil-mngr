@@ -30,6 +30,11 @@ pub enum ViewError {
         key: String,
         error: QueryError,
     },
+    /// More columns than a view may show (`MOST_COLUMNS`).
+    TooManyColumns {
+        key: String,
+        most: usize,
+    },
 }
 
 impl fmt::Display for ViewError {
@@ -45,6 +50,9 @@ impl fmt::Display for ViewError {
             ViewError::Query { key, error } => write!(formatter, "view \"{key}\": {error}"),
             ViewError::Column { key, error } => {
                 write!(formatter, "view \"{key}\", column: {error}")
+            }
+            ViewError::TooManyColumns { key, most } => {
+                write!(formatter, "view \"{key}\" shows at most {most} columns")
             }
         }
     }
