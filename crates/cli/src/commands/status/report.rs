@@ -1,6 +1,6 @@
 //! How the dashboard is printed: each view under its name with its records, or why it shows none.
 
-use kernel::Record;
+use kernel::{Operand, Record};
 use serde_json::{Value, json};
 
 use crate::commands::records::record_rows;
@@ -20,6 +20,8 @@ pub struct Section {
     pub key: String,
     pub name: String,
     pub outcome: Outcome,
+    /// What each text row shows besides key, state and title: the view's columns.
+    pub columns: Vec<Operand>,
 }
 
 pub struct Dashboard {
@@ -64,7 +66,7 @@ fn section_text(section: &Section) -> String {
     let heading = format!("{} ({})", section.name, section.key);
     let body = match &section.outcome {
         Outcome::Records(records) if records.is_empty() => vec!["  no records".to_owned()],
-        Outcome::Records(records) => indented_rows(records),
+        Outcome::Records(records) => indented_rows(records, &section.columns),
         Outcome::SkippedWithoutMe => vec![format!("  {SKIPPED}")],
         Outcome::Refused(reason) => vec![format!("  refused: {reason}")],
     };
@@ -74,9 +76,9 @@ fn section_text(section: &Section) -> String {
         .join("\n")
 }
 
-/// The lines `record list` prints, indented under the view's name.
-fn indented_rows(records: &[Record]) -> Vec<String> {
-    record_rows(records)
+/// The lines `record list` prints, with the view's columns, indented under its name.
+fn indented_rows(records: &[Record], columns: &[Operand]) -> Vec<String> {
+    record_rows(records, columns)
         .into_iter()
         .map(|row| format!("  {row}"))
         .collect()

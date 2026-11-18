@@ -23,6 +23,12 @@ trait file, `../fields-and-traits/exclusive-windows.md`): two open reservations 
   record can be reserved, not only a resource (REQ-003 §4).
 - `reservation` RSV: the reservation trait; open, done (released), cancelled.
 
+## The view `reserved`
+Open reservations holding their resource now or starting within 24 hours (`../../cli/find/status.md`). It names
+the columns `resource`, `holder`, `start`, `end`, so `itil status` shows them in its text rows (TSK-058,
+`../../cli/find/view-files.md`). A 0.2 database has no such view; one imported from a 0.3 export has it with
+its columns.
+
 ## Resources in `stale` (a known trade-off)
 An available resource is in category new, so the default view `stale` shows it once it has not been updated for
 14 days, as it shows a reservation never released. Leaving resources out would change `stale` from 0.2, and a

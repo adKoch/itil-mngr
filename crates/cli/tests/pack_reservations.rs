@@ -162,3 +162,29 @@ fn the_reserved_view_shows_reservations_open_now_or_starting_within_a_day() {
         }
     }
 }
+
+/// TSK-058: the view's columns sit between the state and the title; `--json` keeps a view's three keys.
+#[test]
+fn the_reserved_view_prints_resource_holder_start_and_end_as_text() {
+    let status = with_two_resources();
+    let held = reserve(&status, "RES-2", (-1, 1));
+    let shown = status.succeeds(None, &["--json", "record", "show", &held]);
+    let fields = &serde_json::from_str::<Value>(&shown).unwrap()["record"]["fields"];
+    let window = [&fields["start"], &fields["end"]].map(|time| time.as_str().unwrap());
+
+    let printed = status.succeeds(None, &["status"]);
+    let views = status.views(None);
+
+    let [start, end] = window;
+    let row = format!(
+        "{held}  {:<12}  RES-2  adam  {start}  {end}  Load test",
+        "open"
+    );
+    assert!(
+        printed.contains(&format!("Reserved (reserved)\n  {row}\n")),
+        "{printed}"
+    );
+    let reserved = view(&views, "reserved").as_object().unwrap();
+    let keys: Vec<&String> = reserved.keys().collect();
+    assert_eq!(keys, ["key", "name", "records"]);
+}

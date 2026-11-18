@@ -1,6 +1,6 @@
 //! How records are printed: a line after a change, the details of one record, and a list.
 
-use kernel::Record;
+use kernel::{Operand, Record};
 use serde_json::{Value, json};
 
 use crate::report::Report;
@@ -68,7 +68,7 @@ impl Report for RecordList {
         if self.0.is_empty() {
             return "no records".to_owned();
         }
-        record_rows(&self.0).join("\n")
+        record_rows(&self.0, &[]).join("\n")
     }
 
     fn json(&self) -> Value {
@@ -76,19 +76,66 @@ impl Report for RecordList {
     }
 }
 
-/// One `key  state  title` line per record, the keys padded to the longest; `itil status` prints the same lines.
-pub fn record_rows(records: &[Record]) -> Vec<String> {
-    let width = records
+/// One `key  state  columns…  title` line per record: a view's columns between the state and the title, each
+/// padded to its longest value, so the title stays last however long it is; `itil status` prints the same lines.
+pub fn record_rows(records: &[Record], columns: &[Operand]) -> Vec<String> {
+    let key_width = widest(records.iter().map(|record| record.key.chars().count()));
+    let cells: Vec<Vec<String>> = records
         .iter()
-        .map(|record| record.key.len())
-        .max()
-        .unwrap_or(0);
-    records.iter().map(|record| row(record, width)).collect()
+        .map(|record| column_texts(record, columns))
+        .collect();
+    let widths: Vec<usize> = (0..columns.len())
+        .map(|column| widest(cells.iter().map(|row| row[column].chars().count())))
+        .collect();
+    let rows = records.iter().zip(&cells);
+    rows.map(|(record, cells)| row(record, key_width, &padded(cells, &widths)))
+        .collect()
 }
 
-fn row(record: &Record, key_width: usize) -> String {
+fn widest(widths: impl Iterator<Item = usize>) -> usize {
+    widths.max().unwrap_or(0)
+}
+
+fn column_texts(record: &Record, columns: &[Operand]) -> Vec<String> {
+    columns
+        .iter()
+        .map(|column| column_text(record, column))
+        .collect()
+}
+
+/// The value as a person reads it: a text without quotes, a list's items apart by commas, `-` for no value.
+fn column_text(record: &Record, column: &Operand) -> String {
+    let text = match column {
+        Operand::Field(name) => record.fields.get(name).map(value_text),
+        Operand::Builtin(value) => record.builtin.get(*value).map(str::to_owned),
+        Operand::Created => Some(record.created_at.clone()),
+        Operand::Updated => Some(record.updated_at.clone()),
+    };
+    text.unwrap_or_else(|| NO_VALUE.to_owned())
+}
+
+const NO_VALUE: &str = "-";
+
+fn value_text(value: &Value) -> String {
+    match value {
+        Value::Null => NO_VALUE.to_owned(),
+        Value::String(text) => text.clone(),
+        Value::Array(items) => items.iter().map(value_text).collect::<Vec<_>>().join(", "),
+        other => other.to_string(),
+    }
+}
+
+fn padded(cells: &[String], widths: &[usize]) -> String {
+    cells
+        .iter()
+        .zip(widths)
+        .map(|(cell, &width)| format!("{cell:width$}  "))
+        .collect()
+}
+
+fn row(record: &Record, key_width: usize, columns: &str) -> String {
     format!(
-        "{:key_width$}  {:<12}  {}",
+        "{:key_width$}  {:<12}  {columns}{}",
         record.key, record.state, record.title
     )
 }

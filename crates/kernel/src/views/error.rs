@@ -25,6 +25,11 @@ pub enum ViewError {
         key: String,
         error: QueryError,
     },
+    /// A column names a value the queried types do not have.
+    Column {
+        key: String,
+        error: QueryError,
+    },
 }
 
 impl fmt::Display for ViewError {
@@ -38,6 +43,9 @@ impl fmt::Display for ViewError {
             ViewError::BlankName { key } => write!(formatter, "view \"{key}\" needs a name"),
             ViewError::Unknown { key } => write!(formatter, "there is no view \"{key}\""),
             ViewError::Query { key, error } => write!(formatter, "view \"{key}\": {error}"),
+            ViewError::Column { key, error } => {
+                write!(formatter, "view \"{key}\", column: {error}")
+            }
         }
     }
 }

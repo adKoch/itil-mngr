@@ -29,16 +29,16 @@ to 20 records.
   reservations (a known trade-off, `../../metamodel/itil-pack/reservations.md`). `overdue`: open, due before now.
 - `recent`: updated in the last 24 hours. `known_errors`: open problems with `known_error` true.
 - `reserved` (0.3): new or active reservations with `end` after now and `start` before now + 24 h, soonest
-  first; one that ended unreleased drops out. Text rows stay `key  state  title`; `--json` carries `resource`,
-  `holder`, `start` and `end`.
+  first; one that ended unreleased drops out. Its columns: `resource`, `holder`, `start`, `end` (TSK-058).
 No "watching" view: events record no actor in 0.2 (Leader, 2026-10-13).
 
 ## Output
 Human: per view a heading `Name (key)`, then its records indented, in the line `record list` prints
 (`key  state  title`, from `records::record_rows` in `records/output.rs`, so the two cannot drift), or
-`no records`; views apart by a blank line.
+`no records`; views apart by a blank line. A view's `columns` (`view-files.md`) sit between state and title,
+each padded to its longest value: a text as is, list items apart by `, `, `-` for none.
 `--json`: `{"views": [{"key", "name", "records": [record]}]}`, one object per view; a record as `record list`
-gives it.
+gives it; columns change nothing in it.
 
 ## Nothing to show is not a failure
 - A view that compares with me (`me` or `my_groups`) while nobody is named is skipped:
