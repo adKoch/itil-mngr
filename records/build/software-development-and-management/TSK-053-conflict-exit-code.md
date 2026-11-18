@@ -6,7 +6,7 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-053-conflict-exit-code
 depends_on: [TSK-050]
-scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors/**]
+scope: [crates/cli/src/failure.rs, crates/cli/src/failure/**, crates/cli/src/report.rs, crates/cli/tests/conflicts*.rs, wiki/pages/cli/README.md, wiki/pages/cli/errors/**, crates/storage/src/exclusive.rs, crates/storage/src/exclusive/**, crates/storage/tests/exclusive*.rs, wiki/pages/storage/persisting/exclusive-windows.md]
 wiki:
   - wiki/pages/cli/README.md   # the command table and where exit codes are mentioned (the task's scope names it)
   - wiki/pages/cli/errors/records.md   # refusals of `record create|set|move`, which a conflict will now split off
@@ -58,3 +58,7 @@ Scenario: Other refusals unchanged
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader: scope corrected after the librarian's flag (cli/errors.md moved to cli/errors/).
 - 2026-11-18 Leader: dispatched to the worker (wave 3), branch from release/0.3 @ b363c8c.
+- 2026-11-18 Leader: worker Exception (no code written): the storage refusal carries no holder, and only storage
+  has the trait library and the record. Decision: option 1, the recommended one — scope adds storage's exclusive
+  files, limited to a `holder` on `HeldWindow` (user field of the rule's trait, else assignee, else none), filled
+  in the same transaction.
