@@ -6,6 +6,7 @@ trait_keys = []
 [[own_fields]]
 name = "kind"
 kind = "text"
+required = true
 
 [workflow]
 states = ["available", "retired"]

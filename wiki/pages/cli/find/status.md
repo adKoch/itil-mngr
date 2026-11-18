@@ -25,13 +25,13 @@ to 20 records.
   assigned to nobody (the worker's reading of "queue").
 - `urgent`: open, priority ≤ 2 or impact 1 (priority 1 is highest). `in_flight`: active, newest update first.
 - `coming_up`: open changes and releases whose `planned_start` is within 7 days (not `due`; Leader, 2026-10-13).
-- `stale`: open, not updated in 14 days (Leader, 2026-10-13). `overdue`: open, due before now.
+- `stale`: open, not updated in 14 days (Leader, 2026-10-13), resources left out (Leader, 2026-11-18; how, and
+  why a 0.2 database imports 0.3's views without it: `../../metamodel/itil-pack/reservations.md`). `overdue`:
+  open, due before now.
 - `recent`: updated in the last 24 hours. `known_errors`: open problems with `known_error` true.
-- `reserved` (0.3, REQ-003 §2.6): reservations in category new or active whose `end` is after now and whose
-  `start` is before now + 24 h, so the ones holding their resource now and the ones starting within a day; soonest
-  start first. One that ended without being released drops out (it holds nothing). The human line is the
-  `record list` one (`key  state  title`); `--json` gives each record with its `resource`, `holder`, `start` and
-  `end` fields. A database made before 0.3 gets it with `pack import` (`../packs/README.md`).
+- `reserved` (0.3): new or active reservations with `end` after now and `start` before now + 24 h, soonest
+  first; one that ended unreleased drops out. Text rows stay `key  state  title`; `--json` carries `resource`,
+  `holder`, `start` and `end`.
 No "watching" view: events record no actor in 0.2 (Leader, 2026-10-13).
 
 ## Output

@@ -1,9 +1,12 @@
 key = "stale"
 name = "Stale"
-description = "Open records not updated in 14 days, oldest first."
+description = "Open records not updated in 14 days, oldest first; resources (the records with a kind) are not work and are left out."
 
 [query]
 categories = ["new", "active", "waiting"]
-conditions = [{ on = "updated", test = { lt = { now = "-14d" } } }]
+conditions = [
+    { on = "updated", test = { lt = { now = "-14d" } } },
+    { on = { field = "kind" }, test = "empty" },
+]
 sort = [{ by = "updated" }]
 limit = 20

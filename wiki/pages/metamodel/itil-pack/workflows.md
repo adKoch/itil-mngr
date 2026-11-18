@@ -31,8 +31,9 @@ Each pack type gives every state a category (`[workflow.categories]`, REQ-002 §
 - `reservation`: open new, done done, cancelled cancelled. An open reservation holds its window (the exclusive rule
   counts new and active) whether it has started or not; one whose end has passed stays open until released, and
   holds nothing (`../fields-and-traits/exclusive-windows.md`). Not active, so reservations stay out of `in_flight`.
-- `resource`: available new, retired done. So an available resource is "open" and shows in `stale` once not
-  updated for 14 days, as does an open reservation that was never released (worker's reading, TSK-054).
+- `resource`: available new, retired done. So an available resource is "open"; `stale` leaves resources out (they
+  are not work; Leader, 2026-11-18), while an open reservation never released shows there after 14 days
+  (`reservations.md`).
 
 Resolved, fulfilled and deployed count as done: the work is finished and only the closure is left, so an "open"
 filter leaves them out. This and the waiting states are the worker's reading of the states' meaning (TSK-030), not
