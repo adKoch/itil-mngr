@@ -70,3 +70,4 @@ Scenario: Ended reservations free the resource
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 555ca9e.
 - 2026-11-18 Leader (from TSK-052): `Command::Record` sits at clippy's large_enum_variant limit; a new command variant here may need boxing in cli.rs (in scope).
+- 2026-11-18 Leader: dispatched to the worker (wave 4), branch from release/0.3 @ e2eb601.

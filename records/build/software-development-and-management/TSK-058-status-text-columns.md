@@ -57,3 +57,4 @@ Scenario: Other views unchanged
   scope). Needs a references batch before dispatch.
 - 2026-11-18 Leader: references set by the librarian @ 3359b73; scope set from its list of code areas (kernel View,
   status rows, record rows, view files, the reserved view). Waits for TSK-052 (ITIL_NOW) to merge.
+- 2026-11-18 Leader: dispatched to the worker (wave 4), branch from release/0.3 @ e2eb601.
