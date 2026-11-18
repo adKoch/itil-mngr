@@ -29,16 +29,14 @@
 Rule proposals 1–3 APPROVED → ADR-012 (worker.md, reviewer.md, CLAUDE.md).
 Proposal 4 decided by the Leader → TSK-017: clearing an unknown field is refused, clearing an empty field logs nothing.
 
-## 0.2 (2026-10-13) — RESUME HERE
-REQ-002 approved; release/0.2; plan v0.2-plan.md (18 tasks; TSK-047 added from a TSK-039 Exception).
-All 19 tasks merged; milestone + final testing PASS; librarian batch @ 39241d9, 0.3 investigations proposed @ 0e6ddb9. RC v0.2.0-rc.1 written and tagged; WAITING ON OWNER acceptance (REL-v0.2.0-rc.1.md, 6 decisions).
-Next: on "accept": merge release/0.2 into main (--no-ff), tag v0.2.0, push; record owner answers verbatim in the RC record; then plan 0.3.
-glossary `pack` entry (views travel too) → librarian;
-M2 milestone test (tester; nit: cli_record_set_m3.rs:164 message says catalog order); librarian maintenance batch
-(reviewer notes in agents/reviewer/, glossary "built-in trait", split metamodel/types-and-records.md and
-storage/query.md (~600 words), cli/README.md index misses `related`, errors.md lacks view refusals, document
-"built-in values count in searches when off", bounds counted after resolving); final testing; RC.
-Briefs: scratchpad TSK-0nn-brief.md (task item minus Log).
-RC checklist for the owner: pack categories (resolved = done?); 0.1 db cannot import new pack categories; a
-function-length lint; `record list` default order = key order; stale = 14 days; coming up = planned window in 7 days
-(not due); group queue = open, my groups, unassigned.
+## 0.2 — released 2026-11-18 (v0.2.0 on main @ 00f7448)
+Owner: "release approved with all your suggestions" — RC decisions 1–6 accepted (REL-v0.2.0-rc.1.md); ADR-012 rule 4
+(built-in values count in searches when off); v0.3-wiki-investigations.md D, E, F, G approved. 19 tasks, 0 defects.
+Carried into 0.3 planning: a function-length lint task (owner-approved); TSK-wiki-D–G (librarian, at release start);
+narrow the wiki check's stale listing for testing/README.md (in TSK-wiki-F); server, tokens and scope enforcement
+(REQ-002 §5); a per-person dashboard if wanted (today it is per database).
+
+## 2026-11-18 — REQ-003 resource reservation (proposed, 0.3 candidate)
+Owner asked for Jenkins-like resource reservation; answers recorded in REQ-003 §3. Drafted
+records/discover/business-analysis/REQ-003-resource-reservation.md, APPROVED by the owner 2026-11-18 ("Approved").
+0.2 accepted 2026-11-18. Next: write the 0.3 requirement scope with the owner (REQ-003 + server work), then plan 0.3. REQ-003 and AGENTS.md/.codex are uncommitted work from another session — left as found.
