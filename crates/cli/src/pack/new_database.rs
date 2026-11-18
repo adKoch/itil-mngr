@@ -7,9 +7,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use kernel::BuiltinMode;
-use storage::{Database, PackError};
+use storage::{Database, IndexError, PackError};
 
-use super::{BUILTINS_ON, itil_pack, itil_views};
+use super::{BUILTINS_ON, INDEXED_FIELDS, itil_pack, itil_views};
 use crate::commands::builtin::mode_failure;
 use crate::failure::Failure;
 
@@ -56,6 +56,9 @@ fn fill(draft: &Path, contents: Contents, at: &str) -> Result<(), Failure> {
         for view in itil_views() {
             database.add_view(view, at)?;
         }
+        for field in INDEXED_FIELDS {
+            database.add_index(field).map_err(index_failure)?;
+        }
     }
     drop(database);
     ensure_written_to_main_file(draft)
@@ -64,6 +67,13 @@ fn fill(draft: &Path, contents: Contents, at: &str) -> Result<(), Failure> {
 fn pack_failure(error: PackError) -> Failure {
     match error {
         PackError::Storage(cause) => Failure::Refused(cause),
+        refused => Failure::rejected(refused.to_string(), Vec::new()),
+    }
+}
+
+fn index_failure(error: IndexError) -> Failure {
+    match error {
+        IndexError::Storage(cause) => Failure::Refused(cause),
         refused => Failure::rejected(refused.to_string(), Vec::new()),
     }
 }

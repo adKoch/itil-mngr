@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/lib.rs, crates/kernel/src/records.rs, crates/kernel/src/types.rs, crates/kernel/src/traits.rs, crates/kernel/src/field.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Metamodel
 
@@ -16,7 +16,7 @@ ADR-004, ADR-005, ADR-006.
 | `time-input.md` | Built: times and lengths people type (`now`, `+2h`, `tomorrow 09:00`), with a given now and zone |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
-| `itil-pack/` | Built: the ITIL pack: base traits, six types; workflows and state categories |
+| `itil-pack/` | Built: the ITIL pack: base traits, eight types; workflows and state categories |
 
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
@@ -42,6 +42,6 @@ Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user
 A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types/README.md`.
 
 ## Base traits
-The ITIL pack's five base traits (prioritization, categorization, service_context, planned_window, resolution) are
-the ones settled for 0.1, less `assignment`, which the built-in trait replaces from 0.2; see `itil-pack/README.md`. None
-derives a value yet.
+The ITIL pack's six base traits: prioritization, categorization, service_context, planned_window and resolution are
+the ones settled for 0.1, less `assignment`, which the built-in trait replaces from 0.2; reservation came in 0.3
+(TSK-054); see `itil-pack/README.md`. None derives a value yet.
