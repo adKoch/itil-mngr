@@ -55,7 +55,6 @@ crates/kernel/src/query/reach.rs of 21
 crates/kernel/src/query/test_plan.rs compared 28
 crates/kernel/src/records/edit.rs event_of 31
 crates/kernel/src/records/schema.rs create 24
-crates/kernel/src/traits/error.rs message 21
 crates/kernel/src/traits/fields.rs check_field_unchanged 23
 crates/kernel/src/traits/restore.rs cleared_values 22
 crates/kernel/src/types/catalog_removal.rs plan_removal 23
