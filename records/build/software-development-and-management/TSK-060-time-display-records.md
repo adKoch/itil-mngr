@@ -73,3 +73,14 @@ Scenario: Paste back
 - 2026-11-18 Leader (from TSK-059): call kernel::write_time(moment, &zone) / write_time_utc(moment); read_time already reads the dotted form. typed-times.md does not list the dotted form yet.
 - 2026-11-18 Leader (from TSK-059): wiki/pages/cli/records/typed-times.md does not list the dotted form yet — in scope (wiki/pages/cli/**).
 - 2026-11-18 Leader: dispatched to the worker (wave 6), branch from release/0.3 @ 183b7cb.
+- 2026-11-18 Leader: worker submission @ 7054316 (on release/0.3 @ f4d35a2): `Context::time_writer()`; a value is
+  printed as a time when it parses as one (not by field kind); `--utc`, ITIL_UTC; tests run with TZ=UTC0.
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/status.md — status rows and view columns share one row printer with record list (`records::record_rows`), so the time writer goes into record_rows and both stay aligned
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — `Context::local_now` picks the zone from TZ (a POSIX rule in tests) else /etc/localtime else UTC; the time writer reuses that same zone
+  Wiki: must-read wiki/pages/cli/records/README.md — `record show` prints created/updated and `name: value` lines for built-in values then fields; those are the lines changed
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the kernel takes the zone as given and reads no zone itself; the CLI passes it to write_time/read_time (form details from metamodel/time-display.md)
+  Wiki: also used wiki/pages/metamodel/time-display.md, wiki/pages/cli/commands.md, wiki/pages/cli/find/history.md, wiki/pages/cli/find/views.md, wiki/pages/testing/acceptance-0-3.md
+  Wiki: created wiki/pages/cli/records/times-for-people.md
+  Wiki: updated wiki/pages/cli/README.md (--utc row), wiki/pages/cli/commands.md (time_writer, TZ=UTC0 in support), wiki/pages/cli/find/history.md, wiki/pages/cli/find/status.md, wiki/pages/cli/records/README.md, wiki/pages/cli/records/typed-times.md (people's form accepted)
+- 2026-11-18 Leader: sent to the reviewer (round 1).

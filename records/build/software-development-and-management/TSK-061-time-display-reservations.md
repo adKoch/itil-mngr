@@ -53,3 +53,4 @@ Scenario: UTC and JSON
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 8faf941.
+- 2026-11-18 Leader (from TSK-060): print a time with `context.time_writer()` then `.write(Timestamp)` or `.write_stored(&text)` (crate::context::TimeWriter; applies --utc, ITIL_UTC and the zone).
