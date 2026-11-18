@@ -63,3 +63,4 @@ Scenario: Round trip
 
 ## Log
 - 2026-11-18 Leader: references set by the librarian @ 8faf941.
+- 2026-11-18 Leader: dispatched to the worker (wave 5), branch from release/0.3 @ 5a9103f.
