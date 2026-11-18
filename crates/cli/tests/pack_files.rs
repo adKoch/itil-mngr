@@ -2,7 +2,7 @@
 
 mod support;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use support::Sandbox;
 
@@ -27,15 +27,12 @@ const TYPE_KEYS: [&str; 8] = [
     "reservation",
 ];
 
-/// The table a pack trait file gives its exclusive-window rule in; `trait add` reads it only from TSK-057.
-const EXCLUSIVE_TABLE: &str = "\n[exclusive]\n";
-
 #[test]
 fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     let sandbox = Sandbox::new();
     let empty_database = sandbox.path("itil.db").display().to_string();
     let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
-    let traits = TRAIT_KEYS.map(|key| ("trait", without_exclusive_rule(&sandbox, &pack, key)));
+    let traits = TRAIT_KEYS.map(|key| ("trait", pack.join(format!("traits/{key}.toml"))));
     let types = TYPE_KEYS.map(|key| ("type", pack.join(format!("types/{key}.toml"))));
     let view_files = std::fs::read_dir(pack.join("views")).expect("the pack has views");
     let views: Vec<_> = view_files
@@ -52,12 +49,23 @@ fn the_pack_files_are_in_the_form_trait_add_type_add_and_view_add_read() {
     }
 }
 
-/// A copy of the pack's trait file in the sandbox, cut before its exclusive-window rule if it has one (the rule
-/// is the file's last table). The pack's own reader and `pack::tests` cover the rule.
-fn without_exclusive_rule(sandbox: &Sandbox, pack: &Path, key: &str) -> PathBuf {
-    let text = std::fs::read_to_string(pack.join(format!("traits/{key}.toml"))).unwrap();
-    let kept = text.split(EXCLUSIVE_TABLE).next().unwrap_or_default();
-    let copy = sandbox.path(&format!("{key}.toml"));
-    std::fs::write(&copy, kept).expect("the copy is written");
-    copy
+#[test]
+fn the_reservation_trait_file_adds_its_exclusive_rule() {
+    let sandbox = Sandbox::new();
+    let empty_database = sandbox.path("itil.db").display().to_string();
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack/traits/reservation.toml");
+    let itil = |arguments: &[&str]| {
+        sandbox
+            .itil()
+            .args(["--db", &empty_database])
+            .args(arguments)
+            .output()
+    };
+    itil(&["trait", "add", file.to_str().unwrap()]).expect("the binary runs");
+
+    let shown = itil(&["--json", "trait", "show", "reservation"]).expect("the binary runs");
+
+    let shown: serde_json::Value = serde_json::from_slice(&shown.stdout).expect("one JSON object");
+    let rule = serde_json::json!({"on": ["resource"], "start": "start", "end": "end"});
+    assert_eq!(shown["exclusive"], rule);
 }

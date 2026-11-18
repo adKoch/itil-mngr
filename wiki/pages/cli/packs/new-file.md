@@ -10,11 +10,10 @@ What the pack holds is in `../../metamodel/itil-pack/README.md`. This page is ho
 - `src/pack.rs` embeds the TOML files with `include_str!` and parses them into `storage::Pack` (`itil_pack()`). The
   types are read straight into `kernel::RecordType`; the traits through a copy of the `itil trait add` file form
   (`TraitFile`, no origin or version), since the command's reader takes a path. Both refuse unknown keys (ADR-011).
-  The pack's `TraitFile` also reads an exclusive-window rule, an `[exclusive]` table (TSK-054, for `reservation`).
+  Both copies read an exclusive-window rule, an `[exclusive]` table (TSK-057; the pack's `reservation`, TSK-054).
 - A bad pack file is a bug, so parsing panics naming the file. `src/pack/tests.rs` checks that the kernel accepts
   the whole pack; `tests/pack_files.rs` adds each file with `itil trait add` / `itil type add`, so the form stays
-  the same. Until `trait add` reads the rule (TSK-057), that test adds a copy of each trait file cut before its
-  `[exclusive]` table, which must therefore be the file's last table.
+  the same, and checks that `trait add` keeps the reservation's rule.
 - Storage loads it with `Database::load_pack` in one transaction and makes the traits base traits.
 - The default views (`pack/views/*.toml`, the `itil view add` form) are not part of `storage::Pack` (an export
   carries views beside it, `README.md`): `itil_views()` parses them and `create_database` adds each with
