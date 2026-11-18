@@ -36,7 +36,7 @@ Carried into 0.3 planning: a function-length lint task (owner-approved); TSK-wik
 narrow the wiki check's stale listing for testing/README.md (in TSK-wiki-F); server, tokens and scope enforcement
 (REQ-002 §5); a per-person dashboard if wanted (today it is per database).
 
-## 2026-11-18 — REQ-003 resource reservation (proposed, 0.3 candidate)
+## 2026-11-18 — REQ-003 resource reservation (approved, 0.3)
 Owner asked for Jenkins-like resource reservation; answers recorded in REQ-003 §3. Drafted
 records/discover/business-analysis/REQ-003-resource-reservation.md, APPROVED by the owner 2026-11-18 ("Approved").
 0.2 accepted 2026-11-18. Next: write the 0.3 requirement scope with the owner (REQ-003 + server work), then plan 0.3. REQ-003 and AGENTS.md/.codex are uncommitted work from another session — left as found.
