@@ -31,7 +31,8 @@ In JSON: `"exclusive": {"on": ["resource"], "start": "start", "end": "end"}`. Un
 
 ## Finding conflicts
 `rule.conflicts(&record, &others, &catalog)` returns the records of `others` whose window overlaps `record`'s.
-The kernel reads no database and no clock: the caller (storage, TSK-050) chooses `others`.
+The kernel reads no database and no clock: the caller (storage, TSK-050;
+`../../storage/persisting/exclusive-windows.md`) chooses `others`.
 
 - Windows are half-open, `[start, end)`: one ending at 12:00 and one starting at 12:00 do not conflict.
 - Both records must be open: in a state of category `new` or `active` (`types/type-example.md`). A `waiting`,

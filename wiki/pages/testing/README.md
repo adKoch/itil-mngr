@@ -41,5 +41,6 @@ Tests never touch the default database path; they build an `Environment` or pass
 |---|---|
 | `acceptance.md` | The tester's black-box tests: helpers, building the binary, schema-2 databases, the 0.1 layers |
 | `acceptance-0-2.md` | The 0.2 acceptance tests: pack database, the 0.1 fixture, 20,000-record rows |
+| `acceptance-0-3.md` | The 0.3 acceptance tests: windows, typed times, the pack; `ITIL_NOW`, `TZ` |
 | `timing-and-load.md` | Concurrency, timing and load tests: loops, ratios, fastest of a few runs |
 | `old-databases.md` | Testing on a database an earlier release made: fixtures, a build at the old tag |

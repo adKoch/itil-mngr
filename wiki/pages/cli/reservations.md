@@ -29,7 +29,8 @@ reservation (`errors/records.md`); expiry needs no daemon, as a window that ende
 
 ## Times and holder
 - `--from` (default `now`) and `--until` are typed times read at `Context::local_now()` (`records/typed-times.md`),
-  `--for` a length (`kernel::read_duration`). Both take a leading `-` (`--from -30m`, clap `allow_hyphen_values`).
+  `--for` a length (`kernel::read_duration`). `--from` and `--until` take a leading `-` (`--from -30m`,
+  clap `allow_hyphen_values`); `--for` does not, so `--for -1h` is a usage error.
   The stored times are UTC as jiff prints them (`2026-11-18T09:15:00Z`); `ITIL_NOW` fixes now in tests.
 - Exactly one of `--for` and `--until` (a clap group, `window.rs`): neither, or both, is a usage error, exit 2.
 - The holder is `--holder`, else me (`setup/me.md`); with neither, the command is refused (exit 1) with

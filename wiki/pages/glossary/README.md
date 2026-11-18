@@ -11,6 +11,7 @@ name, except in a line that tells what replaced what.
 - `metamodel.md`: Record, trait, base trait, custom trait, field, field kind, type, prefix and key,
   record id, event log, workflow, `required_on`, pack, link
 - `find.md`: Built-in trait, mode, scope, user and group, state category, me, index, view, dashboard
+- `reservations.md`: Exclusive window, conflict, reservation, resource, holder, typed time, `ITIL_NOW`
 - `project.md`: Process and wiki terms: records, releases, check groups, agents, importers
 
 ## Form (read by the `wiki` check)

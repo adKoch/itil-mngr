@@ -1,6 +1,6 @@
 ---
 covers: [crates/acceptance/tests/cli_support/**, crates/acceptance/tests/m3_support/**, crates/acceptance/tests/cli_final_*.rs, crates/acceptance/Cargo.toml]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Acceptance tests
 
@@ -20,3 +20,4 @@ see `README.md` for the layers.
 - Final (0.1): `cli_final_*.rs`; trait and type events are read from the `events` table
   (plan: `crates/acceptance/test-plan-0.1.md`).
 - 0.2 (`cli_v02_*.rs`): `acceptance-0-2.md`.
+- 0.3 (`cli_v03_*.rs`, `kernel_v03_*.rs`): `acceptance-0-3.md`.

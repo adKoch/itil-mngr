@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/field/**, crates/kernel/src/validation/**, crates/kernel/src/traits/**, crates/kernel/src/problem.rs]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Fields and traits (built)
 
@@ -8,6 +8,7 @@ reviewed: 2026-10-12
 `kernel::validate(&[FieldDefinition], &FieldValues)` returns every `Problem` (field name plus a `Reason`: required,
 wrong kind, not an allowed enum value, below min, above max, not after another field). Values are JSON; datetimes
 are RFC 3339 strings, parsed with `jiff` (which also accepts a space separator and a bracketed zone annotation).
+`required` means a value is present: an empty text passes (`--set holder=` is accepted).
 
 - A definition is `name`, `kind` and the declared checks; it is serde (de)serialisable, and a list kind is written
   `{ list = "text" }`.

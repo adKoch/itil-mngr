@@ -64,3 +64,14 @@
 - The cli README has a command table (command, page, JSON): a new command adds a row.
 - Task `scope:` lines that name moved pages go stale (TSK-053 `cli/errors.md`, TSK-054 `itil-pack*.md`): report, do not edit.
 - wrap.pl in tmp-task (ignored) rewraps lines over 120; no python3 on PATH, use perl.
+
+## Maintenance 0.3
+- Usage (TSK-049..058): most read development/reviewing (20 mentions), metamodel/fields-and-traits/exclusive-windows,
+  metamodel/development, development/reviewing-probes, metamodel/writing-a-pack, cli/commands, development/rust,
+  cli/errors/records, cli/traits, cli/find/status, metamodel/time-input. Rarely read: storage/indexes, itil-pack/workflows.
+- New pages: cli/reservations, cli/records/typed-times, testing/acceptance-0-3, development/reviewing-probes-0-3,
+  glossary/reservations. Tasks on reservations get cli/reservations first; on time input, metamodel/time-input.
+- Not re-checked against code (stamp is old, covers changed): cli/commands, cli/errors/find, cli/find/list, cli/find/status,
+  cli/packs/README, cli/records/README, cli/setup/{indexes,me}, development/{defects,records,wiki}, importers/*,
+  metamodel/types/type-example, storage/README, storage/persisting/removal, architecture/README.
+- Reviewer notes are untracked files (git keeps nothing): the 0.3 ones were folded into reviewing-probes-0-3.md.
