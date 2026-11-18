@@ -105,3 +105,4 @@ Scenario: Rules added later
   Wiki: must-read wiki/pages/testing/timing-and-load.md — `for i in $(seq 30); do cargo test -q -p storage --test <file> || break; done` used as given.
   Wiki: read wiki/pages/development/reviewing.md (check the merge result in a detached worktree), wiki/pages/storage/persisting/README.md
   Wiki: also used agents/reviewer/function-length-lint.md
+- 2026-11-18 Leader: merged into release/0.3 (01c29c6); `scripts/check.sh` all groups pass.

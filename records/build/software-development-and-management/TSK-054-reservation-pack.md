@@ -1,7 +1,7 @@
 ---
 id: TSK-054
 title: "Pack: resource and reservation types and the reserved view"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-054-reservation-pack
@@ -13,7 +13,7 @@ wiki:
   - wiki/pages/cli/find/view-files.md   # view file keys and relative times for "open now or within 24 h"
   - wiki/pages/metamodel/types/type-example.md   # a type file with its categories
   - wiki/pages/cli/packs/import.md   # what an import of the new types into an existing database checks
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -93,3 +93,15 @@ Scenario: Pack export
   Wiki: also used wiki/pages/storage/query/README.md
   Wiki: created wiki/pages/metamodel/itil-pack/reservations.md
 - 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — PASS (merge clean, all groups pass; a real 0.2.0 database takes the 0.3 pack
+  import, adding exactly the new trait, types and view). Non-blocking: (1) index_failure repeats indexes'
+  failure_of → follow-up; (2) workflow tests assume `cancelled` last, resource's edge untested; (3) acceptance
+  cli_v02_status.rs over 200 lines (old); (4) a record_reference accepts a key no record has → for TSK-055.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/metamodel/itil-pack/README.md — the pack's traits are base traits and its default views come from crates/cli/pack/views/ in dashboard order; checked that the new trait, the two types and `reserved` (last) are listed there.
+  Wiki: must-read wiki/pages/cli/packs/new-file.md — create_database adds the views in the draft file after the modes; checked the index on `resource` is added there too, so it appears with the file or not at all, and the page now says so.
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — a pack trait takes an optional `[traits.exclusive]`; used it to check the export text (`[traits.exclusive]\non = ["resource"]`) and the round trip.
+  Wiki: must-read wiki/pages/cli/find/status.md — until a dashboard is set, it shows every view in the order added; checked the 0.2 database with the imported pack shows `reserved`, and that the page's new `reserved` line matches the view file (end > now, start < now + 24h, soonest first).
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/fields-and-traits/exclusive-windows.md, wiki/pages/cli/packs/import.md, wiki/pages/metamodel/itil-pack/workflows.md, wiki/pages/metamodel/itil-pack/reservations.md, wiki/pages/cli/setup/indexes.md, records/discover/business-analysis/REQ-003-resource-reservation.md
+  Wiki: also used agents/reviewer/exclusive-window-probes.md, agents/reviewer/trait-rule-probes.md
+  Wiki: missing — how to try a pack change against a database from the previous release (a 0.2.0 binary is in the nix store); written to /home/adam/projects/itil-mngr/agents/reviewer/pack-upgrade-probes.md for the librarian

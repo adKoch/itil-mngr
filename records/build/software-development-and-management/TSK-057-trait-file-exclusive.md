@@ -1,7 +1,7 @@
 ---
 id: TSK-057
 title: "CLI: the exclusive-window rule in trait files and trait show"
-status: working
+status: completed
 requirement: REQ-003
 release: 0.3
 branch: task/TSK-057-trait-file-exclusive
@@ -12,7 +12,7 @@ wiki:
   - wiki/pages/cli/commands.md   # shared command conventions (--json, temporary database in tests)
   - wiki/pages/development/rust.md   # Rust rules for the change
   - wiki/pages/cli/packs/import.md   # how pack import carries the same rule, for comparison
-rounds: { review: 1/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 "Approved")
 ---
 ## Must read
@@ -87,3 +87,11 @@ Scenario: Trait files without the rule
   Wiki: must-read wiki/pages/metamodel/development.md — ADR-011 "drops a typo without a sound": the reason for refusing instead of ignoring
   Wiki: updated wiki/pages/cli/traits.md — the real refusal prefix and all four `add` refusals; the `edit` refusal of a changed, added or removed rule; the new test files
 - 2026-11-18 Leader: sent to the reviewer (round 2).
+- 2026-11-18 Leader: review round 2 — PASS (merge with release/0.3 @ 66998ab passes all groups). Noted, not
+  defects: the rule is compared outside the write transaction; for a base trait the rule refusal comes first.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/traits.md — `edit` takes the whole file, so a missing `[exclusive]` reads as removing the rule; the page now describes the refusal
+  Wiki: must-read wiki/pages/metamodel/fields-and-traits/exclusive-windows.md — `TraitEdit` cannot change the rule, so the CLI has to refuse a change before the kernel edit
+  Wiki: must-read wiki/pages/metamodel/writing-a-pack.md — the trait file's `[exclusive]` keeps the pack's `on`/`start`/`end` form (no change in round 2)
+  Wiki: must-read wiki/pages/metamodel/development.md — ADR-011: a permissive reader "drops a typo without a sound"; the fix ends that drop for `edit`
+  Wiki: read wiki/pages/development/reviewing.md (checking the merge result in a detached worktree)
