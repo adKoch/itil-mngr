@@ -36,9 +36,9 @@ Scenario: Due and filters
   When `--due +2h` is given, and `record list --where "planned_start<today 18:00"` runs
   Then the due is two hours from the command, and the list compares against today 18:00 local time
 
-Scenario: Unreadable times are usage errors
+Scenario: Unreadable times are refused
   When `--set planned_start=soon`
-  Then exit code 2, naming the field, the input and the forms that are read
+  Then exit code 1, naming the field, the input and the forms that are read
 
 Scenario: Exact times as before
   Then every ISO 8601 time accepted in 0.2 is accepted and stored the same
@@ -66,3 +66,6 @@ Scenario: Exact times as before
   A, the recommended one: scope adds those three files, only to pass the reading time. Accepted within the task:
   the local zone comes from TZ, then /etc/localtime, then UTC (jiff's existing `std` feature, no new dependency);
   `ITIL_NOW` (exact RFC 3339) fixes the time typed times are read against, for tests — on the RC trade-offs.
+- 2026-11-18 Leader: worker Exception @ d1f5d13 (WIP): exit code 2 for an unreadable time needs a new Failure case
+  in failure.rs (outside scope, and TSK-053's). Decision: option C — the AC's "exit code 2" was the Leader's
+  wording, not REQ-003's; an unreadable time is a refusal with exit 1, like unreadable numbers in 0.2. AC 3 amended.
