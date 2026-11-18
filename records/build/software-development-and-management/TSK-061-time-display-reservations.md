@@ -75,3 +75,4 @@ Scenario: UTC and JSON
   Wiki: must-read wiki/pages/cli/records/typed-times.md — the local zone comes from TZ (a POSIX rule works), else /etc/localtime, else UTC; I used the Warsaw POSIX rule for the probes
   Wiki: read wiki/pages/development/reviewing.md, wiki/pages/cli/records/times-for-people.md
   Wiki: also used .claude/rules/clean-code.md (file and function limits)
+- 2026-11-18 Leader: merged into release/0.3 (9fe188a); `scripts/check.sh` all groups pass.
