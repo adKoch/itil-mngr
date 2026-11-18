@@ -6,14 +6,14 @@ requirement: REQ-003
 release: 0.3
 branch: task/TSK-060-time-display-records
 depends_on: [TSK-059]
-scope: [crates/cli/src/context.rs, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
+scope: [crates/cli/src/context.rs, crates/cli/src/context/**, crates/cli/src/cli.rs, crates/cli/src/commands/records/output.rs, crates/cli/src/commands/records/output/**, crates/cli/src/commands/records/history.rs, crates/cli/src/commands/records/history/**, crates/cli/src/commands/records/show.rs, crates/cli/src/commands/records/related.rs, crates/cli/src/commands/records/values.rs, crates/cli/src/commands/records/values/**, crates/cli/src/commands/status/**, crates/cli/tests/**, crates/acceptance/tests/** (only assertions on times in text output), wiki/pages/cli/**]
 wiki:
   - wiki/pages/cli/find/list.md   # record list rows and time filters
   - wiki/pages/cli/find/history.md   # history lines start with the time of the event
   - wiki/pages/cli/commands.md   # how a global option is added and how binary tests are laid out
   - wiki/pages/testing/acceptance-0-3.md   # fixing time and zone in tests (ITIL_NOW, TZ as a POSIX rule)
   - wiki/pages/cli/find/views.md   # view columns on record list --view
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-18 — REQ-003 §6 "agree, do it")
 ---
 ## Must read
@@ -73,3 +73,25 @@ Scenario: Paste back
 - 2026-11-18 Leader (from TSK-059): call kernel::write_time(moment, &zone) / write_time_utc(moment); read_time already reads the dotted form. typed-times.md does not list the dotted form yet.
 - 2026-11-18 Leader (from TSK-059): wiki/pages/cli/records/typed-times.md does not list the dotted form yet — in scope (wiki/pages/cli/**).
 - 2026-11-18 Leader: dispatched to the worker (wave 6), branch from release/0.3 @ 183b7cb.
+- 2026-11-18 Leader: worker submission @ 7054316 (on release/0.3 @ f4d35a2): `Context::time_writer()`; a value is
+  printed as a time when it parses as one (not by field kind); `--utc`, ITIL_UTC; tests run with TZ=UTC0.
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/cli/find/status.md — status rows and view columns share one row printer with record list (`records::record_rows`), so the time writer goes into record_rows and both stay aligned
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — `Context::local_now` picks the zone from TZ (a POSIX rule in tests) else /etc/localtime else UTC; the time writer reuses that same zone
+  Wiki: must-read wiki/pages/cli/records/README.md — `record show` prints created/updated and `name: value` lines for built-in values then fields; those are the lines changed
+  Wiki: must-read wiki/pages/metamodel/time-input.md — the kernel takes the zone as given and reads no zone itself; the CLI passes it to write_time/read_time (form details from metamodel/time-display.md)
+  Wiki: also used wiki/pages/metamodel/time-display.md, wiki/pages/cli/commands.md, wiki/pages/cli/find/history.md, wiki/pages/cli/find/views.md, wiki/pages/testing/acceptance-0-3.md
+  Wiki: created wiki/pages/cli/records/times-for-people.md
+  Wiki: updated wiki/pages/cli/README.md (--utc row), wiki/pages/cli/commands.md (time_writer, TZ=UTC0 in support), wiki/pages/cli/find/history.md, wiki/pages/cli/find/status.md, wiki/pages/cli/records/README.md, wiki/pages/cli/records/typed-times.md (people's form accepted)
+- 2026-11-18 Leader: sent to the reviewer (round 1).
+- 2026-11-18 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) context.rs 251 lines with no exception.
+  Decisions: scope adds context/** to split TimeWriter out; `record show` decides by field kind (a text field holding
+  a timestamp prints as text), status columns and history stay value-based (documented); `--utc` in the acceptance
+  tests accepted. Merge with release/0.3 @ 0e83112 passes. Sent back (round 2/3). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/cli/find/status.md — status rows and view columns come from `records::record_rows`, shared with `record list`, so I checked that `RecordList` keeps the same layout through `rows_with_cells`.
+  Wiki: must-read wiki/pages/cli/records/typed-times.md — `Context::local_now` takes the zone from `TZ`, then /etc/localtime, then UTC. `time_writer` reuses `local_zone()`, so printing and paste-back use the same zone.
+  Wiki: must-read wiki/pages/cli/records/README.md — `record show` prints created/updated and then `name: value` lines for built-in values and fields. These are the lines changed in `RecordDetails`.
+  Wiki: must-read wiki/pages/metamodel/time-input.md — `read_time` reads `DD.MM.YYYY HH:MM` with an optional `UTC` or offset. That is why the offset printed for the repeated hour reads back exactly (I tried it by hand).
+  Wiki: read wiki/pages/development/reviewing.md, wiki/pages/metamodel/time-display.md, wiki/pages/cli/find/views.md, .claude/rules/clean-code.md
+  Wiki: also used wiki/pages/cli/find/history.md, wiki/pages/cli/commands.md, wiki/pages/cli/records/times-for-people.md (new)
+  Wiki: missing — wiki/pages/development/reviewing.md does not mention that the acceptance harness sets no `TZ`, so text-time assertions there need `--utc` or a zone. Noted in /home/adam/projects/itil-mngr/agents/reviewer/time-display-cli-probes.md
