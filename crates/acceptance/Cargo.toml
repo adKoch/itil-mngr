@@ -12,4 +12,5 @@ storage = { path = "../storage" }
 rusqlite.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
+jiff.workspace = true
 assert_cmd.workspace = true
