@@ -1,8 +1,8 @@
 use jiff::tz::TimeZone;
-use kernel::BuiltinValue;
+use kernel::{BuiltinValue, FieldKind};
 use serde_json::json;
 
-use super::{builtin_text, cell_text, shown_value};
+use super::{builtin_text, cell_text, shown_field, shown_value};
 use crate::context::TimeWriter;
 
 fn warsaw() -> TimeWriter {
@@ -65,4 +65,31 @@ fn a_cell_writes_times_for_people_and_texts_without_quotes() {
     );
     assert_eq!(cell_text(&json!(["db-1", "db-2"]), &times), "db-1, db-2");
     assert_eq!(cell_text(&json!(null), &times), "-");
+}
+
+#[test]
+fn record_show_writes_a_datetime_field_for_people_by_its_kind() {
+    let times = warsaw();
+    let list = FieldKind::List(Box::new(FieldKind::Datetime));
+
+    let single = shown_field(
+        &json!("2026-11-19T08:00:00Z"),
+        Some(&FieldKind::Datetime),
+        &times,
+    );
+    let items = shown_field(&json!(["2026-11-19T08:00:00Z"]), Some(&list), &times);
+
+    assert_eq!(single, "19.11.2026 09:00");
+    assert_eq!(items, "[19.11.2026 09:00]");
+}
+
+#[test]
+fn record_show_keeps_a_text_field_holding_a_time_as_quoted_text() {
+    let stored = json!("2026-11-19T08:00:00Z");
+
+    let text = shown_field(&stored, Some(&FieldKind::Text), &warsaw());
+    let unknown = shown_field(&stored, None, &warsaw());
+
+    assert_eq!(text, "\"2026-11-19T08:00:00Z\"");
+    assert_eq!(unknown, "\"2026-11-19T08:00:00Z\"");
 }

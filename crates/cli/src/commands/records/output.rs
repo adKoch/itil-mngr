@@ -3,10 +3,10 @@
 
 mod people;
 
-use kernel::{Operand, Record};
+use kernel::{FieldDefinition, FieldKind, Operand, Record};
 use serde_json::{Value, json};
 
-use self::people::{NO_VALUE, builtin_text, cell_text};
+use self::people::{NO_VALUE, builtin_text, cell_text, shown_field};
 use crate::context::TimeWriter;
 use crate::report::Report;
 
@@ -28,8 +28,10 @@ impl Report for RecordSaved {
     }
 }
 
+/// One record, its type's fields (their kinds say which values are times) and how to write a time.
 pub struct RecordDetails {
     pub record: Record,
+    pub fields: Vec<FieldDefinition>,
     pub times: TimeWriter,
 }
 
@@ -66,9 +68,15 @@ impl RecordDetails {
             format!("{}: {}", value.name(), builtin_text(value, text, times))
         });
         let fields = self.record.fields.iter();
-        let fields =
-            fields.map(move |(name, value)| format!("{name}: {}", shown_value(value, times)));
+        let fields = fields.map(move |(name, value)| {
+            format!("{name}: {}", shown_field(value, self.kind_of(name), times))
+        });
         builtin.chain(fields)
+    }
+
+    fn kind_of(&self, name: &str) -> Option<&FieldKind> {
+        let field = self.fields.iter().find(|field| field.name == name);
+        field.map(|field| &field.kind)
     }
 }
 

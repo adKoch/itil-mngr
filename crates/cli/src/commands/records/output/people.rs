@@ -1,7 +1,7 @@
 //! Values as people read them: every stored time written in the people's form (`19.11.2026 09:00`, REQ-003 §6)
 //! by the context's `TimeWriter`; the JSON output keeps the stored values.
 
-use kernel::BuiltinValue;
+use kernel::{BuiltinValue, FieldKind};
 use serde_json::Value;
 
 use crate::context::TimeWriter;
@@ -19,6 +19,24 @@ pub fn shown_value(value: &Value, times: &TimeWriter) -> String {
             format!("[{}]", shown.join(","))
         }
         other => other.to_string(),
+    }
+}
+
+/// A field's value as `record show` prints it: by the field's kind, so only a datetime (or a list of them) is
+/// written for people and a text holding a time stays quoted text; a field the type no longer has is JSON.
+pub fn shown_field(value: &Value, kind: Option<&FieldKind>, times: &TimeWriter) -> String {
+    if kind.is_some_and(holds_times) {
+        shown_value(value, times)
+    } else {
+        value.to_string()
+    }
+}
+
+fn holds_times(kind: &FieldKind) -> bool {
+    match kind {
+        FieldKind::Datetime => true,
+        FieldKind::List(item) => **item == FieldKind::Datetime,
+        _ => false,
     }
 }
 

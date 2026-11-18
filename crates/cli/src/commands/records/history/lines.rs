@@ -69,10 +69,10 @@ impl Describer<'_> {
         format!("{}: {} -> {}", value.name(), shown(from), shown(to))
     }
 
-    /// The due is a time, written for people; the other built-in values are names, quoted like text.
+    /// A due that is an exact time is written for people; anything else is quoted like text, as before.
     fn shown_builtin(&self, value: BuiltinValue, text: &str) -> String {
-        match value {
-            BuiltinValue::Due if !text.is_empty() => self.times.write_stored(text),
+        match (value, text.parse()) {
+            (BuiltinValue::Due, Ok(moment)) => self.times.write(moment),
             _ => shown_text(text),
         }
     }
@@ -112,3 +112,6 @@ fn shown_text(text: &str) -> String {
 }
 
 const NO_VALUE: &str = "(none)";
+
+#[cfg(test)]
+mod tests;

@@ -67,6 +67,19 @@ fn record_show_prints_its_times_in_the_local_zone() {
 }
 
 #[test]
+fn record_show_prints_a_text_field_holding_a_time_as_text() {
+    let itil = Itil::with_pack();
+    let key = itil.create_change(&["--set", "category=2026-11-19T08:00:00Z"]);
+
+    let shown = itil.succeeds(&["record", "show", &key]);
+
+    assert!(
+        shown.contains("category: \"2026-11-19T08:00:00Z\"\n"),
+        "{shown}"
+    );
+}
+
+#[test]
 fn status_columns_print_their_times_in_the_local_zone() {
     let itil = with_a_reservation_window();
 
