@@ -79,10 +79,14 @@ fn list_view_and_json_status_still_print_as_before() {
     let itil = Itil::with_pack();
     let windows = four_reservations(&itil);
     let listed = itil.ok(&["record", "list", "--view", "reserved"]).stdout;
+    let row = listed.lines().find(|l| l.contains("RSV-1")).expect(&listed);
+    let words: Vec<&str> = row.split_whitespace().collect();
+    assert_eq!(words[..2], ["RSV-1", "open"], "{row}");
     assert!(
-        listed.contains("RSV-1 ") && !listed.contains(&windows[0].0),
-        "{listed}"
+        !row.contains("alice") && !row.contains(":"),
+        "no columns, as in 0.2: {row}"
     );
+    let _ = &windows;
     let json = itil.run_as(Some("adam"), &["--json", "status"]);
     assert_eq!(json.code, 0);
     assert!(json.stdout.contains("RSV-1") && json.stdout.contains("RSV-2"));

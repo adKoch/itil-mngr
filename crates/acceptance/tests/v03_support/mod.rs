@@ -125,3 +125,52 @@ pub fn stamp(offset_seconds: i64) -> String {
         .unwrap()
         .to_string()
 }
+
+pub const NOW: &str = "2026-11-18T09:15:00Z";
+
+/// The binary in Warsaw with `ITIL_NOW` fixed and `ITIL_USER=adam`; `env` adds variables (an empty value
+/// removes one); `spec` is the arguments joined by `|` so a value may hold spaces.
+pub fn cli(itil: &Itil, env: &[(&str, &str)], spec: &str) -> Run {
+    let db = itil.db.display().to_string();
+    let mut command = assert_cmd::Command::cargo_bin("itil").unwrap();
+    command.env("HOME", itil.folder.path()).env("TZ", WARSAW);
+    command.env("ITIL_NOW", NOW).env("ITIL_USER", "adam");
+    command.env_remove("ITIL_DB").env_remove("ITIL_UTC");
+    for (name, value) in env {
+        match value.is_empty() {
+            true => command.env_remove(name),
+            false => command.env(name, value),
+        };
+    }
+    let output = command.args(["--db", &db]).args(spec.split('|')).output();
+    let output = output.unwrap();
+    Run {
+        code: output.status.code().unwrap(),
+        stdout: String::from_utf8(output.stdout).unwrap(),
+        stderr: String::from_utf8(output.stderr).unwrap(),
+    }
+}
+
+/// `cli` that must exit 0.
+pub fn cli_ok(itil: &Itil, env: &[(&str, &str)], spec: &str) -> Run {
+    let run = cli(itil, env, spec);
+    assert_eq!(run.code, 0, "{spec}: {}", run.stderr);
+    run
+}
+
+pub fn line_with<'a>(text: &'a str, start: &str) -> &'a str {
+    let line = text.lines().find(|l| l.starts_with(start));
+    line.unwrap_or_else(|| panic!("{start} in {text}"))
+}
+
+pub fn warsaw_zone() -> jiff::tz::TimeZone {
+    jiff::tz::TimeZone::posix(WARSAW).unwrap()
+}
+
+/// A reservation of RES-1 (created first) held by `holder` from `start` to `end`.
+pub fn reserved(itil: &Itil, holder: &str, start: &str, end: &str) {
+    cli_ok(itil, &[], "record|create|resource|--title|db");
+    let base = "record|create|reservation|--title|r|--set|resource=RES-1";
+    let times = format!("--set|start={start}|--set|end={end}|--set|holder={holder}");
+    cli_ok(itil, &[], &format!("{base}|{times}"));
+}
