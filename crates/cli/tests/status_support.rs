@@ -10,7 +10,7 @@ use std::process::Output;
 use serde_json::Value;
 use support::Sandbox;
 
-pub const DEFAULT_VIEWS: [&str; 9] = [
+pub const DEFAULT_VIEWS: [&str; 10] = [
     "mine",
     "group_queue",
     "urgent",
@@ -20,6 +20,7 @@ pub const DEFAULT_VIEWS: [&str; 9] = [
     "overdue",
     "recent",
     "known_errors",
+    "reserved",
 ];
 
 /// A pack database made by `db init`, and `itil` run on it, as nobody or as a named user.

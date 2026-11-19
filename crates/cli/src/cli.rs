@@ -4,6 +4,7 @@ use clap::{Parser, Subcommand};
 
 use crate::commands::builtin;
 use crate::commands::indexes;
+use crate::commands::reservations;
 use crate::commands::scopes;
 use crate::commands::status;
 use crate::commands::views;
@@ -22,6 +23,9 @@ pub struct Cli {
     /// Print one JSON object on stdout; errors become one JSON object on stderr
     #[arg(long, global = true)]
     json: bool,
+    /// Print times in UTC, not in the local zone; ITIL_UTC=1 does the same
+    #[arg(long, global = true)]
+    utc: bool,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -56,6 +60,12 @@ pub enum Command {
     View(views::Args),
     /// Show the dashboard: each of its views with the records it finds now
     Status(status::Args),
+    /// Reserve a record for a time window and print the new reservation's key
+    Reserve(reservations::ReserveArgs),
+    /// End a reservation now, so its resource is free
+    Release(reservations::ReleaseArgs),
+    /// Move the end of a reservation: --for adds to it, --until replaces it
+    Extend(reservations::ExtendArgs),
 }
 
 impl Cli {
@@ -68,6 +78,7 @@ impl Cli {
         GlobalOptions {
             explicit_path: self.database.clone(),
             format,
+            utc: self.utc,
         }
     }
 }
@@ -88,6 +99,9 @@ impl Command {
             Command::Index(args) => indexes::run(args, context),
             Command::View(args) => views::run(args, context),
             Command::Status(args) => status::run(args, context),
+            Command::Reserve(args) => reservations::reserve(args, context),
+            Command::Release(args) => reservations::release(args, context),
+            Command::Extend(args) => reservations::extend(args, context),
         }
     }
 }

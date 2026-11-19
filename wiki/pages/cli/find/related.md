@@ -10,7 +10,8 @@ an unknown one is refused like `record show`: `there is no record "CHG-9"`, exit
 
 ## What counts as related
 - Shared: the fields `service` and `configuration_item` (the pack's `service_context` trait,
-  `../../metamodel/itil-pack.md`) and the built-in `scope` (`../../metamodel/builtin-traits.md`). A value is shared
+  `../../metamodel/itil-pack/README.md`) and the built-in `scope` (`../../metamodel/builtin-traits/README.md`). A value
+  is shared
   when both records hold the same text; only text values count, so a custom field of another kind with one of these
   names shares nothing. A type without the fields shares only its scope.
 - Open: a state whose category is not `done` or `cancelled` (new, active, waiting). The record itself is never
@@ -31,7 +32,7 @@ an unknown one is refused like `record show`: `there is no record "CHG-9"`, exit
 fields read with `indexes::field_value_sql` (so an index on `configuration_item` serves it, `../../storage/indexes.md`)
 and the scope from its column. It returns `SharingRecord { record, shared: Vec<SharedValue>, linked }`; the
 `linked` mark comes from the link table, both directions. It is its own module, not part of `query`
-(`../../storage/query.md`): a query ANDs its conditions, sharing needs any of them.
+(`../../storage/query/README.md`): a query ANDs its conditions, sharing needs any of them.
 
 ## Tests
 `crates/storage/tests/related.rs` (shared values, done and cancelled left out, links both ways, unknown record) and

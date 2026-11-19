@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/db/settings.rs, crates/cli/src/context.rs, crates/storage/src/settings.rs, crates/cli/tests/db_me.rs, crates/storage/tests/settings.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Me: who runs the command
 

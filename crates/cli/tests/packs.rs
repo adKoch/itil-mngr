@@ -1,4 +1,4 @@
-//! TSK-021 and TSK-045: `itil pack export`, and a round trip into an empty database.
+//! TSK-021, TSK-045 and TSK-054: `itil pack export`, and a round trip into an empty database.
 
 mod packs_support;
 
@@ -21,13 +21,13 @@ fn export_writes_every_trait_with_its_origin_every_type_and_every_view() {
         .iter()
         .map(|exported| exported["origin"].as_str().unwrap())
         .collect();
-    let mut expected = vec!["base"; 5];
+    let mut expected = vec!["base"; 6];
     expected.push("custom");
     assert_eq!(origins, expected);
-    assert_eq!(parsed["types"].as_array().unwrap().len(), 6);
-    assert_eq!(parsed["views"].as_array().unwrap().len(), 9);
-    assert_eq!(report["views"].as_array().unwrap().len(), 9);
-    assert_eq!(report["traits"].as_array().unwrap().len(), 6);
+    assert_eq!(parsed["types"].as_array().unwrap().len(), 8);
+    assert_eq!(parsed["views"].as_array().unwrap().len(), 10);
+    assert_eq!(report["views"].as_array().unwrap().len(), 10);
+    assert_eq!(report["traits"].as_array().unwrap().len(), 7);
 }
 
 #[test]
@@ -49,9 +49,9 @@ fn an_import_into_an_empty_database_gives_the_same_traits_types_and_views() {
 
     let imported = itil.json(&target, &["pack", "import", text(&file)]);
 
-    assert_eq!(imported["added"]["traits"].as_array().unwrap().len(), 6);
-    assert_eq!(imported["added"]["types"].as_array().unwrap().len(), 6);
-    assert_eq!(imported["added"]["views"].as_array().unwrap().len(), 9);
+    assert_eq!(imported["added"]["traits"].as_array().unwrap().len(), 7);
+    assert_eq!(imported["added"]["types"].as_array().unwrap().len(), 8);
+    assert_eq!(imported["added"]["views"].as_array().unwrap().len(), 10);
     let views = &["view", "list"];
     assert_eq!(
         itil.json(&target, views),
@@ -84,4 +84,29 @@ fn an_import_from_a_dash_reads_stdin() {
         itil.definitions(&target),
         itil.definitions(&itil.path(SOURCE))
     );
+}
+
+#[test]
+fn export_carries_the_reservation_types_trait_rule_and_view_and_a_second_import_keeps_them() {
+    let itil = Itil::in_sandbox();
+    let file = itil.exported_file();
+    let target = itil.empty_database("target.db");
+    itil.succeed(&target, &["pack", "import", text(&file)]);
+
+    let again = itil.succeed(&target, &["pack", "import", text(&file)]);
+
+    let written = std::fs::read_to_string(&file).unwrap();
+    let rule = "[traits.exclusive]\non = [\"resource\"]";
+    assert!(written.contains(rule), "{written}");
+    let stdout = String::from_utf8_lossy(&again.stdout);
+    let kept = [
+        "trait reservation",
+        "type resource",
+        "type reservation",
+        "view reserved",
+    ];
+    for item in kept {
+        assert!(stdout.contains(&format!("unchanged {item}")), "{stdout}");
+    }
+    assert!(!stdout.contains("added"), "{stdout}");
 }

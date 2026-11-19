@@ -62,6 +62,21 @@ pub enum TraitError {
     RequiredFieldAdded {
         field: String,
     },
+    /// An exclusive window rule (REQ-003) naming no key field.
+    ExclusiveWithoutKey,
+    /// An exclusive window rule naming a field the trait does not have.
+    ExclusiveFieldUnknown {
+        field: String,
+    },
+    /// An exclusive window whose start or end is not a datetime field.
+    ExclusiveWindowNotDatetime {
+        field: String,
+        kind: FieldKind,
+    },
+    /// An exclusive window starting and ending at the same field: every window would be empty.
+    ExclusiveWindowEmpty {
+        field: String,
+    },
 }
 
 impl fmt::Display for TraitError {
@@ -71,7 +86,7 @@ impl fmt::Display for TraitError {
 }
 
 impl TraitError {
-    // Every variant is listed, with no catch-all arm, so a new variant fails to compile until it has a message.
+    // No catch-all arm: a new variant fails to compile until it has a message (clean-code exception).
     fn message(&self) -> String {
         match self {
             TraitError::UnknownTrait { key } => format!("no trait \"{key}\""),
@@ -91,6 +106,12 @@ impl TraitError {
             TraitError::FieldKindChanged { field, from, to } => kind_changed(field, from, to),
             TraitError::FieldDefinitionChanged { field } => definition_changed(field),
             TraitError::RequiredFieldAdded { field } => required_added(field),
+            TraitError::ExclusiveWithoutKey => exclusive_without_key(),
+            TraitError::ExclusiveFieldUnknown { field } => exclusive_field_unknown(field),
+            TraitError::ExclusiveWindowNotDatetime { field, kind } => {
+                exclusive_not_datetime(field, kind)
+            }
+            TraitError::ExclusiveWindowEmpty { field } => exclusive_window_empty(field),
         }
     }
 }
@@ -147,6 +168,22 @@ fn definition_changed(field: &str) -> String {
 
 fn required_added(field: &str) -> String {
     format!("added field \"{field}\" cannot be required; existing records lack it")
+}
+
+fn exclusive_without_key() -> String {
+    "exclusive window: the rule names no key field (`on`)".to_owned()
+}
+
+fn exclusive_field_unknown(field: &str) -> String {
+    format!("exclusive window: field \"{field}\" is not a field of the trait")
+}
+
+fn exclusive_not_datetime(field: &str, kind: &FieldKind) -> String {
+    format!("exclusive window: field \"{field}\" is {kind}; start and end must be datetime fields")
+}
+
+fn exclusive_window_empty(field: &str) -> String {
+    format!("exclusive window: start and end are both field \"{field}\"; they must differ")
 }
 
 impl std::error::Error for TraitError {}

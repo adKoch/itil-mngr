@@ -2,7 +2,11 @@
 //! field has but a built-in value has (`assignee`, `assignment_group`, `due`, `scope`) sets the built-in value, so 0.1
 //! scripts keep working (Leader, 2026-10-13).
 
-use kernel::{BuiltinEdit, BuiltinValue, FieldDefinition, FieldEdit, FieldKind, RecordEdit};
+use jiff::Timestamp;
+use kernel::{
+    BuiltinEdit, BuiltinValue, FieldDefinition, FieldEdit, FieldKind, LocalNow, RecordEdit,
+    read_time,
+};
 use serde_json::Value;
 
 use crate::failure::Failure;
@@ -46,8 +50,9 @@ fn builtin_alias(name: &str, fields: &[FieldDefinition]) -> Option<BuiltinValue>
 pub fn read_assignments(
     raw: &[String],
     fields: &[FieldDefinition],
+    local: &LocalNow,
 ) -> Result<Vec<Assignment>, Failure> {
-    let read = read_each_assignment(raw, fields);
+    let read = read_each_assignment(raw, fields, local);
     if read.unreadable.is_empty() {
         return Ok(read.readable);
     }
@@ -65,11 +70,15 @@ pub struct ReadAssignments {
 }
 
 /// Reads every assignment it can and describes each one it cannot, so a caller can list the kernel's
-/// problems with the readable ones next to them.
-pub fn read_each_assignment(raw: &[String], fields: &[FieldDefinition]) -> ReadAssignments {
+/// problems with the readable ones next to them. Typed times (`+2h`) are read at `local`.
+pub fn read_each_assignment(
+    raw: &[String],
+    fields: &[FieldDefinition],
+    local: &LocalNow,
+) -> ReadAssignments {
     let mut read = ReadAssignments::default();
     for text in raw {
-        match read_assignment(text, fields) {
+        match read_assignment(text, fields, local) {
             Ok(assignment) => read.readable.push(assignment),
             Err(problem) => read.unreadable.push(problem),
         }
@@ -77,35 +86,65 @@ pub fn read_each_assignment(raw: &[String], fields: &[FieldDefinition]) -> ReadA
     read
 }
 
-fn read_assignment(text: &str, fields: &[FieldDefinition]) -> Result<Assignment, String> {
+fn read_assignment(
+    text: &str,
+    fields: &[FieldDefinition],
+    local: &LocalNow,
+) -> Result<Assignment, String> {
     let (name, value) = text
         .split_once('=')
         .ok_or_else(|| format!("\"{text}\" is not written name=value"))?;
+    let named = |reason| format!("{name}: {reason}");
     if let Some(builtin) = builtin_alias(name, fields) {
-        return Ok(Assignment::Builtin {
-            value: builtin,
-            text: value.to_owned(),
-        });
+        return read_builtin(builtin, value, local).map_err(named);
     }
-    let kind = fields
-        .iter()
-        .find(|field| field.name == name)
-        .map_or(&FieldKind::Text, |field| &field.kind);
-    let value = read_value(kind, value).map_err(|reason| format!("{name}: {reason}"))?;
+    let value = read_value(kind_of(name, fields), value, local).map_err(named)?;
     Ok(Assignment::Field {
         field: name.to_owned(),
         value,
     })
 }
 
+/// A built-in value as text; the due is read as a typed time, the others are names.
+fn read_builtin(builtin: BuiltinValue, text: &str, local: &LocalNow) -> Result<Assignment, String> {
+    let text = match builtin {
+        BuiltinValue::Due => read_typed_time(text, local)?,
+        _ => text.to_owned(),
+    };
+    Ok(Assignment::Builtin {
+        value: builtin,
+        text,
+    })
+}
+
+/// The kind of the named field; text for a name no field has, so the kernel names it as unknown.
+fn kind_of<'f>(name: &str, fields: &'f [FieldDefinition]) -> &'f FieldKind {
+    fields
+        .iter()
+        .find(|field| field.name == name)
+        .map_or(&FieldKind::Text, |field| &field.kind)
+}
+
 /// The text read by the kind, as `--set` and `record list --where` take it.
-pub(super) fn read_value(kind: &FieldKind, text: &str) -> Result<Value, String> {
+pub(super) fn read_value(kind: &FieldKind, text: &str, local: &LocalNow) -> Result<Value, String> {
     match kind {
         FieldKind::Number => read_number(text),
         FieldKind::Bool => read_bool(text),
-        FieldKind::List(item) => read_list(item, text),
+        FieldKind::Datetime => read_typed_time(text, local).map(Value::String),
+        FieldKind::List(item) => read_list(item, text, local),
         _ => Ok(Value::String(text.to_owned())),
     }
+}
+
+/// An exact time as 0.2 took it (RFC 3339) is kept as typed, so it is stored the same; any other form
+/// (`+2h`, `today 14:00`, a local ISO 8601 time) becomes the UTC time it names (REQ-003 §2.2).
+pub(super) fn read_typed_time(text: &str, local: &LocalNow) -> Result<String, String> {
+    if text.parse::<Timestamp>().is_ok() {
+        return Ok(text.to_owned());
+    }
+    read_time(text, local)
+        .map(|moment| moment.to_string())
+        .map_err(|error| error.to_string())
 }
 
 fn read_number(text: &str) -> Result<Value, String> {
@@ -126,15 +165,21 @@ fn read_bool(text: &str) -> Result<Value, String> {
 }
 
 /// Items are separated by commas; nothing at all is the empty list.
-fn read_list(item_kind: &FieldKind, text: &str) -> Result<Value, String> {
+fn read_list(item_kind: &FieldKind, text: &str, local: &LocalNow) -> Result<Value, String> {
     if text.is_empty() {
         return Ok(Value::Array(Vec::new()));
     }
     text.split(',')
-        .map(|item| read_value(item_kind, item.trim()))
+        .map(|item| read_value(item_kind, item.trim(), local))
         .collect::<Result<Vec<_>, _>>()
         .map(Value::Array)
 }
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod time_tests;
+
+#[cfg(test)]
+pub(super) mod test_clock;

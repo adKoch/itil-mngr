@@ -1,6 +1,6 @@
 ---
-covers: [crates/kernel/**/tests.rs, crates/storage/**/tests.rs, crates/cli/tests/**, importers/*/tests/**, scripts/check.sh, scripts/lib/groups.sh]
-reviewed: 2026-10-12
+covers: [scripts/check.sh, scripts/lib/groups.sh, docs/checks.md]
+reviewed: 2026-11-18
 ---
 # Testing
 
@@ -20,7 +20,8 @@ Tests never touch the default database path; they build an `Environment` or pass
 ## Check groups
 `scripts/check.sh` runs every group; `--group <name>` runs one (`docs/checks.md`).
 
-- `lint`: `check_kernel_dependencies.py`, `check_file_size.py` (300-line ceiling), `cargo fmt --check`,
+- `lint`: `check_kernel_dependencies.py`, `check_file_size.py` (300-line ceiling), `check_function_length.py`
+  and its tests (`../development/rust.md`), `cargo fmt --check`,
   clippy with warnings as errors (the workspace, then each importer), ruff over `scripts/`, shellcheck
 - `test`: `cargo test --workspace`, then each importer's tests with `ITIL_BIN` set to the `itil` the workspace
   tests built (`../importers/README.md`)
@@ -35,17 +36,11 @@ Tests never touch the default database path; they build an `Environment` or pass
 - Test the risky logic: validation, trait and type changes, removals and their effect on records, command edge cases.
 - Skip trivial code. One concept per test; test names are sentences.
 
-## Concurrency tests
-A test with threads or processes can pass once and still be flaky: a thread test of the storage failed 25 of 30
-runs on its own while the check group passed. Before trusting one, run it in a loop, for example
-`for i in $(seq 30); do cargo test -q -p storage --test <file> <name> || break; done`, and keep it inside the budget.
-
-## Timing tests
-A test of how time grows compares two sizes, not a time against a fixed limit. Debug builds under the full check are
-noisy: a 6-times bound where linear growth gives 5 failed about 1 run in 30. Leave twice the expected ratio, take the
-fastest of a few runs and let the sizes take turns (`crates/storage/tests/trait_restore.rs`, TSK-026).
-
 ## Items
 | Item | What it covers |
 |---|---|
-| `acceptance.md` | The tester's black-box tests: helpers, building the binary, schema-2 databases |
+| `acceptance.md` | The tester's black-box tests: helpers, building the binary, schema-2 databases, the 0.1 layers |
+| `acceptance-0-2.md` | The 0.2 acceptance tests: pack database, the 0.1 fixture, 20,000-record rows |
+| `acceptance-0-3.md` | The 0.3 acceptance tests: windows, typed times, the pack; `ITIL_NOW`, `TZ` |
+| `timing-and-load.md` | Concurrency, timing and load tests: loops, ratios, fastest of a few runs |
+| `old-databases.md` | Testing on a database an earlier release made: fixtures, a build at the old tag |

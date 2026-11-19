@@ -85,6 +85,7 @@ impl TraitLibrary {
             return Err(TraitError::DuplicateKey { key: new_trait.key });
         }
         check_own_fields(&new_trait.fields)?;
+        check_exclusive(&new_trait)?;
         self.check_names_free(&new_trait.fields, None)?;
         self.traits.push(new_trait);
         Ok(())
@@ -152,5 +153,13 @@ impl TraitLibrary {
             .ok_or_else(|| TraitError::UnknownTrait {
                 key: key.to_owned(),
             })
+    }
+}
+
+/// No trait stored before 0.3 has a rule, so checking it on every add keeps old databases opening (ADR-011).
+fn check_exclusive(new_trait: &Trait) -> Result<(), TraitError> {
+    match &new_trait.exclusive {
+        Some(rule) => rule.check(&new_trait.fields),
+        None => Ok(()),
     }
 }

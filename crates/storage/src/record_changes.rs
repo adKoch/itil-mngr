@@ -5,9 +5,9 @@ use kernel::{
 };
 use rusqlite::Connection;
 
-use crate::{
-    Database, StorageError, builtin, definitions, event_log, numbering, record_id, record_table,
-};
+use crate::definitions::{self, Definitions};
+use crate::exclusive::Rules;
+use crate::{Database, StorageError, builtin, event_log, numbering, record_id, record_table};
 
 impl Database {
     /// Creates a record of the type. Its number comes from the type's counter, its key follows from the number
@@ -20,14 +20,11 @@ impl Database {
         at: &str,
     ) -> Result<Record, StorageError> {
         self.write(|connection| {
-            let (library, record_type) = load_type(connection, type_key)?;
-            let number = numbering::take_next(connection, type_key)?;
-            let new = NewRecord {
-                id: record_id::generate(),
-                number,
-                ..draft
-            };
-            let record = schema_of(connection, &record_type, &library)?.create(new, at)?;
+            let (definitions, record_type) = load_type(connection, type_key)?;
+            let new = numbered(connection, type_key, draft)?;
+            let schema = schema_of(connection, &record_type, &definitions.library)?;
+            let record = schema.create(new, at)?;
+            rules_of(&definitions).check(connection, None, &record)?;
             record_table::insert(connection, &record)?;
             event_log::append_for_record(connection, &record.id, &record.creation_event())?;
             Ok(record)
@@ -44,9 +41,9 @@ impl Database {
         at: &str,
     ) -> Result<Vec<RecordEvent>, StorageError> {
         self.write(|connection| {
-            let (schema, mut record) = load_record(connection, key_or_id)?;
-            let events = schema.change_record(&record, edits, at)?;
-            save(connection, &mut record, &events)?;
+            let editing = load_record(connection, key_or_id)?;
+            let events = editing.schema.change_record(&editing.record, edits, at)?;
+            editing.save(connection, &events)?;
             Ok(events)
         })
     }
@@ -80,9 +77,9 @@ impl Database {
         at: &str,
     ) -> Result<RecordEvent, StorageError> {
         self.write(|connection| {
-            let (schema, mut record) = load_record(connection, key_or_id)?;
-            let event = schema.move_to(&record, state, at)?;
-            save(connection, &mut record, std::slice::from_ref(&event))?;
+            let editing = load_record(connection, key_or_id)?;
+            let event = editing.schema.move_to(&editing.record, state, at)?;
+            editing.save(connection, std::slice::from_ref(&event))?;
             Ok(event)
         })
     }
@@ -110,10 +107,52 @@ impl Database {
     }
 }
 
-fn load_record(connection: &Connection, key_or_id: &str) -> Result<(Schema, Record), StorageError> {
+/// The draft with the type's next number and a new id.
+fn numbered(
+    connection: &Connection,
+    type_key: &str,
+    draft: NewRecord,
+) -> Result<NewRecord, StorageError> {
+    let number = numbering::take_next(connection, type_key)?;
+    Ok(NewRecord {
+        id: record_id::generate(),
+        number,
+        ..draft
+    })
+}
+
+/// A stored record about to change, with what the change is checked against.
+struct Editing {
+    definitions: Definitions,
+    schema: Schema,
+    record: Record,
+}
+
+impl Editing {
+    /// Writes the events and the record as they leave it, in the caller's transaction, once the record's window
+    /// is checked against the open records (`exclusive.rs`).
+    fn save(self, connection: &Connection, events: &[RecordEvent]) -> Result<(), StorageError> {
+        let mut changed = self.record.clone();
+        for event in events {
+            changed.apply(event);
+        }
+        rules_of(&self.definitions).check(connection, Some(&self.record), &changed)?;
+        for event in events {
+            event_log::append_for_record(connection, &changed.id, event)?;
+        }
+        record_table::update(connection, &changed)
+    }
+}
+
+fn load_record(connection: &Connection, key_or_id: &str) -> Result<Editing, StorageError> {
     let record = record_table::require(connection, key_or_id)?;
-    let (library, record_type) = load_type(connection, &record.type_key)?;
-    Ok((schema_of(connection, &record_type, &library)?, record))
+    let (definitions, record_type) = load_type(connection, &record.type_key)?;
+    let schema = schema_of(connection, &record_type, &definitions.library)?;
+    Ok(Editing {
+        definitions,
+        schema,
+        record,
+    })
 }
 
 /// The type's schema with the stored built-in modes and known names, so the kernel refuses what they do not allow.
@@ -129,25 +168,20 @@ fn schema_of(
 fn load_type(
     connection: &Connection,
     type_key: &str,
-) -> Result<(TraitLibrary, RecordType), StorageError> {
-    let library = definitions::load_library(connection)?;
-    let catalog = definitions::load_catalog(connection, &library)?;
-    let record_type = catalog
+) -> Result<(Definitions, RecordType), StorageError> {
+    let definitions = definitions::load_definitions(connection)?;
+    let record_type = definitions
+        .catalog
         .get(type_key)
         .cloned()
         .ok_or_else(|| StorageError::UnknownType(type_key.to_owned()))?;
-    Ok((library, record_type))
+    Ok((definitions, record_type))
 }
 
-/// Writes the events and the record as they leave it, in the caller's transaction.
-fn save(
-    connection: &Connection,
-    record: &mut Record,
-    events: &[RecordEvent],
-) -> Result<(), StorageError> {
-    for event in events {
-        record.apply(event);
-        event_log::append_for_record(connection, &record.id, event)?;
+/// The exclusive-window rules of the definitions this write was checked with (REQ-003 §2.1).
+fn rules_of(definitions: &Definitions) -> Rules<'_> {
+    Rules {
+        library: &definitions.library,
+        catalog: &definitions.catalog,
     }
-    record_table::update(connection, record)
 }

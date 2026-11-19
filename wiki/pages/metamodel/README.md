@@ -1,6 +1,6 @@
 ---
 covers: [crates/kernel/src/lib.rs, crates/kernel/src/records.rs, crates/kernel/src/types.rs, crates/kernel/src/traits.rs, crates/kernel/src/field.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Metamodel
 
@@ -9,20 +9,20 @@ ADR-004, ADR-005, ADR-006.
 
 | Item | What it covers |
 |---|---|
-| `fields-and-traits.md` | Built: field kinds, field validation, the trait library |
+| `fields-and-traits/` | Built: field kinds, validation, trait library, removing and restoring, exclusive windows |
 | `relations.md` | Built: relation kinds, links, link events |
-| `types-and-records.md` | Built: type catalog, workflow, `required_on`, records, events |
-| `record-edits.md` | Built: `change_record`, its edits and events, tags |
-| `builtin-traits.md` | Built in the kernel: scope, assignment and due, their modes, values and checks |
-| `type-example.md` | The pack's change type as a type file; the state categories |
+| `types/` | Built: type catalog, workflow, `required_on`, records, events; record edits; the type file example |
+| `builtin-traits/` | Built in the kernel: scope, assignment and due: modes, values, checks; the old assignment move |
+| `time-input.md` | Built: times and lengths people type (`now`, `+2h`, `tomorrow 09:00`), with a given now and zone |
+| `time-display.md` | Built: times written for people (`18.11.2026 14:30`, or `… UTC`) in a given zone, and read back |
 | `development.md` | Changing the kernel safely: what reviews of the built code found |
 | `writing-a-pack.md` | A pack file: its parts, a tried example, what makes the import refuse it |
-| `itil-pack.md` | Built: the ITIL pack's base traits and six types, their workflows and rules |
+| `itil-pack/` | Built: the ITIL pack: base traits, eight types; workflows and state categories |
 
 ## Base record
 Every record has `id`, `type`, `number`, `title`, `description`, `state`, `created_at`, `updated_at`, `tags`, plus
 relations to other records, comments, and its events in the event log.
-The built-in traits add base values to every record when a database turns them on: `builtin-traits.md`.
+The built-in traits add base values to every record when a database turns them on: `builtin-traits/`.
 
 - **Rule (ADR-004):** the prefix belongs to the type; a record stores its type and a number counted per type, and its
   key (`CHG-12`) is derived from them.
@@ -40,9 +40,9 @@ end after start.
 Field kinds (fixed, in code): text, markdown, number, bool, datetime, enum, user reference, record reference, list.
 
 ## Types
-A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types-and-records.md`.
+A type is a prefix, a workflow, its traits, own fields and `required_on` rules; see `types/README.md`.
 
 ## Base traits
-The ITIL pack's five base traits (prioritization, categorization, service_context, planned_window, resolution) are
-the ones settled for 0.1, less `assignment`, which the built-in trait replaces from 0.2; see `itil-pack.md`. None
-derives a value yet.
+The ITIL pack's six base traits: prioritization, categorization, service_context, planned_window and resolution are
+the ones settled for 0.1, less `assignment`, which the built-in trait replaces from 0.2; reservation came in 0.3
+(TSK-054); see `itil-pack/README.md`. None derives a value yet.

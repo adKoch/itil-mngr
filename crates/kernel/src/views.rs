@@ -9,7 +9,7 @@ mod tests;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::query::{Query, Running};
+use crate::query::{Operand, Query, Running, Test};
 use crate::traits::TraitLibrary;
 use crate::types::TypeCatalog;
 
@@ -30,6 +30,10 @@ pub struct View {
     pub description: String,
     #[serde(default)]
     pub query: Query,
+    /// The values a text row shows besides the record's key, state and title (TSK-058); a view stored before
+    /// columns existed reads back without any, and is written back without the key.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub columns: Vec<Operand>,
 }
 
 impl View {
@@ -44,7 +48,14 @@ impl View {
             name: name.to_owned(),
             description: String::new(),
             query,
+            columns: Vec::new(),
         }
+    }
+
+    /// The view with these columns in its text rows.
+    pub fn showing(mut self, columns: Vec<Operand>) -> Self {
+        self.columns = columns;
+        self
     }
 }
 
@@ -67,8 +78,8 @@ impl Views {
         self.views.iter().find(|view| view.key == key)
     }
 
-    /// Accepts a view whose key is one word not in use, whose name is not blank and whose query the types accept;
-    /// returns it as kept.
+    /// Accepts a view whose key is one word not in use, whose name is not blank, whose query the types accept and
+    /// whose columns are values of the types it queries; returns it as kept.
     pub fn add(
         &mut self,
         view: View,
@@ -76,6 +87,7 @@ impl Views {
         library: &TraitLibrary,
     ) -> Result<&View, ViewError> {
         check_query(&view, catalog, library)?;
+        check_columns(&view, catalog, library)?;
         self.add_stored(view)
     }
 
@@ -113,6 +125,42 @@ fn check_query(
     let query = view.query.resolve(&anyone_any_time()).map_err(refused)?;
     query.plan(catalog, library).map_err(refused)?;
     Ok(())
+}
+
+/// A view shows at most this many columns, so a view file or an imported pack cannot make every `status` print rows
+/// of any width; a query's parts are bounded likewise (`query/bounds.rs`).
+pub const MOST_COLUMNS: usize = 10;
+
+/// A column is accepted where a condition on it would be: a value one of the queried types has. Like the query, the
+/// columns of a stored view are not checked again when read back.
+fn check_columns(
+    view: &View,
+    catalog: &TypeCatalog,
+    library: &TraitLibrary,
+) -> Result<(), ViewError> {
+    check_column_count(view)?;
+    let refused = |error| ViewError::Column {
+        key: view.key.clone(),
+        error,
+    };
+    let queried_types = Query {
+        types: view.query.types.clone(),
+        ..Query::default()
+    };
+    for column in &view.columns {
+        let showing = queried_types.clone().with(column.clone(), Test::Present);
+        showing.plan(catalog, library).map_err(refused)?;
+    }
+    Ok(())
+}
+
+fn check_column_count(view: &View) -> Result<(), ViewError> {
+    if view.columns.len() <= MOST_COLUMNS {
+        return Ok(());
+    }
+    let key = view.key.clone();
+    let most = MOST_COLUMNS;
+    Err(ViewError::TooManyColumns { key, most })
 }
 
 /// Who runs a view while it is checked: a stand-in user in one stand-in group, at the Unix epoch, so that a time

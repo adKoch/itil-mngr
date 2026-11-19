@@ -4,7 +4,9 @@
 mod input;
 
 use clap::Args as ClapArgs;
-use kernel::{BuiltinRules, FieldDefinition, Record, RecordEdit, RecordError, RecordEvent, Schema};
+use kernel::{
+    BuiltinRules, FieldDefinition, LocalNow, Record, RecordEdit, RecordError, RecordEvent, Schema,
+};
 use storage::{Database, StorageError};
 
 use input::SET_REFUSED;
@@ -25,25 +27,44 @@ pub struct MoveArgs {
     state: String,
 }
 
+/// When a set happens: the time it is saved at, and the time and zone typed times are read at.
+struct SetTime {
+    at: String,
+    local: LocalNow,
+}
+
+impl SetTime {
+    fn of(context: &Context) -> Result<Self, Failure> {
+        Ok(SetTime {
+            at: context.now(),
+            local: context.local_now()?,
+        })
+    }
+}
+
 pub fn set(args: SetArgs, context: &Context) -> Result<(), Failure> {
     args.check()?;
+    let time = SetTime::of(context)?;
+    let args = args.read_times(&time.local);
     let mut opened = context.open_database()?;
-    let at = context.now();
-    let edits = read_edits(&args, &opened.database, &at)?;
+    let edits = read_edits(&args, &opened.database, &time)?;
     let events = opened
         .database
-        .change_record(&args.record, edits, &at)
+        .change_record(&args.record, edits, &time.at)
         .map_err(set_refused)?;
     let record = opened.database.record(&args.record)?;
-    let outcome = if events.is_empty() {
+    context.print(&RecordSaved {
+        line: format!("{} {}", record.key, outcome_of(&events)),
+        record,
+    })
+}
+
+fn outcome_of(events: &[RecordEvent]) -> &'static str {
+    if events.is_empty() {
         "unchanged"
     } else {
         "updated"
-    };
-    context.print(&RecordSaved {
-        line: format!("{} {outcome}", record.key),
-        record,
-    })
+    }
 }
 
 pub fn move_to(args: MoveArgs, context: &Context) -> Result<(), Failure> {
@@ -70,20 +91,30 @@ fn set_refused(error: StorageError) -> Failure {
 }
 
 /// The title, description, tag and built-in edits, then the `--set` edits in their order, then the `--clear` ones.
-/// When a value cannot be read nothing is saved, but the kernel still checks the readable edits, so the refusal
-/// lists every problem at once.
-fn read_edits(args: &SetArgs, database: &Database, at: &str) -> Result<Vec<RecordEdit>, Failure> {
+/// When a value cannot be read (`--due` or `--set`) nothing is saved, but the kernel still checks the readable
+/// edits, so the refusal lists every problem at once.
+fn read_edits(
+    args: &SetArgs,
+    database: &Database,
+    time: &SetTime,
+) -> Result<Vec<RecordEdit>, Failure> {
     let record = database.record(&args.record)?;
     let schema = schema_of(database, &record)?;
-    let read = read_each_assignment(&args.assignments, schema.fields());
+    let read = read_each_assignment(&args.assignments, schema.fields(), &time.local);
     let edits = edits_in_order(args, read.readable, schema.fields());
-    if read.unreadable.is_empty() {
+    let mut problems = unreadable_of(args, read.unreadable);
+    if problems.is_empty() {
         return Ok(edits);
     }
-    let mut problems = read.unreadable;
     let schema = with_builtin_rules(schema, database, &edits)?;
-    problems.extend(problems_of(schema.change_record(&record, edits, at)));
+    problems.extend(problems_of(schema.change_record(&record, edits, &time.at)));
     Err(Failure::rejected(SET_REFUSED, problems))
+}
+
+/// The unreadable `--due` first, then the unreadable `--set` values: the order the edits apply in.
+fn unreadable_of(args: &SetArgs, unreadable_sets: Vec<String>) -> Vec<String> {
+    let due = args.unreadable_due().map(str::to_owned);
+    due.into_iter().chain(unreadable_sets).collect()
 }
 
 fn edits_in_order(

@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, scripts/lib/check_file_size.py, .claude/agents/reviewer.md]
-reviewed: 2026-10-12
+reviewed: 2026-11-18
 ---
 # Practice for reviewing a change
 
@@ -10,7 +10,8 @@ other pages.
 ## What the checks miss
 - The lint group fails a Rust file over the hard ceiling only. A file over the soft limit (rule 11 of
   `.claude/rules/clean-code.md`) passes it: run `wc -l` on every touched `.rs` file and look for the one-line
-  exception comment.
+  exception comment. The file limits hold for `scripts/**/*.py` too, which no check counts. Function length is
+  linted for Rust only (`rust.md`).
 - The `wiki` group compares agent definitions with wiki rule lines, not wiki pages with `.claude/rules/`. A page that
   describes a check names it and links the rule; it does not repeat the rule's numbers.
 - A duplicate check in a reader or importer: test it with a key already stored with identical content as well as a
@@ -21,10 +22,12 @@ other pages.
   with `-` (`../importers/markdown-records.md`).
 - Every TOML reader must use `src/toml_problem.rs` for its errors (`../cli/README.md`). A probe: a file
   `key = "v"` and `name = ` gives `invalid string; expected ... (line 2)`.
-- `record set` applies every `--set`, then every `--clear` (`../cli/records.md`); to reach its unreadable path give a
+- `record set` applies every `--set`, then every `--clear` (`../cli/records/README.md`); to reach its unreadable path
+  give a
   value without `=` or a bad bool or number.
 - A pack workflow: check each edge of the owner's chain (v0.1 plan, "M3 decisions") one by one with
-  `itil record move` on a database of your own (`--db`); an extra edge is written in `../metamodel/itil-pack.md`.
+  `itil record move` on a database of your own (`--db`); an extra edge is written in
+  `../metamodel/itil-pack/workflows.md`.
 - When the CLI stops using a storage call, look in the wiki for lines that say the caller then does something with it.
 - To try trait commands: `db init`, `trait add <toml>`, `type add <toml>` using the trait, then `record create`.
 

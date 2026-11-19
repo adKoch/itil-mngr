@@ -52,8 +52,8 @@ fn init_creates_the_file_with_the_pack() {
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("with the ITIL pack"), "{output:?}");
-    assert_eq!(count(&sandbox, &database, "trait"), 5);
-    assert_eq!(count(&sandbox, &database, "type"), 6);
+    assert_eq!(count(&sandbox, &database, "trait"), 6);
+    assert_eq!(count(&sandbox, &database, "type"), 8);
 }
 
 #[test]
@@ -89,8 +89,8 @@ fn a_file_with_the_pack_gets_nothing_more_when_commands_open_it_again() {
 
     json(&sandbox, &database, &["db", "info"]);
 
-    assert_eq!(count(&sandbox, &database, "trait"), 5);
-    assert_eq!(count(&sandbox, &database, "type"), 6);
+    assert_eq!(count(&sandbox, &database, "trait"), 6);
+    assert_eq!(count(&sandbox, &database, "type"), 8);
 }
 
 #[test]
@@ -122,5 +122,5 @@ fn a_creation_interrupted_before_the_pack_leaves_no_file_that_counts_as_finished
     storage::Database::open(&interrupted_draft).expect("a draft without the pack");
 
     assert!(!database.exists());
-    assert_eq!(count(&sandbox, &database, "type"), 6);
+    assert_eq!(count(&sandbox, &database, "type"), 8);
 }

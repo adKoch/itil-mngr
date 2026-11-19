@@ -33,9 +33,9 @@ fn a_field_change_that_breaks_a_check_is_refused_with_every_problem_and_the_reco
         "planned_end=2026-11-02T09:00Z",
     ]);
     assert!(
-        itil.ok(&["record", "show", "CHG-1"])
+        itil.ok(&["record", "show", "CHG-1", "--utc"])
             .stdout
-            .contains("2026-11-02T09:00Z")
+            .contains("planned_end: 02.11.2026 09:00 UTC")
     );
     // an invalid value by kind
     itil.refused(&["record", "set", "CHG-1", "--set", "change_type=bogus"]);

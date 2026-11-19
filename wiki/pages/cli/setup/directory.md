@@ -6,7 +6,7 @@ reviewed: 2026-10-13
 
 REQ-002 §2.1. Scopes, users and groups are data the tool manages, like traits: a record's built-in `scope` value must
 name a scope whenever the built-in trait scope is on, and with assignment enforced its assignee and group must name
-a user and a group (`../../metamodel/builtin-traits.md`). Only adding, listing (and members) exist in 0.2;
+a user and a group (`../../metamodel/builtin-traits/README.md`). Only adding, listing (and members) exist in 0.2;
 removing, renaming, passwords and tokens are later.
 
 ## Scopes
@@ -21,14 +21,7 @@ removing, renaming, passwords and tokens are later.
   known as soon as it is added.
 
 ## Users and groups
-- Kernel `People` holds every `User` (`key`, optional display `name`) and `Group` (`key`, optional `name`,
-  `members`: user keys in the order added), and decides `add_user`, `add_group` and `add_member` (which gives the
-  `MemberAdded` event). `People::from_stored` re-adds stored rows, so an unknown or repeated member is refused on
-  read. A user and a group may share a key.
-- Storage: `Database::people`, `add_user`, `add_group`, `add_group_member`, each with its schema event in one
-  immediate transaction: `user_added`, `group_added` (the item) and `group_member_added` (`{group, user}`).
-  **Group membership lives in the group's JSON** (`groups.definition`); there is no membership table. The error,
-  `PeopleChangeError`, is `Refused` or `Storage`.
+Kernel `People` and storage's calls: `people.md`.
 
 ## Commands
 | Command | Human | `--json` |

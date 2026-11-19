@@ -4,7 +4,7 @@ reviewed: 2026-10-13
 ---
 # Built-in traits and the 0.2 schema
 
-How storage keeps the built-in traits (`../metamodel/builtin-traits.md`, REQ-002 §2.1) and what migration `0005`
+How storage keeps the built-in traits (`../metamodel/builtin-traits/README.md`, REQ-002 §2.1) and what migration `0005`
 adds. It is the one migration of 0.2: later 0.2 tasks fill its tables and add none (Leader, 2026-10-13).
 
 ## Schema version 5

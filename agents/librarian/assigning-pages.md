@@ -55,3 +55,28 @@
 - Not re-checked against code this batch (stale list): importers/markdown-records, metamodel/fields-and-traits,
   testing/README.
 - Reviewer notes were all removed; lasting parts are in `development/reviewing-probes.md`.
+
+## Release start 0.3
+- Pages moved by TSK-wiki-D/G/F: `storage/query/{README,sql,views,view-running}.md`; `metamodel/types/{README,record-edits,type-example}.md`;
+  `metamodel/{fields-and-traits,builtin-traits,itil-pack}/` are folders (README plus removal.md, old-assignment.md,
+  workflows.md); `cli/packs/{README,import,new-file}.md`, `cli/records/{README,set}.md`, `cli/errors/{README,records,find}.md`,
+  `cli/setup/people.md`; `testing/{timing-and-load,old-databases,acceptance-0-2}.md`. `cli/` has 9 items: one free.
+- The cli README has a command table (command, page, JSON): a new command adds a row.
+- Task `scope:` lines that name moved pages go stale (TSK-053 `cli/errors.md`, TSK-054 `itil-pack*.md`): report, do not edit.
+- wrap.pl in tmp-task (ignored) rewraps lines over 120; no python3 on PATH, use perl.
+
+## Maintenance 0.3
+- Usage (TSK-049..058): most read development/reviewing (20 mentions), metamodel/fields-and-traits/exclusive-windows,
+  metamodel/development, development/reviewing-probes, metamodel/writing-a-pack, cli/commands, development/rust,
+  cli/errors/records, cli/traits, cli/find/status, metamodel/time-input. Rarely read: storage/indexes, itil-pack/workflows.
+- New pages: cli/reservations, cli/records/typed-times, testing/acceptance-0-3, development/reviewing-probes-0-3,
+  glossary/reservations. Tasks on reservations get cli/reservations first; on time input, metamodel/time-input.
+- Not re-checked against code (stamp is old, covers changed): cli/commands, cli/errors/find, cli/find/list, cli/find/status,
+  cli/packs/README, cli/records/README, cli/setup/{indexes,me}, development/{defects,records,wiki}, importers/*,
+  metamodel/types/type-example, storage/README, storage/persisting/removal, architecture/README.
+- Reviewer notes are untracked files (git keeps nothing): the 0.3 ones were folded into reviewing-probes-0-3.md.
+
+## References TSK-059..061 (0.3, rc.2 times for people)
+- 059 time-input (page time-display.md is its future page); 060 status/typed-times/records README; 061 reservations/errors/records.
+  Text time printers outside the three scopes: commands/records/related.rs (`shares name=value`, a datetime value prints
+  stored), commands/records/change.rs and create.rs print no times. cli/find/status.md (579 words) will need a split if 060 grows it.

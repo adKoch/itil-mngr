@@ -1,6 +1,6 @@
 ---
 covers: [wiki/**, .claude/agents/librarian.md, scripts/lib/check_wiki.py, scripts/lib/wiki_width.py]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Writing, using and keeping wiki pages
 

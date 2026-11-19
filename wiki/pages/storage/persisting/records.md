@@ -1,6 +1,6 @@
 ---
 covers: [crates/storage/src/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Persisting records
 
@@ -18,6 +18,8 @@ The method shape (one immediate transaction, events in it) is in `README.md`.
   the record (`Option` for one edit), so a no-op edit logs nothing. `record_table::update` writes every
   column an event can change. The kernel gets the stored built-in modes and known names with every change
   (`../builtin.md`).
+- Creating, changing and moving also refuse a window that overlaps an open record under an exclusive-window rule
+  (`WindowConflict`, checked in the same transaction): `exclusive-windows.md`.
 - A no-op edit still checks and rewrites the record, so on a record that is invalid under today's rules it is
   refused. `itil record set CHG-1 --clear <empty field>` prints `CHG-1 unchanged` and `history` shows no event.
 - Clearing a name the type does not have is refused (`UnknownField`), even if the record holds it. That cannot
@@ -25,7 +27,7 @@ The method shape (one immediate transaction, events in it) is in `README.md`.
   clears the values first.
 - Listing: `records_of_type(type)` (an unknown type is refused, `UnknownType`) and `all_records()` return records in
   key order, by prefix then number (`CHG-2` before `CHG-10`), in one query; gaps in the numbers do not matter.
-  To filter, sort or limit, use `query_records(&Query)` (`../query.md`), which reads only the records it returns.
+  To filter, sort or limit, use `query_records(&Query)` (`../query/README.md`), which reads only the records it returns.
 
 ## Several edits: why one call
 A command that looped over `change_field` would not be atomic: the first edit stays saved when the second is

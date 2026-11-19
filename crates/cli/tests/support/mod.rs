@@ -24,15 +24,19 @@ impl Sandbox {
         sandbox
     }
 
-    /// `itil` with HOME in the sandbox and no database variables set and no `ITIL_USER`.
+    /// `itil` with HOME in the sandbox and no database variables set, no `ITIL_USER`, `ITIL_NOW` or `ITIL_UTC`,
+    /// and the local zone UTC (a POSIX `TZ`), so the times printed for people do not depend on the machine.
     pub fn itil(&self) -> Command {
         let mut command =
             Command::cargo_bin("itil").expect("the itil binary is built with the cli crate");
         command
             .env("HOME", self.folder.path())
+            .env("TZ", "UTC0")
             .env_remove("XDG_DATA_HOME")
             .env_remove("ITIL_DB")
             .env_remove("ITIL_USER")
+            .env_remove("ITIL_NOW")
+            .env_remove("ITIL_UTC")
             .current_dir(self.folder.path());
         command
     }

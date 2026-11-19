@@ -11,7 +11,7 @@ adapter.
 |---|---|
 | `architecture/` | The kernel and its adapters (HTTP API, storage); the dependency rules |
 | `development/` | Rules for all code (`rust.md`), reviewing (`reviewing.md`), wiki pages (`wiki.md`) |
-| `testing/` | Test layers, check groups and their budgets, concurrency tests |
+| `testing/` | Test layers, check groups and their budgets, concurrency, timing, load and old-database tests |
 | `metamodel/` | The base record, traits, types and their rules (ADR-004 to ADR-006), and the built kernel code |
 | `storage/` | The SQLite adapter: the database file, migrations, numbering, persisting changes |
 | `cli/` | The `itil` binary: global options, JSON output, errors and exit codes, adding commands |

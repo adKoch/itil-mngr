@@ -38,7 +38,7 @@ pub fn run(args: Args, context: &Context) -> Result<(), Failure> {
 fn show_dashboard(context: &Context) -> Result<(), Failure> {
     let database = context.open_database()?.database;
     let sections = dashboard_sections(&database, context)?;
-    context.print(&Dashboard::new(sections))
+    context.print(&Dashboard::new(sections, context.time_writer()))
 }
 
 /// Refused, changing nothing, when a key names no view or is given twice.

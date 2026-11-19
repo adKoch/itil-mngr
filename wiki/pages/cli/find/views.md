@@ -1,16 +1,17 @@
 ---
 covers: [crates/cli/src/commands/views/**, crates/cli/tests/views*.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # View commands
 
 `itil view list|show|add|remove` manage saved views, and `itil record list --view <key>` runs one (REQ-002 §2.6,
-TSK-038). The kernel checks a view (`../../storage/views.md`); the commands read files, call storage and print.
+TSK-038). The kernel checks a view (`../../storage/query/views.md`); the commands read files, call storage and print.
 
 ## View files
 TOML, or JSON when the file name ends in `.json`; the keys are the stored view's (`key`, `name`, `description`,
-`query`). Unknown keys are refused at any depth (ADR-011). Examples, and the times and groups relative to the
-runner: `view-files.md`.
+`query`, `columns`). `record list --view` prints `key  state  title` whatever columns the view names; only
+`itil status` shows them (`status.md`). Unknown keys are refused at any depth (ADR-011). Examples, and the times
+and groups relative to the runner: `view-files.md`.
 
 ## Output
 | Command | Human | `--json` |

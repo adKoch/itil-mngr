@@ -36,7 +36,38 @@ Carried into 0.3 planning: a function-length lint task (owner-approved); TSK-wik
 narrow the wiki check's stale listing for testing/README.md (in TSK-wiki-F); server, tokens and scope enforcement
 (REQ-002 §5); a per-person dashboard if wanted (today it is per database).
 
-## 2026-11-18 — REQ-003 resource reservation (proposed, 0.3 candidate)
+## 2026-11-18 — REQ-003 resource reservation (approved, 0.3)
 Owner asked for Jenkins-like resource reservation; answers recorded in REQ-003 §3. Drafted
 records/discover/business-analysis/REQ-003-resource-reservation.md, APPROVED by the owner 2026-11-18 ("Approved").
 0.2 accepted 2026-11-18. Next: write the 0.3 requirement scope with the owner (REQ-003 + server work), then plan 0.3. REQ-003 and AGENTS.md/.codex are uncommitted work from another session — left as found.
+
+## 0.3 — planned 2026-11-18 — RESUME HERE
+release/0.3 cut from main (v0.2.0); REQ-003 committed. Plan v0.3-plan.md: TSK-049…056 (M1 049–054 + 056 lint,
+M2 055) plus librarian TSK-wiki-D/F/G. Server moved to a future REQ-004 / 0.4 (Leader decision, owner to confirm).
+Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then references 049–056); after it reports: wave 1
+(049, 051, 056). Tests in 0.2 read the real clock: TSK-052 makes the CLI time fixable for tests.
+- 2026-11-18 Librarian start batch done @ 555ca9e (D, F, G; references 049–056). Flags settled by the Leader @ 8cf0355
+  (scopes of 053/054; TSK-056 counting rule). Rule proposal to the owner: wiki check that cli/README.md's command table
+  matches the `Command` variants in cli.rs (would be a small task, scope scripts/lib/** — after TSK-056 merges).
+- Wave 1 dispatched @ 19f3d2c: TSK-049, 051, 056 (worker, worktrees). Next: review each submission; then wave 2
+  (050 after 049, 052 after 051, 054 after 049).
+- 2026-11-18 M1 merged @ e2eb601: TSK-049, 050, 051, 052, 053, 054, 056, 057 (all checks pass). Tester M1 milestone
+  test dispatched (brief: scratchpad m1-brief.md = Goal/AC/Testing notes/wiki/Must read only; branch test/v0.3-M1).
+  Wave 4 dispatched: TSK-055 (reserve/release/extend) and TSK-058 (status text columns). Pending owner: rule
+  proposal (wiki check of the CLI command table). RC trade-offs so far: ITIL_NOW; resources in `stale`; unreadable
+  times exit 1; times printed as RFC 3339 in conflicts; follow-ups listed in the plan.
+- 2026-11-18 All 10 tasks merged @ e658aa6 (049–058). Dispatched: tester M2 milestone + final testing (brief:
+  scratchpad v03-final-brief.md; branch test/v0.3-final) and librarian maintenance batch. Then: librarian release
+  review, version 0.3.0, tag v0.3.0-rc.1, RC record REL-v0.3.0-rc.1.md (trade-offs in v0.3-plan.md), owner acceptance.
+- 2026-11-18 RC v0.3.0-rc.1 written and tagged; WAITING ON OWNER acceptance (REL-v0.3.0-rc.1.md, 5 decisions).
+  On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers verbatim in the RC record.
+- 2026-11-18 Owner, on rc.1: times for people (DD.MM.YYYY HH:MM:SS, zeros hidden, --utc). Recommendations 1–6
+  "agree, do it" → REQ-003 §6, TSK-059/060/061, rc.2. rc.1's other 5 decisions still open — ask again at rc.2.
+- 2026-11-19 RC v0.3.0-rc.2 written and tagged (REL-v0.3.0-rc.2.md: 17-step checklist, 5 decisions carried from
+  rc.1). WAITING ON OWNER. On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers.
+
+## 0.3 — released 2026-11-19 (v0.3.0) — RESUME HERE
+Owner: "Accept 0.3". REQ-003 (with §6) delivered in 13 tasks. Open for 0.4 planning (unanswered at the RC): server
+as REQ-004; follow-ups list (REL-v0.3.0-rc.2 decision 2); rule proposals (count limits, .py file-size check, CLI
+command-table check, covers: of process pages, lint on each merge); wiki tasks H–K (v0.4-wiki-investigations.md);
+11 leftover untracked notes in agents/reviewer/ and agents/tester/test-plan-0.2.md.

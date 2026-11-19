@@ -90,6 +90,18 @@ fn my_groups_queue_lists_the_unassigned_records_of_the_groups_of_me() {
     assert_eq!(record_keys(view(&views, "group_queue")), ["INC-1"]);
 }
 
+/// TSK-058: only the reserved view names columns; the others print the lines `record list` prints.
+#[test]
+fn a_view_without_columns_prints_the_rows_record_list_prints() {
+    let status = Status::with_work_of_adam();
+
+    let printed = status.succeeds(Some("adam"), &["status"]);
+    let listed = status.succeeds(None, &["record", "list", "--type", "incident"]);
+
+    let row = format!("Urgent (urgent)\n  {listed}");
+    assert!(printed.contains(&row), "{printed}\n---\n{listed}");
+}
+
 #[test]
 fn a_database_without_views_says_the_dashboard_is_empty() {
     let status = Status::empty();

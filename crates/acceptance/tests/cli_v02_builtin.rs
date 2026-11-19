@@ -54,11 +54,11 @@ fn values_on_records_show_set_and_are_logged() {
             "2026-11-01T12:00Z",
         ],
     );
-    let text = itil.ok(&["record", "show", &key]).stdout;
+    let text = itil.ok(&["record", "show", &key, "--utc"]).stdout;
     for want in [
         "assignee: adam",
         "assignment_group: dba",
-        "due: 2026-11-01T12:00Z",
+        "due: 01.11.2026 12:00 UTC",
     ] {
         assert!(text.contains(want), "{text}");
     }
@@ -77,11 +77,11 @@ fn values_on_records_show_set_and_are_logged() {
         "--due",
         "2027-01-01T00:00Z",
     ]);
-    let history = itil.ok(&["record", "history", &key]).stdout;
+    let history = itil.ok(&["record", "history", &key, "--utc"]).stdout;
     for want in [
         "assignee: \"adam\" -> \"eve\"",
         "assignment_group: \"dba\" -> \"ops\"",
-        "due: \"2026-11-01T12:00Z\" -> \"2027-01-01T00:00Z\"",
+        "due: 01.11.2026 12:00 UTC -> 01.01.2027 UTC",
     ] {
         assert!(history.contains(want), "{history}");
     }

@@ -16,7 +16,7 @@ Version 4 added `links` (record ids, unique per triple). Version 5 (0.2) added t
 managed-data tables (`builtin.md`); `scopes`, `users` and `groups` hold each item's JSON, a group's members in
 its own JSON (`../cli/setup/directory.md`). A type
 `definition` written by 0.1 has no workflow `categories`; no migration adds them: the kernel derives them each time
-the row is read (TSK-030, `../metamodel/type-example.md`), tested in `tests/state_categories.rs`.
+the row is read (TSK-030, `../metamodel/types/type-example.md`), tested in `tests/state_categories.rs`.
 `events.record_id` is NULL for trait and type changes (`trait_added`, `trait_edited`, `type_added`, `type_edited`,
 `trait_removed`, `trait_restored`, `builtin_mode_changed`, `scope_added`, `user_added`, `group_added`,
 `group_member_added`, `view_added`, `view_removed`).

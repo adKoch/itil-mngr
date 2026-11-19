@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, crates/acceptance/**]
-reviewed: 2026-10-13
+reviewed: 2026-11-18
 ---
 # Probes that found what the checks missed
 
@@ -23,15 +23,15 @@ Reviews of release 0.2 (reviewer notes, folded in here). It is description; `rev
   `*.md`. A task that adds a command leaves the lists in `../cli/commands.md` (item 5) short unless it edits them.
 
 ## Real data and old releases
-- A hand-written old row is not a real one. Make a detached worktree at the old tag, build it with
-  `nix develop -c cargo build -q -p cli`, create a database with its `target/debug/itil --db <file>`, and run the new
-  binary on the file; try `pack export` then `import` of the same file (all unchanged). A 0.1 file stores the pack
-  trait as base and accepts values 0.2 refuses (an unknown assignee). Re-run it whenever a matching rule changes.
-- `sqlite3` is on neither path: `nix develop -c python3 -c "import sqlite3; ..."` or `nix shell nixpkgs#sqlite`.
+Old-release databases, planted values and `sqlite3`: `../testing/old-databases.md`. Probes for this review:
 - A name that reaches SQL text (index names, JSON paths) needs probes with `"`, `'`, `;` and `$.a[0]`; a `"` in
   a stored name ends SQLite's JSON path label, so the value reads as none, without error.
-- Count the length of every touched function, not only new ones (awk from the `fn` line to the closing brace).
-- A timing test prints its times only when it fails: copy it with the assertion replaced by `false` and read the
-  "took" lines in the throwaway worktree. Stop a `cargo test` load loop by PID.
-- Views and times: bounds are counted after a view is resolved (`../storage/view-running.md`), so probe a view for a
-  user in many groups. The binary has no clock override: binary tests write times relative to `Timestamp::now()`.
+- The lint group counts function length (`rust.md`). Its baseline matches by file and name: a new function named
+  like a listed one in the same file passes up to the listed length, so count it by hand (awk from the `fn` line
+  to the closing brace). Check that an exception comment says why.
+- A timing test prints its times only when it fails (`../testing/timing-and-load.md`): copy it with the assertion
+  replaced by `false` and read the "took" lines in the throwaway worktree.
+- Views and times: bounds are counted after a view is resolved (`../storage/query/view-running.md`),
+  so probe a view for a user in many groups.
+  Typed times can be fixed with `ITIL_NOW` and a POSIX `TZ` (`../cli/records/typed-times.md`); stored created and
+  updated times still come from the clock, so binary tests write those relative to `Timestamp::now()`.

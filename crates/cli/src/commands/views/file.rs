@@ -8,8 +8,8 @@ use kernel::View;
 use crate::failure::Failure;
 use crate::toml_problem::toml_problem;
 
-/// The file holds the view as it is stored: `key`, `name`, `description` and `query`; unknown keys are refused
-/// (ADR-011).
+/// The file holds the view as it is stored: `key`, `name`, `description`, `query` and
+/// `columns`; unknown keys are refused (ADR-011).
 pub fn read_view_file(path: &Path) -> Result<View, Failure> {
     let text = std::fs::read_to_string(path).map_err(|error| unreadable(path, &error))?;
     parse(path, &text).map_err(|reason| unreadable(path, &reason))

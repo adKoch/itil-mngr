@@ -1,11 +1,18 @@
+mod clock;
+mod time_writer;
+
 use std::io::{self, Write};
 use std::path::PathBuf;
 
+use kernel::LocalNow;
 use storage::{Database, Environment, resolve_database_path};
 
+use self::clock::ClockSettings;
 use crate::failure::Failure;
 use crate::pack::{Contents, create_database};
 use crate::report::Report;
+
+pub use self::time_writer::TimeWriter;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Format {
@@ -17,6 +24,8 @@ pub enum Format {
 pub struct GlobalOptions {
     pub explicit_path: Option<PathBuf>,
     pub format: Format,
+    /// `--utc`: times print in UTC, not in the local zone.
+    pub utc: bool,
 }
 
 /// A database file that is open, with the path it was found at.
@@ -53,6 +62,7 @@ pub struct Context {
     options: GlobalOptions,
     environment: Environment,
     itil_user: Option<String>,
+    clock: ClockSettings,
 }
 
 impl Context {
@@ -61,6 +71,7 @@ impl Context {
             options,
             environment: Environment::from_process(),
             itil_user: std::env::var("ITIL_USER").ok(),
+            clock: ClockSettings::from_environment(),
         }
     }
 
@@ -104,12 +115,34 @@ impl Context {
         jiff::Timestamp::now().to_string()
     }
 
+    /// The time and zone a typed time (`+2h`, `today 14:00`) is read at (REQ-003 §2.2): `ITIL_NOW`, an exact time,
+    /// else the clock; the local time zone from `TZ`, else `/etc/localtime`, else UTC. Only typed times use it;
+    /// what is stored as created or updated stays `now()`.
+    pub fn local_now(&self) -> Result<LocalNow, Failure> {
+        Ok(LocalNow {
+            now: self.clock.now()?,
+            zone: self.clock.local_zone(),
+        })
+    }
+
+    /// How times print for people (REQ-003 §6): in the local zone, or in UTC with `--utc` or `ITIL_UTC` set to
+    /// anything but empty or `0`. Only text output uses it; JSON gives the stored times.
+    pub fn time_writer(&self) -> TimeWriter {
+        if self.options.utc || self.clock.utc_requested() {
+            TimeWriter::utc()
+        } else {
+            TimeWriter::local(self.clock.local_zone())
+        }
+    }
+
     pub fn print(&self, report: &impl Report) -> Result<(), Failure> {
         Ok(self.write_report(report, io::stdout())?)
     }
 
+    /// The failure on stderr, a conflict's times written as `time_writer()` writes them.
     pub fn print_failure(&self, failure: &Failure) -> io::Result<()> {
-        self.write_report(failure, io::stderr())
+        let times = self.time_writer();
+        self.write_report(&failure.for_people(&times), io::stderr())
     }
 
     fn write_report(&self, report: &impl Report, mut stream: impl Write) -> io::Result<()> {

@@ -105,3 +105,31 @@ fn an_any_of_group_selects_records_matching_one_of_its_conditions() {
     let keys: Vec<String> = found.into_iter().map(|record| record.key).collect();
     assert_eq!(keys, [acme, initech]);
 }
+
+#[test]
+fn a_view_with_columns_reads_back_after_reopening() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_change_type(&folder);
+    let showing_vendor = either_vendor().showing(vec![Operand::field("vendor_name")]);
+
+    database.add_view(showing_vendor.clone(), T1).unwrap();
+    drop(database);
+
+    let reopened = open(&folder).views().unwrap();
+    assert_eq!(reopened.get("vendors"), Some(&showing_vendor));
+}
+
+#[test]
+fn a_view_whose_column_the_types_refuse_is_not_kept() {
+    let folder = TempDir::new().unwrap();
+    let mut database = database_with_change_type(&folder);
+    let showing_colour = either_vendor().showing(vec![Operand::field("colour")]);
+
+    let refused = database.add_view(showing_colour, T1);
+
+    assert!(
+        matches!(refused, Err(ViewsError::Refused(ViewError::Column { .. }))),
+        "{refused:?}"
+    );
+    assert!(view_keys(&database).is_empty());
+}

@@ -1,0 +1,14 @@
+key = "reserved"
+name = "Reserved"
+description = "Open reservations holding their resource now or starting within 24 hours, soonest first."
+columns = [{ field = "resource" }, { field = "holder" }, { field = "start" }, { field = "end" }]
+
+[query]
+types = ["reservation"]
+categories = ["new", "active"]
+conditions = [
+    { on = { field = "end" }, test = { gt = { now = "0s" } } },
+    { on = { field = "start" }, test = { lt = { now = "24h" } } },
+]
+sort = [{ by = { field = "start" } }]
+limit = 20

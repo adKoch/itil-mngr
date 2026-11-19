@@ -1,7 +1,7 @@
 //! What `record set` is given, checked before the database is opened.
 
 use clap::Args as ClapArgs;
-use kernel::RecordEdit;
+use kernel::{LocalNow, RecordEdit};
 
 use super::super::builtin_options::BuiltinOptions;
 use super::super::given_twice::{assigned_names, given_to_both};
@@ -44,6 +44,18 @@ impl SetArgs {
     pub(super) fn check(&self) -> Result<(), Failure> {
         self.check_change_count()?;
         self.check_given_twice()
+    }
+
+    /// `--due` read as a typed time; an unreadable one is left out and listed with the other problems
+    /// (`unreadable_due`).
+    pub(super) fn read_times(mut self, local: &LocalNow) -> Self {
+        self.builtin = self.builtin.read_times(local);
+        self
+    }
+
+    /// Why `--due` could not be read, after `read_times`.
+    pub(super) fn unreadable_due(&self) -> Option<&str> {
+        self.builtin.unreadable_due()
     }
 
     /// The title, description, tag and built-in edits, in that order: added tags, then removed ones.

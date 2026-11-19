@@ -145,3 +145,50 @@ fn a_stored_view_with_an_unknown_key_is_refused() {
 
     assert!(error.to_string().contains("colour"), "{error}");
 }
+
+#[test]
+fn a_view_showing_values_of_its_types_is_kept_with_its_columns() {
+    let columns = vec![Operand::field("planned_start"), Operand::Updated];
+    let view = active_changes().showing(columns.clone());
+
+    let kept = added(&mut Views::new(), view).unwrap();
+
+    assert_eq!(kept.columns, columns);
+}
+
+#[test]
+fn a_column_no_queried_type_has_is_refused_naming_view_and_field() {
+    let view = active_changes().showing(vec![Operand::field("colour")]);
+
+    let error = added(&mut Views::new(), view).unwrap_err();
+
+    assert_eq!(
+        error.to_string(),
+        "view \"active\", column: no type queried has a field \"colour\""
+    );
+}
+
+#[test]
+fn a_view_with_more_columns_than_the_bound_is_refused_naming_view_and_bound() {
+    let at_bound = vec![Operand::Updated; MOST_COLUMNS];
+    let over = vec![Operand::Updated; MOST_COLUMNS + 1];
+
+    let kept = added(&mut Views::new(), active_changes().showing(at_bound));
+    let error = added(&mut Views::new(), active_changes().showing(over)).unwrap_err();
+
+    assert!(kept.is_ok(), "{kept:?}");
+    assert_eq!(
+        error.to_string(),
+        "view \"active\" shows at most 10 columns"
+    );
+}
+
+#[test]
+fn a_view_stored_before_columns_reads_back_without_any_and_is_written_the_same() {
+    let stored = json!({ "key": "a", "name": "A", "description": "", "query": {} });
+
+    let view = serde_json::from_value::<View>(stored.clone()).unwrap();
+
+    assert!(view.columns.is_empty());
+    assert_eq!(serde_json::to_value(&view).unwrap(), stored);
+}
