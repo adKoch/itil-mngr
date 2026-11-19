@@ -65,3 +65,9 @@ Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then
   "agree, do it" → REQ-003 §6, TSK-059/060/061, rc.2. rc.1's other 5 decisions still open — ask again at rc.2.
 - 2026-11-19 RC v0.3.0-rc.2 written and tagged (REL-v0.3.0-rc.2.md: 17-step checklist, 5 decisions carried from
   rc.1). WAITING ON OWNER. On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers.
+
+## 0.3 — released 2026-11-19 (v0.3.0) — RESUME HERE
+Owner: "Accept 0.3". REQ-003 (with §6) delivered in 13 tasks. Open for 0.4 planning (unanswered at the RC): server
+as REQ-004; follow-ups list (REL-v0.3.0-rc.2 decision 2); rule proposals (count limits, .py file-size check, CLI
+command-table check, covers: of process pages, lint on each merge); wiki tasks H–K (v0.4-wiki-investigations.md);
+11 leftover untracked notes in agents/reviewer/ and agents/tester/test-plan-0.2.md.

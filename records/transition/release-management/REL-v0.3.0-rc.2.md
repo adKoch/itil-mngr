@@ -4,9 +4,9 @@ release: 0.3.0
 tag: v0.3.0-rc.2
 branch: release/0.3
 requirement: REQ-003
-status: submitted   # replaces REL-v0.3.0-rc.1
+status: accepted   # replaces REL-v0.3.0-rc.1
 date: 2026-11-19
-approved_by:
+approved_by: owner (chat, 2026-11-19 — "Accept 0.3")
 ---
 # Release candidate v0.3.0-rc.2 — resource reservation, times for people
 
@@ -143,3 +143,8 @@ nix build && export D=/tmp/itil-rc3 && rm -rf $D && mkdir -p $D && alias itil=".
 
 ## Approval
 Reply "accept" to merge `release/0.3` into `main` and tag `v0.3.0`, or name what to change for an `rc.3`.
+
+## Owner decision (2026-11-19)
+"Accept 0.3" — accepted → merged into `main`, tagged `v0.3.0`. The five decisions above were not answered; they are
+carried into 0.4 planning as open questions (the server as REQ-004, the follow-ups, the rule proposals, wiki tasks
+H–K, the leftover note files).
