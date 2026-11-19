@@ -91,9 +91,9 @@ fn a_taken_resource_exits_3_naming_holder_end_and_key() {
         ],
     );
     assert_eq!(run.code, 3, "{}", run.stderr);
-    for word in ["alice", "14:30", "RSV-1"] {
-        assert!(run.stderr.contains(word), "{word}: {}", run.stderr);
-    }
+    let held =
+        "RES-1 is held by alice from 18.11.2026 08:00 UTC until 18.11.2026 14:30 UTC (RSV-1)";
+    assert!(run.stderr.contains(held), "{}", run.stderr);
     assert_eq!(itil.keys(&["--type", "reservation"]).len(), 1);
 }
 
