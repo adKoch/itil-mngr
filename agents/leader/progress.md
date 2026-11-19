@@ -63,3 +63,5 @@ Owner: "Start 0.3" (2026-11-18). Librarian start batch DISPATCHED (D, F, G, then
   On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers verbatim in the RC record.
 - 2026-11-18 Owner, on rc.1: times for people (DD.MM.YYYY HH:MM:SS, zeros hidden, --utc). Recommendations 1–6
   "agree, do it" → REQ-003 §6, TSK-059/060/061, rc.2. rc.1's other 5 decisions still open — ask again at rc.2.
+- 2026-11-19 RC v0.3.0-rc.2 written and tagged (REL-v0.3.0-rc.2.md: 17-step checklist, 5 decisions carried from
+  rc.1). WAITING ON OWNER. On "accept": merge release/0.3 into main (--no-ff), tag v0.3.0, push; record answers.
