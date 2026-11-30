@@ -14,3 +14,5 @@ nix build                 # builds the itil binary into ./result
 
 Scripts re-enter `nix develop` by themselves, so they work from a plain shell too. Inside `nix develop`,
 `cargo run -p cli -- --help` runs the binary without installing it.
+
+Static Linux binaries that run without Nix (x86_64 and aarch64) build from the flake too: `docs/release.md`.
