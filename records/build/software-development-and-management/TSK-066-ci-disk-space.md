@@ -9,7 +9,7 @@ depends_on: [TSK-063]
 scope: [.github/workflows/release.yml, docs/release.md, wiki/pages/development/releasing.md, wiki/pages/development/releasing/**, wiki/pages/development/README.md]
 wiki:
   - wiki/pages/development/rust.md   # toolchain only through the flake (ADR-002)
-rounds: { review: 0/3, defect: 1/3 }
+rounds: { review: 1/3, defect: 1/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved"; fix decided by the Leader within it)
 ---
 ## Must read
@@ -56,3 +56,19 @@ Scenario: Nothing else changes
 ## Log
 - 2026-11-30 Leader: created from the failed first CI run of v0.3.1-rc.1 (defect round 1/3 against TSK-063's goal).
   References copied from TSK-063 (same files).
+- 2026-11-30 Leader: dispatched to the worker, branch from release/0.3 @ e9984e3.
+- 2026-11-30 Leader: worker submission @ 3a931bc: a "Free disk space" first step (removes preinstalled SDKs, prunes
+  docker images, prints df before/after); checkout@v5. Estimate ~17–19 GB needed; runner free space not measured.
+  Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/releasing.md — the binary cache lacks the cross Rust toolchain, so every CI run without a store cache builds it (that build is where the disk ran out)
+  Wiki: also used wiki/pages/development/rust.md (toolchain only through the flake; no tool added to flake.nix, actionlint run through nix run)
+  Wiki: updated wiki/pages/development/releasing.md (a release run needs about 20 GB of free disk; the workflow first removes the runner's preinstalled SDKs)
+  Wiki: updated docs/release.md, "In CI" (the disk breakdown and the cleanup step)
+- 2026-11-30 Leader: sent to the reviewer (round 1).
+- 2026-11-30 Leader: review round 1 — PASS (runner image ubuntu-26.04 checked: docker present, removed paths real,
+  gh stays on PATH). Nitpick: the runner's free disk is from memory → librarian replaces it with the rc.2 run's df.
+  Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/releasing.md — the binary cache lacks the cross Rust toolchain, so a CI job without a store cache builds it every run; the defect hit exactly that build (aarch64-unknown-linux-musl-rustc), and the new bullet sits next to that line
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree check of the task branch against release/0.3)
+  Wiki: also used wiki/pages/development/rust.md (toolchain only through the flake; actionlint run with nix run, flake unchanged)
+  Wiki: missing — how to check a workflow step against the GitHub runner image's installed software (image readme through `gh api`); noted in /home/adam/projects/itil-mngr/agents/reviewer/ci-runner-image.md for the librarian
