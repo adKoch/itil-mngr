@@ -73,3 +73,7 @@ tar -xzf itil-0.3.1-x86_64-linux.tar.gz && ./itil-0.3.1-x86_64-linux/itil --vers
 - The runner has no Nix store cache: each run builds the aarch64 Rust cross toolchain again (about 10 minutes on 16
   cores, longer on a 4-core runner) and runs the three check groups (at most 5 minutes each). The job stops after
   120 minutes.
+- A run needs about 20 GB of free disk: the dev shell (3 GB), the checks' `target/` (5 GB), the build inputs
+  (5 GB) and the aarch64 Rust toolchain's build folder (6 GB). A GitHub-hosted runner starts with less, so the
+  workflow's first step removes the runner image's preinstalled SDKs (.NET, Android, GHC, the tool cache) and Docker
+  images, and prints the free space before and after.
