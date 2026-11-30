@@ -1,0 +1,37 @@
+# Publishes the GitHub release of a version tag (REQ-004, docs/release.md): scripts/release.sh runs the checks at
+# the tag, builds the static binaries with Nix (ADR-002), and publishes them with SHA256SUMS and the notes of
+# CHANGELOG.md. It runs on a pushed v* tag, or by hand for a tag already pushed.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish, e.g. v0.2.0 (notes come from CHANGELOG.md of the branch run on)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # The first aarch64 build compiles its Rust cross toolchain (docs/release.md); the check groups take up to 15.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The release script reads the tag and its commit date from git.
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Prepare and publish
+        run: scripts/release.sh "$TAG" --publish
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}

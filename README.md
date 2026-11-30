@@ -19,5 +19,6 @@ nix build                 # the itil binary in ./result/bin/itil
 - [docs/setup.md](docs/setup.md): prerequisites and first run
 - [docs/scripts.md](docs/scripts.md): every script and its options
 - [docs/checks.md](docs/checks.md): check groups and budgets
+- [docs/release.md](docs/release.md): release binaries, and publishing a release from a tag
 - [wiki/](wiki/guidelines.md): engineering rules and knowledge
 - [records/](records/): requirements, decisions, tasks and releases, by ITIL 5 activity and practice
