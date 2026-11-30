@@ -9,7 +9,7 @@ depends_on: [TSK-063]
 scope: [scripts/lib/groups.sh (only the line running release_notes_tests.py), scripts/lib/release.sh, scripts/lib/release_notes.py, scripts/lib/release_notes_tests.py, docs/release.md, wiki/pages/development/releasing.md]
 wiki:
   - wiki/pages/development/rust.md   # the lint group: shellcheck, ruff, the Python tests it runs
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved"; follow-up decided by the Leader within it)
 ---
 ## Must read
@@ -56,3 +56,18 @@ Scenario: The latest flag is never guessed
 ## Log
 - 2026-11-30 Leader: created from the TSK-063 review's non-blocking findings 2–5 (Leader decision within REQ-004).
   References set by the Leader from TSK-063's (same files).
+- 2026-11-30 Leader: dispatched to the worker, branch from release/0.3 @ a29f2f6.
+- 2026-11-30 Leader: worker submission @ 2f55343: notes tests in lint; EXIT trap removes dist/ and notes.md until
+  build_archives sets PREPARED=yes; latest_flag dies instead of guessing; step-down order. Out of scope, now
+  incomplete: docs/checks.md lint row (Leader adds it with the RC docs). Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/releasing.md — the helpers are in scripts/lib/release.sh, and --latest=false is passed for a version lower than the highest release tag; I kept that behaviour and made it stop instead of guessing
+  Wiki: also used wiki/pages/development/rust.md (the lint group runs check_function_length_tests.py before its checker; I put the notes tests next to it)
+  Wiki: also used agents/reviewer/release-script-probes.md (scratch clone and stub gh method)
+  Wiki: updated wiki/pages/development/releasing.md (the lint group runs release_notes_tests.py; a failed run removes dist/ and notes.md until build_archives sets PREPARED=yes; if latest cannot be decided, the run stops before gh)
+- 2026-11-30 Leader: sent to the reviewer (round 1).
+- 2026-11-30 Leader: review round 1 — PASS. Non-blocking: docs/checks.md lint row (Leader adds it), header comments
+  on remove_output/finish_run (nitpick, left). Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/releasing.md — GitHub marks a new release latest by default, and the script passes --latest=false for a version lower than the highest release tag. I checked that this still holds (v0.3.0 and the rc get --latest=false, v9.9.8 gets --latest) and that a failure to decide now stops the run before gh.
+  Wiki: read wiki/pages/development/reviewing.md (python3 only via nix develop), wiki/pages/development/rust.md (lint group contents)
+  Wiki: also used agents/reviewer/release-script-probes.md (scratch clone, stub gh). I updated it: a failed run no longer leaves output, and one step can be probed by sourcing the lib.
+  Wiki: missing docs/checks.md lint row does not list release_notes_tests.py (out of this task's scope)
