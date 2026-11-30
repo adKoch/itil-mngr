@@ -84,3 +84,8 @@ package; release workflow + local script + docs; CHANGELOG.md with 0.1–0.3 bac
   Wave 1 dispatched @ 2006fa5: TSK-062 (static binaries), TSK-064 (changelog). Next: review each; then TSK-063;
   then tester final testing, Leader writes [0.3.1] changelog section, bumps version, tags rc.1 — pushing tags
   publishes to GitHub: confirm with the owner first.
+- 2026-11-30 All 0.3.1 tasks merged @ a988fac (TSK-062 static binaries, 064 changelog, 063 release script + workflow,
+  065 follow-ups). Dispatched: tester final testing (brief scratchpad v031-final-brief.md, branch test/v0.3.1-final)
+  and librarian maintenance batch + release review. Then: [0.3.1] CHANGELOG section, Cargo version 0.3.1, RC record
+  REL-v0.3.1-rc.1.md, and ASK THE OWNER before pushing v0.3.1-rc.1 (first real CI run; watch the 5-min check budget
+  on a cold runner) and before backfilling v0.1.0–v0.3.0 releases.
