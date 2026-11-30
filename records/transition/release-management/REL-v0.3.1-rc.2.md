@@ -26,3 +26,11 @@ Checklist: as rc.1, with `rc.2` in the names. Item 6 is pushing this tag.
 2. and 3. As in rc.1: backfill 0.1.0–0.3.0 by manual workflow runs after acceptance; accept 0.3.1.
 
 ## Approval
+## Result of the publish (2026-11-30)
+Owner: "Yes, push it". Run 46488955621 SUCCEEDED in 29 min and published the pre-release
+https://github.com/adKoch/itil-mngr/releases/tag/v0.3.1-rc.2 (2 archives, ~3.2 MB each, and SHA256SUMS; notes = the
+[0.3.1] section). Downloaded by the Leader: `sha256sum -c` OK for both; the x86_64 binary prints `itil 0.3.1`.
+- Disk on ubuntu-26.04: 14 GB free before the cleanup, 44 GB after (the cleanup step took 80 s).
+- Timings: lint 1 min 47 s, test 4 min 41 s (94 % of the 5-min budget — the next risk), wiki 2 s; x86_64 build
+  6 min 45 s, aarch64 build ~13 min (cross toolchain).
+- For the librarian: replace the remembered runner-disk figure in releasing.md and docs/release.md with these.
