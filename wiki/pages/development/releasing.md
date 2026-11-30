@@ -15,16 +15,17 @@ REQ-004. How a release is tested and accepted is in `defects.md`; its records in
   system in the flake, so an x86_64-linux runner builds both.
 - The binary cache has the musl cross C toolchain but not the cross Rust toolchain: the first aarch64 build on a
   machine builds it (about 10 minutes on 16 cores, in 2026-11); a CI job without a Nix store cache pays it each time.
-- SQLite is compiled in by `rusqlite`'s `bundled` feature (ADR-009); it builds with the musl C compiler as is, so
-  no extra settings are needed.
+- A release run needs about 20 GB of free disk, more than a GitHub runner has: the workflow first removes its
+  preinstalled SDKs (`docs/release.md`).
+- SQLite is compiled in by `rusqlite`'s `bundled` feature (ADR-009); it builds with the musl C compiler as is.
 - The native build runs the `cli` tests like `nix build`; the cross build skips them (nixpkgs turns the check phase
   off when the build machine can't run the target). Test the aarch64 binary under qemu-user or on an aarch64 machine.
 - A static binary holds no `/nix/store` path: `strings <binary> | grep /nix/store` finds nothing, `file` says
   "static-pie linked" (x86_64) or "statically linked". `ldd` says "statically linked" only for the binary of the
   machine's own architecture; the other one it cannot read.
-- The derivation name carries the target (`itil-static-x86_64-unknown-linux-musl-<version>`); the binary is still
+- The derivation name carries the target (`itil-static-x86_64-unknown-linux-musl-<version>`); the binary is
   `bin/itil`.
-- `itil --version` prints the workspace version of `Cargo.toml` (`rust.md`), so the binary's version follows it.
+- `itil --version` prints the workspace version of `Cargo.toml` (`rust.md`).
 
 ## Publishing
 - `scripts/release.sh <tag>` does every step, locally and in CI (`.github/workflows/release.yml`, on a pushed `v*`
@@ -43,7 +44,7 @@ REQ-004. How a release is tested and accepted is in `defects.md`; its records in
   highest release tag, so publishing an earlier version later keeps the newest one latest. If that cannot be
   decided (listing the tags or `release_notes.py latest` fails, or it prints neither `yes` nor `no`), the run stops
   before `gh`: a guessed flag could take "latest" from the newest release.
-- `scripts/lib/release_notes_tests.py` tests the parsing; the `lint` group runs it (TSK-065), so a failing test
-  fails the group. Run it alone with `python3 scripts/lib/release_notes_tests.py` in the dev shell.
+- `scripts/lib/release_notes_tests.py` tests the parsing; the `lint` group runs it (TSK-065). Run it alone with
+  `python3 scripts/lib/release_notes_tests.py` in the dev shell.
 - `actionlint` is not in the flake; `nix run --inputs-from . nixpkgs#actionlint -- .github/workflows/release.yml`
-  runs the pinned one without changing the flake.
+  runs the pinned one.
