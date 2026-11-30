@@ -71,3 +71,26 @@ Owner: "Accept 0.3". REQ-003 (with §6) delivered in 13 tasks. Open for 0.4 plan
 as REQ-004; follow-ups list (REL-v0.3.0-rc.2 decision 2); rule proposals (count limits, .py file-size check, CLI
 command-table check, covers: of process pages, lint on each merge); wiki tasks H–K (v0.4-wiki-investigations.md);
 11 leftover untracked notes in agents/reviewer/ and agents/tester/test-plan-0.2.md.
+
+## 2026-11-30 — REQ-004 release distribution (drafted, waiting on owner approval)
+Owner asked for GitHub releases with downloadable artifacts and proper notes; agreed to the Leader's 6
+recommendations ("Agree, draft it"). Drafted records/discover/business-analysis/REQ-004-release-distribution.md
+(status proposed, release 0.3.1). Server renumbered to REQ-005. Repo has no .github/ yet; nix build output is not
+portable (needs a static musl package). On approval: cut release/0.3.1 from main, plan ~3 tasks (static flake
+package; release workflow + local script + docs; CHANGELOG.md with 0.1–0.3 backfill), librarian references, dispatch.
+- 2026-11-30 TSK-064 merged @ aefea21.
+- 2026-11-30 REQ-004 APPROVED ("Approved"). ADR-013; CLAUDE.md release-notes rule. release/0.3 fast-forwarded to main;
+  plan v0.3.1-plan.md, TSK-062/063/064. Librarian references @ a7df79e (gap: releasing.md new, in scope).
+  Wave 1 dispatched @ 2006fa5: TSK-062 (static binaries), TSK-064 (changelog). Next: review each; then TSK-063;
+  then tester final testing, Leader writes [0.3.1] changelog section, bumps version, tags rc.1 — pushing tags
+  publishes to GitHub: confirm with the owner first.
+- 2026-11-30 All 0.3.1 tasks merged @ a988fac (TSK-062 static binaries, 064 changelog, 063 release script + workflow,
+  065 follow-ups). Dispatched: tester final testing (brief scratchpad v031-final-brief.md, branch test/v0.3.1-final)
+  and librarian maintenance batch + release review. Then: [0.3.1] CHANGELOG section, Cargo version 0.3.1, RC record
+  REL-v0.3.1-rc.1.md, and ASK THE OWNER before pushing v0.3.1-rc.1 (first real CI run; watch the 5-min check budget
+  on a cold runner) and before backfilling v0.1.0–v0.3.0 releases.
+- 2026-11-30 rc.2 PUBLISHED by CI (pre-release, run 46488955621, 29 min; test group 4m41s of 5 min). WAITING ON OWNER: try rc.2, accept 0.3.1 (merge main, tag v0.3.1, push), then backfill 0.1–0.3 by manual workflow runs.
+- 2026-11-30 Final testing PASS (0 defects), merged @ 0077ac8; librarian @ d51098d. Version 0.3.1 + CHANGELOG
+  [0.3.1] @ cd550da; tag v0.3.1-rc.1 created LOCALLY ONLY (not pushed). RC record REL-v0.3.1-rc.1.md — WAITING ON
+  OWNER: (1) push the rc tag (first CI run), (2) backfill 0.1–0.3 after acceptance via manual workflow runs,
+  (3) accept → merge to main, tag v0.3.1, push. CHANGELOG [0.3.1] date = 2026-11-30; fix if accepted later.

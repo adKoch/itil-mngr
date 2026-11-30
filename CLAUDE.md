@@ -83,6 +83,9 @@ approved_by:        # set only by the owner
 - When the release scope is done: run `scripts/check.sh`, tag `v<x.y.z>-rc.<n>`, and write the RC record
   `REL-v<x.y.z>-rc.<n>.md` with an **acceptance checklist** (what to check, how, expected result) and the
   **important decisions and trade-offs**. The owner reviews; approved → merge into `main` and tag `v<x.y.z>`.
+- With the RC, write the version's section of `CHANGELOG.md` from the tasks' release notes and the RC's decisions.
+  Pushing a `v*` tag publishes the GitHub release from it; RC tags as pre-releases (REQ-004, ADR-013; owner,
+  2026-11-30: "Approved").
 
 ### Dispatch rules
 Subagents know only their own definition and what you send them. Pass reports on **verbatim** — never summarise or

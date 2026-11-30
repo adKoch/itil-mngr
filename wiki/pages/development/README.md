@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Development
 
@@ -16,3 +16,5 @@ they load when an agent opens code.
 | `reviewing-probes-0-3.md` | Probes from the 0.3 reviews: windows and trait rules, time input, reservations, the lint |
 | `records.md` | Record IDs and folders, the task item's fields and sections, the Log |
 | `defects.md` | The tester's milestone and final testing, checkpoints, defects and fix tasks |
+| `reviewing-probes-release.md` | Probes from the 0.3.1 reviews: static binaries, the release script, the changelog |
+| `releasing.md` | How the release binaries are built and published: the static packages, `scripts/release.sh`, CI |

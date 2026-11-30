@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, crates/acceptance/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Probes that found what the checks missed
 

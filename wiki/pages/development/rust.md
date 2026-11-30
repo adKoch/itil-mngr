@@ -1,6 +1,6 @@
 ---
 covers: [Cargo.toml, flake.nix, crates/*/Cargo.toml, scripts/format.sh, scripts/ruff.toml, scripts/lib/check_file_size.py, scripts/lib/check_function_length*.py, scripts/lib/rust_*.py, scripts/lib/function_length_baseline.txt]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Rust
 

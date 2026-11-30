@@ -80,3 +80,8 @@
 - 059 time-input (page time-display.md is its future page); 060 status/typed-times/records README; 061 reservations/errors/records.
   Text time printers outside the three scopes: commands/records/related.rs (`shares name=value`, a datetime value prints
   stored), commands/records/change.rs and create.rs print no times. cli/find/status.md (579 words) will need a split if 060 grows it.
+
+## Release 0.3.1 (maintenance + review)
+- Release tasks (TSK-062..065) read `development/releasing.md`; its probes are in `development/reviewing-probes-release.md`.
+- Reviewer notes are untracked files: removing them leaves no git change; fold them into a `reviewing-probes-*` page first.
+- Stale flags after this release came from `groups.sh`/`flake.nix` commits only; the pages already told the facts.

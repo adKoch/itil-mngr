@@ -1,6 +1,6 @@
 ---
 covers: []
-reviewed: 2026-10-13
+reviewed: 2026-11-30
 ---
 # Project terms
 
@@ -37,4 +37,19 @@ reviewed: 2026-10-13
 ### Must read
 - meaning: the section of a task item, set by the librarian, naming per role at most 4 pages to read before starting.
 - defined: ADR-007
+- retired: none
+
+### static binary
+- meaning: the `itil` built against musl with no `/nix/store` path, so it runs on any Linux of its architecture; one per x86_64 and aarch64.
+- defined: REQ-004
+- retired: none
+
+### release archive
+- meaning: the `itil-<version>-<arch>-linux.tar.gz` of a static binary, published with checksums and the changelog notes as a GitHub release (a pre-release for an RC tag).
+- defined: REQ-004
+- retired: none
+
+### changelog
+- meaning: `CHANGELOG.md` at the root, Keep-a-Changelog form, `## [x.y.z] - YYYY-MM-DD` newest first; the single source of release notes.
+- defined: REQ-004
 - retired: none

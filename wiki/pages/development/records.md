@@ -1,6 +1,6 @@
 ---
 covers: [records/**, CLAUDE.md]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Record conventions
 

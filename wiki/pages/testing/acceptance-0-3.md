@@ -1,6 +1,6 @@
 ---
 covers: [crates/acceptance/tests/v03_support/**, crates/acceptance/tests/cli_v03_*.rs, crates/acceptance/tests/kernel_v03_*.rs]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Acceptance tests of release 0.3
 
