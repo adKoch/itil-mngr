@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of release_notes.py: run `python3 scripts/lib/release_notes_tests.py` in the dev shell."""
+"""Tests of release_notes.py; the lint group runs them."""
 
 import unittest
 

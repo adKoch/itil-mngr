@@ -34,11 +34,16 @@ REQ-004. How a release is tested and accepted is in `defects.md`; its records in
   the binary's version are the base version `0.3.1`. The binary of a candidate prints `itil 0.3.1`.
 - It builds from `git archive <tag>` through a `path:` flake, not from a git worktree: a worktree that ran the
   checks holds `target/`, which a `path:` flake would copy into the store. The checks run in a separate worktree.
+- A run that fails before the archives are built removes `dist/` and `notes.md` from the output folder (the EXIT
+  trap set by `prepare_workspace`), so nothing is left that looks prepared. `build_archives` sets `PREPARED=yes` as
+  its last step; from then on the output stays, also when publishing fails.
 - A tag whose `flake.nix` has no `itil-static-` package gets the current `flake.nix` and `flake.lock`; this works
   while the old `Cargo.toml` has `[workspace.package] version` (v0.1.0 on) and builds with the current nixpkgs.
 - GitHub marks a new release latest by default; the script passes `--latest=false` for a version lower than the
-  highest release tag, so publishing an earlier version later keeps the newest one latest.
-- `python3 scripts/lib/release_notes_tests.py` (in `scripts/lib`, in the dev shell) tests the parsing; no check
-  group runs it yet, since `scripts/lib/groups.sh` was outside the task that added it (TSK-063).
+  highest release tag, so publishing an earlier version later keeps the newest one latest. If that cannot be
+  decided (listing the tags or `release_notes.py latest` fails, or it prints neither `yes` nor `no`), the run stops
+  before `gh`: a guessed flag could take "latest" from the newest release.
+- `scripts/lib/release_notes_tests.py` tests the parsing; the `lint` group runs it (TSK-065), so a failing test
+  fails the group. Run it alone with `python3 scripts/lib/release_notes_tests.py` in the dev shell.
 - `actionlint` is not in the flake; `nix run --inputs-from . nixpkgs#actionlint -- .github/workflows/release.yml`
   runs the pinned one without changing the flake.

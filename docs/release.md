@@ -52,7 +52,11 @@ Its steps, each one failing the run with the reason, so nothing is published aft
 6. `dist/` gets `itil-<version>-x86_64-linux.tar.gz`, `itil-<version>-aarch64-linux.tar.gz` (each the folder
    `itil-<version>-<arch>-linux/` with the binary `itil`) and `SHA256SUMS`; the notes are `notes.md`.
 7. With `--publish`: `gh release create <tag>` titled `itil <version>`, with the archives and `SHA256SUMS`. A
-   candidate is a pre-release; a version lower than the highest released one is not marked latest.
+   candidate is a pre-release; a version lower than the highest released one is not marked latest. If the script
+   cannot tell whether the version is the highest, it stops before publishing.
+
+A run that fails before the archives are built leaves no `dist/` or `notes.md` in the output folder. Once they are
+built, they stay, also when publishing fails.
 
 `--out DIR` puts the output in `DIR` instead of `.cache/release/<tag>/`. Check an archive:
 
