@@ -1,6 +1,6 @@
 ---
 covers: [scripts/check.sh, scripts/lib/groups.sh, docs/checks.md]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Testing
 
@@ -21,7 +21,8 @@ Tests never touch the default database path; they build an `Environment` or pass
 `scripts/check.sh` runs every group; `--group <name>` runs one (`docs/checks.md`).
 
 - `lint`: `check_kernel_dependencies.py`, `check_file_size.py` (300-line ceiling), `check_function_length.py`
-  and its tests (`../development/rust.md`), `cargo fmt --check`,
+  and its tests (`../development/rust.md`), the release-notes tests (`../development/releasing.md`),
+  `cargo fmt --check`,
   clippy with warnings as errors (the workspace, then each importer), ruff over `scripts/`, shellcheck
 - `test`: `cargo test --workspace`, then each importer's tests with `ITIL_BIN` set to the `itil` the workspace
   tests built (`../importers/README.md`)

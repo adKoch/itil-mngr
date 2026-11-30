@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/reservations/**, crates/storage/src/exclusive/**, scripts/lib/check_function_length.py]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Probes of release 0.3 reviews
 
@@ -26,6 +26,9 @@ Reviewer notes of 0.3, folded in here. It is description; `reviewing.md` and `re
 - A refusal path of `record set` must return before `change_record` (a bad `--due` saves nothing). When the CLI
   starts reading a value itself, grep `../cli/errors/` for the kernel message it can no longer reach.
 - `records::Args` sits at clippy's `large_enum_variant` limit in `cli.rs`; a new field trips it until boxed.
+
+- Fix the reading time and zone with `ITIL_NOW=2026-11-18T09:15:00Z` and `TZ=CET-1CEST,M3.5.0,M10.5.0/3`; an unknown
+  `TZ` falls back to `/etc/localtime`.
 
 ## Reservations, packs and views
 - `--holder ""` is accepted (a blank holder), though a blank me counts as unset. Release is two writes (set `end`,

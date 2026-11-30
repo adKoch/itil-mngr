@@ -1,6 +1,6 @@
 ---
 covers: [records/build/service-validation-and-testing/**, .claude/agents/tester.md, crates/acceptance/**]
-reviewed: 2026-11-18
+reviewed: 2026-11-30
 ---
 # Defects, fix tasks and tester checkpoints
 

@@ -1,6 +1,6 @@
 ---
 covers: [crates/cli/src/commands/builtin/**, crates/cli/tests/builtin*.rs]
-reviewed: 2026-10-13
+reviewed: 2026-11-30
 ---
 # Built-in trait modes
 
