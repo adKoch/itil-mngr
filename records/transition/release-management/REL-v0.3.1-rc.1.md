@@ -4,7 +4,7 @@ release: 0.3.1
 tag: v0.3.1-rc.1   # created locally at cd550da; NOT pushed — pushing it is the first real publish (decision 1)
 branch: release/0.3
 requirement: REQ-004
-status: proposed
+status: superseded   # by REL-v0.3.1-rc.2 (CI run failed, nothing published)
 date: 2026-11-30
 approved_by:
 ---
