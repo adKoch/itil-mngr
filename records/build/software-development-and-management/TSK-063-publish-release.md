@@ -1,7 +1,7 @@
 ---
 id: TSK-063
 title: "Release: publish a GitHub release with archives, checksums and notes from a tag"
-status: working
+status: completed
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-063-publish-release
@@ -93,3 +93,4 @@ Scenario: Earlier versions
   Wiki: read wiki/pages/development/reviewing.md (python3 is not on the host path, so I ran the tests through `nix develop -c`), wiki/pages/development/wiki.md
   Wiki: also used .claude/rules/clean-code.md (step-down order, file and function limits for scripts/**)
   Wiki: missing how to probe a publishing script safely (a scratch clone with no remote and a stub `gh` first on PATH); written to agents/reviewer/release-script-probes.md
+- 2026-11-30 Leader: merged into release/0.3 (29dabb9); `scripts/check.sh` all groups pass.
