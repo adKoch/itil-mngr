@@ -11,7 +11,7 @@ wiki:
   - wiki/pages/development/records.md   # RC records and release plan names (REL-, v<x.y>-plan.md)
   - wiki/pages/development/defects.md   # release acceptance flow the workflow serves
   - wiki/pages/development/wiki.md   # releasing.md (in scope) is a new page: how to write it
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 1/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
@@ -75,3 +75,21 @@ Scenario: Earlier versions
 - 2026-11-30 Leader: after TSK-062: scope adds README.md (docs index), Must read adds releasing.md, constraint on
   its ldd line and a testing note on the cross-toolchain cost (from the TSK-062 submission and review).
 - 2026-11-30 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ 4c6995f.
+- 2026-11-30 Leader: worker submission @ e6d18f7 (on release/0.3 @ c51f83f): scripts/release.sh <tag>
+  [--publish|--skip-checks]; workflow on v* tags and by hand; older tags get the current flake; --latest=false for
+  candidates and older versions. Risks named: CI check groups may exceed the 5-min budget on a fresh runner; aarch64
+  toolchain rebuilt every CI run; release_notes_tests.py in no check group (groups.sh out of scope). Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/releasing.md — the package names itil-static-{x86_64,aarch64}-linux and that only the native build's tests run; I corrected its `ldd` line to hold only for the machine's own architecture
+  Wiki: must-read wiki/pages/development/rust.md — the lint group runs shellcheck -x over scripts/**/*.sh and ruff over scripts/ (line length 100), which the new scripts pass
+  Wiki: read wiki/pages/development/wiki.md
+  Wiki: updated wiki/pages/development/releasing.md (Publishing section, covers: extended, ldd line corrected), wiki/pages/development/README.md (releasing.md row)
+  Wiki: missing nothing in the wiki says how to run a tool that is not in the flake (actionlint) without changing the flake; I added it to releasing.md
+- 2026-11-30 Leader: sent to the reviewer (round 1).
+- 2026-11-30 Leader: review round 1 — PASS. Non-blocking: (1) CI check groups may exceed 5 min on a cold runner —
+  watch the first RC push; (2) release_notes_tests.py in no group; (3–5) step-down order, leftovers in the output
+  folder after a failure, a swallowed error choosing --latest → follow-up TSK-065. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/releasing.md — only the native static build runs the cli tests and can be run here; that is why `check_binary_version` checks only the binary for `uname -m`, and the corrected `ldd` line is now true.
+  Wiki: must-read wiki/pages/development/rust.md — the lint group covers scripts with shellcheck -x and ruff; the new .sh and .py files pass it (lint group passed).
+  Wiki: read wiki/pages/development/reviewing.md (python3 is not on the host path, so I ran the tests through `nix develop -c`), wiki/pages/development/wiki.md
+  Wiki: also used .claude/rules/clean-code.md (step-down order, file and function limits for scripts/**)
+  Wiki: missing how to probe a publishing script safely (a scratch clone with no remote and a stub `gh` first on PATH); written to agents/reviewer/release-script-probes.md
