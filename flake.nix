@@ -14,10 +14,11 @@
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       manifest = builtins.fromTOML (builtins.readFile ./Cargo.toml);
-    in
-    {
-      packages = forAllSystems (pkgs: rec {
-        itil = pkgs.rustPlatform.buildRustPackage {
+
+      # The itil binary, built with the Rust toolchain of the given package set (native, or static and cross).
+      itilWith =
+        pkgs:
+        pkgs.rustPlatform.buildRustPackage {
           pname = "itil";
           inherit (manifest.workspace.package) version;
           src = ./.;
@@ -33,7 +34,22 @@
           ];
           meta.mainProgram = "itil";
         };
+
+      # Static musl package sets for the release binaries (REQ-004): the native pkgsStatic on its own system, a
+      # cross build on the other. The binaries run on any Linux of that architecture, without Nix.
+      staticPkgs =
+        pkgs: target: crossName:
+        if pkgs.stdenv.hostPlatform.system == target then
+          pkgs.pkgsStatic
+        else
+          pkgs.pkgsCross.${crossName}.pkgsStatic;
+    in
+    {
+      packages = forAllSystems (pkgs: rec {
+        itil = itilWith pkgs;
         default = itil;
+        itil-static-x86_64-linux = itilWith (staticPkgs pkgs "x86_64-linux" "musl64");
+        itil-static-aarch64-linux = itilWith (staticPkgs pkgs "aarch64-linux" "aarch64-multiplatform-musl");
       });
 
       devShells = forAllSystems (pkgs: {
