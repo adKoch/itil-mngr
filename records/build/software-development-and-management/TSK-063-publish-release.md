@@ -1,12 +1,12 @@
 ---
 id: TSK-063
 title: "Release: publish a GitHub release with archives, checksums and notes from a tag"
-status: submitted
+status: working
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-063-publish-release
 depends_on: [TSK-062]
-scope: [scripts/release.sh, scripts/lib/release*, .github/workflows/release.yml, docs/release.md, docs/scripts.md, wiki/pages/development/releasing.md, wiki/pages/development/README.md]
+scope: [scripts/release.sh, scripts/lib/release*, .github/workflows/release.yml, docs/release.md, docs/scripts.md, wiki/pages/development/releasing.md, wiki/pages/development/README.md, README.md (only its docs index line)]
 wiki:
   - wiki/pages/development/records.md   # RC records and release plan names (REL-, v<x.y>-plan.md)
   - wiki/pages/development/defects.md   # release acceptance flow the workflow serves
@@ -16,6 +16,7 @@ approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
 [worker, reviewer]
+- wiki/pages/development/releasing.md   # the static packages TSK-062 built: their names, the cross build, its cost
 - wiki/pages/development/rust.md   # Toolchain and Nix-only rule (ADR-002); lint group covers scripts (shellcheck, ruff) with the 5-minute budget
 
 ## Goal
@@ -54,6 +55,7 @@ Scenario: Earlier versions
 - Changelog headings have the form `## [x.y.z] - YYYY-MM-DD`, newest first (Keep-a-Changelog).
 - Scripts pass the lint group (shellcheck, ruff); each check group stays within 5 minutes (ADR-008).
 - Do not push tags or publish anything to GitHub; the Leader does that at the RC.
+- Keep releasing.md true: its `ldd` line holds only for the native-arch binary (from the TSK-062 review).
 
 ## Out of scope
 - Writing CHANGELOG.md content (TSK-064); signing; CI on pushes or pull requests.
@@ -62,6 +64,7 @@ Scenario: Earlier versions
 - Run the local script in its no-publish mode against v0.3.0 and a test tag on a scratch branch, with a scratch
   CHANGELOG; check the archives unpack to a working `itil`, and the notes text. `actionlint` on the workflow if
   available in the flake.
+- The first aarch64 build compiles a cross toolchain (~10 min on 16 cores); note what a CI run costs.
 
 ## Release notes
 - Each version is published as a GitHub release with binaries, SHA256SUMS and notes; candidates as pre-releases.
@@ -69,3 +72,6 @@ Scenario: Earlier versions
 ## Log
 - 2026-11-30 Leader: references set by the librarian @ a7df79e.
 - 2026-11-30 Leader: scope adds wiki/pages/development/README.md (librarian gap: the new releasing.md needs a line there).
+- 2026-11-30 Leader: after TSK-062: scope adds README.md (docs index), Must read adds releasing.md, constraint on
+  its ldd line and a testing note on the cross-toolchain cost (from the TSK-062 submission and review).
+- 2026-11-30 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ <dispatch commit>.

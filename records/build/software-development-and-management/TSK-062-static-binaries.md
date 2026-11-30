@@ -1,7 +1,7 @@
 ---
 id: TSK-062
 title: "Build: static Linux binaries of itil from the flake"
-status: working
+status: completed
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-062-static-binaries
@@ -70,3 +70,4 @@ Scenario: The usual build is unchanged
   Wiki: read wiki/pages/development/reviewing.md, wiki/guidelines.md, records/discover/business-analysis/REQ-004-release-distribution.md
   Wiki: also used wiki/pages/development/releasing.md (new, under review)
   Wiki: missing — a probe page for building and checking static/cross binaries. I left notes in /home/adam/projects/itil-mngr/agents/reviewer/static-binary-probes.md
+- 2026-11-30 Leader: merged into release/0.3 (aef0251); `scripts/check.sh` all groups pass.
