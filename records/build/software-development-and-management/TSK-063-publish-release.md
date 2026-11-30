@@ -8,10 +8,15 @@ branch: task/TSK-063-publish-release
 depends_on: [TSK-062]
 scope: [scripts/release.sh, scripts/lib/release*, .github/workflows/release.yml, docs/release.md, docs/scripts.md, wiki/pages/development/releasing.md]
 wiki:
+  - wiki/pages/development/records.md   # RC records and release plan names (REL-, v<x.y>-plan.md)
+  - wiki/pages/development/defects.md   # release acceptance flow the workflow serves
+  - wiki/pages/development/wiki.md   # releasing.md (in scope) is a new page: how to write it
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/rust.md   # Toolchain and Nix-only rule (ADR-002); lint group covers scripts (shellcheck, ruff) with the 5-minute budget
 
 ## Goal
 Pushing a `v*` tag publishes a GitHub release of that version with the static binaries packed, a `SHA256SUMS`, and

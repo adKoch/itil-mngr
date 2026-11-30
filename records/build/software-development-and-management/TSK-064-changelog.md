@@ -8,10 +8,13 @@ branch: task/TSK-064-changelog
 depends_on: []
 scope: [CHANGELOG.md]
 wiki:
+  - wiki/pages/development/defects.md   # defects and fixed-defect records the entries trace to
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/records.md   # Record folders and IDs: the sources the changelog is written from
 
 ## Goal
 A `CHANGELOG.md` a user can read to learn what each released version added, changed and fixed, and which important

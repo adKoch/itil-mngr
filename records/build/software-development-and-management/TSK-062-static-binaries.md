@@ -8,10 +8,14 @@ branch: task/TSK-062-static-binaries
 depends_on: []
 scope: [flake.nix, flake.lock, docs/setup.md, docs/release.md, wiki/pages/development/releasing.md]
 wiki:
+  - wiki/pages/development/records.md   # IDs, release records and the Log; releasing.md (in scope) does not exist yet
+  - wiki/pages/development/defects.md   # how a release is tested and accepted (RC, checkpoints)
 rounds: { review: 0/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
+[worker, reviewer]
+- wiki/pages/development/rust.md   # Toolchain: everything comes from flake.nix, `nix build` runs the tests (ADR-002); the page the flake change must keep true
 
 ## Goal
 The flake builds an `itil` binary for `x86_64-linux` and one for `aarch64-linux` that run on a Linux machine
