@@ -94,3 +94,4 @@ Scenario: Earlier versions
   Wiki: also used .claude/rules/clean-code.md (step-down order, file and function limits for scripts/**)
   Wiki: missing how to probe a publishing script safely (a scratch clone with no remote and a stub `gh` first on PATH); written to agents/reviewer/release-script-probes.md
 - 2026-11-30 Leader: merged into release/0.3 (29dabb9); `scripts/check.sh` all groups pass.
+- 2026-11-30 Leader: first real CI run (v0.3.1-rc.1, run 46468754553) failed: runner out of disk building the aarch64 cross rustc; checks passed within budget; nothing published. Fix task TSK-066 (defect round 1/3).

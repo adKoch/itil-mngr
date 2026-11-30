@@ -63,3 +63,8 @@ built both archives (`sha256sum -c` OK) and the notes in 5 min.
    publishes the final 0.3.1 release.
 
 ## Approval
+## Result of the first publish (2026-11-30)
+Owner: "Yes, push it". Tag pushed; run 46468754553 FAILED and published nothing. The checks passed well within budget
+(lint 70 s, test 3 min 28 s, wiki 2 s), x86_64 built in 4 min 50 s, then the runner ran out of disk space while
+compiling the aarch64 cross toolchain. The gate worked as designed. Leader decision: fix task TSK-066, then a new
+candidate v0.3.1-rc.2 (a pushed tag keeps its old workflow file, so rc.1 cannot be rerun with the fix).
