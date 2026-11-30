@@ -1,7 +1,7 @@
 ---
 id: TSK-066
 title: "Release CI: the tag run has room to build both binaries and publishes"
-status: working
+status: completed
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-066-ci-disk-space
@@ -72,3 +72,4 @@ Scenario: Nothing else changes
   Wiki: read wiki/pages/development/reviewing.md (merge-tree check of the task branch against release/0.3)
   Wiki: also used wiki/pages/development/rust.md (toolchain only through the flake; actionlint run with nix run, flake unchanged)
   Wiki: missing — how to check a workflow step against the GitHub runner image's installed software (image readme through `gh api`); noted in /home/adam/projects/itil-mngr/agents/reviewer/ci-runner-image.md for the librarian
+- 2026-11-30 Leader: merged into release/0.3; `scripts/check.sh` all groups pass.
