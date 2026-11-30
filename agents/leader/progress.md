@@ -89,7 +89,8 @@ package; release workflow + local script + docs; CHANGELOG.md with 0.1–0.3 bac
   and librarian maintenance batch + release review. Then: [0.3.1] CHANGELOG section, Cargo version 0.3.1, RC record
   REL-v0.3.1-rc.1.md, and ASK THE OWNER before pushing v0.3.1-rc.1 (first real CI run; watch the 5-min check budget
   on a cold runner) and before backfilling v0.1.0–v0.3.0 releases.
-- 2026-11-30 rc.2 PUBLISHED by CI (pre-release, run 46488955621, 29 min; test group 4m41s of 5 min). WAITING ON OWNER: try rc.2, accept 0.3.1 (merge main, tag v0.3.1, push), then backfill 0.1–0.3 by manual workflow runs.
+- 2026-11-30 v0.3.1 RELEASED (main @ da6e2e6, GitHub release Latest); 0.1.0–0.3.0 backfilled on GitHub. ctxm template itil@0.1.0 released in ~/projects/ctxm-templates (owner asked). itil NOT installed on this host (owner stopped the nix profile install).
+- Open for 0.4: CI build cache (test group took 4m41s of 5 min on a cold runner); librarian: replace the remembered runner-disk figure in releasing.md / docs/release.md with the measured 14 GB → 44 GB; releasing.md at 597/600 words; server as REQ-005; earlier 0.4 items (follow-ups, rule proposals, wiki tasks H–K).
 - 2026-11-30 Final testing PASS (0 defects), merged @ 0077ac8; librarian @ d51098d. Version 0.3.1 + CHANGELOG
   [0.3.1] @ cd550da; tag v0.3.1-rc.1 created LOCALLY ONLY (not pushed). RC record REL-v0.3.1-rc.1.md — WAITING ON
   OWNER: (1) push the rc tag (first CI run), (2) backfill 0.1–0.3 after acceptance via manual workflow runs,
