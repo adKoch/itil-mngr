@@ -1,7 +1,7 @@
 ---
 id: TSK-065
 title: "Release: follow-ups from the TSK-063 review"
-status: working
+status: completed
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-065-release-script-follow-ups
@@ -71,3 +71,4 @@ Scenario: The latest flag is never guessed
   Wiki: read wiki/pages/development/reviewing.md (python3 only via nix develop), wiki/pages/development/rust.md (lint group contents)
   Wiki: also used agents/reviewer/release-script-probes.md (scratch clone, stub gh). I updated it: a failed run no longer leaves output, and one step can be probed by sourcing the lib.
   Wiki: missing docs/checks.md lint row does not list release_notes_tests.py (out of this task's scope)
+- 2026-11-30 Leader: merged into release/0.3 (5f1db67); docs/checks.md lint row updated by the Leader; `scripts/check.sh` all groups pass.
