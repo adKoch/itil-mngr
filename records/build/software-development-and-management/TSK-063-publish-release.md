@@ -74,4 +74,4 @@ Scenario: Earlier versions
 - 2026-11-30 Leader: scope adds wiki/pages/development/README.md (librarian gap: the new releasing.md needs a line there).
 - 2026-11-30 Leader: after TSK-062: scope adds README.md (docs index), Must read adds releasing.md, constraint on
   its ldd line and a testing note on the cross-toolchain cost (from the TSK-062 submission and review).
-- 2026-11-30 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ <dispatch commit>.
+- 2026-11-30 Leader: dispatched to the worker (wave 2), branch from release/0.3 @ 4c6995f.
