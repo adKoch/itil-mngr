@@ -4,6 +4,27 @@ Every released version of `itil`: what it added, changed and fixed, and the impo
 accepted with it. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-11-30
+
+Release distribution: every version can be downloaded from GitHub. `itil` itself behaves as in 0.3.0.
+
+### Added
+- Static Linux binaries of `itil` for x86_64 and aarch64 that run without Nix, as
+  `itil-<version>-<arch>-linux.tar.gz` with a `SHA256SUMS` file (`sha256sum -c SHA256SUMS` checks them).
+- Each version is published as a GitHub release when its `v*` tag is pushed, with this changelog's section as its
+  notes; release candidates (`v<x.y.z>-rc.<n>`) are pre-releases.
+- `scripts/release.sh <tag>` prepares the same archives and notes locally, and `--publish` publishes them.
+- This changelog, with the notes of 0.1.0, 0.2.0 and 0.3.0.
+
+### Decisions and trade-offs
+- The repository stays private: only people with access can download. Binaries are not signed; checksums only.
+- Linux only (x86_64 and aarch64); macOS, Windows and distribution packages are not built.
+- A release is published only after the tag's own checks pass, and only if this changelog has a section for its
+  version and the binary reports that version.
+- Versions before 0.3.1 are built with the 0.3.1 build recipe from their own tagged source.
+- An older version published later is never marked GitHub's "latest" release.
+- The aarch64 build compiles a cross toolchain on every CI run (no build cache yet), so a release takes longer.
+
 ## [0.3.0] - 2026-11-19
 
 Resource reservation, and times for people.
@@ -127,6 +148,7 @@ The first release: a local ITSM tool with records of any type, types built from 
 - The importer is its own program, talking to the tool only through `itil --json`; a changed file is not
   re-imported.
 
+[0.3.1]: https://github.com/adKoch/itil-mngr/releases/tag/v0.3.1
 [0.3.0]: https://github.com/adKoch/itil-mngr/releases/tag/v0.3.0
 [0.2.0]: https://github.com/adKoch/itil-mngr/releases/tag/v0.2.0
 [0.1.0]: https://github.com/adKoch/itil-mngr/releases/tag/v0.1.0
