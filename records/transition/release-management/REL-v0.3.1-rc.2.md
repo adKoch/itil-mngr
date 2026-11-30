@@ -37,3 +37,6 @@ https://github.com/adKoch/itil-mngr/releases/tag/v0.3.1-rc.2 (2 archives, ~3.2 M
 ## Owner decision (2026-11-30)
 "Accept 0.3.1". Decision 1 answered earlier ("Yes, push it"). Decision 2 (backfill by manual workflow runs after the
 merge) taken as recommended, announced with the acceptance question.
+- 2026-11-30 Released: v0.3.1 published by its tag run (21 min), marked Latest. Backfill by manual runs: v0.1.0,
+  v0.2.0, v0.3.0 published (23–29 min each), each with its own checks passing and with --latest=false, so 0.3.1
+  stays Latest. REQ-004 §2.5 done.
