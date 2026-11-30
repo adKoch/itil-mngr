@@ -28,3 +28,44 @@ podman run --rm -v "$PWD/itil-x86_64:/usr/local/bin/itil:ro" docker.io/library/d
 ```
 `docker` works the same way. Run the aarch64 binary on an aarch64 machine, or under qemu-user
 (`qemu-aarch64 ./itil-aarch64 --version`).
+
+# Publishing a release
+
+Pushing a tag `v<x.y.z>` (or a candidate `v<x.y.z>-rc.<n>`) runs `.github/workflows/release.yml`, which runs
+`scripts/release.sh <tag> --publish`. The same script prepares a release locally:
+
+```sh
+scripts/release.sh v0.3.1 --skip-checks     # prepare only, quickly: .cache/release/v0.3.1/
+scripts/release.sh v0.3.1                   # prepare, with the checks at the tag
+scripts/release.sh v0.3.1 --publish         # prepare and publish with gh (needs `gh auth login`)
+```
+
+Its steps, each one failing the run with the reason, so nothing is published after a failed step:
+1. The tag is read: `v0.3.1-rc.1` is version `0.3.1-rc.1` of base version `0.3.1`, a pre-release.
+2. The notes are the body of the section `## [<base version>] - YYYY-MM-DD` of `CHANGELOG.md` in the checkout the
+   script runs from (on a pushed tag: the tag), without its heading. No section, or an empty one: no release.
+3. The tag's files (`git archive`) must build the base version (`version` of `Cargo.toml`). A tag from before the
+   static packages (v0.3.0 and earlier) is built with the current `flake.nix` and `flake.lock`.
+4. The checks: the tag's own `scripts/check.sh`, in a git worktree of the tag. `--skip-checks` leaves them out;
+   `--publish` refuses it.
+5. Both static packages are built; the native binary's `--version` must print the base version.
+6. `dist/` gets `itil-<version>-x86_64-linux.tar.gz`, `itil-<version>-aarch64-linux.tar.gz` (each the folder
+   `itil-<version>-<arch>-linux/` with the binary `itil`) and `SHA256SUMS`; the notes are `notes.md`.
+7. With `--publish`: `gh release create <tag>` titled `itil <version>`, with the archives and `SHA256SUMS`. A
+   candidate is a pre-release; a version lower than the highest released one is not marked latest.
+
+`--out DIR` puts the output in `DIR` instead of `.cache/release/<tag>/`. Check an archive:
+
+```sh
+cd .cache/release/v0.3.1/dist && sha256sum -c SHA256SUMS
+tar -xzf itil-0.3.1-x86_64-linux.tar.gz && ./itil-0.3.1-x86_64-linux/itil --version
+```
+
+## In CI
+- The workflow runs on a pushed `v*` tag, or by hand (Actions → release → Run workflow) for a tag already pushed,
+  e.g. an earlier version; then the notes come from `CHANGELOG.md` of the branch it is run on.
+- It publishes with the workflow's own `GITHUB_TOKEN` (`contents: write`); there are no other secrets. Nix comes
+  from `cachix/install-nix-action`; every build step runs through the flake.
+- The runner has no Nix store cache: each run builds the aarch64 Rust cross toolchain again (about 10 minutes on 16
+  cores, longer on a 4-core runner) and runs the three check groups (at most 5 minutes each). The job stops after
+  120 minutes.
