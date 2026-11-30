@@ -78,6 +78,7 @@ recommendations ("Agree, draft it"). Drafted records/discover/business-analysis/
 (status proposed, release 0.3.1). Server renumbered to REQ-005. Repo has no .github/ yet; nix build output is not
 portable (needs a static musl package). On approval: cut release/0.3.1 from main, plan ~3 tasks (static flake
 package; release workflow + local script + docs; CHANGELOG.md with 0.1–0.3 backfill), librarian references, dispatch.
+- 2026-11-30 TSK-064 merged @ aefea21.
 - 2026-11-30 REQ-004 APPROVED ("Approved"). ADR-013; CLAUDE.md release-notes rule. release/0.3 fast-forwarded to main;
   plan v0.3.1-plan.md, TSK-062/063/064. Librarian references @ a7df79e (gap: releasing.md new, in scope).
   Wave 1 dispatched @ 2006fa5: TSK-062 (static binaries), TSK-064 (changelog). Next: review each; then TSK-063;

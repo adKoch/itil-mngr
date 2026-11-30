@@ -1,7 +1,7 @@
 ---
 id: TSK-064
 title: "Docs: CHANGELOG.md with the notes of 0.1.0, 0.2.0 and 0.3.0"
-status: working
+status: completed
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-064-changelog
@@ -73,3 +73,4 @@ Scenario: Decisions
   Wiki: read wiki/pages/development/reviewing.md (merge-tree probe)
   Wiki: also used wiki/pages/glossary/find.md (scope cannot be enforced)
   Wiki: missing none
+- 2026-11-30 Leader: merged into release/0.3 (aefea21); `scripts/check.sh` all groups pass.
