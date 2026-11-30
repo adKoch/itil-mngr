@@ -9,7 +9,7 @@ depends_on: []
 scope: [CHANGELOG.md]
 wiki:
   - wiki/pages/development/defects.md   # defects and fixed-defect records the entries trace to
-rounds: { review: 0/3, defect: 0/3 }
+rounds: { review: 2/3, defect: 0/3 }
 approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
 ---
 ## Must read
@@ -51,3 +51,25 @@ Scenario: Decisions
 ## Log
 - 2026-11-30 Leader: references set by the librarian @ a7df79e.
 - 2026-11-30 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 2006fa5.
+- 2026-11-30 Leader: worker submission @ e0fac13 (on release/0.3 @ 2006fa5): CHANGELOG.md with 0.3.0, 0.2.0 (dated
+  at acceptance), 0.1.0; decisions last in each section; internal items left out. Wiki lines (worker):
+  Wiki: must-read wiki/pages/development/records.md — RC records are `REL-v<x.y.z>-rc.<n>` and the plan is `v<x.y>-plan.md` in `records/transition/release-management/`; defects are DEF- in `build/service-validation-and-testing/`. These were the sources I read.
+  Wiki: read wiki/pages/cli/README.md (command table, to name commands as a user types them)
+  Wiki: missing none — no wiki page describes the changelog, and this change makes no page untrue; how the release scripts read CHANGELOG.md belongs to TSK-063
+- 2026-11-30 Leader: sent to the reviewer (round 1).
+- 2026-11-30 Leader: review round 1 — CHANGES REQUESTED: (1, blocking) 0.2.0 says scope can be enforced; it cannot.
+  (2, nitpick) "new" field names. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/records.md — RC records are `REL-v<x.y.z>-rc.<n>` and plans `v<x.y>-plan.md` in records/transition/release-management/, defects DEF- in build/service-validation-and-testing/; I checked the entries against those files.
+  Wiki: read wiki/pages/development/reviewing.md (no check group covers root Markdown; merge-tree probe)
+  Wiki: also used wiki/pages/glossary/find.md, wiki/pages/metamodel/builtin-traits/README.md (scope cannot be enforced)
+  Wiki: missing none
+  Note for the librarian: agents/reviewer/changelog-review-probes.md
+- 2026-11-30 Leader: findings sent to the worker (review round 1/3).
+- 2026-11-30 Leader: worker submission @ 11b4213 (round 1 fixes: scope off/on only; "New field names"). Wiki lines
+  (worker): as in the first submission (records.md, cli/README.md read; missing none).
+- 2026-11-30 Leader: sent to the reviewer (round 2).
+- 2026-11-30 Leader: review round 2 — PASS. Wiki lines (reviewer):
+  Wiki: must-read wiki/pages/development/records.md (RC records `REL-v<x.y.z>-rc.<n>` and plans `v<x.y>-plan.md` live in records/transition/release-management/; I checked the corrected entries against REL-v0.2.0-rc.1 there)
+  Wiki: read wiki/pages/development/reviewing.md (merge-tree probe)
+  Wiki: also used wiki/pages/glossary/find.md (scope cannot be enforced)
+  Wiki: missing none
