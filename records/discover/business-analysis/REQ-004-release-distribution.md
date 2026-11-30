@@ -1,7 +1,7 @@
 ---
 id: REQ-004
 title: Release distribution — GitHub releases with downloadable binaries and release notes
-status: approved
+status: delivered
 release: 0.3.1
 approved_by: owner (chat, 2026-11-30 — "Approved")
 ---

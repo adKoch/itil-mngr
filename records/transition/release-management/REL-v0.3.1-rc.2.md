@@ -4,9 +4,9 @@ release: 0.3.1
 tag: v0.3.1-rc.2   # created locally at 57d8de6; not pushed until the owner says so
 branch: release/0.3
 requirement: REQ-004
-status: proposed   # replaces REL-v0.3.1-rc.1
+status: accepted   # replaces REL-v0.3.1-rc.1
 date: 2026-11-30
-approved_by:
+approved_by: owner (chat, 2026-11-30 — "Accept 0.3.1")
 ---
 # Release candidate v0.3.1-rc.2 — release distribution
 
@@ -34,3 +34,6 @@ https://github.com/adKoch/itil-mngr/releases/tag/v0.3.1-rc.2 (2 archives, ~3.2 M
 - Timings: lint 1 min 47 s, test 4 min 41 s (94 % of the 5-min budget — the next risk), wiki 2 s; x86_64 build
   6 min 45 s, aarch64 build ~13 min (cross toolchain).
 - For the librarian: replace the remembered runner-disk figure in releasing.md and docs/release.md with these.
+## Owner decision (2026-11-30)
+"Accept 0.3.1". Decision 1 answered earlier ("Yes, push it"). Decision 2 (backfill by manual workflow runs after the
+merge) taken as recommended, announced with the acceptance question.
