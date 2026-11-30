@@ -1,7 +1,7 @@
 ---
 id: TSK-062
 title: "Build: static Linux binaries of itil from the flake"
-status: submitted
+status: working
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-062-static-binaries
@@ -54,3 +54,4 @@ Scenario: The usual build is unchanged
 ## Log
 - 2026-11-30 Leader: references set by the librarian @ a7df79e.
 - 2026-11-30 Leader: scope adds wiki/pages/development/README.md (librarian gap: the new releasing.md needs a line there).
+- 2026-11-30 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 2006fa5.

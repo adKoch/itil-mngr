@@ -1,7 +1,7 @@
 ---
 id: TSK-064
 title: "Docs: CHANGELOG.md with the notes of 0.1.0, 0.2.0 and 0.3.0"
-status: submitted
+status: working
 requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-064-changelog
@@ -50,3 +50,4 @@ Scenario: Decisions
 
 ## Log
 - 2026-11-30 Leader: references set by the librarian @ a7df79e.
+- 2026-11-30 Leader: dispatched to the worker (wave 1), branch from release/0.3 @ 2006fa5.
