@@ -6,7 +6,7 @@ requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-062-static-binaries
 depends_on: []
-scope: [flake.nix, flake.lock, docs/setup.md, docs/release.md, wiki/pages/development/releasing.md]
+scope: [flake.nix, flake.lock, docs/setup.md, docs/release.md, wiki/pages/development/releasing.md, wiki/pages/development/README.md]
 wiki:
   - wiki/pages/development/records.md   # IDs, release records and the Log; releasing.md (in scope) does not exist yet
   - wiki/pages/development/defects.md   # how a release is tested and accepted (RC, checkpoints)
@@ -52,3 +52,5 @@ Scenario: The usual build is unchanged
 - Static Linux binaries for x86_64 and aarch64.
 
 ## Log
+- 2026-11-30 Leader: references set by the librarian @ a7df79e.
+- 2026-11-30 Leader: scope adds wiki/pages/development/README.md (librarian gap: the new releasing.md needs a line there).

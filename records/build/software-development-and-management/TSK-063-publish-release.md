@@ -6,7 +6,7 @@ requirement: REQ-004
 release: 0.3.1
 branch: task/TSK-063-publish-release
 depends_on: [TSK-062]
-scope: [scripts/release.sh, scripts/lib/release*, .github/workflows/release.yml, docs/release.md, docs/scripts.md, wiki/pages/development/releasing.md]
+scope: [scripts/release.sh, scripts/lib/release*, .github/workflows/release.yml, docs/release.md, docs/scripts.md, wiki/pages/development/releasing.md, wiki/pages/development/README.md]
 wiki:
   - wiki/pages/development/records.md   # RC records and release plan names (REL-, v<x.y>-plan.md)
   - wiki/pages/development/defects.md   # release acceptance flow the workflow serves
@@ -67,3 +67,5 @@ Scenario: Earlier versions
 - Each version is published as a GitHub release with binaries, SHA256SUMS and notes; candidates as pre-releases.
 
 ## Log
+- 2026-11-30 Leader: references set by the librarian @ a7df79e.
+- 2026-11-30 Leader: scope adds wiki/pages/development/README.md (librarian gap: the new releasing.md needs a line there).

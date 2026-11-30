@@ -49,3 +49,4 @@ Scenario: Decisions
 - CHANGELOG.md with the notes of every release.
 
 ## Log
+- 2026-11-30 Leader: references set by the librarian @ a7df79e.
