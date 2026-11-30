@@ -52,8 +52,8 @@ Find and focus: the records that matter, without fetching everything.
 - `itil record list` gains `--where`, `--category`, `--tag`, `--assignee`, `--scope`, `--due-before`, `--text`,
   `--sort` and `--limit`; filters run in the database.
 - Workflow states have categories: new, active, waiting, done, cancelled.
-- Built-in traits scope, assignment and due, each off, on or enforced (`itil builtin list|set`), set on records
-  with `--scope`, `--assignee`, `--group` and `--due`.
+- Built-in traits scope, assignment and due, each off or on, and assignment and due also enforced
+  (`itil builtin list|set`), set on records with `--scope`, `--assignee`, `--group` and `--due`.
 - `itil scope add|list`, `itil user add|list|show` and `itil group add|list|show|add-member`; enforced assignment
   checks assignees and groups against them.
 - `ITIL_USER` or `itil db set me` tell the tool who you are.
@@ -66,7 +66,7 @@ Find and focus: the records that matter, without fetching everything.
 - 0.1 databases keep their assignees when built-in assignment is turned on.
 
 ### Changed
-- Field names are lowercase letters, digits and underscores.
+- New field names must be lowercase letters, digits and underscores.
 - `itil record list` without `--sort` lists in key order (`CHG-1`, `INC-1`, `INC-2`); 0.1 grouped by type.
 
 ### Decisions and trade-offs
