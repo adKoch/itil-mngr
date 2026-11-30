@@ -71,3 +71,10 @@ Owner: "Accept 0.3". REQ-003 (with §6) delivered in 13 tasks. Open for 0.4 plan
 as REQ-004; follow-ups list (REL-v0.3.0-rc.2 decision 2); rule proposals (count limits, .py file-size check, CLI
 command-table check, covers: of process pages, lint on each merge); wiki tasks H–K (v0.4-wiki-investigations.md);
 11 leftover untracked notes in agents/reviewer/ and agents/tester/test-plan-0.2.md.
+
+## 2026-11-30 — REQ-004 release distribution (drafted, waiting on owner approval)
+Owner asked for GitHub releases with downloadable artifacts and proper notes; agreed to the Leader's 6
+recommendations ("Agree, draft it"). Drafted records/discover/business-analysis/REQ-004-release-distribution.md
+(status proposed, release 0.3.1). Server renumbered to REQ-005. Repo has no .github/ yet; nix build output is not
+portable (needs a static musl package). On approval: cut release/0.3.1 from main, plan ~3 tasks (static flake
+package; release workflow + local script + docs; CHANGELOG.md with 0.1–0.3 backfill), librarian references, dispatch.

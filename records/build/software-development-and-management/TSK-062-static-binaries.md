@@ -1,0 +1,50 @@
+---
+id: TSK-062
+title: "Build: static Linux binaries of itil from the flake"
+status: submitted
+requirement: REQ-004
+release: 0.3.1
+branch: task/TSK-062-static-binaries
+depends_on: []
+scope: [flake.nix, flake.lock, docs/setup.md, docs/release.md, wiki/pages/development/releasing.md]
+wiki:
+rounds: { review: 0/3, defect: 0/3 }
+approved_by: owner (chat, 2026-11-30 — REQ-004 "Approved")
+---
+## Must read
+
+## Goal
+The flake builds an `itil` binary for `x86_64-linux` and one for `aarch64-linux` that run on a Linux machine
+without Nix, so they can be downloaded from a release (REQ-004 §2.1).
+
+## Acceptance criteria
+```gherkin
+Scenario: x86_64 runs without Nix
+  Given the static x86_64 build from the flake
+  When it is run in a plain Linux container without /nix (e.g. debian or alpine)
+  Then `itil --version` prints "itil 0.3.0" and `itil db init` then `itil status` work on a new file
+
+Scenario: aarch64 is built too
+  Given an x86_64-linux machine
+  When the aarch64 build is made
+  Then it is a statically linked aarch64 ELF executable (no interpreter, no /nix/store paths)
+
+Scenario: The usual build is unchanged
+  Then `nix build` still gives ./result/bin/itil, and `scripts/check.sh` passes
+```
+
+## Constraints
+- Toolchain only through the flake (ADR-002); SQLite stays compiled in (ADR-009). No new Rust dependencies.
+- Both builds must be possible on an x86_64-linux GitHub-hosted runner.
+
+## Out of scope
+- Archives, checksums, publishing and CI (TSK-063); macOS and Windows.
+
+## Testing notes
+- `file` and `ldd` on the binaries; run the x86_64 one in a container or chroot without Nix; the aarch64 one under
+  qemu-user if available.
+
+## Release notes
+- Static Linux binaries for x86_64 and aarch64.
+
+## Log
