@@ -27,18 +27,41 @@ nix build                 # builds ./result/bin/itil
 
 ## Quickstart
 
-Initialize a local SQLite database and check its status:
+Initialize a local SQLite database, create a record, and inspect the live dashboard:
 
 ```sh
-itil --db /tmp/demo.db db init
-itil --db /tmp/demo.db status
+export ITIL_DB=/tmp/demo.db
+export ITIL_USER=alice
+
+itil db init
+# created /tmp/demo.db with the ITIL pack
+
+itil record create incident --title "Login page returns 500" --set priority=1
+# INC-1
+
+itil record list --type incident
+# INC-1  new           Login page returns 500
+
+itil status
+# Urgent (urgent)
+#   INC-1  new           Login page returns 500
 ```
+
+Add `--json` to any read command for scriptable / AI-agent output.
 
 To run the full local check suite from a checkout (lint, tests, and wiki check):
 
 ```sh
 scripts/check.sh
 ```
+
+## Repository map
+
+- `crates/` — Rust workspace (`kernel`, `storage`, `cli`, `acceptance`).
+- `importers/` — Standalone import helpers coupled only through the `itil` CLI.
+- `scripts/` & `flake.nix` — Pinned Nix toolchain, check groups, and static musl release builds.
+- `docs/` — Setup, scripts, check budgets, and release process.
+- `GEMINI.md`, `.gemini/`, `.ctxm/`, `wiki/`, `records/` — Live AI workflow rules, engineering wiki, and ITIL records.
 
 ## Documentation
 

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "bash \"/home/adam/projects/itil-mngr/.gemini/hooks/ctxm-guard.sh\" pre" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "bash \"/home/adam/projects/itil-mngr/.gemini/hooks/ctxm-guard.sh\" post" }]
+      }
+    ]
+  }
+}

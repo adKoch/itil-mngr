@@ -1,0 +1,68 @@
+version = 9
+ctxm_version = "0.9.0"
+folders = [".gemini", ".gemini/agents", ".gemini/hooks", ".gemini/rules", ".gemini/skills", ".gemini/skills/ctxm", ".gemini/skills/public-repo"]
+
+[values]
+
+[[templates]]
+name = "ctxm"
+source = "local"
+version = "0.4.0"
+commit = "546a0602e59347254fa1877ea5fe3f6adc03c712"
+presets = ["gemini"]
+
+[[templates]]
+name = "public-repo"
+source = "local"
+version = "0.2.0"
+commit = "0349b6608089069bad13da1c0144055492a1683a"
+presets = ["gemini"]
+
+[[files]]
+path = ".gemini/agents/inspector.md"
+templates = ["public-repo(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/hooks/ctxm-guard.sh"
+templates = ["ctxm(gemini)"]
+merge_type = "replace"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/rules/public-repo.md"
+templates = ["public-repo(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/settings.json"
+templates = ["ctxm(gemini)"]
+merge_type = "json-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/skills/ctxm/SKILL.md"
+templates = ["ctxm(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = ".gemini/skills/public-repo/SKILL.md"
+templates = ["public-repo(gemini)"]
+merge_type = "markdown-merge"
+executable = false
+base = false
+
+[[files]]
+path = "GEMINI.md"
+templates = ["ctxm(gemini)", "public-repo(gemini)", "."]
+merge_type = "markdown-merge"
+executable = false
+base = false

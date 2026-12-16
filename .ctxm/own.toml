@@ -1,0 +1,6 @@
+version = 1
+
+[[own]]
+target = "GEMINI.md"
+merge_type = "markdown-merge"
+render = false
