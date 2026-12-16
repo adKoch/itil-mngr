@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussions & Q&A
+    url: https://github.com/adKoch/itil-mngr/discussions
+    about: Ask questions, share ITIL/AI workflows, or discuss ideas.
+  - name: Security Vulnerability Report
+    url: https://github.com/adKoch/itil-mngr/security/advisories/new
+    about: Report a security issue privately instead of opening a public issue.

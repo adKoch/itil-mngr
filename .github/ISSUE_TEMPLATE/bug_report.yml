@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a bug in the itil CLI or storage engine
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: itil version
+      placeholder: Output of `itil --version`
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Commands and any pack/trait/type definitions needed to reproduce the issue.
+    validations:
+      required: false
